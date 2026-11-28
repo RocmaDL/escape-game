@@ -43,6 +43,8 @@ type Options = {
 
 type Presence = Pick<CollabUser, "id" | "name" | "color" | "avatar">;
 
+const EMPTY_PROJECT: SyncProject = { title: "", nodes: [], edges: [], notesBlocks: [], entities: [], brief: {} };
+
 const CURSOR_INTERVAL_MS = 80;
 const FLUSH_INTERVAL_MS = 150;
 const SYNC_FALLBACK_MS = 2500;
@@ -129,11 +131,11 @@ export function useCollaboration({ roomId, project, onPatch, onFull, onNotice }:
         .then((result) => {
           if (result !== "ok") {
             // Message perdu : on repart d’une mémoire vide pour tout renvoyer au prochain cycle
-            stateRef.current = createState({ title: "", nodes: [], edges: [], notesBlocks: [] }, 0);
+            stateRef.current = createState(EMPTY_PROJECT, 0);
           }
         })
         .catch(() => {
-          stateRef.current = createState({ title: "", nodes: [], edges: [], notesBlocks: [] }, 0);
+          stateRef.current = createState(EMPTY_PROJECT, 0);
         });
     }
   }, [currentUser]);

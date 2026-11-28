@@ -47,11 +47,39 @@ export type SceneData = {
 
 export type SceneNode = Node<SceneData>;
 
+export type NotionBlockType = "h1" | "h2" | "paragraph" | "bullet" | "todo" | "callout" | "divider";
+
 export type NotionBlock = {
   id: string;
-  type: "h1" | "h2" | "paragraph" | "todo" | "callout" | "divider";
+  type: NotionBlockType;
   content: string;
   checked?: boolean;
+};
+
+// ---------------------------------------------------------------------------
+// Bible de l’histoire : trame, personnages, lieux, objets et leurs liens.
+// ---------------------------------------------------------------------------
+
+export type StoryBrief = Partial<
+  Record<"pitch" | "tone" | "setting" | "stakes" | "twist" | "ending", string>
+>;
+
+export type EntityKind = "character" | "place" | "item";
+
+export type StoryLink = {
+  targetId: string; // id d’une autre fiche
+  label: string; // ex. « est le frère de », « cache », « a volé »
+};
+
+export type StoryEntity = {
+  id: string;
+  kind: EntityKind;
+  name: string;
+  role: string;
+  summary: string;
+  fields: Record<string, string>; // champs propres au type de fiche
+  links: StoryLink[]; // liens vers d’autres fiches
+  sceneIds: string[]; // scènes où la fiche intervient
 };
 
 export type EscapeGameProject = {
@@ -62,6 +90,8 @@ export type EscapeGameProject = {
   nodes: SceneNode[];
   edges: Edge[];
   notesBlocks?: NotionBlock[];
+  entities?: StoryEntity[];
+  brief?: StoryBrief;
 };
 
 export type DiagnosticIssue = {
@@ -98,6 +128,8 @@ export type GameTemplate = {
     nodes: SceneNode[];
     edges: Edge[];
     notesBlocks?: NotionBlock[];
+    entities?: StoryEntity[];
+    brief?: StoryBrief;
   };
 };
 

@@ -23,14 +23,18 @@ import { DiagnosticDrawer } from "@/components/DiagnosticDrawer";
 import { GuideDrawer } from "@/components/GuideDrawer";
 import { PlayerView } from "@/components/PlayerView";
 import { ResetSheetModal } from "@/components/ResetSheetModal";
-import { NotionNotesDrawer, DEFAULT_NOTION_BLOCKS } from "@/components/NotionNotesDrawer";
+import { WritingStudio } from "@/components/WritingStudio";
+import { DEFAULT_NOTION_BLOCKS } from "@/data/default-notes";
+import { BriefKey } from "@/data/story-schema";
+import { buildStoryContext } from "@/utils/story";
+import { migrateLegacyBlocks } from "@/utils/notes-migrate";
 import { CollaborationOverlay } from "@/components/CollaborationOverlay";
 import { GAME_TEMPLATES } from "@/data/templates";
 import { analyzeEscapeGame } from "@/utils/diagnostic";
 import { useCollaboration } from "@/utils/collab";
 import { Patch, SyncProject, applyPatch, newRoomId, parseRoomId } from "@/utils/collab-sync";
 import { startTutorial } from "@/utils/tutorial";
-import { GameTemplate, NotionBlock, SceneData, SceneNode } from "@/types/escape-game";
+import { GameTemplate, NotionBlock, SceneData, SceneNode, StoryBrief, StoryEntity } from "@/types/escape-game";
 import { Plus, Flag, Play } from "lucide-react";
 
 const nodeTypes = { scene: SceneNodeView };
@@ -56,6 +60,8 @@ function FlowEditor() {
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initialProject.edges);
   const [title, setTitle] = useState(initialProject.title);
   const [notesBlocks, setNotesBlocks] = useState<NotionBlock[]>(DEFAULT_NOTION_BLOCKS);
+  const [entities, setEntities] = useState<StoryEntity[]>([]);
+  const [brief, setBrief] = useState<StoryBrief>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [saved, setSaved] = useState(true);
   const [mounted, setMounted] = useState(false);
@@ -69,7 +75,7 @@ function FlowEditor() {
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
   const [isResetSheetOpen, setIsResetSheetOpen] = useState(false);
-  const [isNotesOpen, setIsNotesOpen] = useState(false);
+  const [isWritingOpen, setIsWritingOpen] = useState(false);
 
   // Menu contextuel au clic droit
   const [contextMenu, setContextMenu] = useState<{
@@ -97,14 +103,19 @@ function FlowEditor() {
   // Modifications reçues d’un autre participant (déjà filtrées par ancienneté)
   const handleRemotePatch = useCallback(
     (patch: Patch) => {
+      const base: SyncProject = { title: "", nodes: [], edges: [], notesBlocks: [], entities: [], brief: {} };
       if (patch.nodes || patch.removed) {
-        setNodes((curr) =>
-          applyPatch({ title: "", nodes: curr, edges: [], notesBlocks: [] }, patch).nodes
-        );
+        setNodes((curr) => applyPatch({ ...base, nodes: curr }, patch).nodes);
       }
       if (patch.edges) setEdges(patch.edges.value);
       if (patch.title) setTitle(patch.title.value);
-      if (patch.notes) setNotesBlocks(patch.notes.value);
+      if (patch.blocks || patch.blocksRemoved || patch.blockOrder) {
+        setNotesBlocks((curr) => applyPatch({ ...base, notesBlocks: curr }, patch).notesBlocks);
+      }
+      if (patch.entities || patch.entitiesRemoved) {
+        setEntities((curr) => applyPatch({ ...base, entities: curr }, patch).entities);
+      }
+      if (patch.brief) setBrief((curr) => applyPatch({ ...base, brief: curr }, patch).brief);
     },
     [setEdges, setNodes]
   );
@@ -116,6 +127,8 @@ function FlowEditor() {
       setNodes(incoming.nodes);
       setEdges(incoming.edges);
       setNotesBlocks(incoming.notesBlocks);
+      setEntities(incoming.entities);
+      setBrief(incoming.brief);
       setSelectedId(null);
       setTimeout(() => fitView({ padding: 0.3, duration: 400 }), 150);
     },
@@ -123,8 +136,8 @@ function FlowEditor() {
   );
 
   const syncProject = useMemo<SyncProject>(
-    () => ({ title, nodes, edges, notesBlocks }),
-    [title, nodes, edges, notesBlocks]
+    () => ({ title, nodes, edges, notesBlocks, entities, brief }),
+    [title, nodes, edges, notesBlocks, entities, brief]
   );
 
   // Multi-utilisateurs (Supabase Realtime), actif seulement dans un salon
@@ -148,7 +161,9 @@ function FlowEditor() {
           if (parsed.title) setTitle(parsed.title);
           if (parsed.nodes && parsed.nodes.length > 0) setNodes(parsed.nodes);
           if (parsed.edges) setEdges(parsed.edges);
-          if (parsed.notesBlocks && Array.isArray(parsed.notesBlocks)) setNotesBlocks(parsed.notesBlocks);
+          if (parsed.notesBlocks && Array.isArray(parsed.notesBlocks)) setNotesBlocks(migrateLegacyBlocks(parsed.notesBlocks));
+          if (Array.isArray(parsed.entities)) setEntities(parsed.entities);
+          if (parsed.brief && typeof parsed.brief === "object") setBrief(parsed.brief);
         }
       } catch {
         // Garder les seed nodes en cas de souci
@@ -178,7 +193,7 @@ function FlowEditor() {
 
     const saveTimer = setTimeout(() => {
       try {
-        localStorage.setItem(storageKey(roomId), JSON.stringify({ title, nodes, edges, notesBlocks }));
+        localStorage.setItem(storageKey(roomId), JSON.stringify({ title, nodes, edges, notesBlocks, entities, brief }));
         setSaved(true);
       } catch {
         showNotice("Sauvegarde locale impossible (stockage du navigateur plein).");
@@ -189,7 +204,33 @@ function FlowEditor() {
       clearTimeout(markTimer);
       clearTimeout(saveTimer);
     };
-  }, [title, nodes, edges, notesBlocks, mounted, roomId, showNotice]);
+  }, [title, nodes, edges, notesBlocks, entities, brief, mounted, roomId, showNotice]);
+
+  const handleBriefChange = useCallback(
+    (key: BriefKey, value: string) => setBrief((curr) => ({ ...curr, [key]: value })),
+    []
+  );
+
+  const getStoryContext = useCallback(
+    () => buildStoryContext(title, brief, entities, nodes),
+    [title, brief, entities, nodes]
+  );
+
+  // Lier ou délier une fiche d’une scène depuis l’inspecteur
+  const handleToggleEntityScene = useCallback((entityId: string, sceneId: string) => {
+    setEntities((curr) =>
+      curr.map((e) =>
+        e.id === entityId
+          ? {
+              ...e,
+              sceneIds: e.sceneIds.includes(sceneId)
+                ? e.sceneIds.filter((id) => id !== sceneId)
+                : [...e.sceneIds, sceneId],
+            }
+          : e
+      )
+    );
+  }, []);
 
   // Inviter : crée le salon au premier clic, puis copie le lien
   const handleShare = async () => {
@@ -201,7 +242,7 @@ function FlowEditor() {
     if (!id) {
       id = newRoomId();
       try {
-        localStorage.setItem(storageKey(id), JSON.stringify({ title, nodes, edges, notesBlocks }));
+        localStorage.setItem(storageKey(id), JSON.stringify({ title, nodes, edges, notesBlocks, entities, brief }));
       } catch {
         // la sauvegarde automatique réessaiera
       }
@@ -224,7 +265,7 @@ function FlowEditor() {
         setSelectedId(null);
         setIsDiagnosticOpen(false);
         setIsGuideOpen(false);
-        setIsNotesOpen(false);
+        setIsWritingOpen(false);
         setIsResetSheetOpen(false);
         setContextMenu(null);
       }
@@ -360,7 +401,9 @@ function FlowEditor() {
     setTitle(template.project.title);
     setNodes(template.project.nodes);
     setEdges(template.project.edges);
-    if (template.project.notesBlocks) setNotesBlocks(template.project.notesBlocks);
+    if (template.project.notesBlocks) setNotesBlocks(migrateLegacyBlocks(template.project.notesBlocks));
+    setEntities(template.project.entities ?? []);
+    setBrief(template.project.brief ?? {});
     setIsGuideOpen(false);
     setTimeout(() => {
       fitView({ padding: 0.3, duration: 400 });
@@ -369,7 +412,7 @@ function FlowEditor() {
 
   // Export JSON
   const handleExport = () => {
-    const payload = JSON.stringify({ title, nodes, edges, notesBlocks }, null, 2);
+    const payload = JSON.stringify({ title, nodes, edges, notesBlocks, entities, brief }, null, 2);
     const blob = new Blob([payload], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -393,8 +436,10 @@ function FlowEditor() {
           setNodes(parsed.nodes);
           setEdges(parsed.edges || []);
           if (parsed.notesBlocks && Array.isArray(parsed.notesBlocks)) {
-            setNotesBlocks(parsed.notesBlocks);
+            setNotesBlocks(migrateLegacyBlocks(parsed.notesBlocks));
           }
+          setEntities(Array.isArray(parsed.entities) ? parsed.entities : []);
+          setBrief(parsed.brief && typeof parsed.brief === "object" ? parsed.brief : {});
           setTimeout(() => fitView({ padding: 0.3, duration: 400 }), 100);
         }
       } catch {
@@ -456,16 +501,16 @@ function FlowEditor() {
           setIsDiagnosticOpen(true);
           setSelectedId(null);
           setIsGuideOpen(false);
-          setIsNotesOpen(false);
+          setIsWritingOpen(false);
         }}
         onOpenGuide={() => {
           setIsGuideOpen(true);
           setSelectedId(null);
           setIsDiagnosticOpen(false);
-          setIsNotesOpen(false);
+          setIsWritingOpen(false);
         }}
-        onOpenNotes={() => {
-          setIsNotesOpen(true);
+        onOpenWriting={() => {
+          setIsWritingOpen(true);
           setSelectedId(null);
           setIsDiagnosticOpen(false);
           setIsGuideOpen(false);
@@ -492,7 +537,7 @@ function FlowEditor() {
           setSelectedId(node.id);
           setIsDiagnosticOpen(false);
           setIsGuideOpen(false);
-          setIsNotesOpen(false);
+          setIsWritingOpen(false);
           setContextMenu(null);
         }}
         onPaneClick={() => {
@@ -569,6 +614,13 @@ function FlowEditor() {
       {/* Drawers and Modals */}
       <InspectorDrawer
         node={selectedNode}
+        entities={entities}
+        getStoryContext={getStoryContext}
+        onToggleEntityScene={handleToggleEntityScene}
+        onOpenWriting={() => {
+          setIsWritingOpen(true);
+          setSelectedId(null);
+        }}
         onUpdate={handleUpdateNode}
         onDelete={handleDeleteNode}
         onDuplicate={handleDuplicateNode}
@@ -591,12 +643,21 @@ function FlowEditor() {
         onLoadTemplate={handleLoadTemplate}
       />
 
-      <NotionNotesDrawer
-        isOpen={isNotesOpen}
-        onClose={() => setIsNotesOpen(false)}
-        blocks={notesBlocks}
-        onUpdateBlocks={setNotesBlocks}
+      <WritingStudio
+        isOpen={isWritingOpen}
+        onClose={() => setIsWritingOpen(false)}
         gameTitle={title}
+        brief={brief}
+        onBriefChange={handleBriefChange}
+        entities={entities}
+        onEntitiesChange={setEntities}
+        nodes={nodes}
+        notesBlocks={notesBlocks}
+        onNotesChange={setNotesBlocks}
+        onSelectScene={(id) => {
+          setSelectedId(id);
+          setIsWritingOpen(false);
+        }}
       />
 
       <PlayerView

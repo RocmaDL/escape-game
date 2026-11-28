@@ -12,7 +12,7 @@ import {
   ZoomIn,
   ZoomOut,
   Flag,
-  BookOpen,
+  PenLine,
   GraduationCap,
   Link2,
   Users,
@@ -33,7 +33,7 @@ type FloatingDockProps = {
   onOpenGuide: () => void;
   onOpenPlayer: () => void;
   onOpenResetSheet: () => void;
-  onOpenNotes: () => void;
+  onOpenWriting: () => void;
   onStartTutorial: () => void;
   onExport: () => void;
   onImport: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -56,7 +56,7 @@ export function FloatingDock({
   onOpenGuide,
   onOpenPlayer,
   onOpenResetSheet,
-  onOpenNotes,
+  onOpenWriting,
   onStartTutorial,
   onExport,
   onImport,
@@ -152,15 +152,15 @@ export function FloatingDock({
             <span className="font-mono text-[11px] ml-0.5">{report.score}/100</span>
           </button>
 
-          {/* Carnet Notion */}
+          {/* Atelier d'écriture : histoire, fiches, carnet, liens */}
           <button
-            id="dock-notes"
-            onClick={onOpenNotes}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors"
-            title="Ouvrir le carnet de scénario Notion"
+            id="dock-writing"
+            onClick={onOpenWriting}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-stone-700 hover:text-stone-900 hover:bg-stone-100 transition-colors"
+            title="Ouvrir l’atelier d’écriture : histoire, personnages, carnet"
           >
-            <BookOpen size={14} className="text-purple-600" />
-            <span className="hidden md:inline">Carnet Notion</span>
+            <PenLine size={14} className="text-purple-700" />
+            <span className="hidden md:inline">Écriture</span>
           </button>
 
           {/* Jouer / Tester (The Genially Killer Button) */}

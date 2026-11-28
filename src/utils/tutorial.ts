@@ -26,7 +26,7 @@ export function startTutorial() {
         popover: {
           title: "Modes & Outils essentiels",
           description:
-            "Basculez entre le Guide méthodologique, le Diagnostic intelligent, vos Notes d'écriture et le mode Joueur interactif !",
+            "Basculez entre le Guide méthodologique, le Diagnostic, l'atelier d'écriture et le mode Joueur interactif !",
           side: "bottom",
           align: "center",
         },
@@ -42,11 +42,11 @@ export function startTutorial() {
         },
       },
       {
-        element: "#dock-notes",
+        element: "#dock-writing",
         popover: {
-          title: "Carnet de notes style Notion 📓",
+          title: "Atelier d’écriture ✍️",
           description:
-            "Notez le lore de l'histoire, les répliques des personnages et cochez votre checklist de cadenas et matériel.",
+            "Écrivez la trame, créez vos personnages, lieux et objets, reliez-les aux scènes, tenez votre carnet. Des questions guides (et des suggestions par IA) vous aident à démarrer.",
           side: "bottom",
           align: "center",
         },

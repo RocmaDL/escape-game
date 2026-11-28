@@ -1,5 +1,8 @@
 import { useState, useRef } from "react";
-import { SceneData, SceneNode, ScenePuzzle, PuzzleType } from "@/types/escape-game";
+import { SceneData, SceneNode, ScenePuzzle, PuzzleType, StoryEntity } from "@/types/escape-game";
+import { SCENE_PROMPTS } from "@/data/story-schema";
+import { entityLabel, mentions, sceneText } from "@/utils/story";
+import { WritingField } from "@/components/WritingField";
 import {
   X,
   Clock,
@@ -19,6 +22,10 @@ type InspectorDrawerProps = {
   onDelete: (id: string) => void;
   onDuplicate: (id: string) => void;
   onClose: () => void;
+  entities: StoryEntity[];
+  getStoryContext: () => string;
+  onToggleEntityScene: (entityId: string, sceneId: string) => void;
+  onOpenWriting: () => void;
 };
 
 const KIND_COLORS: Record<SceneData["kind"], string> = {
@@ -34,6 +41,10 @@ export function InspectorDrawer({
   onDelete,
   onDuplicate,
   onClose,
+  entities,
+  getStoryContext,
+  onToggleEntityScene,
+  onOpenWriting,
 }: InspectorDrawerProps) {
   const [activeMediaTab, setActiveMediaTab] = useState<"url" | "file">("url");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -288,17 +299,82 @@ export function InspectorDrawer({
         </div>
 
         {/* Narration / Immersion (ce que les joueurs voient) */}
-        <div>
-          <label className="block text-xs font-semibold text-stone-600 mb-1.5">
-            Histoire & Immersion (ce que voient les joueurs)
-          </label>
-          <textarea
-            rows={3}
+        <div className="space-y-3">
+          <WritingField
+            label="Histoire et immersion"
+            question="Ce que voient et entendent les joueurs en arrivant dans cette scène."
+            placeholder="Décrivez l’ambiance, les bruits, le décor…"
+            minRows={3}
             value={data.story || ""}
-            onChange={(e) => handleStoryChange(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-700 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-600/30"
-            placeholder="Décrivez l'ambiance, les bruits, le décor..."
+            onChange={handleStoryChange}
+            kind="scene"
+            task={`Narration de la scène « ${data.label} »`}
+            getContext={() =>
+              `${getStoryContext()}\nScène à écrire : « ${data.label} » (${data.kind})${
+                puzzle.prompt ? `\nÉnigme de la scène (à ne pas résoudre dans le texte) : ${puzzle.prompt}` : ""
+              }`
+            }
           />
+
+          <details className="group rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2">
+            <summary className="cursor-pointer text-xs font-semibold text-stone-700 focus-visible:outline-2 focus-visible:outline-amber-600">
+              Questions pour trouver quoi écrire
+            </summary>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-stone-700">
+              {SCENE_PROMPTS.map((q) => (
+                <li key={q}>{q}</li>
+              ))}
+            </ul>
+          </details>
+
+          {/* Fiches présentes dans cette scène */}
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-stone-700">Fiches présentes dans cette scène</p>
+              <button
+                type="button"
+                onClick={onOpenWriting}
+                className="text-xs font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-amber-600"
+              >
+                Ouvrir l’atelier
+              </button>
+            </div>
+            {entities.filter((e) => e.name.trim()).length === 0 ? (
+              <p className="mt-1 text-xs text-stone-600">
+                Aucune fiche pour le moment. Créez vos personnages, lieux et objets dans l’atelier d’écriture.
+              </p>
+            ) : (
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {entities
+                  .filter((e) => e.name.trim())
+                  .map((e) => {
+                    const linked = e.sceneIds.includes(node.id);
+                    const cited = mentions(sceneText(node), e);
+                    return (
+                      <li key={e.id}>
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={linked}
+                          onClick={() => onToggleEntityScene(e.id, node.id)}
+                          className={`rounded-full border px-2.5 py-1 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 ${
+                            linked
+                              ? "border-amber-700 bg-amber-100 text-amber-950"
+                              : cited
+                              ? "border-dashed border-amber-600 bg-white text-stone-800 hover:bg-amber-50"
+                              : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
+                          }`}
+                        >
+                          {linked ? "✓ " : ""}
+                          {entityLabel(e)}
+                          {cited && !linked ? " · citée" : ""}
+                        </button>
+                      </li>
+                    );
+                  })}
+              </ul>
+            )}
+          </div>
         </div>
 
         {/* Section Énigme & Mécanismes interactifs */}
