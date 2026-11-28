@@ -14,8 +14,11 @@ import {
   Flag,
   BookOpen,
   GraduationCap,
+  Link2,
+  Users,
 } from "lucide-react";
 import { DiagnosticReport, CollabUser } from "@/types/escape-game";
+import type { CollabStatus } from "@/utils/collab";
 
 type FloatingDockProps = {
   title: string;
@@ -24,6 +27,8 @@ type FloatingDockProps = {
   saved: boolean;
   currentUser: CollabUser | null;
   peers: CollabUser[];
+  collabStatus: CollabStatus;
+  onShare: () => void;
   onOpenDiagnostic: () => void;
   onOpenGuide: () => void;
   onOpenPlayer: () => void;
@@ -45,6 +50,8 @@ export function FloatingDock({
   saved,
   currentUser,
   peers,
+  collabStatus,
+  onShare,
   onOpenDiagnostic,
   onOpenGuide,
   onOpenPlayer,
@@ -59,6 +66,24 @@ export function FloatingDock({
   onZoomOut,
 }: FloatingDockProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const collabLabel =
+    collabStatus === "solo"
+      ? "Inviter : crée un lien de salon et le copie"
+      : collabStatus === "unavailable"
+      ? "Le mode multi n’est pas configuré sur ce site"
+      : collabStatus === "error"
+      ? "Connexion au salon perdue — cliquer pour copier le lien"
+      : collabStatus === "connecting"
+      ? "Connexion au salon en cours…"
+      : `Salon actif, ${peers.length + 1} personne${peers.length > 0 ? "s" : ""} — cliquer pour copier le lien`;
+
+  const collabDot =
+    collabStatus === "connected"
+      ? "bg-emerald-500"
+      : collabStatus === "error"
+      ? "bg-rose-500"
+      : "bg-amber-500 animate-pulse";
 
   const scoreBadgeColor =
     report.score >= 85
@@ -152,22 +177,39 @@ export function FloatingDock({
 
         {/* Right: Actions, Collaboration presence & Tour */}
         <div className="flex items-center gap-1.5 bg-white/90 backdrop-blur-md p-1.5 rounded-2xl border border-stone-200/80 shadow-md pointer-events-auto">
-          {/* Collaboration presence pill */}
-          <div
+          {/* Collaboration : inviter / état du salon */}
+          <button
             id="dock-collab"
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-stone-100 text-stone-700 text-xs font-medium"
-            title={`Mode collaboration actif (${peers.length + 1} personne${peers.length > 0 ? "s" : ""})`}
+            type="button"
+            onClick={onShare}
+            disabled={collabStatus === "unavailable"}
+            aria-label={collabLabel}
+            title={collabLabel}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 disabled:opacity-60 disabled:hover:bg-stone-100 text-stone-700 text-xs font-medium transition-colors"
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            {collabStatus === "solo" ? (
+              <Users size={14} className="text-amber-600" />
+            ) : (
+              <span className={`w-2 h-2 rounded-full ${collabDot}`} />
+            )}
             <span className="hidden lg:inline text-[11px]">
-              {currentUser?.name || "Toi"}
+              {collabStatus === "solo"
+                ? "Inviter"
+                : collabStatus === "unavailable"
+                ? "Multi indisponible"
+                : collabStatus === "error"
+                ? "Hors ligne"
+                : collabStatus === "connecting"
+                ? "Connexion…"
+                : currentUser?.name || "Toi"}
             </span>
-            {peers.length > 0 && (
-              <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded-full">
+            {collabStatus === "connected" && peers.length > 0 && (
+              <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded-full">
                 +{peers.length}
               </span>
             )}
-          </div>
+            {collabStatus === "connected" && <Link2 size={12} className="text-stone-400" />}
+          </button>
 
           {/* Visite guidée Driver.js */}
           <button

@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Chambre noire — concepteur d’escape game
 
-## Getting Started
+Éditeur visuel (Next.js 16, React Flow) pour concevoir les scènes, les énigmes et les liens narratifs d’un escape game, le tester en mode joueur et le co-éditer à plusieurs.
 
-First, run the development server:
+## Lancer en local
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm test         # logique de synchronisation collaborative
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Mode multi-utilisateurs
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Le bouton **Inviter** crée un salon (`/#salon=…`) et copie son lien. Toute personne qui ouvre ce lien rejoint la même toile : curseurs, scènes, liens, titre et carnet sont synchronisés en direct. Une scène modifiée en même temps par deux personnes converge vers la version la plus récente.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+La synchronisation passe par [Supabase Realtime](https://supabase.com/docs/guides/realtime) (diffusion + présence, aucune table). Sans configuration, l’éditeur fonctionne en solo et le bouton affiche « Multi indisponible ».
 
-## Learn More
+1. Créer un projet Supabase (offre gratuite suffisante).
+2. Copier `.env.example` en `.env.local` et renseigner `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Project Settings → API).
+3. Sur Vercel : ajouter les mêmes deux variables (Production, Preview, Development), puis redéployer.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Limites connues : le salon n’est pas conservé côté serveur (il existe tant qu’au moins une personne l’a ouvert ; chacun garde sa copie locale) ; quiconque possède le lien peut éditer ; les images importées depuis l’ordinateur trop lourdes pour un message temps réel ne sont pas partagées (préférer un lien web).

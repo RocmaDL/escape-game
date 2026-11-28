@@ -106,8 +106,9 @@ export type CollabUser = {
   name: string;
   color: string;
   avatar: string;
-  x: number;
-  y: number;
+  /** Position du curseur en coordonnées de la toile (null = pas encore vu). */
+  x: number | null;
+  y: number | null;
   lastActive: number;
   activeNodeId?: string | null;
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Background,
   BackgroundVariant,
@@ -28,11 +28,17 @@ import { CollaborationOverlay } from "@/components/CollaborationOverlay";
 import { GAME_TEMPLATES } from "@/data/templates";
 import { analyzeEscapeGame } from "@/utils/diagnostic";
 import { useCollaboration } from "@/utils/collab";
+import { Patch, SyncProject, applyPatch, newRoomId, parseRoomId } from "@/utils/collab-sync";
 import { startTutorial } from "@/utils/tutorial";
 import { GameTemplate, NotionBlock, SceneData, SceneNode } from "@/types/escape-game";
 import { Plus, Flag, Play } from "lucide-react";
 
 const nodeTypes = { scene: SceneNodeView };
+
+// Le projet solo garde sa clé historique ; chaque salon a la sienne pour ne
+// jamais écraser le travail personnel en rejoignant le salon de quelqu’un.
+const storageKey = (roomId: string | null) =>
+  roomId ? `escape-game-room-${roomId}` : "escape-game-project-v3";
 
 const defaultEdgeStyle = {
   type: "smoothstep",
@@ -53,6 +59,10 @@ function FlowEditor() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [saved, setSaved] = useState(true);
   const [mounted, setMounted] = useState(false);
+  const [roomId, setRoomId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const roomIdRef = useRef<string | null>(null);
 
   // Tiroirs et Modales
   const [isDiagnosticOpen, setIsDiagnosticOpen] = useState(false);
@@ -68,24 +78,71 @@ function FlowEditor() {
     flowPos: { x: number; y: number };
   } | null>(null);
 
-  // Synchronisation collaborative reçue d'un autre pair
-  const handleSyncProject = useCallback((incoming: unknown) => {
-    const data = incoming as { title?: string; nodes?: SceneNode[]; edges?: Edge[]; notesBlocks?: NotionBlock[] };
-    if (!data) return;
-    if (data.title) setTitle(data.title);
-    if (data.nodes && Array.isArray(data.nodes)) setNodes(data.nodes);
-    if (data.edges && Array.isArray(data.edges)) setEdges(data.edges);
-    if (data.notesBlocks && Array.isArray(data.notesBlocks)) setNotesBlocks(data.notesBlocks);
-  }, [setEdges, setNodes]);
+  useEffect(() => {
+    roomIdRef.current = roomId;
+  }, [roomId]);
 
-  // Hook de collaboration multi-utilisateurs
-  const { currentUser, peers, broadcastCursor, broadcastProjectUpdate } = useCollaboration(handleSyncProject);
+  const showNotice = useCallback((message: string) => {
+    setNotice(message);
+    if (noticeTimer.current) clearTimeout(noticeTimer.current);
+    noticeTimer.current = setTimeout(() => setNotice(null), 5000);
+  }, []);
 
-  // Chargement depuis localStorage
+  useEffect(() => {
+    return () => {
+      if (noticeTimer.current) clearTimeout(noticeTimer.current);
+    };
+  }, []);
+
+  // Modifications reçues d’un autre participant (déjà filtrées par ancienneté)
+  const handleRemotePatch = useCallback(
+    (patch: Patch) => {
+      if (patch.nodes || patch.removed) {
+        setNodes((curr) =>
+          applyPatch({ title: "", nodes: curr, edges: [], notesBlocks: [] }, patch).nodes
+        );
+      }
+      if (patch.edges) setEdges(patch.edges.value);
+      if (patch.title) setTitle(patch.title.value);
+      if (patch.notes) setNotesBlocks(patch.notes.value);
+    },
+    [setEdges, setNodes]
+  );
+
+  // Arrivée dans un salon existant : l’état du salon remplace le projet local
+  const handleRemoteFull = useCallback(
+    (incoming: SyncProject) => {
+      setTitle(incoming.title);
+      setNodes(incoming.nodes);
+      setEdges(incoming.edges);
+      setNotesBlocks(incoming.notesBlocks);
+      setSelectedId(null);
+      setTimeout(() => fitView({ padding: 0.3, duration: 400 }), 150);
+    },
+    [fitView, setEdges, setNodes]
+  );
+
+  const syncProject = useMemo<SyncProject>(
+    () => ({ title, nodes, edges, notesBlocks }),
+    [title, nodes, edges, notesBlocks]
+  );
+
+  // Multi-utilisateurs (Supabase Realtime), actif seulement dans un salon
+  const { currentUser, peers, status: collabStatus, broadcastCursor } = useCollaboration({
+    roomId,
+    project: syncProject,
+    onPatch: handleRemotePatch,
+    onFull: handleRemoteFull,
+    onNotice: showNotice,
+  });
+
+  // Chargement initial : salon lu dans l’adresse (#salon=…), puis sauvegarde locale
   useEffect(() => {
     const timer = setTimeout(() => {
+      const room = parseRoomId(window.location.hash);
+      setRoomId(room);
       try {
-        const stored = localStorage.getItem("escape-game-project-v3");
+        const stored = localStorage.getItem(storageKey(room));
         if (stored) {
           const parsed = JSON.parse(stored);
           if (parsed.title) setTitle(parsed.title);
@@ -98,10 +155,21 @@ function FlowEditor() {
       }
       setMounted(true);
     }, 0);
-    return () => clearTimeout(timer);
+
+    // Changer le salon à la main dans l’adresse recharge proprement la page
+    const onHashChange = () => {
+      if (parseRoomId(window.location.hash) !== roomIdRef.current) {
+        window.location.reload();
+      }
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("hashchange", onHashChange);
+    };
   }, [setEdges, setNodes]);
 
-  // Sauvegarde automatique et diffusion collaborative (Debounce de 600ms)
+  // Sauvegarde automatique locale (debounce de 600 ms)
   useEffect(() => {
     if (!mounted) return;
     const markTimer = setTimeout(() => {
@@ -109,17 +177,45 @@ function FlowEditor() {
     }, 0);
 
     const saveTimer = setTimeout(() => {
-      const projectData = { title, nodes, edges, notesBlocks };
-      localStorage.setItem("escape-game-project-v3", JSON.stringify(projectData));
-      broadcastProjectUpdate(projectData);
-      setSaved(true);
+      try {
+        localStorage.setItem(storageKey(roomId), JSON.stringify({ title, nodes, edges, notesBlocks }));
+        setSaved(true);
+      } catch {
+        showNotice("Sauvegarde locale impossible (stockage du navigateur plein).");
+      }
     }, 600);
 
     return () => {
       clearTimeout(markTimer);
       clearTimeout(saveTimer);
     };
-  }, [title, nodes, edges, notesBlocks, mounted, broadcastProjectUpdate]);
+  }, [title, nodes, edges, notesBlocks, mounted, roomId, showNotice]);
+
+  // Inviter : crée le salon au premier clic, puis copie le lien
+  const handleShare = async () => {
+    if (collabStatus === "unavailable") {
+      showNotice("Le mode multi n’est pas configuré sur ce site.");
+      return;
+    }
+    let id = roomId;
+    if (!id) {
+      id = newRoomId();
+      try {
+        localStorage.setItem(storageKey(id), JSON.stringify({ title, nodes, edges, notesBlocks }));
+      } catch {
+        // la sauvegarde automatique réessaiera
+      }
+      window.history.replaceState(null, "", `#salon=${id}`);
+      setRoomId(id);
+    }
+    const url = `${window.location.origin}${window.location.pathname}#salon=${id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      showNotice("Lien du salon copié. Envoyez-le à vos co-créateurs : ils rejoignent cette toile.");
+    } catch {
+      showNotice(`Copiez ce lien pour inviter : ${url}`);
+    }
+  };
 
   // Raccourcis clavier (Échap pour fermer, etc.)
   useEffect(() => {
@@ -338,7 +434,10 @@ function FlowEditor() {
   return (
     <div
       className="w-screen h-screen relative overflow-hidden bg-[#f8f7f3]"
-      onMouseMove={(e) => broadcastCursor(e.clientX, e.clientY, selectedId)}
+      onMouseMove={(e) => {
+        const p = screenToFlowPosition({ x: e.clientX, y: e.clientY });
+        broadcastCursor(p.x, p.y);
+      }}
     >
       {/* Collaboration Live Cursors Overlay */}
       <CollaborationOverlay peers={peers} />
@@ -351,6 +450,8 @@ function FlowEditor() {
         saved={saved}
         currentUser={currentUser}
         peers={peers}
+        collabStatus={collabStatus}
+        onShare={handleShare}
         onOpenDiagnostic={() => {
           setIsDiagnosticOpen(true);
           setSelectedId(null);
@@ -418,6 +519,19 @@ function FlowEditor() {
           className="!bottom-6 !right-6 !rounded-2xl !border !border-stone-200/80 !shadow-lg !overflow-hidden"
         />
       </ReactFlow>
+
+      {/* Messages courts (lien copié, média trop lourd…) */}
+      <div
+        role="status"
+        aria-live="polite"
+        className="pointer-events-none fixed top-20 inset-x-0 z-40 flex justify-center px-4"
+      >
+        {notice && (
+          <p className="pointer-events-auto max-w-md rounded-2xl bg-stone-900 text-stone-50 text-xs leading-relaxed px-4 py-2.5 shadow-xl">
+            {notice}
+          </p>
+        )}
+      </div>
 
       {/* Right-click Context Menu */}
       {contextMenu && (
