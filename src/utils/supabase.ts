@@ -3,7 +3,9 @@ import { createClient, SupabaseClient } from "@supabase/supabase-js";
 // Les deux variables sont publiques par conception (clé « anon ») : seules
 // la diffusion et la présence temps réel sont utilisées, aucune table.
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+// Supabase a renommé la clé « anon » en « publishable » : on accepte les deux noms.
+const anonKey =
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 let client: SupabaseClient | null = null;
 
