@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>dance-3</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script><script src="kit/scenes.js"></script>
+<script>
+// Vidéo « Boney M 🕺 », 23 h 40 : Max entraîne Gaëtan sur la piste ; à la fin, la cravate de Max sur son front (image 3/3).
+const W = 1080, H = 1350, N = 3;
+let s = K.discoRoom(W, H, { seed: 20 + N, banner: false, floorY: 900 });
+s += K.bokeh(8, { w: W, h: 700, seed: 40 + N, rmin: 30, rmax: 70 });
+if (N === 1) {
+  s += K.at(360, 420, 1.15, K.person("max", { outfit: { tie: "loose" }, mood: "laugh", left: "up", right: "wave", tilt: -8, stance: 20 }));
+  s += K.at(760, 440, 1.1, K.person("gaetan", { mood: "worried", right: "cup", holdR: "cup", turn: -0.3 }));
+}
+if (N === 2) {
+  s += K.at(380, 420, 1.15, K.person("max", { outfit: { tie: "none" }, mood: "shout", left: "out", right: "wave", tilt: 6, turn: 0.4, extra: `<path d="M-200 150 C-260 120 -300 60 -310 0" stroke="#c0262d" stroke-width="16" fill="none" stroke-linecap="round"/>` }));
+  s += K.at(760, 440, 1.1, K.person("gaetan", { mood: "smile", left: "up", right: "down", turn: -0.3, tilt: -6 }));
+}
+if (N === 3) {
+  s += K.at(300, 440, 1.05, K.person("max", { outfit: { tie: "none" }, mood: "laugh", left: "up", right: "up", tilt: -6 }));
+  s += K.at(700, 400, 1.2, K.person("gaetan", { mood: "shout", left: "fist", right: "fist", rambo: true, tilt: 8, turn: -0.2, stance: 24 }));
+  s += `<text x="760" y="150" font-size="96" font-weight="900" fill="#ffd60a" stroke="#3a0d5c" stroke-width="6" paint-order="stroke" transform="rotate(-6 760 150)" text-anchor="middle">RAMBO !</text>`;
+}
+K.photo({ w: W, h: H, scene: s, fx: [
+  ["motion", { dx: N === 3 ? 26 : 16, dy: 6, steps: 10 }],
+  ["tone", { exposure: 1.05, contrast: 1.1, saturation: 1.15 }],
+  ["flash", { cx: 0.5, cy: 0.45, r: 0.5, amount: 0.15 }], ["bloom", { threshold: 195, radius: 26, strength: 0.75 }],
+  ["ca", { px: 2.5 }], ["vignette", { amount: 0.6 }], ["grain", { amount: 0.065, chroma: 0.6 }],
+], overlay: `<div class="osd" style="left:36px;top:34px;font:600 30px Helvetica Neue;color:#fff"><span style="color:#ff3b30">●</span> 23:4${N - 1}</div>` });
+</script>

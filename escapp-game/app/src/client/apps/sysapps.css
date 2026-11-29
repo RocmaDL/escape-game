@@ -1,0 +1,77 @@
+/* Mapz — parodie de Plans. La carte est dessinée, les adresses viennent du serveur. */
+
+.screen.mz { background: #20252d; overflow: hidden; }
+.mz-map { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+.mz-map.smooth svg { transition: none; }
+.mz-map svg { width: 100%; height: 100%; display: block; }
+.mz-q text { fill: #6b7382; font-weight: 700; }
+.mz-street text { fill: #8b93a3; }
+.mz-poil { fill: #f2f2f7; paint-order: stroke; stroke: #111; stroke-width: 3px; }
+.mz-poi { cursor: pointer; }
+.mz-pulse { transform-origin: center; animation: blink 2.4s infinite; }
+.mz-scale { position: absolute; left: 12px; bottom: 120px; color: #d0d4dc; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.mz-scale i { width: 48px; height: 2px; background: #fff; box-shadow: 0 0 0 1px #000; }
+.mz-top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; pointer-events: none; }
+.mz-top .sbar { pointer-events: auto; }
+.mz-ctrls { position: absolute; right: 12px; top: 88px; z-index: 4; display: flex; flex-direction: column; gap: 8px; }
+.mz-ctrls button { width: 44px; height: 44px; border-radius: 12px; background: rgba(28,28,30,.92); color: #0a84ff; box-shadow: 0 4px 16px rgba(0,0,0,.35); display: grid; place-items: center; }
+
+.mz-sheet {
+  position: absolute; left: 0; right: 0; bottom: var(--home-row, 26px); z-index: 5;
+  background: #1c1c1e; color: #fff; border-radius: 16px 16px 0 0;
+  display: flex; flex-direction: column; box-shadow: 0 -8px 30px rgba(0,0,0,.4);
+  transition: height .28s var(--ease);
+}
+.mz-sheet.s { height: 118px; }
+.mz-sheet.m { height: 46%; }
+.mz-sheet.l { height: calc(100% - 64px); }
+.mz-sheet.dragging { transition: none; }
+.mz-grab { height: 22px; display: grid; place-items: center; flex: none; }
+.mz-grab i { width: 36px; height: 5px; border-radius: 3px; background: #3a3a3c; }
+.mz-sheet-in { overflow: auto; flex: 1; padding: 0 16px 16px; }
+.mz-h { margin: 12px 0 6px; font-size: 13px; color: var(--text2); font-weight: 650; text-transform: uppercase; letter-spacing: .4px; }
+.mz-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 0; border-bottom: 1px solid #2c2c2e; }
+.mz-row b { display: block; }
+.mz-row .muted, .mz-row .small { color: var(--text2); font-size: 13px; }
+.mz-pin { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; }
+.mz-chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; }
+.mz-chips button { background: #2c2c2e; border-radius: 16px; padding: 6px 12px; font-size: 14px; }
+.mz-favs { display: flex; gap: 14px; overflow-x: auto; }
+.mz-favs button { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 84px; font-size: 12px; }
+.mz-favs button span { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; }
+.mz-favs small { color: var(--text2); font-size: 11px; }
+.mz-place { display: flex; flex-direction: column; gap: 8px; }
+.mz-ph { position: relative; height: 92px; border-radius: 12px; background: linear-gradient(160deg, #2a3344, #1a2030); display: flex; align-items: flex-end; padding: 10px 12px; }
+.mz-x { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; display: grid; place-items: center; }
+.mz-acts { display: flex; gap: 8px; }
+.mz-acts button { flex: 1; background: #2c2c2e; border-radius: 12px; min-height: 44px; font-weight: 650; }
+.mz-acts button.pri { background: #0a84ff; }
+.mz-route { background: #2c2c2e; border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+.mz-hr { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+.mz-trip-live { font-size: 15px; line-height: 1.4; }
+
+/* Galerie — pellicule, albums, souvenirs. */
+.screen.ga, .ga-show { background: #000; color: #fff; }
+.ga-seg { display: flex; margin: 8px 16px; background: #1c1c1e; border-radius: 9px; padding: 2px; }
+.ga-seg button { flex: 1; border-radius: 7px; min-height: 28px; color: #fff; font-size: 13px; font-weight: 650; }
+.ga-seg button.on { background: #3a3a3c; }
+.ga-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.ga-grid button, .ga-grid .cell { aspect-ratio: 1; overflow: hidden; position: relative; background: #1c1c1e; }
+.ga-grid img { width: 100%; height: 100%; object-fit: cover; }
+.ga-day { padding: 14px 16px 6px; font-size: 20px; font-weight: 700; }
+.ga-sec { padding: 16px; }
+.ga-albs, .ga-cards, .ga-mems { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 8px 16px 24px; }
+.ga-alb, .ga-card, .ga-mem { text-align: left; }
+.ga-alb .cv, .ga-card, .ga-mem { border-radius: 10px; overflow: hidden; background: #1c1c1e; aspect-ratio: 1; display: block; position: relative; }
+.ga-alb b, .ga-mem b { display: block; margin-top: 6px; }
+.ga-count, .ga-alb small { color: #8e8e93; font-size: 13px; }
+.ga-dur { position: absolute; right: 4px; bottom: 4px; background: rgba(0,0,0,.55); border-radius: 4px; padding: 1px 4px; font-size: 11px; }
+.ga-show { position: absolute; inset: 0; }
+.ga-kb { width: 100%; height: 100%; object-fit: cover; }
+.ga-show-top { position: absolute; top: calc(var(--safe-t) + 8px); left: 12px; right: 12px; }
+.ga-show-title { position: absolute; left: 16px; bottom: 48px; }
+.ga-x { position: absolute; right: 0; top: 12px; width: 32px; height: 32px; border-radius: 50%; background: rgba(0,0,0,.4); }
+.ga-paused { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; }
+.bars { display: flex; gap: 3px; }
+.bars i { flex: 1; height: 3px; background: rgba(255,255,255,.35); border-radius: 2px; }
+.bars i.on, .bars i.done { background: #fff; }

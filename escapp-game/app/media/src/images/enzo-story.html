@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><title>enzo-story</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+// Story d’Enzo, 0 h 15 : il s’est endormi au volant arrêté, des bonbons sur les genoux.
+// Pas de plaque, pas de pseudo, pas d’adresse.
+const W = 720, H = 1280;
+let s = "";
+// Nuit derrière le pare-brise
+s += `<linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070912"/><stop offset="1" stop-color="#1a1630"/></linearGradient>`;
+s += `<rect width="${W}" height="${H}" fill="#14110e"/>`;
+s += `<path d="M40 40 H680 V520 L620 640 H100 L40 520 Z" fill="url(#night)"/>`;
+for (let i = 0, r = K.rng(4); i < 28; i++) {
+  const x = 80 + r() * 560, y = 70 + r() * 400, rad = 8 + r() * 22;
+  const c = ["#ffe7a0", "#ff4fb3", "#7ec8ff", "#c9b6ff"][i % 4];
+  s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rad.toFixed(0)}" fill="${c}" opacity="${(0.25 + r() * 0.45).toFixed(2)}" filter="url(#soft)"/>`;
+}
+// Montants jaunes de la Bestia, ciel de toit
+s += `<path d="M0 0 H${W} V90 H0 Z" fill="#e6c200"/>`;
+s += `<path d="M0 70 H${W} V150 Q360 190 0 150 Z" fill="#2a2418"/>`;
+s += `<path d="M0 0 V640 L70 700 V120 Z" fill="#f0cc12"/><path d="M${W} 0 V640 L${W - 70} 700 V120 Z" fill="#d4b000"/>`;
+// Appuie-tête et dossier
+s += `<path d="M90 430 Q360 360 630 430 V1180 H90 Z" fill="#241c16"/>`;
+s += `<path d="M160 470 Q360 410 560 470 V620 Q360 680 160 620 Z" fill="#3a2e24"/>`;
+// Enzo avachi, yeux fermés (mood sleep), tête penchée vers la vitre
+s += K.at(400, 620, 1.12, K.person("enzo", { bust: true, mood: "sleep", tilt: -12, turn: -0.12 }));
+// Ceinture
+s += `<path d="M250 760 L470 980" stroke="#c9b48a" stroke-width="14" stroke-linecap="round" opacity=".85"/>`;
+// Tableau de bord
+s += `<path d="M0 980 Q360 900 ${W} 980 V${H} H0 Z" fill="#1a1612"/>`;
+s += `<path d="M0 1000 Q360 930 ${W} 1000" stroke="#3a3228" stroke-width="8" fill="none"/>`;
+// Volant, partiellement hors cadre
+s += `<ellipse cx="150" cy="1120" rx="150" ry="70" fill="none" stroke="#2c2620" stroke-width="28"/>`;
+s += `<ellipse cx="150" cy="1120" rx="46" ry="22" fill="#3a3228"/>`;
+// Écran de bord, éteint, juste un reflet
+s += `<rect x="430" y="1040" width="220" height="90" rx="12" fill="#0c1018" stroke="#2a3344" stroke-width="4"/>`;
+s += `<rect x="448" y="1056" width="70" height="8" rx="4" fill="#1e3a2a" opacity=".8"/>`;
+// Papiers de bonbons
+const wraps = [[470, 900, "#ff4f8b", -18], [560, 860, "#ffd60a", 12], [390, 940, "#7b5cff", 8], [620, 960, "#ff8a3d", -8], [510, 990, "#3ad17a", 20]];
+for (const [x, y, c, rot] of wraps) {
+  s += `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-28" y="-16" width="56" height="32" rx="4" fill="${c}" stroke="#fff" stroke-opacity=".35"/><path d="M-36 -6 l8 6 -8 6 M36 -6 l-8 6 8 6" stroke="${c}" stroke-width="6" fill="none"/></g>`;
+}
+// Flash du téléphone, venu du bas
+s += `<radialGradient id="flash" cx=".35" cy=".72" r=".55"><stop offset="0" stop-color="#fff6e8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6e8" stop-opacity="0"/></radialGradient>`;
+s += `<rect width="${W}" height="${H}" fill="url(#flash)"/>`;
+K.photo({ w: W, h: H, scene: s, overlay: K.storySticker("00:15"), fx: [
+  ["tone", { exposure: 0.96, contrast: 1.08, saturation: 0.9, tint: [1.04, 0.98, 0.9] }],
+  ["bloom", { threshold: 200, radius: 16, strength: 0.45 }],
+  ["vignette", { amount: 0.5 }],
+  ["grain", { amount: 0.05, chroma: 0.25 }],
+]});
+</script>

@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’Afterwork, wireframes cliquables</title>
+<style>
+:root{
+  --bg0:#000; --bg1:#1c1c1e; --bg2:#2c2c2e; --bg3:#3a3a3c;
+  --label:#fff; --label2:#98989f; --line:#38383a;
+  --tint:#0a84ff; --btn:#0a6cff; --ok:#30d158; --warn:#ff9f0a; --bad:#ff453a; --badfill:#d70015;
+  --p1:#56b4e9; --p2:#e69f00; --p3:#cc79a7; --p4:#009e73;
+  --paper:#f2ece0; --ink:#1d1a16; --ink2:#5b544a;
+  --r-sm:8px; --r-md:12px; --r-lg:20px;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --sans:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.45 var(--sans);background:#e9e9ec;color:#1c1c1e}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #64b5ff;outline-offset:2px}
+::selection{background:#0a6cff;color:#fff}
+
+/* ---- Cadre de relecture (hors téléphone) ---- */
+.app{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:28px;padding:24px;align-items:start;max-width:1120px;margin:0 auto}
+.index{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto}
+.index h1{font-size:17px;line-height:1.3;margin:0 0 4px}
+.index p{margin:0 0 16px;color:#4a4a50;font-size:13px}
+.index h2{font-size:13px;font-weight:600;color:#4a4a50;margin:16px 0 4px}
+.index button{display:block;width:100%;text-align:left;padding:6px 8px;border:0;background:none;border-radius:6px;font-size:14px}
+.index button:hover{background:#d8d8de}
+.index button[aria-current="true"]{background:#1c1c1e;color:#fff}
+.stage{display:flex;flex-direction:column;align-items:center;gap:16px}
+.notes{position:sticky;top:24px;background:#fff;border:1px solid #cfcfd6;border-radius:var(--r-md);padding:16px;font-size:14px}
+.notes h2{font-size:17px;margin:0 0 8px}
+.notes h3{font-size:14px;margin:14px 0 4px}
+.notes ul{margin:0;padding-left:18px}
+.notes li{margin:3px 0}
+.notes .sim{margin-top:14px;padding-top:12px;border-top:1px solid #e0e0e6;color:#4a4a50}
+
+/* ---- Téléphone ---- */
+.phone{width:390px;height:844px;max-width:100%;position:relative;overflow:hidden;background:var(--bg0);color:var(--label);border-radius:44px;box-shadow:0 0 0 10px #111,0 24px 48px -12px rgba(0,0,0,.35);font-family:var(--sans)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg0)}
+.screen.on{display:flex;animation:in .3s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.top{padding-top:max(env(safe-area-inset-top),14px)}
+.sb{display:flex;justify-content:space-between;align-items:center;height:44px;padding:8px 28px 0;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.body{flex:1;overflow:auto;padding:8px 16px 110px;overscroll-behavior:contain}
+.home-ind{position:absolute;left:50%;bottom:8px;width:134px;height:5px;border-radius:3px;background:#fff;opacity:.9;transform:translateX(-50%);pointer-events:none}
+
+h2.lt{font-size:34px;line-height:1.1;font-weight:700;margin:12px 0 8px}
+h3.t1{font-size:22px;font-weight:700;margin:20px 0 8px}
+.sub{color:var(--label2);margin:0 0 16px}
+.small{font-size:13px;color:var(--label2)}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:44px;padding:0 8px}
+.nav h2{font-size:17px;font-weight:600;margin:0}
+.back{justify-self:start;display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--tint);padding:10px 8px;min-height:44px}
+.back::before{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}
+
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border:0;border-radius:var(--r-md);background:var(--btn);color:#fff;font-size:17px;font-weight:600}
+.btn.alt{background:var(--bg2);color:var(--tint)}
+.btn.ok{background:var(--ok);color:#000}
+.btn.bad{background:var(--badfill);color:#fff}
+.btn+.btn{margin-top:12px}
+.group{background:var(--bg1);border-radius:var(--r-md);overflow:hidden;margin:0 0 16px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 16px;border:0;background:none;text-align:left}
+.row+.row{border-top:1px solid var(--line)}
+.row .grow{flex:1;min-width:0}
+.row .meta{color:var(--label2);font-size:13px}
+.field{width:100%;height:50px;border:1px solid var(--bg3);border-radius:var(--r-md);background:var(--bg2);padding:0 14px;font-size:17px}
+.field::placeholder{color:var(--label2)}
+.ph{border:1.5px dashed #6e6e73;border-radius:var(--r-md);display:grid;place-items:center;text-align:center;padding:8px;color:var(--label2);font-size:13px}
+.av{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#000;font-size:13px;font-weight:700}
+.p1{background:var(--p1)}.p2{background:var(--p2)}.p3{background:var(--p3)}.p4{background:var(--p4)}
+.av.empty{background:none;border:1.5px dashed #6e6e73;color:var(--label2)}
+.badge{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--bad);color:#000;font-size:13px;font-weight:700;display:grid;place-items:center}
+
+/* pastille Équipe */
+.team{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 8px;border:1px solid var(--bg3);border-radius:22px;background:var(--bg2);box-shadow:0 6px 18px -4px rgba(0,0,0,.6);font-size:15px;font-weight:600}
+.team .stack{display:flex}
+.team .av{width:24px;height:24px;font-size:12px;margin-left:-6px;border:2px solid var(--bg2)}
+.team .av:first-child{margin-left:0}
+
+/* bannière de notification */
+.banner{display:flex;gap:10px;align-items:flex-start;width:100%;margin:6px 0 12px;padding:12px;border:0;border-radius:var(--r-lg);background:var(--bg2);text-align:left;box-shadow:0 8px 24px -8px rgba(0,0,0,.7)}
+.banner b{display:block;font-size:15px}
+.banner span{font-size:15px}
+
+/* applications */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 8px;padding:24px 8px 0}
+.app-ico{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;font-size:12px;min-height:44px}
+.ico{width:60px;height:60px;border-radius:22.4%;border:1.5px dashed #6e6e73;background:var(--bg1);display:grid;place-items:center;color:var(--label2);font-size:11px}
+.app-ico .badge{position:absolute;top:-6px;right:2px}
+.dock{position:absolute;left:12px;right:12px;bottom:84px;padding:14px;border-radius:30px;background:var(--bg1);display:flex;justify-content:center}
+
+/* messages */
+.bub{max-width:78%;padding:9px 13px;border-radius:18px;margin:6px 0;font-size:17px;line-height:1.3}
+.bub.in{background:var(--bg2);border-bottom-left-radius:6px}
+.bub.out{background:var(--btn);margin-left:auto;border-bottom-right-radius:6px}
+.bub .who{display:block;font-size:12px;color:var(--label2);margin-bottom:2px}
+.bub.out .who{color:#dbe8ff}
+.composer{display:flex;gap:8px;margin-top:12px}
+.composer .field{height:44px}
+.composer .btn{width:84px;height:44px;margin:0}
+
+/* code */
+.code{display:flex;gap:10px;justify-content:center;margin:20px 0}
+.code span{width:60px;height:72px;border-radius:var(--r-md);background:var(--bg2);border:1px solid var(--bg3);display:grid;place-items:center;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.msg{min-height:22px;text-align:center;color:var(--label2);margin:0 0 12px}
+.msg.show{color:var(--warn)}
+
+/* appel */
+.call{flex:1;display:flex;flex-direction:column;align-items:center;padding:56px 24px 110px;text-align:center}
+.call .face{width:112px;height:112px;border-radius:50%;margin:24px 0 16px}
+.call h2{font-size:34px;margin:0}
+.ring{animation:ring 1.6s var(--ease) infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(48,209,88,.5)}100%{box-shadow:0 0 0 28px rgba(48,209,88,0)}}
+.call .actions{margin-top:auto;display:flex;gap:16px;width:100%}
+.call .actions .btn{margin:0}
+.tr{width:100%;text-align:left;margin:16px 0}
+.tr p{margin:6px 0;padding:10px 12px;border-radius:var(--r-md);background:var(--bg1);font-size:17px}
+.tr p.you{background:var(--bg2)}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--ok);font-size:15px;font-weight:600}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+
+.ask{display:flex;gap:10px;align-items:flex-start;width:100%;margin:0 0 12px;padding:14px;border:1px solid var(--tint);border-radius:var(--r-md);background:var(--bg1);text-align:left}
+.ask b{display:block;font-size:15px}
+.dots{display:flex;gap:16px;justify-content:center;margin:8px 0 12px}
+.dots span{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--label2)}
+.keys{display:grid;grid-template-columns:repeat(3,72px);gap:14px 20px;justify-content:center;margin-top:8px}
+.key{width:72px;height:72px;border:0;border-radius:50%;background:var(--bg2);font-size:30px;font-variant-numeric:tabular-nums}
+.os{flex:1;padding:0 0 40px}
+.os-time{font-size:80px;font-weight:300;text-align:center;margin:90px 0 0;font-variant-numeric:tabular-nums}
+.os-date{text-align:center;color:var(--label2);margin:0 0 56px}
+.notif{display:flex;gap:10px;align-items:flex-start;width:calc(100% - 24px);margin:8px 12px;padding:12px;border:0;border-radius:var(--r-lg);background:var(--bg2);text-align:left}
+.notif .ico{width:36px;height:36px;border-radius:8px;flex:none}
+.notif b{display:block;font-size:15px}
+.notif small{color:var(--label2);font-size:13px}
+.step{display:flex;gap:12px;align-items:center;margin:0 0 12px}
+.step .ph{width:64px;height:64px;flex:none;padding:0}
+/* papier */
+.paper{background:var(--paper);color:var(--ink);border-radius:var(--r-md);padding:14px 16px;margin:0 0 12px}
+.paper .small{color:var(--ink2)}
+.paper.sealed{display:flex;gap:12px;align-items:center;width:100%;border:0;text-align:left}
+.seal{flex:none;width:40px;height:40px;border-radius:50%;background:var(--badfill);display:grid;place-items:center;color:#fff;font-size:11px}
+.paper.sealed[disabled]{opacity:1;cursor:default}
+.piece{display:flex;gap:10px;align-items:center;width:100%;padding:12px 0;border:0;background:none;text-align:left;color:var(--ink)}
+.piece+.piece{border-top:1px solid #d3cbbb}
+.piece .av{width:24px;height:24px;font-size:12px}
+
+/* feuille Équipe */
+.tabs{display:flex;gap:4px;margin:0 16px 12px;padding:3px;border-radius:var(--r-sm);background:var(--bg2)}
+.tabs button{flex:1;height:34px;border:0;border-radius:6px;background:none;font-size:15px;font-weight:600;color:var(--label2)}
+.tabs button[aria-selected="true"]{background:var(--bg3);color:#fff}
+.log{display:flex;gap:10px;align-items:flex-start;padding:10px 0}
+.log+.log{border-top:1px solid var(--line)}
+.log .grow{flex:1}
+.log time{color:var(--label2);font-size:13px;font-variant-numeric:tabular-nums}
+
+.conn{background:var(--warn);color:#000;padding:10px 16px;font-size:15px;font-weight:600;text-align:center}
+.toast{position:absolute;left:16px;right:16px;top:100px;padding:10px 14px;border-radius:var(--r-md);background:var(--bg3);font-size:15px;opacity:0;pointer-events:none}
+.screen.on .toast{animation:toast 3s var(--ease) .4s both}
+@keyframes toast{0%{opacity:0;transform:translateY(-8px)}12%,80%{opacity:1;transform:none}100%{opacity:0}}
+.map{position:relative;height:300px;border-radius:var(--r-md)}
+
+@media (max-width:1000px){
+  .app{grid-template-columns:minmax(0,1fr);padding:12px}
+  .index,.notes{position:static;max-height:none}
+  .stage{order:-1}
+}
+@media (max-width:520px){
+  .app{padding:0;gap:0}
+  .stage{gap:0}
+  .phone{width:100%;height:100dvh;border-radius:0;box-shadow:none}
+  .index,.notes{margin:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  .screen.on{animation:none}
+  .ring{animation:none}
+  .screen.on .toast{animation:none;opacity:1}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<nav class="index" id="index" aria-label="Écrans du prototype">
+  <h1>L’Afterwork</h1>
+  <p>Wireframes cliquables. Les contenus entre crochets ou en exemple restent à écrire.</p>
+</nav>
+
+<main class="stage">
+<div class="phone" id="phone">
+
+<!-- ================= AVANT LA PARTIE ================= -->
+<section class="screen" id="s-accueil" data-group="Avant la partie" data-title="Accueil" aria-label="Accueil">
+  <div class="top"></div>
+  <div class="body">
+    <h2 class="lt">L’Afterwork</h2>
+    <p class="sub">Une enquête à une à quatre personnes, chacun sur son téléphone.</p>
+    <button class="btn" data-go="s-profil">Nouvelle partie</button>
+    <h3 class="t1">Rejoindre une partie</h3>
+    <input class="field" aria-label="Code de la partie" placeholder="Code de la partie" inputmode="text" autocomplete="off">
+    <button class="btn alt" data-go="s-profil" style="margin-top:12px">Rejoindre</button>
+    <p class="small" style="margin-top:20px">Ajouter l’appli à l’écran d’accueil pour jouer en plein écran.</p>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Accueil</h2>
+    <h3>Stories</h3><ul><li>US-01 créer une partie</li><li>US-02 rejoindre</li><li>US-21 installer l’appli</li></ul>
+    <h3>Comportement</h3><ul><li>Pas de compte, pas de mot de passe.</li><li>Un lien d’invitation ouvre directement l’écran du profil.</li></ul>
+    <h3>À valider</h3><ul><li>Texte d’accroche (ici repris du PRD).</li></ul>
+    <div class="sim"><button data-go="s-complet">Maquette&nbsp;: partie déjà complète</button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-profil" data-group="Avant la partie" data-title="Pseudo et couleur" aria-label="Pseudo et couleur">
+  <div class="top"></div>
+  <header class="nav"><button class="back" data-go="s-accueil">Accueil</button><h2>Ton profil</h2><span></span></header>
+  <div class="body">
+    <label for="pseudo" class="sub" style="display:block;margin-bottom:8px">Pseudo</label>
+    <input id="pseudo" class="field" placeholder="Ton pseudo" autocomplete="off">
+    <p class="sub" style="margin:20px 0 8px" id="coul">Couleur</p>
+    <div role="radiogroup" aria-labelledby="coul" style="display:flex;gap:12px">
+      <button class="av p1" role="radio" aria-checked="true" aria-label="Bleu ciel, initiale du pseudo" style="width:52px;height:52px;font-size:20px;outline:2px solid #fff;outline-offset:3px">A</button>
+      <button class="av p2" role="radio" aria-checked="false" aria-label="Orange" style="width:52px;height:52px;font-size:20px;border:0">A</button>
+      <button class="av p3" role="radio" aria-checked="false" aria-label="Violet" style="width:52px;height:52px;font-size:20px;border:0">A</button>
+      <button class="av p4" role="radio" aria-checked="false" aria-label="Vert" style="width:52px;height:52px;font-size:20px;border:0">A</button>
+    </div>
+    <p class="small" style="margin:12px 0 24px">Ta couleur et ton initiale te désignent dans le journal et les messages.</p>
+    <button class="btn" data-go="s-salon">Entrer dans le salon</button>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Pseudo et couleur</h2>
+    <h3>Stories</h3><ul><li>US-02 rejoindre avec un pseudo et une couleur</li></ul>
+    <h3>Comportement</h3><ul><li>Un pseudo déjà pris dans le salon est refusé avec une proposition.</li><li>Les couleurs sont celles du design système (§4). Une couleur déjà prise est grisée.</li><li>L’initiale accompagne toujours la couleur.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-salon" data-group="Avant la partie" data-title="Salon" aria-label="Salon">
+  <div class="top"></div>
+  <header class="nav"><button class="back" data-go="s-profil">Profil</button><h2>Salon</h2><span></span></header>
+  <div class="body">
+    <p class="sub">Partage ce code ou ce lien. Quatre joueurs au maximum.</p>
+    <div class="group"><button class="row" data-go="s-notifs"><span class="grow">Notifications hors de l’appli</span><span class="meta">Désactivées</span></button></div>
+    <div class="group">
+      <div class="row"><div class="grow"><div class="meta">Code (exemple)</div><div style="font-size:28px;font-weight:700;font-variant-numeric:tabular-nums">K7M2</div></div><button class="btn alt" style="width:auto;height:40px;padding:0 14px">Copier le lien</button></div>
+    </div>
+    <h3 class="t1" style="margin-top:8px">Dans le salon, 3 sur 4</h3>
+    <div class="group">
+      <div class="row"><span class="av p1">A</span><span class="grow">Toi (exemple)</span></div>
+      <div class="row"><span class="av p2">L</span><span class="grow">Joueur 2</span></div>
+      <div class="row"><span class="av p4">M</span><span class="grow">Joueur 3</span></div>
+      <div class="row"><span class="av empty">+</span><span class="grow small">Place libre</span></div>
+    </div>
+    <button class="btn" data-go="s-intro">Commencer</button>
+    <p class="small" style="margin-top:12px;text-align:center">N’importe quel joueur présent peut lancer. On peut aussi arriver après le début.</p>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Salon</h2>
+    <h3>Stories</h3><ul><li>US-01, US-03 limite à 4, US-04 lancer la partie, US-05 arrivée en cours de partie</li></ul>
+    <h3>Comportement</h3><ul><li>La liste se met à jour en direct.</li><li>« Commencer » lance l’introduction sur les 4 téléphones en même temps.</li></ul>
+    <h3>À valider</h3><ul><li>Délai avant qu’une place se libère quand un joueur se déconnecte.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-notifs" data-group="Avant la partie" data-title="Notifications" aria-label="Notifications">
+  <div class="top"></div>
+  <header class="nav"><button class="back" data-go="s-salon">Salon</button><h2>Notifications</h2><span></span></header>
+  <div class="body">
+    <p style="font-size:22px;font-weight:700;margin:12px 0">Être prévenu même appli fermée.</p>
+    <p class="sub">Un appel, une enveloppe ouverte, une demande de l’avocat ou un message du groupe arrive sur ton téléphone, écran verrouillé compris.</p>
+    <button class="btn" data-go="s-salon">Activer les notifications</button>
+    <button class="btn alt" data-go="s-salon">Plus tard</button>
+    <button class="back" data-go="s-install" style="margin-top:16px;padding-left:0">Sur iPhone, ajouter d’abord l’appli à l’écran d’accueil</button>
+    <p class="small" style="margin-top:12px">Sans notification, le jeu reste complet, appli ouverte. Le journal rappelle tout ce qui a été manqué.</p>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Notifications</h2>
+    <h3>Stories</h3><ul><li>US-25 activer les notifications, US-26 les recevoir</li></ul>
+    <h3>Comportement</h3><ul><li>La demande d’autorisation du système n’apparaît qu’après un geste du joueur, ici le bouton.</li><li>Refus ou impossibilité&nbsp;: bandeau discret «&nbsp;Notifications désactivées&nbsp;», jeu intact.</li></ul>
+    <h3>À valider</h3><ul><li>Sur iPhone, l’installation conditionne les notifications&nbsp;: contrainte à vérifier sur appareils de test.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-install" data-group="Avant la partie" data-title="Installer sur iPhone" aria-label="Installer l’appli sur iPhone">
+  <div class="top"></div>
+  <header class="nav"><button class="back" data-go="s-notifs">Retour</button><h2>Installer l’appli</h2><span></span></header>
+  <div class="body">
+    <p class="sub">Sur iPhone, les notifications fonctionnent quand l’appli est sur l’écran d’accueil.</p>
+    <div class="step"><div class="ph">visuel</div><div><b>1. Touche Partager</b><br><span class="small">Dans la barre du navigateur.</span></div></div>
+    <div class="step"><div class="ph">visuel</div><div><b>2. «&nbsp;Sur l’écran d’accueil&nbsp;»</b><br><span class="small">Puis Ajouter.</span></div></div>
+    <div class="step"><div class="ph">visuel</div><div><b>3. Ouvre l’appli depuis son icône</b><br><span class="small">Elle se lance en plein écran.</span></div></div>
+    <button class="btn alt" data-go="s-salon" style="margin-top:12px">Plus tard</button>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Installer sur iPhone</h2>
+    <h3>Stories</h3><ul><li>US-21 installer l’appli, US-25</li></ul>
+    <h3>Comportement</h3><ul><li>Ignorable à tout moment. Visuels à produire dans le chantier médias.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-complet" data-group="Avant la partie" data-title="Partie complète" aria-label="Partie complète">
+  <div class="top"></div>
+  <div class="body">
+    <h2 class="lt" style="margin-top:80px">Partie complète</h2>
+    <p class="sub">Quatre joueurs sont déjà dans cette partie. Demande à l’un d’eux de te laisser la place, ou lance une nouvelle partie.</p>
+    <button class="btn" data-go="s-profil">Nouvelle partie</button>
+    <button class="btn alt" data-go="s-accueil">Retour à l’accueil</button>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Partie complète</h2>
+    <h3>Stories</h3><ul><li>US-03 limite à 4</li></ul>
+    <h3>Comportement</h3><ul><li>Message clair, deux sorties. Jamais d’écran vide.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-intro" data-group="Avant la partie" data-title="Introduction" aria-label="Introduction">
+  <div class="top"></div>
+  <div class="body">
+    <h2 class="lt" style="margin-top:60px">7 h.<br>Garde à vue.</h2>
+    <p class="sub" style="font-size:17px;color:#fff">Tu es seul, malade, épuisé, en pleine gueule de bois, et tu te fais questionner. Un policier vient t’annoncer ton rendez-vous avec ton avocat.</p>
+    <p class="small">Texte repris du document de conception. À réécrire en voix du héros.</p>
+    <button class="btn" data-go="s-recap" style="margin-top:24px">Voir l’avocat</button>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Introduction</h2>
+    <h3>Stories</h3><ul><li>US-04 la même introduction sur tous les téléphones</li></ul>
+    <h3>Comportement</h3><ul><li>Écran identique et simultané pour les 4 joueurs.</li><li>Un arrivant tardif n’y passe pas (US-05).</li></ul>
+    <h3>À valider</h3><ul><li>Ton exact : voix du héros ou narrateur.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-recap" data-group="Avant la partie" data-title="Récap de l’avocat" aria-label="Récap de l’avocat">
+  <div class="top"></div>
+  <header class="nav"><button class="back" data-go="s-intro">Intro</button><h2>L’avocat</h2><span></span></header>
+  <div class="body">
+    <p class="sub">Il reprend les faits avec vous.</p>
+    <div class="group">
+      <div class="row"><span class="grow">Prénom</span><span class="meta">[à écrire]</span></div>
+      <div class="row"><span class="grow">Nom</span><span class="meta">[à écrire]</span></div>
+      <div class="row"><span class="grow">Date de naissance</span><span class="meta">[à écrire]</span></div>
+    </div>
+    <p style="font-size:17px">«&nbsp;Le PDG est mort. On vous a retrouvé assommé chez lui, et sa femme vous accuse.&nbsp;»</p>
+    <p class="small">Faits de la phase 1 du document de conception. Texte à réécrire en voix de l’avocat.</p>
+    <button class="btn" data-go="s-table" style="margin-top:20px">Voir la table</button>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Récap de l’avocat</h2>
+    <h3>Stories</h3><ul><li>US-27 écouter le récap, US-32 le revoir, US-28 déverrouiller le téléphone</li></ul>
+    <h3>Comportement</h3><ul><li>Même écran, même moment sur les 4 téléphones. Inscrit au journal.</li><li>La date de naissance dite ici est le code du téléphone. Le groupe la trouve ensemble, sur place.</li></ul>
+    <h3>À valider</h3><ul><li>Prénom, nom et date de naissance ne sont pas dans le document.</li><li>L’avocat parle-t-il en texte ou en voix&nbsp;?</li></ul>
+  </div>
+</section>
+
+<!-- ================= TABLE ET DOSSIER ================= -->
+<section class="screen" id="s-table" data-group="Table et dossier" data-title="La table" aria-label="La table">
+  <div class="top"></div>
+  <div class="body">
+    <h2 class="lt">La table</h2>
+    <button class="ask" data-go="s-code" aria-label="Demande de l’avocat : l’heure exacte d’arrivée chez le PDG. En attente d’un code. Répondre.">
+      <span class="av" style="background:#fff">Av</span>
+      <span><b>Demande de l’avocat</b><span>«&nbsp;Il me faut l’heure exacte d’arrivée chez le PDG.&nbsp;»</span><span class="small" style="display:block;margin-top:4px">En attente d’un code</span></span>
+    </button>
+    <button class="paper sealed" data-go="s-verrou" style="background:var(--bg1);color:#fff">
+      <span class="ico" style="width:44px;height:44px;border-radius:10px">Tél.</span>
+      <span style="flex:1"><b style="display:block">Téléphone du héros</b><span class="small" style="color:var(--label2)">Verrouillé. Code à 6 chiffres.</span></span>
+    </button>
+    <button class="paper sealed" data-go="s-recap" style="background:var(--bg1);color:#fff">
+      <span class="av" style="background:#fff">Av</span>
+      <span style="flex:1"><b style="display:block">Récap de l’avocat</b><span class="small" style="color:var(--label2)">Revoir ce qu’il a dit.</span></span>
+    </button>
+    <h3 class="t1">Le dossier</h3>
+    <button class="paper sealed" data-go="s-enveloppe">
+      <span class="ico" style="width:44px;height:44px;border-radius:10px;border-color:#8a8170;background:none;color:var(--ink2)">1</span>
+      <span style="flex:1"><b style="display:block">Enveloppe 1</b><span class="small">«&nbsp;C’est peut-être moi&nbsp;» · ouverte</span></span>
+    </button>
+    <button class="paper sealed" disabled aria-label="Enveloppe 2, scellée, fermée">
+      <span class="seal">2</span>
+      <span style="flex:1"><b style="display:block">Enveloppe 2</b><span class="small">Scellée. Il faut le bon code.</span></span>
+    </button>
+  </div>
+  <button class="team" data-go="s-equipe" aria-label="Équipe : journal et messages, 2 nouveautés">
+    <span class="stack"><span class="av p1">A</span><span class="av p2">L</span><span class="av p4">M</span></span>Équipe<span class="badge">2</span>
+  </button>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>La table</h2>
+    <h3>Stories</h3><ul><li>US-31 la table, US-13 la demande de code, US-15 enveloppes partagées, US-16 contenu verrouillé, US-32 revoir le récap</li></ul>
+    <h3>Comportement</h3><ul><li>Point de retour de la partie. On y pose le téléphone, on ouvre le dossier, on voit la demande de l’avocat.</li><li>La demande de l’avocat est une carte persistante&nbsp;: elle reste tant qu’on n’a pas répondu (une bannière de 4 secondes ne suffirait pas).</li><li>Le téléphone est verrouillé au départ. Une enveloppe scellée n’affiche aucun aperçu.</li></ul>
+    <div class="sim"><button data-go="s-home">Maquette&nbsp;: téléphone déverrouillé</button> · <button data-go="s-appel-entrant">un appel arrive</button> · <button data-go="s-systeme">notification hors appli</button> · <button data-go="s-reco">coupure réseau</button> · <button data-go="s-fin">fin de partie</button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-verrou" data-group="Table et dossier" data-title="Téléphone verrouillé" aria-label="Téléphone du héros verrouillé">
+  <div class="top"><div class="sb"><span>7:12</span><span class="bat">58&nbsp;%</span></div></div>
+  <header class="nav"><button class="back" data-go="s-table">Table</button><h2>Téléphone du héros</h2><span></span></header>
+  <div class="body" style="text-align:center">
+    <p style="font-size:22px;font-weight:700;margin:20px 0 4px">Saisis le code</p>
+    <p class="sub" style="margin-bottom:20px">Code du téléphone, 6 chiffres.</p>
+    <div class="dots" aria-label="Code à six chiffres"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <p class="msg" id="lock-msg" role="status"></p>
+    <div class="keys">
+      <button class="key">1</button><button class="key">2</button><button class="key">3</button>
+      <button class="key">4</button><button class="key">5</button><button class="key">6</button>
+      <button class="key">7</button><button class="key">8</button><button class="key">9</button>
+      <span></span><button class="key">0</button><span></span>
+    </div>
+  </div>
+  <button class="team" data-go="s-equipe" aria-label="Équipe"><span class="stack"><span class="av p1">A</span><span class="av p2">L</span><span class="av p4">M</span></span>Équipe</button>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Téléphone verrouillé</h2>
+    <h3>Stories</h3><ul><li>US-28 déverrouiller le téléphone, US-14 réponse côté serveur</li></ul>
+    <h3>Comportement</h3><ul><li>Le code est la date de naissance du héros, 6 chiffres. Les joueurs le déduisent ensemble du récap de l’avocat.</li><li>N’importe quel joueur saisit. Le serveur valide, sans pénalité. Un essai fautif entre au journal avec sa valeur.</li><li>Quand le code est juste, le téléphone se déverrouille chez les 4 joueurs en même temps.</li></ul>
+    <h3>À valider</h3><ul><li>Format du code&nbsp;: JJMMAA (décidé). Prénom, nom et date de naissance du héros&nbsp;: à choisir plus tard. Les touches du prototype ne font rien.</li></ul>
+    <div class="sim"><button id="sim-lock-faux">Maquette&nbsp;: code faux</button> · <button data-go="s-home">Maquette&nbsp;: code juste</button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-enveloppe" data-group="Table et dossier" data-title="Enveloppe 1" aria-label="Enveloppe 1">
+  <div class="top"></div>
+  <header class="nav"><button class="back" data-go="s-table">Table</button><h2>Enveloppe 1</h2><span></span></header>
+  <div class="body">
+    <p class="sub">«&nbsp;C’est peut-être moi&nbsp;». Sept pièces, dont deux servent l’énigme suivante.</p>
+    <div class="paper">
+      <button class="piece"><span class="grow" style="flex:1">La lettre de licenciement</span><span class="av p2">L</span></button>
+      <button class="piece"><span style="flex:1">La story «&nbsp;Le gars est complètement fou&nbsp;»</span></button>
+      <button class="piece"><span style="flex:1">Une vidéo de l’afterwork</span><span class="av p1">A</span></button>
+      <button class="piece"><span style="flex:1">Les objets saisis sur le héros</span></button>
+      <button class="piece"><span style="flex:1">L’adresse du PDG écrite au stylo</span></button>
+      <button class="piece"><span style="flex:1">Le PV d’interpellation</span></button>
+      <button class="piece"><span style="flex:1">Le témoignage de la femme du PDG</span></button>
+    </div>
+    <p class="small">La pastille indique qui a déjà consulté la pièce. Les pièces sont celles du document de conception.</p>
+  </div>
+  <button class="team" data-go="s-equipe" aria-label="Équipe"><span class="stack"><span class="av p1">A</span><span class="av p2">L</span><span class="av p4">M</span></span>Équipe</button>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Enveloppe 1</h2>
+    <h3>Stories</h3><ul><li>US-09 consulter une pièce, US-10 journal, US-16</li></ul>
+    <h3>Comportement</h3><ul><li>Ouvrir une pièce l’ajoute au journal du groupe. Les autres ne voient pas ton écran.</li><li>Les pièces sont du papier clair, sur la table sombre.</li></ul>
+    <h3>À valider</h3><ul><li>Si les pièces se lisent en plein écran ou dans une feuille.</li><li>Face de caractère des pièces imprimées.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-code" data-group="Table et dossier" data-title="Code de l’avocat" aria-label="Code demandé par l’avocat">
+  <div class="top"></div>
+  <header class="nav"><button class="back" data-go="s-table">Table</button><h2>L’avocat</h2><span></span></header>
+  <div class="body">
+    <p style="font-size:22px;font-weight:700;margin:12px 0">«&nbsp;Quelle est l’heure exacte d’arrivée chez le PDG&nbsp;? Je réclame le rapport du légiste.&nbsp;»</p>
+    <p class="small">Le champ est affiché sur les quatre téléphones. N’importe lequel peut répondre.</p>
+    <div class="code" aria-label="Code à quatre chiffres"><span>_</span><span>_</span><span>_</span><span>_</span></div>
+    <p class="msg" id="code-msg" role="status"></p>
+    <button class="btn" id="code-send">Envoyer</button>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Code de l’avocat</h2>
+    <h3>Stories</h3><ul><li>US-13 saisir un code, US-14 réponse secrète, US-15 enveloppe partagée</li></ul>
+    <h3>Comportement</h3><ul><li>Le navigateur envoie « j’essaie X ». Le serveur répond juste ou faux. La réponse n’existe pas dans la page.</li><li>Faux&nbsp;: «&nbsp;Ce n’est pas le bon code.&nbsp;», jamais de «&nbsp;presque&nbsp;». Les essais fautifs apparaissent dans le journal avec leur valeur.</li><li>Juste : l’enveloppe s’ouvre pour tout le monde en même temps.</li></ul>
+    <div class="sim"><button id="sim-faux">Maquette&nbsp;: code faux</button> · <button data-go="s-ouverture">Maquette&nbsp;: code juste</button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-ouverture" data-group="Table et dossier" data-title="Enveloppe 2 ouverte" aria-label="Enveloppe 2 ouverte">
+  <div class="top"></div>
+  <div class="body">
+    <button class="banner" data-go="s-table" style="margin-top:20px"><span class="seal" style="width:36px;height:36px">2</span><span><b>Enveloppe 2 ouverte</b><span>Ouverte par Joueur 2. Le groupe en a maintenant les pièces.</span></span></button>
+    <div class="ph" style="height:260px;margin-top:24px">Cachet qui se brise, une seule fois.<br>(animation à produire)</div>
+    <button class="btn" data-go="s-table" style="margin-top:24px">Retour à la table</button>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Enveloppe 2 ouverte</h2>
+    <h3>Stories</h3><ul><li>US-15 enveloppe partagée</li></ul>
+    <h3>Comportement</h3><ul><li>Même instant, mêmes pièces sur les 4 téléphones. Deux codes justes simultanés donnent une seule ouverture et un seul message.</li><li>Le contenu n’est envoyé aux appareils qu’à ce moment.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-fin" data-group="Table et dossier" data-title="Fin de partie" aria-label="La vérité">
+  <div class="top"></div>
+  <div class="body">
+    <h2 class="lt" style="margin-top:60px">La vérité</h2>
+    <div class="ph" style="height:180px;margin-bottom:16px">Photo de radar nette<br>(à produire)</div>
+    <p style="font-size:17px">Le beau-frère était au volant. Il a oublié le frein à main. C’est un accident.</p>
+    <p class="small">D’après la phase 6 du document de conception.</p>
+    <button class="btn" data-go="s-equipe" style="margin-top:20px">Relire le journal</button>
+    <button class="btn alt" data-go="s-accueil">Nouvelle partie</button>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Fin de partie</h2>
+    <h3>Stories</h3><ul><li>US-22 révélation finale</li></ul>
+    <h3>Comportement</h3><ul><li>Même écran sur les 4 téléphones.</li><li>Le journal reste consultable.</li></ul>
+    <h3>À valider</h3><ul><li>Écran de conclusion à écrire : ici, un texte de repère.</li></ul>
+  </div>
+</section>
+
+<!-- ================= TÉLÉPHONE DU HÉROS ================= -->
+<section class="screen" id="s-home" data-group="Téléphone du héros" data-title="Écran d’accueil" aria-label="Écran d’accueil du téléphone">
+  <div class="top"><div class="sb"><span>7:12</span><span class="bat">58&nbsp;%</span></div></div>
+  <div class="body" style="padding-bottom:0">
+    <button class="back" data-go="s-table" style="margin-left:-8px">Reposer le téléphone</button>
+    <div class="grid">
+      <button class="app-ico" data-go="s-messagerie"><span class="ico">icône</span>WhatsUp<span class="badge">2</span></button>
+      <button class="app-ico" data-go="s-stories"><span class="ico">icône</span>Instagrim</button>
+      <button class="app-ico" data-go="s-galerie"><span class="ico">icône</span>Galerie</button>
+      <button class="app-ico" data-go="s-plans"><span class="ico">icône</span>Mapz</button>
+      <button class="app-ico" data-go="s-mail"><span class="ico">icône</span>Gmaille<span class="badge">1</span></button>
+    </div>
+  </div>
+  <div class="dock"><button class="app-ico" data-go="s-telephone"><span class="ico">icône</span>Téléphone</button></div>
+  <button class="team" data-go="s-equipe" aria-label="Équipe"><span class="stack"><span class="av p1">A</span><span class="av p2">L</span><span class="av p4">M</span></span>Équipe<span class="badge">2</span></button>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Écran d’accueil du téléphone</h2>
+    <h3>Stories</h3><ul><li>US-07 téléphone façon iPhone, US-08 explorer à son rythme</li></ul>
+    <h3>Comportement</h3><ul><li>Barre d’état fictive&nbsp;: heure du jeu, batterie du héros (58&nbsp;%&nbsp;: exemple, le téléphone a été rechargé par la police).</li><li>Ouvrir une appli n’affecte pas l’écran des autres.</li><li>« Reposer le téléphone » ramène à la table.</li></ul>
+    <h3>À valider</h3><ul><li>Noms des applications (design système, §8) et icônes à produire.</li><li>Les badges sont des exemples.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-messagerie" data-group="Téléphone du héros" data-title="WhatsUp" aria-label="Messagerie WhatsUp">
+  <div class="top"><div class="sb"><span>7:12</span><span class="bat">58&nbsp;%</span></div></div>
+  <header class="nav"><button class="back" data-go="s-home">Accueil</button><h2>La copine</h2><span></span></header>
+  <div class="body">
+    <div class="bub in">Je vais à l’afterwork.</div>
+    <div class="bub out">Emmène mon frère, il s’ennuie, sa femme est en soirée.</div>
+    <p class="small" style="text-align:center">Échange repris du document de conception, à réécrire dans le ton comique.</p>
+  </div>
+  <div class="toast" role="status">Ajouté aux découvertes du groupe</div>
+  <button class="team" data-go="s-equipe" aria-label="Équipe"><span class="stack"><span class="av p1">A</span><span class="av p2">L</span><span class="av p4">M</span></span>Équipe</button>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>WhatsUp</h2>
+    <h3>Stories</h3><ul><li>US-09 consulter une pièce, US-10 journal</li></ul>
+    <h3>Comportement</h3><ul><li>Première ouverture : la découverte entre dans le journal (auteur, heure), un message discret le confirme.</li><li>Les autres joueurs voient l’entrée, pas l’écran.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-stories" data-group="Téléphone du héros" data-title="Instagrim" aria-label="Instagrim">
+  <div class="top"><div class="sb"><span>7:12</span><span class="bat">58&nbsp;%</span></div></div>
+  <header class="nav"><button class="back" data-go="s-home">Accueil</button><h2>Stories</h2><span></span></header>
+  <div class="body">
+    <div class="ph" style="height:300px;margin-bottom:12px">Story&nbsp;: le héros quitte le parking de l’afterwork.<br>Heure affichée&nbsp;: 0 h 30.<br>(photo à produire)</div>
+    <div class="group">
+      <div class="row"><span class="ico" style="width:44px;height:44px;border-radius:50%">1</span><span class="grow">Le héros, parking</span><span class="meta">0 h 30</span></div>
+      <div class="row"><span class="ico" style="width:44px;height:44px;border-radius:50%">2</span><span class="grow">«&nbsp;Le gars est complètement fou&nbsp;»</span></div>
+    </div>
+  </div>
+  <div class="toast" role="status">Ajouté aux découvertes du groupe</div>
+  <button class="team" data-go="s-equipe" aria-label="Équipe"><span class="stack"><span class="av p1">A</span><span class="av p2">L</span><span class="av p4">M</span></span>Équipe</button>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Instagrim</h2>
+    <h3>Stories</h3><ul><li>US-09, US-10</li></ul>
+    <h3>Comportement</h3><ul><li>La story de 0 h 30 sert l’énigme du code 1 h 35 (avec l’historique GPS).</li></ul>
+    <h3>À valider</h3><ul><li>Photos à produire dans le chantier médias.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-galerie" data-group="Téléphone du héros" data-title="Galerie" aria-label="Galerie">
+  <div class="top"><div class="sb"><span>7:12</span><span class="bat">58&nbsp;%</span></div></div>
+  <header class="nav"><button class="back" data-go="s-home">Accueil</button><h2>Galerie</h2><span></span></header>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">
+      <div class="ph" style="aspect-ratio:1">Vidéo afterwork</div>
+      <div class="ph" style="aspect-ratio:1">Flyer</div>
+      <div class="ph" style="aspect-ratio:1">Photo</div>
+      <div class="ph" style="aspect-ratio:1">Photo</div>
+    </div>
+    <p class="small" style="margin-top:12px">Contenus à produire. Les photos radar et voitures arrivent avec les phases suivantes.</p>
+  </div>
+  <button class="team" data-go="s-equipe" aria-label="Équipe"><span class="stack"><span class="av p1">A</span><span class="av p2">L</span><span class="av p4">M</span></span>Équipe</button>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Galerie</h2>
+    <h3>Stories</h3><ul><li>US-09</li></ul>
+    <h3>Comportement</h3><ul><li>Appuyer sur une vignette l’ouvre en grand et l’inscrit au journal.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-plans" data-group="Téléphone du héros" data-title="Mapz" aria-label="Mapz, historique de trajet">
+  <div class="top"><div class="sb"><span>7:12</span><span class="bat">58&nbsp;%</span></div></div>
+  <header class="nav"><button class="back" data-go="s-home">Accueil</button><h2>Historique</h2><span></span></header>
+  <div class="body">
+    <div class="ph map">Carte : trajet de l’afterwork à la maison du PDG<br>(à produire)</div>
+    <div class="group" style="margin-top:12px">
+      <div class="row"><span class="grow">Durée du trajet</span><span style="font-variant-numeric:tabular-nums">1 h 05</span></div>
+      <div class="row"><span class="grow">Heure d’arrivée</span><span class="meta">non enregistrée</span></div>
+    </div>
+    <p class="small">La batterie a lâché avant l’arrivée.</p>
+  </div>
+  <button class="team" data-go="s-equipe" aria-label="Équipe"><span class="stack"><span class="av p1">A</span><span class="av p2">L</span><span class="av p4">M</span></span>Équipe</button>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Mapz</h2>
+    <h3>Stories</h3><ul><li>US-09</li></ul>
+    <h3>Comportement</h3><ul><li>Durée affichée, heure d’arrivée absente : c’est l’énigme du document (0 h 30 + 1 h 05).</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-mail" data-group="Téléphone du héros" data-title="Gmaille" aria-label="Gmaille">
+  <div class="top"><div class="sb"><span>7:12</span><span class="bat">58&nbsp;%</span></div></div>
+  <header class="nav"><button class="back" data-go="s-home">Accueil</button><h2>Boîte de réception</h2><span></span></header>
+  <div class="body">
+    <div class="paper">
+      <b>Objet&nbsp;: [motif de licenciement, absurde et drôle]</b>
+      <p style="margin:8px 0">[Lettre signée du PDG, à écrire.]</p>
+      <p class="small" style="margin:0">Le motif donne au héros une raison d’en vouloir au PDG.</p>
+    </div>
+  </div>
+  <button class="team" data-go="s-equipe" aria-label="Équipe"><span class="stack"><span class="av p1">A</span><span class="av p2">L</span><span class="av p4">M</span></span>Équipe</button>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Gmaille</h2>
+    <h3>Stories</h3><ul><li>US-09</li></ul>
+    <h3>À valider</h3><ul><li>Texte à écrire avec le ton du document.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-telephone" data-group="Téléphone du héros" data-title="Téléphone (appels sortants)" aria-label="Application Téléphone">
+  <div class="top"><div class="sb"><span>7:12</span><span class="bat">58&nbsp;%</span></div></div>
+  <header class="nav"><button class="back" data-go="s-home">Accueil</button><h2>Contacts</h2><span></span></header>
+  <div class="body">
+    <button class="ask" data-go="s-appel-spectateur" style="border-color:var(--ok)"><span class="av p2">L</span><span><b>Appel en cours de Joueur 2</b><span>Suivre l’appel</span></span></button>
+    <div class="group">
+      <div class="row"><span class="grow">Le pote d’enfance<br><span class="meta">Disponible</span></span><button class="btn ok" data-go="s-appel-menant" style="width:auto;height:40px;padding:0 16px">Appeler</button></div>
+      <div class="row"><span class="grow" style="color:var(--label2)">[Autre contact, à écrire]<br><span class="meta">Indisponible pour l’instant</span></span></div>
+    </div>
+    <p class="small">Le pote d’enfance se joint pendant l’interrogatoire ou une phase de questions, d’après le document.</p>
+  </div>
+  <button class="team" data-go="s-equipe" aria-label="Équipe"><span class="stack"><span class="av p1">A</span><span class="av p2">L</span><span class="av p4">M</span></span>Équipe</button>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Téléphone</h2>
+    <h3>Stories</h3><ul><li>US-29 appeler un personnage, US-30 phases de questions</li></ul>
+    <h3>Comportement</h3><ul><li>Celui qui appelle mène l’appel, les autres voient «&nbsp;Joueur 2 appelle le pote d’enfance&nbsp;» et le suivent.</li><li>Un seul appel à la fois&nbsp;: la ligne verte propose de suivre l’appel en cours.</li><li>Un contact indisponible est grisé.</li></ul>
+    <h3>À valider</h3><ul><li>Les moments exacts où un contact est joignable, et la liste des contacts.</li></ul>
+  </div>
+</section>
+
+<!-- ================= APPELS ================= -->
+<section class="screen" id="s-appel-entrant" data-group="Appels" data-title="Appel entrant" aria-label="Appel entrant">
+  <div class="top"></div>
+  <div class="call">
+    <p class="small" style="margin:0">Appel entrant, sur les 4 téléphones</p>
+    <div class="face ph ring">photo</div>
+    <h2>[Appelant, à écrire]</h2>
+    <p class="sub">appelle</p>
+    <div class="actions">
+      <button class="btn bad" data-go="s-table" aria-label="Refuser l’appel">Refuser</button>
+      <button class="btn ok" data-go="s-appel-menant">Décrocher</button>
+    </div>
+    <button class="btn alt" data-go="s-appel-spectateur" style="margin-top:16px;width:100%">Maquette&nbsp;: vue d’un joueur qui n’a pas décroché le premier</button>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Appel entrant</h2>
+    <h3>Stories</h3><ul><li>US-17 événement automatique, US-18 appel mené par le premier, US-19 appel manqué</li></ul>
+    <h3>Comportement</h3><ul><li>Ça sonne sur les 4 téléphones en même temps, déclenché par le serveur à partir d’un fait du jeu.</li><li>Le premier qui décroche verrouille l’appel.</li><li>Personne ne décroche&nbsp;: appel manqué dans le journal, rappelable.</li></ul>
+    <h3>À valider</h3><ul><li>Délai avant « appel manqué ».</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-appel-menant" data-group="Appels" data-title="Appel : tu mènes" aria-label="Appel en cours, tu mènes l’appel">
+  <div class="top"></div>
+  <div class="call" style="padding-top:40px">
+    <span class="live">En ligne · tu mènes l’appel</span>
+    <h2 style="margin-top:12px">Le pote d’enfance</h2>
+    <div class="tr" aria-live="polite">
+      <p>[Il dit des choses qui partent en vrille. À écrire.]</p>
+      <p class="you">[Ta réplique ou ton choix de question. À écrire.]</p>
+    </div>
+    <div class="actions"><button class="btn bad" data-go="s-table">Raccrocher</button></div>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Appel : tu mènes</h2>
+    <h3>Stories</h3><ul><li>US-18, US-29 appeler un personnage</li></ul>
+    <h3>Comportement</h3><ul><li>Même écran pour un appel entrant que l’on décroche et pour un appel sortant que l’on lance&nbsp;: celui qui mène est seul actif.</li><li>Un seul décrocheur par appel. Ses choix de question ou de réplique sont les seuls actifs.</li><li>À la fin, un résumé entre dans le journal et l’effet prévu s’applique à tout le groupe.</li></ul>
+    <h3>À valider</h3><ul><li>Forme des « questions » (choix, texte libre) : à écrire avec le scénario.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-appel-spectateur" data-group="Appels" data-title="Appel : tu suis" aria-label="Appel en cours, tu suis l’appel de Joueur 2">
+  <div class="top"></div>
+  <div class="call" style="padding-top:40px">
+    <span class="live">En direct · tu suis l’appel de Joueur 2</span>
+    <h2 style="margin-top:12px">Le pote d’enfance</h2>
+    <div class="tr" aria-live="polite">
+      <p>[Il dit des choses qui partent en vrille. À écrire.]</p>
+      <p class="you">[Réplique choisie par Joueur 2.]</p>
+    </div>
+    <p class="small">Tu ne peux pas intervenir dans cet appel.</p>
+    <div class="actions"><button class="btn alt" data-go="s-table">Quitter l’écran d’appel</button></div>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Appel : tu suis</h2>
+    <h3>Stories</h3><ul><li>US-18, US-20</li></ul>
+    <h3>Comportement</h3><ul><li>Lecture seule, en direct. Aucun bouton d’action sur l’appel.</li><li>Si le décrocheur perd sa connexion, le verrou se libère après un court délai et un autre joueur peut reprendre.</li></ul>
+  </div>
+</section>
+
+<!-- ================= ÉQUIPE ET ÉTATS ================= -->
+<section class="screen" id="s-equipe" data-group="Équipe et états" data-title="Équipe : journal et messages" aria-label="Équipe">
+  <div class="top"></div>
+  <header class="nav"><button class="back" id="eq-close">Fermer</button><h2>Équipe</h2><span></span></header>
+  <div class="tabs" role="tablist" aria-label="Équipe">
+    <button role="tab" id="tab-j" aria-selected="true" aria-controls="pan-j">Journal</button>
+    <button role="tab" id="tab-m" aria-selected="false" aria-controls="pan-m">Messages</button>
+  </div>
+  <div class="body" id="pan-j" role="tabpanel" aria-labelledby="tab-j" aria-live="polite">
+    <div class="log"><span class="av p2">L</span><span class="grow">Joueur 2 a ouvert la story «&nbsp;parking&nbsp;»<br><time>7:14</time></span></div>
+    <div class="log"><span class="av p4">M</span><span class="grow">Joueur 3 a tenté le code 0134 (faux)<br><time>7:13</time></span></div>
+    <div class="log"><span class="av p1">A</span><span class="grow">Toi, tu as ouvert la lettre de licenciement<br><time>7:12</time></span></div>
+    <div class="log"><span class="av empty">•</span><span class="grow">Enveloppe 1 ouverte, pour tout le groupe<br><time>7:10</time></span></div>
+    <div class="log"><span class="av empty">•</span><span class="grow">L’avocat a fait le récap : prénom, nom, date de naissance<br><time>7:05</time></span></div>
+    <p class="small">Exemples. Le journal rappelle tout, y compris à quelqu’un qui arrive en retard.</p>
+  </div>
+  <div class="body" id="pan-m" role="tabpanel" aria-labelledby="tab-m" hidden>
+    <div class="bub in"><span class="who">Joueur 2</span>Regarde l’heure sur la story du parking.</div>
+    <div class="bub out"><span class="who">Toi</span>Et le trajet sur Mapz, ça dure combien ?</div>
+    <div class="composer"><input class="field" aria-label="Écrire au groupe" placeholder="Écrire au groupe"><button class="btn">Envoyer</button></div>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Équipe</h2>
+    <h3>Stories</h3><ul><li>US-10 journal, US-11 rappel pour un arrivant tardif, US-12 messages</li></ul>
+    <h3>Comportement</h3><ul><li>Feuille ouverte depuis la pastille «&nbsp;Équipe&nbsp;», disponible partout. «&nbsp;Fermer&nbsp;» revient à l’écran où l’on était.</li><li>Le journal liste découvertes, enveloppes, appels et messages. Les essais de code, justes ou faux, s’affichent avec leur valeur.</li><li>Un nouveau message ou une nouvelle entrée déclenche un badge.</li></ul>
+    <h3>À valider</h3><ul><li>Modération du fil commun.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-reco" data-group="Équipe et états" data-title="Connexion perdue" aria-label="Connexion perdue">
+  <div class="top"></div>
+  <div class="conn" role="alert">Connexion perdue, reconnexion en cours</div>
+  <div class="body">
+    <h2 class="lt" style="margin-top:40px">La table</h2>
+    <p class="sub">Tes actions sont en attente. Rien ne se perd.</p>
+    <button class="btn alt" data-go="s-reco2">Maquette&nbsp;: connexion rétablie</button>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Connexion perdue</h2>
+    <h3>Stories</h3><ul><li>US-06 reprendre après une coupure</li></ul>
+    <h3>Comportement</h3><ul><li>Bandeau fixe en haut, le jeu est figé en lecture seule.</li><li>À la reconnexion, l’appareil relit l’état du groupe depuis le serveur.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-reco2" data-group="Équipe et états" data-title="Reconnecté" aria-label="Connexion rétablie">
+  <div class="top"></div>
+  <div class="conn" style="background:var(--ok)" role="status">Connexion rétablie, 3 événements manqués</div>
+  <div class="body">
+    <h2 class="lt" style="margin-top:40px">La table</h2>
+    <button class="btn" data-go="s-equipe">Voir le journal</button>
+    <button class="btn alt" data-go="s-table">Retour à la table</button>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Reconnecté</h2>
+    <h3>Stories</h3><ul><li>US-06, US-11</li></ul>
+    <h3>Comportement</h3><ul><li>Même pour un joueur qui rouvre l’appli après l’avoir fermée : même état que le groupe.</li></ul>
+  </div>
+</section>
+
+<section class="screen" id="s-systeme" data-group="Équipe et états" data-title="Notification hors appli" aria-label="Notification système, appli fermée">
+  <div class="os">
+    <p class="os-time" aria-hidden="true">12:34</p>
+    <p class="os-date">Écran verrouillé du téléphone réel (exemple)</p>
+    <button class="notif" data-go="s-appel-entrant"><span class="ico ph" style="padding:0;border-radius:8px">icône</span><span><b>L’Afterwork · à l’instant</b>Appel de [l’appelant, à écrire]<br><small>Toucher pour répondre</small></span></button>
+    <button class="notif" data-go="s-table"><span class="ico ph" style="padding:0;border-radius:8px">icône</span><span><b>L’Afterwork · il y a 1 min</b>Enveloppe 2 ouverte<br><small>Ouverte par Joueur 2</small></span></button>
+  </div>
+  <div class="home-ind"></div>
+  <div class="notes" hidden>
+    <h2>Notification hors appli</h2>
+    <h3>Stories</h3><ul><li>US-26 recevoir une notification hors appli</li></ul>
+    <h3>Comportement</h3><ul><li>Cet écran est celui du téléphone réel, pas du téléphone du héros. Texte court, toucher ouvre l’écran concerné.</li><li>Le web ne permet pas de sonnerie continue ni d’écran d’appel natif&nbsp;: l’appel est une notification, puis l’écran d’appel dans l’appli (à vérifier sur appareils de test).</li></ul>
+  </div>
+</section>
+
+</div>
+</main>
+
+<aside class="notes" id="notes" aria-live="polite"></aside>
+</div>
+
+<script>
+(function(){
+  var screens=[].slice.call(document.querySelectorAll('.screen'));
+  var index=document.getElementById('index');
+  var notes=document.getElementById('notes');
+  var groups={};
+  screens.forEach(function(s){
+    var g=s.dataset.group;
+    if(!groups[g]){
+      groups[g]=document.createElement('div');
+      var h=document.createElement('h2'); h.textContent=g;
+      groups[g].appendChild(h); index.appendChild(groups[g]);
+    }
+    var b=document.createElement('button');
+    b.textContent=s.dataset.title; b.dataset.go=s.id; b.dataset.nav='1';
+    groups[g].appendChild(b);
+  });
+  var cur=null,prev=null;
+  function show(id){
+    var target=document.getElementById(id)||screens[0];
+    if(target.id==='s-equipe'&&cur&&cur!=='s-equipe'){prev=cur}
+    cur=target.id;
+    screens.forEach(function(s){s.classList.toggle('on',s===target)});
+    [].forEach.call(index.querySelectorAll('button'),function(b){
+      if(b.dataset.go===target.id){b.setAttribute('aria-current','true')}else{b.removeAttribute('aria-current')}
+    });
+    var n=target.querySelector('.notes');
+    notes.innerHTML=n?n.innerHTML:'';
+    wire(notes);
+    if(location.hash!=='#'+target.id){history.replaceState(null,'','#'+target.id)}
+  }
+  function wire(root){
+    [].forEach.call(root.querySelectorAll('[data-go]'),function(b){
+      b.onclick=function(){show(b.dataset.go)};
+    });
+  }
+  wire(document);
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1))});
+
+  /* onglets Équipe */
+  var tj=document.getElementById('tab-j'),tm=document.getElementById('tab-m');
+  var pj=document.getElementById('pan-j'),pm=document.getElementById('pan-m');
+  function tab(j){
+    tj.setAttribute('aria-selected',j);tm.setAttribute('aria-selected',!j);
+    pj.hidden=!j;pm.hidden=j;
+  }
+  tj.onclick=function(){tab(true)};tm.onclick=function(){tab(false)};
+  document.getElementById('eq-close').onclick=function(){show(prev||'s-table')};
+
+  /* code : maquette d'un refus (aucune réponse dans la page) */
+  var msg=document.getElementById('code-msg');
+  function refus(){msg.textContent='Ce n’est pas le bon code.';msg.className='msg show'}
+  document.getElementById('code-send').onclick=refus;
+  document.addEventListener('click',function(e){
+    if(e.target.id==='sim-faux'){refus()}
+    if(e.target.id==='sim-lock-faux'){var m=document.getElementById('lock-msg');m.textContent='Ce n’est pas le bon code.';m.className='msg show'}
+  });
+
+  show(location.hash.slice(1)||'s-accueil');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../kit/kit.css">
+<script src="../kit/kit.js"></script><script src="../kit/cast.js"></script><script src="../kit/props.js"></script>
+<script>
+const names = ["max","jojo","gaetan","camille","julie","pdg","mc","enzo","bruno","toto","luca","dede","morel","brigitte","gerard","kelly","steven","mamie"];
+let s = `<rect width="2400" height="1900" fill="#e9e4da"/>`;
+names.forEach((n, i) => {
+  const x = 140 + (i % 9) * 260, y = 120 + Math.floor(i / 9) * 940;
+  s += K.at(x, y, 0.95, K.person(n, { mood: ["smile","laugh","neutral","smile","smirk","smile","angry","smirk","smile","neutral","smirk","neutral","angry","smile","worried","laugh","smile","smile"][i] }));
+  s += `<text x="${x}" y="${y + 790}" font-size="30" font-weight="700" text-anchor="middle" fill="#222">${n}</text>`;
+});
+K.photo({ w: 2400, h: 1900, scene: s });
+</script>

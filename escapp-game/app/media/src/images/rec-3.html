@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>rec-3</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+const W = 720, H = 900;
+const fontaine = `<g transform="translate(560 640)"><ellipse cx="0" cy="0" rx="70" ry="16" fill="#6b3a1a"/><rect x="-18" y="-70" width="36" height="70" fill="#5a3016"/><ellipse cx="0" cy="-70" rx="40" ry="12" fill="#8a4a22"/></g>`;
+let s = `<rect width="${W}" height="${H}" fill="#2b1a10"/>`;
+s += fontaine;
+s += K.at(300, 460, 0.48, K.person("enzo", { mood: "shout" }));
+K.photo({ w: W, h: H, scene: s, overlay: `<div style="position:absolute;left:24px;top:28px;color:#fff;font:600 22px Menlo,monospace">● ENREGISTREMENT</div>`, fx: [
+  ["tone", { exposure: 0.9, contrast: 1.08, saturation: 0.8 }],
+  ["vignette", { amount: 0.4 }],
+  ["grain", { amount: 0.06, chroma: 0.2 }],
+]});
+</script>

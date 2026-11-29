@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>main-adresse</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+// Pièce n° 4. L’adresse est écrite au stylo, elle doit rester exactement lisible.
+const W = 720, H = 960;
+const skin = "#f1c7a3";
+let s = `<rect width="${W}" height="${H}" fill="#3a3f47"/>`;
+s += `<path d="M90 960
+  C40 720 70 560 140 430
+  C170 390 210 250 250 180
+  C270 120 310 90 340 150
+  C360 190 350 280 360 340
+  C390 250 430 150 470 120
+  C510 90 540 140 520 220
+  C500 300 470 360 480 420
+  C530 340 590 220 640 200
+  C690 180 710 250 680 330
+  C650 410 600 470 560 520
+  C640 560 700 640 660 760
+  C620 880 500 960 420 960 Z" fill="${skin}"/>`;
+s += `<g fill="none" stroke="#d7a888" stroke-width="2" opacity=".7">
+<path d="M220 620 q80 30 160 10"/><path d="M200 700 q100 40 200 8"/><path d="M250 250 q-10 40 8 70"/>
+</g>`;
+s += `<g transform="translate(250 560) rotate(-14)" fill="#1d3a8a" font-family="Bradley Hand,Segoe Script,cursive" font-size="42">
+<text x="0" y="0">15 allée des</text>
+<text x="18" y="52">Magnolias !!</text>
+</g>`;
+s += `<text x="28" y="48" font-size="20" fill="#d5d8de" font-family="Menlo,monospace">PIÈCE N° 4 · Main gauche du suspect</text>`;
+K.photo({ w: W, h: H, scene: s, fx: [
+  ["flash", { cx: 0.45, cy: 0.55, r: 0.55, amount: 0.16 }],
+  ["tone", { exposure: 1.02, contrast: 1.06, saturation: 0.9 }],
+  ["vignette", { amount: 0.4 }],
+  ["grain", { amount: 0.04, chroma: 0.3 }],
+]});
+</script>

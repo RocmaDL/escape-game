@@ -1,0 +1,284 @@
+{
+  "version": 1,
+  "historyId": "75800ae8-4ead-4419-a11c-fc5615285e62",
+  "currentRevision": "b7baea28-d0e6-4544-9811-ef852ccca1b6",
+  "pendingChanges": false,
+  "files": {
+    "assets/cues.js": {
+      "hash": "fc40b8cfcbc1eaac8a493e36095f5f51e53329599acf549b0986f163374e0969",
+      "content": "/Users/titouansaint-chamarand/.cache/hyperframes/history/75800ae8-4ead-4419-a11c-fc5615285e62/blobs/fc/fc40b8cfcbc1eaac8a493e36095f5f51e53329599acf549b0986f163374e0969"
+    },
+    "assets/gsap.min.js": {
+      "hash": "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b",
+      "content": "/Users/titouansaint-chamarand/.cache/hyperframes/history/75800ae8-4ead-4419-a11c-fc5615285e62/blobs/3d/3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b"
+    },
+    "assets/scene.js": {
+      "hash": "7b633e47235f2fdd6e60b235d4f4882a51a251d3f9835fb39ef9ea32a4751cd4",
+      "content": "/Users/titouansaint-chamarand/.cache/hyperframes/history/75800ae8-4ead-4419-a11c-fc5615285e62/blobs/7b/7b633e47235f2fdd6e60b235d4f4882a51a251d3f9835fb39ef9ea32a4751cd4"
+    },
+    "assets/toon.js": {
+      "hash": "d0b0fab4a206444491171573f801fbb9d01dd492f2d6cb49b0409b7a08c8337c",
+      "content": "/Users/titouansaint-chamarand/.cache/hyperframes/history/75800ae8-4ead-4419-a11c-fc5615285e62/blobs/d0/d0b0fab4a206444491171573f801fbb9d01dd492f2d6cb49b0409b7a08c8337c"
+    },
+    "index.html": {
+      "hash": "b36617c76854c80b27613ac6c4725af93432693aa15fe9cf6eef45840eab570c",
+      "content": "/Users/titouansaint-chamarand/.cache/hyperframes/history/75800ae8-4ead-4419-a11c-fc5615285e62/blobs/b3/b36617c76854c80b27613ac6c4725af93432693aa15fe9cf6eef45840eab570c"
+    },
+    "scene.js": {
+      "hash": "7b633e47235f2fdd6e60b235d4f4882a51a251d3f9835fb39ef9ea32a4751cd4",
+      "content": "/Users/titouansaint-chamarand/.cache/hyperframes/history/75800ae8-4ead-4419-a11c-fc5615285e62/blobs/7b/7b633e47235f2fdd6e60b235d4f4882a51a251d3f9835fb39ef9ea32a4751cd4"
+    },
+    "assets/mix.wav": {
+      "hash": "e565a462670c2394f523e496a4369f57096a9ccc40e5775fc7743faacf171781",
+      "content": "/Users/titouansaint-chamarand/.cache/hyperframes/history/75800ae8-4ead-4419-a11c-fc5615285e62/blobs/e5/e565a462670c2394f523e496a4369f57096a9ccc40e5775fc7743faacf171781"
+    }
+  },
+  "revisions": {
+    "b7baea28-d0e6-4544-9811-ef852ccca1b6": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1795968891623,
+      "endedAt": 1795968891628,
+      "files": {
+        "assets/scene.js": {
+          "before": "/Users/titouansaint-chamarand/.cache/hyperframes/history/75800ae8-4ead-4419-a11c-fc5615285e62/blobs/f3/f38e63d98711550a81906fa62855c4818cb1a8f7fe40077625c2d2bed7ddec03",
+          "after": "/Users/titouansaint-chamarand/.cache/hyperframes/history/75800ae8-4ead-4419-a11c-fc5615285e62/blobs/7b/7b633e47235f2fdd6e60b235d4f4882a51a251d3f9835fb39ef9ea32a4751cd4"
+        },
+        "scene.js": {
+          "before": "/Users/titouansaint-chamarand/.cache/hyperframes/history/75800ae8-4ead-4419-a11c-fc5615285e62/blobs/f3/f38e63d98711550a81906fa62855c4818cb1a8f7fe40077625c2d2bed7ddec03",
+          "after": "/Users/titouansaint-chamarand/.cache/hyperframes/history/75800ae8-4ead-4419-a11c-fc5615285e62/blobs/7b/7b633e47235f2fdd6e60b235d4f4882a51a251d3f9835fb39ef9ea32a4751cd4"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": {
+      "revision": null,
+      "id": "0aa859c2-c17a-405b-ae08-6888f084163d-9"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "0aa859c2-c17a-405b-ae08-6888f084163d-0",
+        "image": "/private/tmp/claude-501/-Users-titouansaint-chamarand-Dev-Perso-escape-game/17319a3c-2eee-474b-82d2-177579a21a82/scratchpad/b2/snap-cam/frame-00-at-3s.png",
+        "time": 3,
+        "metadata": {
+          "width": 720,
+          "height": 900,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795968873543,
+        "contentHash": "14dcd2ea3e7d14cff8046f58dac8ba8437a6f6de6c0cb21027112cfa529a833d",
+        "revision": null,
+        "inputFingerprint": "6d6e35e227fc51020dffba4415d84efdd297636faf427058a421cc12f3de6f85",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0aa859c2-c17a-405b-ae08-6888f084163d-1",
+        "image": "/private/tmp/claude-501/-Users-titouansaint-chamarand-Dev-Perso-escape-game/17319a3c-2eee-474b-82d2-177579a21a82/scratchpad/b2/snap-cam/frame-01-at-18s.png",
+        "time": 18,
+        "metadata": {
+          "width": 720,
+          "height": 900,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795968873543,
+        "contentHash": "55fffd8da9016369738e051fe4590a2b0adba5eb66e55c00bbdacca8539b1286",
+        "revision": null,
+        "inputFingerprint": "6d6e35e227fc51020dffba4415d84efdd297636faf427058a421cc12f3de6f85",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0aa859c2-c17a-405b-ae08-6888f084163d-2",
+        "image": "/private/tmp/claude-501/-Users-titouansaint-chamarand-Dev-Perso-escape-game/17319a3c-2eee-474b-82d2-177579a21a82/scratchpad/b2/snap-cam/frame-02-at-26s.png",
+        "time": 26,
+        "metadata": {
+          "width": 720,
+          "height": 900,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795968873543,
+        "contentHash": "63bf0e4a7cdb8ac6e1aa4f2b590ea4e51a5e0dcb2f75fa72b9bf22bf73520097",
+        "revision": null,
+        "inputFingerprint": "6d6e35e227fc51020dffba4415d84efdd297636faf427058a421cc12f3de6f85",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0aa859c2-c17a-405b-ae08-6888f084163d-3",
+        "image": "/private/tmp/claude-501/-Users-titouansaint-chamarand-Dev-Perso-escape-game/17319a3c-2eee-474b-82d2-177579a21a82/scratchpad/b2/snap-cam/frame-03-at-35s.png",
+        "time": 35,
+        "metadata": {
+          "width": 720,
+          "height": 900,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795968873543,
+        "contentHash": "49324b58e5a3f635293c7fcdfdb54b31d8c04731f95109d9426ec44a0d8b67e4",
+        "revision": null,
+        "inputFingerprint": "6d6e35e227fc51020dffba4415d84efdd297636faf427058a421cc12f3de6f85",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0aa859c2-c17a-405b-ae08-6888f084163d-4",
+        "image": "/private/tmp/claude-501/-Users-titouansaint-chamarand-Dev-Perso-escape-game/17319a3c-2eee-474b-82d2-177579a21a82/scratchpad/b2/snap-cam/frame-04-at-45s.png",
+        "time": 45,
+        "metadata": {
+          "width": 720,
+          "height": 900,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795968873543,
+        "contentHash": "69a66b4dd0427532f345807e95f00f2c2076284da3362c5746482865e174d806",
+        "revision": null,
+        "inputFingerprint": "6d6e35e227fc51020dffba4415d84efdd297636faf427058a421cc12f3de6f85",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0aa859c2-c17a-405b-ae08-6888f084163d-5",
+        "image": "/private/tmp/claude-501/-Users-titouansaint-chamarand-Dev-Perso-escape-game/17319a3c-2eee-474b-82d2-177579a21a82/scratchpad/b2/snap-cam/frame-05-at-51s.png",
+        "time": 51,
+        "metadata": {
+          "width": 720,
+          "height": 900,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795968873543,
+        "contentHash": "57ddead1ac5ac9eabf86c1c794616c0b82bd62d1df6e92724aa072c0b632b78e",
+        "revision": null,
+        "inputFingerprint": "6d6e35e227fc51020dffba4415d84efdd297636faf427058a421cc12f3de6f85",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0aa859c2-c17a-405b-ae08-6888f084163d-6",
+        "image": "/private/tmp/claude-501/-Users-titouansaint-chamarand-Dev-Perso-escape-game/17319a3c-2eee-474b-82d2-177579a21a82/scratchpad/b2/snap-cam/frame-06-at-55s.png",
+        "time": 55,
+        "metadata": {
+          "width": 720,
+          "height": 900,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795968873543,
+        "contentHash": "eb1a0f8aac3496fd3b075b8bf64b6febf501329b3571a6b97021335ab38e186b",
+        "revision": null,
+        "inputFingerprint": "6d6e35e227fc51020dffba4415d84efdd297636faf427058a421cc12f3de6f85",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0aa859c2-c17a-405b-ae08-6888f084163d-7",
+        "image": "/private/tmp/claude-501/-Users-titouansaint-chamarand-Dev-Perso-escape-game/17319a3c-2eee-474b-82d2-177579a21a82/scratchpad/b2/snap-cam/frame-07-at-61.5s.png",
+        "time": 61.5,
+        "metadata": {
+          "width": 720,
+          "height": 900,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795968873543,
+        "contentHash": "6bdc6aec3717f81946217837d4b600855983434310640817c4539216661608c3",
+        "revision": null,
+        "inputFingerprint": "6d6e35e227fc51020dffba4415d84efdd297636faf427058a421cc12f3de6f85",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0aa859c2-c17a-405b-ae08-6888f084163d-8",
+        "image": "/private/tmp/claude-501/-Users-titouansaint-chamarand-Dev-Perso-escape-game/17319a3c-2eee-474b-82d2-177579a21a82/scratchpad/b2/snap-cam/frame-08-at-63s.png",
+        "time": 63,
+        "metadata": {
+          "width": 720,
+          "height": 900,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795968873543,
+        "contentHash": "d7ebb56cf30914849e6646bc5a3226ec9da42f173c7243fb4c43a9c4574aa090",
+        "revision": null,
+        "inputFingerprint": "6d6e35e227fc51020dffba4415d84efdd297636faf427058a421cc12f3de6f85",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "0aa859c2-c17a-405b-ae08-6888f084163d-9",
+        "image": "/private/tmp/claude-501/-Users-titouansaint-chamarand-Dev-Perso-escape-game/17319a3c-2eee-474b-82d2-177579a21a82/scratchpad/b2/snap-cam/frame-09-at-66s.png",
+        "time": 66,
+        "metadata": {
+          "width": 720,
+          "height": 900,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1795968873543,
+        "contentHash": "e80336e54fb3bf0d7376deaaae50766ad21c4732e072f0b703dc9050cccf7f84",
+        "revision": null,
+        "inputFingerprint": "6d6e35e227fc51020dffba4415d84efdd297636faf427058a421cc12f3de6f85",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "renders": {
+    "latest": {
+      "id": "73a1fd10-2150-4c21-bc68-d4b005a0ea1e",
+      "completedAt": 1795969019157,
+      "output": "/Users/titouansaint-chamarand/Dev/Perso/escape-game/escapp-game/app/media/src/video/.build/vid-cam.raw.mp4",
+      "status": "completed",
+      "revision": "b7baea28-d0e6-4544-9811-ef852ccca1b6"
+    },
+    "retainedRevisions": [
+      "b7baea28-d0e6-4544-9811-ef852ccca1b6"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

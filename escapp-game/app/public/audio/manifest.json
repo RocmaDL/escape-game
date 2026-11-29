@@ -1,0 +1,132 @@
+{
+ "ping": {
+  "src": "/audio/ping",
+  "dur": 0.602,
+  "loop": false
+ },
+ "sms": {
+  "src": "/audio/sms",
+  "dur": 0.891,
+  "loop": false
+ },
+ "whatsup": {
+  "src": "/audio/whatsup",
+  "dur": 0.793,
+  "loop": false
+ },
+ "mail": {
+  "src": "/audio/mail",
+  "dur": 1.076,
+  "loop": false
+ },
+ "sent": {
+  "src": "/audio/sent",
+  "dur": 0.41,
+  "loop": false
+ },
+ "recv": {
+  "src": "/audio/recv",
+  "dur": 0.18,
+  "loop": false
+ },
+ "key": {
+  "src": "/audio/key",
+  "dur": 0.05,
+  "loop": false
+ },
+ "lock": {
+  "src": "/audio/lock",
+  "dur": 0.11,
+  "loop": false
+ },
+ "unlock": {
+  "src": "/audio/unlock",
+  "dur": 0.891,
+  "loop": false
+ },
+ "error": {
+  "src": "/audio/error",
+  "dur": 0.339,
+  "loop": false
+ },
+ "ring": {
+  "src": "/audio/ring",
+  "dur": 2.2,
+  "loop": false
+ },
+ "ring-loop": {
+  "src": "/audio/ring-loop",
+  "dur": 4.8,
+  "loop": true
+ },
+ "dial": {
+  "src": "/audio/dial",
+  "dur": 5.0,
+  "loop": true
+ },
+ "pickup": {
+  "src": "/audio/pickup",
+  "dur": 0.33,
+  "loop": false
+ },
+ "hangup": {
+  "src": "/audio/hangup",
+  "dur": 1.35,
+  "loop": false
+ },
+ "missed": {
+  "src": "/audio/missed",
+  "dur": 1.226,
+  "loop": false
+ },
+ "team": {
+  "src": "/audio/team",
+  "dur": 0.754,
+  "loop": false
+ },
+ "hint": {
+  "src": "/audio/hint",
+  "dur": 1.971,
+  "loop": false
+ },
+ "reveal": {
+  "src": "/audio/reveal",
+  "dur": 2.8,
+  "loop": false
+ },
+ "verdict": {
+  "src": "/audio/verdict",
+  "dur": 5.0,
+  "loop": false
+ },
+ "fail": {
+  "src": "/audio/fail",
+  "dur": 3.695,
+  "loop": false
+ },
+ "seal": {
+  "src": "/audio/seal",
+  "dur": 1.266,
+  "loop": false
+ },
+ "music:cell": {
+  "src": "/audio/music/cell",
+  "dur": 80.0,
+  "loop": true
+ },
+ "music:court": {
+  "src": "/audio/music/court",
+  "dur": 60.0,
+  "loop": true
+ },
+ "music:credits": {
+  "src": "/audio/music/credits",
+  "dur": 100.627,
+  "loop": false
+ },
+ "music:dance": {
+  "src": "/audio/music/dance",
+  "dur": 8.636,
+  "loop": false
+ }
+}

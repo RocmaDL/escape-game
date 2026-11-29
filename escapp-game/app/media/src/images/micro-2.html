@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>micro-2</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script><script src="kit/scenes.js"></script>
+<script>
+// Vidéo de Steven, 20 h 45 : discours du Président (image 2/4).
+const W = 1080, H = 1350, N = 2;
+let s = K.discoRoom(W, H, { seed: 11, floorY: 1000, ball: true, ballX: 900 });
+s += `<rect y="960" width="${W}" height="60" fill="#2a1240"/><rect y="1000" width="${W}" height="350" fill="#1a0b2a"/><path d="M0 960 H${W}" stroke="#ffd60a" stroke-width="4" opacity=".6"/>`;
+s += `<circle cx="300" cy="-40" r="300" fill="#fff" opacity=".12" filter="url(#bigglow)"/>`;
+const podium = `<g transform="translate(${N === 4 ? 860 : 240} 990)"><path d="M-110 0 L-90 -300 H90 L110 0Z" fill="#20283a" stroke="#000" stroke-opacity=".5" stroke-width="3"/><rect x="-70" y="-250" width="140" height="70" rx="6" fill="#0a6cff"/><text y="-205" font-size="30" font-weight="800" text-anchor="middle" fill="#fff">SYNERGEX</text></g>`;
+const pdg = (o) => K.at(o.x, o.y ?? 470, 0.95, K.person("pdg", o));
+const max = (o) => K.at(o.x, o.y ?? 450, 0.98, K.person("max", { apron: true, ...o }));
+if (N === 1) s += pdg({ x: 240, mood: "smile", right: "mic", holdR: "mic", left: "out", turn: 0.2 }) + podium;
+if (N === 2) s += pdg({ x: 240, mood: "shock", right: "mic", holdR: "mic", left: "down", turn: 0.4, look: 1 }) + podium + max({ x: 760, y: 470, mood: "angry", right: "point", left: "down", turn: -0.4, tilt: 4 });
+if (N === 3) s += pdg({ x: 220, mood: "scared", left: "shrug", right: "shrug", turn: 0.5 }) + podium + max({ x: 600, mood: "shout", right: "mic", holdR: "mic", left: "point", turn: -0.3, tilt: -5 });
+if (N === 4) s += max({ x: 520, y: 400, mood: "shout", left: "fist", right: "point", tilt: 8 })
+  + K.at(300, 480, 1.05, K.person({ ...K.CAST.morel, hairStyle: "bald", hair: "#333", skin: "#c89070", outfit: { type: "polo", color: "#111", pants: "#111" } }, { mood: "neutral", right: [60, -40] }))
+  + K.at(760, 480, 1.05, K.person({ ...K.CAST.morel, hairStyle: "buzz", hair: "#222", skin: "#a46a48", outfit: { type: "polo", color: "#111", pants: "#111" } }, { mood: "angry", left: [60, -40] }))
+  + `<g font-size="34" font-weight="900" fill="#fff" text-anchor="middle"><text x="300" y="700">SÉCURITÉ</text><text x="760" y="700">SÉCURITÉ</text></g>` + podium;
+for (let i = 0; i < 7; i++) s += `<ellipse cx="${i * 170 + 40}" cy="${1290 - (i % 2) * 30}" rx="90" ry="110" fill="#07030c"/>`;
+s += `<path d="M820 1180 l60 -90 h40 v120z" fill="#07030c"/>`;
+K.photo({ w: W, h: H, scene: s, fx: [
+  ...(N >= 3 ? [["motion", { dx: N === 4 ? 30 : 14, dy: 8, steps: 10 }]] : []),
+  ["tone", { exposure: 1.05, contrast: 1.12, saturation: 1.1 }],
+  ["bloom", { threshold: 200, radius: 26, strength: 0.7 }], ["ca", { px: 2 }], ["vignette", { amount: 0.55 }], ["grain", { amount: 0.06, chroma: 0.5 }],
+], overlay: `<div class="osd" style="left:36px;top:34px;font:600 30px Helvetica Neue;color:#fff"><span style="color:#ff3b30">●</span> 20:4${4 + N}</div>` });
+</script>

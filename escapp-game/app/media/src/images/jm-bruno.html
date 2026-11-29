@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>jm-bruno</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script><script src="kit/scenes.js"></script>
+<script>
+// 23 h 10 : selfie de Jojo avec Bruno (« moi et ELLE 😍 »), joue contre joue. Barbe de trois jours visible.
+const W = 1080, H = 1350;
+let s = K.discoRoom(W, H, { seed: 7 });
+s += K.at(720, 540, 2.0, K.person("bruno", { mood: "smile", tilt: -10, turn: -0.4, bust: true, left: "down" }));
+s += K.at(380, 680, 2.0, K.person("jojo", { mood: "drunk", tilt: 12, turn: 0.4, glasses: { kind: "heart" }, bust: true, right: [55, -10] }));
+K.photo({ w: W, h: H, scene: s, fx: [
+  ["blur", { px: 1.6 }], ["tone", { exposure: 1, contrast: 1.1, saturation: 1.15 }],
+  ["flash", { cx: 0.5, cy: 0.5, r: 0.5, amount: 0.32 }], ["bloom", { threshold: 200, radius: 24, strength: 0.6 }],
+  ["ca", { px: 2.5 }], ["vignette", { amount: 0.6 }], ["grain", { amount: 0.06, chroma: 0.6 }],
+]});
+</script>

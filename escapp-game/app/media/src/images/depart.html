@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<title>depart</title>
+<script>
+// Story de Kelly, 0 h 30 : Max monte dans sa Clio grise. Au fond, un SUV jaune démarre (flou, conducteur invisible).
+const W = 720, H = 1280;
+let s = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060d"/><stop offset=".6" stop-color="#141a30"/><stop offset="1" stop-color="#262040"/></linearGradient><rect width="${W}" height="${H}" fill="url(#sky)"/>`;
+for (let i = 0, r = K.rng(21); i < 30; i++) s += `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * 380).toFixed(0)}" r="${(0.8 + r() * 1.4).toFixed(1)}" fill="#fff" opacity="${(0.3 + r() * 0.6).toFixed(2)}"/>`;
+for (let i = 0, r = K.rng(5); i < 9; i++) { const x = -40 + i * 100 + r() * 40, hh = 220 + r() * 140; s += `<ellipse cx="${x}" cy="${600 - hh / 2}" rx="${70 + r() * 30}" ry="${hh / 2}" fill="#0b0d16"/>`; }
+s += `<rect y="600" width="${W}" height="${H - 600}" fill="url(#asphalt)"/><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".8"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient><rect y="600" width="${W}" height="${H - 600}" fill="url(#gf)"/>`;
+for (let i = -3; i < 8; i++) s += `<path d="M${300 + i * 70} 610 L${300 + i * 260} ${H}" stroke="#e8e2cf" stroke-width="3" opacity=".25"/>`;
+// Le SUV qui file au fond (feux arrière, flou de bougé dessiné)
+const suv = K.at(610, 680, 0.26, K.suvRear({ brake: true, sticker: false }));
+s += `<g opacity=".35" transform="translate(-24 0)">${suv}</g><g opacity=".5" transform="translate(-12 0)">${suv}</g>${suv}`;
+// Lampadaire à gauche
+s += K.lamp(40, 900, 640, "#ffb347") + `<ellipse cx="160" cy="930" rx="300" ry="90" fill="#ffb347" opacity=".2" filter="url(#bigglow)"/>`;
+// Max, sans cravate (il l’a prêtée à 23 h 40), derrière sa Clio, bras levé : « J’y vais ! »
+s += K.at(250, 700, 0.62, K.person("max", { outfit: { tie: "none" }, left: "fist", right: "hold", holdR: "keys", mood: "shout", turn: 0.4, tilt: -4, stance: 10 }));
+s += K.at(330, 1140, 1.05, K.clioSide({ lights: true }));
+K.photo({ w: W, h: H, scene: s, overlay: K.storySticker("00:30"), fx: [
+  ["motion", { dx: 9, dy: 3, steps: 8 }],
+  ["tone", { exposure: 1.05, contrast: 1.08, tint: [1.04, 1, 0.95] }],
+  ["flash", { cx: 0.45, cy: 0.62, r: 0.45, amount: 0.22 }],
+  ["bloom", { threshold: 205, radius: 20, strength: 0.7 }],
+  ["ca", { px: 2 }], ["vignette", { amount: 0.6 }], ["grain", { amount: 0.05, chroma: 0.5 }],
+]});
+</script>

@@ -1,0 +1,33 @@
+{
+  "name": "afterwork-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3210",
+    "build": "next build",
+    "start": "next start -p 3210",
+    "typecheck": "tsc --noEmit",
+    "e2e": "node scripts/e2e.mjs",
+    "leak-check": "node scripts/leak-check.mjs",
+    "dev:fast": "AFW_TIME_SCALE=0.05 next dev -p 3210",
+    "snap": "node scripts/snap.mjs"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "qrcode": "^1.5.4",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
+    "puppeteer-core": "^25.19.0",
+    "typescript": "^5"
+  }
+}

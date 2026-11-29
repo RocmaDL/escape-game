@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>selfie-tablier</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script><script src="kit/scenes.js"></script>
+<script>
+// 20 h 05 : selfie de Max avec Jojo et Gaëtan, tabliers « La Famiglia » piqués dans la cuisine du traiteur.
+const W = 1080, H = 1350;
+let s = K.kitchen(W, H);
+s += K.withShadow(K.at(250, 640, 1.65, K.person("jojo", { apron: true, mood: "laugh", tilt: 8, right: "wave", left: "down", turn: 0.3, bust: true })), 30, 20);
+s += K.withShadow(K.at(870, 660, 1.6, K.person("gaetan", { apron: true, mood: "smile", tilt: -4, right: "cup", holdR: "cup", turn: -0.3, bust: true })), 30, 20);
+s += K.withShadow(K.at(560, 600, 1.95, K.person("max", { apron: true, mood: "smile", tilt: -3, left: [22, 6], turn: 0, bust: true })), 30, 20);
+K.photo({ w: W, h: H, scene: s, fx: [
+  ["tone", { exposure: 0.95, contrast: 1.1, saturation: 1.05, tint: [1.03, 1, 0.97] }],
+  ["flash", { cx: 0.52, cy: 0.5, r: 0.55, amount: 0.3 }],
+  ["vignette", { amount: 0.55 }], ["sharpen", { amount: 0.4 }], ["ca", { px: 1.5 }], ["grain", { amount: 0.035 }],
+]});
+</script>
