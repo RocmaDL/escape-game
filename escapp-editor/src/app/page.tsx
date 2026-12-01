@@ -32,6 +32,7 @@ import { CollaborationOverlay } from "@/components/CollaborationOverlay";
 import { GAME_TEMPLATES } from "@/data/templates";
 import { analyzeEscapeGame } from "@/utils/diagnostic";
 import { useCollaboration } from "@/utils/collab";
+import { useLiveStory } from "@/utils/live-story";
 import { Patch, SyncProject, applyPatch, newRoomId, parseRoomId } from "@/utils/collab-sync";
 import { startTutorial } from "@/utils/tutorial";
 import { GameTemplate, NotionBlock, SceneData, SceneNode, StoryBrief, StoryEntity } from "@/types/escape-game";
@@ -66,6 +67,8 @@ function FlowEditor() {
   const [saved, setSaved] = useState(true);
   const [mounted, setMounted] = useState(false);
   const [roomId, setRoomId] = useState<string | null>(null);
+  // Mode histoire (?histoire=afterwork) : projet synchronisé depuis le document, jamais sauvegardé en local
+  const [storyMode, setStoryMode] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const roomIdRef = useRef<string | null>(null);
@@ -149,11 +152,15 @@ function FlowEditor() {
     onNotice: showNotice,
   });
 
+  // Histoire du document de conception, rechargée toute seule quand elle change
+  useLiveStory({ enabled: mounted && storyMode, onProject: handleRemoteFull, onNotice: showNotice });
+
   // Chargement initial : salon lu dans l’adresse (#salon=…), puis sauvegarde locale
   useEffect(() => {
     const timer = setTimeout(() => {
       const room = parseRoomId(window.location.hash);
       setRoomId(room);
+      setStoryMode(new URLSearchParams(window.location.search).get("histoire") === "afterwork");
       try {
         const stored = localStorage.getItem(storageKey(room));
         if (stored) {
@@ -186,7 +193,7 @@ function FlowEditor() {
 
   // Sauvegarde automatique locale (debounce de 600 ms)
   useEffect(() => {
-    if (!mounted) return;
+    if (!mounted || storyMode) return;
     const markTimer = setTimeout(() => {
       setSaved(false);
     }, 0);
@@ -204,7 +211,7 @@ function FlowEditor() {
       clearTimeout(markTimer);
       clearTimeout(saveTimer);
     };
-  }, [title, nodes, edges, notesBlocks, entities, brief, mounted, roomId, showNotice]);
+  }, [title, nodes, edges, notesBlocks, entities, brief, mounted, storyMode, roomId, showNotice]);
 
   const handleBriefChange = useCallback(
     (key: BriefKey, value: string) => setBrief((curr) => ({ ...curr, [key]: value })),

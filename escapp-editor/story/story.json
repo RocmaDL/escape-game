@@ -1,0 +1,1792 @@
+{
+  "_lisez_moi": "Source structurée de l’histoire « L’Afterwork », recopiée fidèlement depuis le document en ligne (Claude Docs, lien dans story/README.md). Ne rien inventer : tout texte vient du document. Un champ absent du document reste vide ou « [à écrire] ». Le script scripts/build-story.mjs transforme ce fichier en projet pour l’éditeur.",
+  "doc": {
+    "titre": "Escape game – L’Afterwork (document de conception)",
+    "date": "28 nov. 2026",
+    "intro": "Ce document ne contient que ce que Titouan a décidé. Toute nouvelle idée est discutée avant d’y entrer.",
+    "statut": "Proposition de Claude : tout ce qui est ici est construit à partir de ce qui est validé dans l’onglet de conception. Rien n’y contredit volontairement une décision. Ce qui est nouveau ou modifié est listé dans « pointsAValider »."
+  },
+  "ouEnEstOn": [
+    {
+      "texte": "L’histoire de la nuit",
+      "fait": true
+    },
+    {
+      "texte": "Le plan de découverte en 6 phases",
+      "fait": true
+    },
+    {
+      "texte": "Enveloppe 1 : « C’est peut-être moi »",
+      "fait": true
+    },
+    {
+      "texte": "Enveloppe 2 : « C’est une voiture »",
+      "fait": true
+    },
+    {
+      "texte": "Enveloppe 3 : « La veuve cache quelque chose »",
+      "fait": true
+    },
+    {
+      "texte": "Enveloppe 4 : « Le fils et la mafia »",
+      "fait": true
+    },
+    {
+      "texte": "Enveloppe 5 : « Qui conduisait ? »",
+      "fait": true
+    },
+    {
+      "texte": "Enveloppe 6 : la vérité",
+      "fait": false
+    },
+    {
+      "texte": "L’accusation finale",
+      "fait": false
+    },
+    {
+      "texte": "Les écrans de l’application",
+      "fait": false
+    },
+    {
+      "texte": "Les noms des personnages",
+      "fait": false
+    }
+  ],
+  "cadreDuJeu": [
+    "Une enquête façon escape game, au ton ultra comique et second degré, avec des blagues dans les énigmes et les médias. Pas de scènes de jeu vidéo : le jeu prend la forme d’un dossier criminel, avec des enveloppes, des images et des preuves, vraies ou fausses, de la soirée.",
+    "Une application PWA sur téléphone, avec plusieurs modes d’interaction : téléphone, appel, questions. Les pièces sont dans un téléphone émulé, avec notamment un navigateur (recherches, articles) et une carte. Des notifications arrivent pendant le jeu (messages, articles) : tout n’est pas déjà dans le téléphone au départ. La copine du héros s’inquiète et lui envoie des messages au fil des enveloppes, notamment à partir de l’enveloppe 4. Médias : des photos générées par IA et des contenus simples.",
+    "De 1 à 4 joueurs, sur un seul téléphone. L’avocat obtient les documents officiels ; le pote d’enfance pirate tout ce qui est numérique (caméras, comptes, téléphones), à condition que le joueur lui trouve une info précise.",
+    "Environ 1 h au maximum, sans chrono : les joueurs prennent le temps qu’ils veulent.",
+    "Le joueur incarne le héros, seul dans sa cellule. Les policiers ont mal fait la fouille : il a gardé son téléphone. Il ne voit jamais son avocat, qui lui écrit par messages et lui envoie les pièces. Son objectif : prouver son innocence.",
+    "Chaque étape se valide par un code, trouvable uniquement en faisant la bonne action dans l’histoire. Le but n’est pas que les joueurs tapent au hasard ; aucune pénalité en cas d’erreur. À l’intérieur d’une enveloppe, les actions du joueur débloquent des indices intermédiaires (une vidéo, un compte…) ; seul un code ouvre l’enveloppe suivante."
+  ],
+  "pointDeDepart": "Le héros est seul en garde à vue, sans être passé par l’hôpital, enfermé dans sa cellule, sans interrogatoire : malade, épuisé, en pleine gueule de bois. Une intro rapide pose le contexte, en dehors des énigmes. La police travaille en étroite collaboration avec le PDG (des ripoux) : le héros doit mener l’enquête lui-même pour se disculper au tribunal. Son avocat, un homme honnête, découvre qu’il a gardé son téléphone et lui écrit directement.",
+  "personnages": [
+    {
+      "id": "heros",
+      "nom": "Le héros",
+      "role": "Le héros (joueur)",
+      "texte": "La trentaine, en pleine crise. Vie un peu difficile, s’ennuie, n’aime pas son job, nostalgique de ses années de fête. Apprend qu’il va être viré. Insulte le PDG pendant la soirée et veut le menacer. Assommé d’un coup de batte par la femme du PDG, qui le prend pour le meurtrier, puis embarqué inconscient par la police.",
+      "nomPropose": "Maxime « Max » Duroc, 32 ans, le héros",
+      "profil": {
+        "quiIlEst": "Né le 14 mars 1994 à Roubaix. « Chargé de synergie transverse junior » chez Synergex depuis 9 ans, sans jamais avoir compris en quoi consiste son poste. Roule en Clio grise de 2011.",
+        "manies": "Boit 47 cafés par jour. Regrette ses années de fête en école de commerce. Note ses résolutions dans son téléphone et n’en tient aucune. Appelé « mon loulou » par sa mère.",
+        "saitCache": "Ne se souvient de rien après 0 h 30. Il voulait juste « dire ses quatre vérités » au PDG."
+      }
+    },
+    {
+      "id": "pote",
+      "nom": "Le pote d’enfance",
+      "role": "Allié (pirate informatique)",
+      "texte": "Son meilleur ami. Naïf, un peu neuneu, il dit des choses qui partent en vrille. Très fort en informatique : on peut l’appeler pendant l’interrogatoire ou les phases de questions. Il reste à la fête toute la nuit, sous le charme d’une « femme » qui est en fait un homme costaud.",
+      "nomPropose": "Jordan « Jojo » Vasseur, 32 ans, le pote d’enfance",
+      "profil": {
+        "quiIlEst": "Technicien support à la Mutuelle des Flandres. Hacker de génie, vit encore chez sa mère Martine. Pseudo : Jojo_H4ck.",
+        "manies": "Naïf, gaffeur, appelle tout le monde « frérot ». Parle de sa « femme parfaite » à chaque appel.",
+        "saitCache": "Il est resté à la fête toute la nuit : il ne sait rien de ce qui s’est passé chez le PDG."
+      }
+    },
+    {
+      "id": "beaufrere",
+      "nom": "Le beau-frère",
+      "role": "Cause la mort du PDG",
+      "texte": "Le frère de la copine du héros. Il s’ennuie, sa femme est partie en soirée, alors la copine pousse le héros à l’emmener. Le PDG a couché avec sa femme. Ivre et drogué, c’est lui qui cause la mort du PDG.",
+      "nomPropose": "Gaëtan Delattre, 35 ans, le beau-frère (le coupable)",
+      "profil": {
+        "quiIlEst": "Frère de Camille, contrôleur de gestion dans une entreprise de palettes. Marié à Julie depuis 6 ans.",
+        "manies": "Collectionne les trains miniatures, boit de la tisane, n’a jamais pris de drogue de sa vie. Surnom d’enfance : « Gaëtan la Tisane ».",
+        "saitCache": "Ivre et drogué pour la première fois, il cause la mort du PDG. Il rentre à pied, ne dit rien et attend que ça passe."
+      }
+    },
+    {
+      "id": "copine",
+      "nom": "La copine du héros",
+      "role": "Impose son frère à la soirée",
+      "texte": "La sœur du beau-frère. C’est elle qui l’impose à la soirée.",
+      "nomPropose": "Camille Delattre, 31 ans, la copine",
+      "profil": {
+        "quiIlEst": "Infirmière de nuit aux urgences du CHU de Valmont. Elle travaillait cette nuit-là, d’où son idée de caser son frère avec Max.",
+        "manies": "Envoie des vocaux de 4 minutes. A un chat, Biscotte.",
+        "saitCache": "Elle a admis le fils du PDG aux urgences sans savoir qui il était. Elle ignore tout du rôle de son frère."
+      }
+    },
+    {
+      "id": "pdg",
+      "nom": "Le PDG",
+      "role": "Victime",
+      "texte": "Le patron du héros, la victime. Couche avec la femme du beau-frère. Veut déshériter son fils et quitte l’afterwork pour ne pas être associé à la mafia.",
+      "nomPropose": "Philippe-Henri Vanderbeck, 61 ans, le PDG (la victime)",
+      "profil": {
+        "quiIlEst": "Fondateur de Synergex. Maison au 15 allée des Magnolias.",
+        "manies": "Golfeur, collectionne les montres. Phrase fétiche : « On n’est pas là pour être bien, on est là pour être mieux. »",
+        "saitCache": "Trompe sa femme avec Julie. Vient de découvrir les liens de son fils avec les Corleoni et veut le déshériter."
+      }
+    },
+    {
+      "id": "veuve",
+      "nom": "La femme du PDG",
+      "role": "Assomme le héros",
+      "texte": "Découvre la tromperie en même temps que les protagonistes. Rentre chez elle avec le PDG ; après l’accident, elle prend le héros pour le meurtrier et l’assomme avec une batte.",
+      "nomPropose": "Marie-Christine Vanderbeck, 58 ans, la veuve",
+      "profil": {
+        "quiIlEst": "Présidente du club de bridge de Valmont. Mariée depuis 34 ans.",
+        "manies": "Ancienne championne régionale de softball (1989), d’où son coup de batte redoutable.",
+        "saitCache": "N’a rien vu de l’accident. Elle croit sincèrement que Max a tué son mari."
+      }
+    },
+    {
+      "id": "fils",
+      "nom": "Le fils du PDG",
+      "role": "Lié à la mafia, amnésique",
+      "texte": "En lien direct avec la mafia italienne, dans des affaires illégales. Son père l’apprend et veut le déshériter. Pendant la nuit, il saute de sa voiture en marche, perd connaissance et oublie tout : il est à l’hôpital.",
+      "nomPropose": "Enzo Vanderbeck, 24 ans, le fils",
+      "profil": {
+        "quiIlEst": "« Entrepreneur influenceur » : trois business ratés (NFT de chats, bar à chicha, location de jet-skis). Roule dans un SUV jaune à bandes violettes surnommé « La Bestia ».",
+        "manies": "Parle de lui à la troisième personne. 212 abonnés.",
+        "saitCache": "Il doit de l’argent aux Corleoni et blanchit pour eux via son bar à chicha. Il ne se souvient plus de rien après le feu rouge."
+      }
+    },
+    {
+      "id": "mafia",
+      "nom": "La mafia italienne",
+      "role": "Traiteur et drogue",
+      "texte": "Gère le banquet et le traiteur de l’afterwork, et vend de la drogue en coulisses. Ses voitures : des SUV de luxe jaunes à bandes violettes. La voiture du fils en est un. A pu menacer le PDG.",
+      "nomPropose": "La famille Corleoni, la mafia",
+      "profil": {
+        "quiIlEst": "Le traiteur « La Famiglia Corleoni », depuis 1987. Le chef : Don Salvatore « Totò » Corleoni, 70 ans. Son neveu Luca « Lasagne » vend la drogue en coulisses.",
+        "manies": "Leurs SUV sont jaunes à bandes violettes, aux couleurs du club de foot de leur village natal.",
+        "saitCache": "Ils ont menacé le PDG, mais n’ont rien à voir avec sa mort."
+      }
+    },
+    {
+      "id": "avocat",
+      "nom": "L’avocat",
+      "role": "Allié (écrit par messages)",
+      "texte": "Un homme honnête, qui trouve la situation injuste. Il ne voit jamais le héros : il découvre qu’il a son téléphone et lui écrit par messages.",
+      "nomPropose": "Maître Hubert Lacombe-Fontaine, 64 ans, l’avocat",
+      "profil": {
+        "quiIlEst": "Avocat commis d’office, idéaliste.",
+        "manies": "Écrit comme au XIXe siècle, signe « Veuillez agréer… » même par SMS. A un chat nommé Montesquieu.",
+        "saitCache": "Ne voit jamais Max, mais il obtient tous les documents officiels."
+      }
+    },
+    {
+      "id": "maitresse",
+      "nom": "La femme du beau-frère",
+      "role": "Maîtresse du PDG (cachée jusqu’à la phase 6)",
+      "texte": "Sa femme est partie en soirée. Le PDG a couché avec elle. La maîtresse du PDG était la femme du beau-frère : son identité reste cachée jusqu’à la phase 6. (Fiche déduite du document : elle n’a pas de ligne dans le tableau des personnages.)",
+      "nomPropose": "Julie Delattre (née Marchal), 33 ans, la femme de Gaëtan",
+      "profil": {
+        "quiIlEst": "Coach en « bien-être au travail », elle anime l’atelier « lâcher-prise » de l’afterwork sous son nom de jeune fille, Julie M.",
+        "manies": "Porte toujours un foulard léopard.",
+        "saitCache": "Maîtresse du PDG depuis trois mois. Elle a dit à Gaëtan qu’elle allait à « une soirée pro »."
+      }
+    },
+    {
+      "id": "dede",
+      "nom": "Le chauffeur du fils",
+      "role": "Chauffeur d’Enzo",
+      "texte": "Ancien taxi, payé par le PDG pour conduire son fils.",
+      "nomPropose": "André « Dédé » Lefebvre, 67 ans, le chauffeur d’Enzo",
+      "profil": {
+        "quiIlEst": "Ancien taxi, payé par le PDG pour conduire son fils.",
+        "manies": "Fume des Gitanes, écoute Joe Dassin.",
+        "saitCache": "Il est sorti fumer cinq minutes, il n’a vu personne prendre la voiture."
+      }
+    },
+    {
+      "id": "bruno",
+      "nom": "Le cuisinier des Corleoni",
+      "role": "Cuisinier chez Corleoni",
+      "texte": "Cuisinier chez Corleoni, 2 mètres. Comme tout le personnel, déguisé pour le thème disco.",
+      "nomPropose": "Bruno « La Montagne » Esposito, 2 mètres, cuisinier chez Corleoni",
+      "profil": {
+        "quiIlEst": "Comme tout le personnel, déguisé pour le thème disco : perruque blonde et robe à paillettes.",
+        "manies": "Barbe de trois jours, voix grave, très gentil.",
+        "saitCache": "C’est la « femme parfaite » de Jojo, drogué. Ils ont dansé toute la nuit."
+      }
+    },
+    {
+      "id": "morel",
+      "nom": "Le commandant",
+      "role": "Le policier ripou",
+      "texte": "Partenaire de golf du PDG. Veut boucler l’affaire avant son tournoi de dimanche.",
+      "nomPropose": "Commandant Patrick Morel, le policier ripou",
+      "profil": {
+        "quiIlEst": "Partenaire de golf du PDG.",
+        "manies": "Veut boucler l’affaire avant son tournoi de dimanche.",
+        "saitCache": "Il a décidé dès le début que Max était coupable."
+      }
+    },
+    {
+      "id": "brigitte",
+      "nom": "La maman du héros",
+      "role": "Maman de Max",
+      "texte": "Retraitée, très active sur Facebook.",
+      "nomPropose": "Brigitte Duroc, 61 ans, la maman de Max",
+      "profil": {
+        "quiIlEst": "Retraitée, très active sur Facebook.",
+        "manies": "Transfère tout, abuse des emojis 🙏😱.",
+        "saitCache": "Elle envoie l’article du fait divers sans savoir qu’il concerne l’affaire."
+      }
+    },
+    {
+      "id": "gerard",
+      "nom": "Le voisin",
+      "role": "Voisin du PDG",
+      "texte": "Habite au 14 allée des Magnolias, en face du PDG. Admin du groupe « Voisins Vigilants – Les Magnolias ».",
+      "nomPropose": "Gérard Lemoine, 74 ans, le voisin",
+      "profil": {
+        "quiIlEst": "Habite au 14 allée des Magnolias, en face du PDG. Admin du groupe « Voisins Vigilants – Les Magnolias ».",
+        "manies": "A installé une DingDong Cam mais ne sait pas s’en servir.",
+        "saitCache": "Sa caméra a filmé la nuit."
+      }
+    },
+    {
+      "id": "kellysteven",
+      "nom": "Les collègues de Max",
+      "role": "Collègues de Max",
+      "texte": "Kelly, de la compta, poste des stories toute la soirée. Steven est le stagiaire.",
+      "nomPropose": "Kelly et Steven, collègues de Max",
+      "profil": {
+        "quiIlEst": "Kelly, de la compta, poste des stories toute la soirée. Steven est le stagiaire.",
+        "manies": "Kelly met « 😂😂 » partout. Steven filme tout « pour le LinkedIn ».",
+        "saitCache": "Ce sont eux qui ont filmé la plupart des pièces de la soirée."
+      }
+    }
+  ],
+  "entreprise": "L’entreprise est une boîte peu scrupuleuse, un peu bizarre et sombre, qui organise une immense soirée afterwork.",
+  "liens": [
+    {
+      "de": "beaufrere",
+      "a": "copine",
+      "label": "est le frère de"
+    },
+    {
+      "de": "copine",
+      "a": "beaufrere",
+      "label": "est la sœur de"
+    },
+    {
+      "de": "copine",
+      "a": "heros",
+      "label": "est la copine de"
+    },
+    {
+      "de": "pote",
+      "a": "heros",
+      "label": "est le meilleur ami de"
+    },
+    {
+      "de": "pdg",
+      "a": "heros",
+      "label": "est le patron de"
+    },
+    {
+      "de": "pdg",
+      "a": "veuve",
+      "label": "est marié à"
+    },
+    {
+      "de": "pdg",
+      "a": "fils",
+      "label": "est le père de"
+    },
+    {
+      "de": "pdg",
+      "a": "maitresse",
+      "label": "a couché avec"
+    },
+    {
+      "de": "maitresse",
+      "a": "beaufrere",
+      "label": "est la femme de"
+    },
+    {
+      "de": "fils",
+      "a": "mafia",
+      "label": "est en lien direct avec"
+    },
+    {
+      "de": "mafia",
+      "a": "pdg",
+      "label": "a pu menacer"
+    },
+    {
+      "de": "beaufrere",
+      "a": "pdg",
+      "label": "cause la mort de"
+    },
+    {
+      "de": "veuve",
+      "a": "heros",
+      "label": "assomme à coups de batte"
+    },
+    {
+      "de": "avocat",
+      "a": "heros",
+      "label": "écrit par messages à"
+    },
+    {
+      "de": "suv",
+      "a": "fils",
+      "label": "est la voiture de"
+    },
+    {
+      "de": "suv",
+      "a": "mafia",
+      "label": "est un SUV de"
+    },
+    {
+      "de": "batte",
+      "a": "suv",
+      "label": "est dans le coffre de"
+    },
+    {
+      "de": "batte",
+      "a": "veuve",
+      "label": "sert à assommer le héros pour"
+    },
+    {
+      "de": "telephone",
+      "a": "heros",
+      "label": "appartient à"
+    },
+    {
+      "de": "dingdong",
+      "a": "pote",
+      "label": "est piratable par"
+    },
+    {
+      "de": "dingdong",
+      "a": "maison",
+      "label": "est installée près de"
+    },
+    {
+      "de": "plaque",
+      "a": "suv",
+      "label": "est la plaque de"
+    },
+    {
+      "de": "afterwork",
+      "a": "mafia",
+      "label": "a son banquet géré par"
+    },
+    {
+      "de": "maison",
+      "a": "pdg",
+      "label": "est la maison de"
+    },
+    {
+      "de": "cellule",
+      "a": "heros",
+      "label": "est la garde à vue de"
+    },
+    {
+      "de": "autoroute",
+      "a": "beaufrere",
+      "label": "est empruntée par"
+    },
+    {
+      "de": "hopital",
+      "a": "fils",
+      "label": "accueille"
+    },
+    {
+      "de": "dede",
+      "a": "fils",
+      "label": "est le chauffeur de"
+    },
+    {
+      "de": "morel",
+      "a": "pdg",
+      "label": "est le partenaire de golf de"
+    },
+    {
+      "de": "brigitte",
+      "a": "heros",
+      "label": "est la mère de"
+    },
+    {
+      "de": "kellysteven",
+      "a": "heros",
+      "label": "est collègue de"
+    },
+    {
+      "de": "gerard",
+      "a": "pdg",
+      "label": "habite en face de"
+    },
+    {
+      "de": "bruno",
+      "a": "mafia",
+      "label": "est le cuisinier de"
+    },
+    {
+      "de": "bruno",
+      "a": "pote",
+      "label": "danse toute la nuit avec"
+    }
+  ],
+  "lieux": [
+    {
+      "id": "afterwork",
+      "nom": "L’afterwork",
+      "role": "Extérieur",
+      "texte": "Immense soirée organisée par l’entreprise. Banquet et traiteur gérés par la mafia italienne. Le héros et le pote d’enfance s’y incrustent illégalement à 20 h ; la soirée part complètement en vrille à 23 h, façon Projet X.",
+      "detail": "Domaine de la Colombière, un château loué pour l’occasion (« Synergie Disco Night », l’afterwork annuel). Thème disco obligatoire, personnel compris. Traiteur : La Famiglia Corleoni."
+    },
+    {
+      "id": "maison",
+      "nom": "La maison du PDG",
+      "role": "Extérieur",
+      "texte": "Un portail, une allée. Le beau-frère fonce dans le portail à 1 h 15 ; la voiture dévale l’allée et écrase le PDG à 1 h 30. Le héros y est retrouvé assommé.",
+      "detail": "15 allée des Magnolias. Portail en fer forgé doré, grande allée en pente, nains de jardin en marbre."
+    },
+    {
+      "id": "cellule",
+      "nom": "La cellule",
+      "role": "Pièce principale",
+      "texte": "Garde à vue à partir de 7 h. Le héros est seul, sans interrogatoire, malade et épuisé. Il y a gardé son téléphone.",
+      "detail": "Commissariat central de Valmont. Machine à café en panne depuis 2019."
+    },
+    {
+      "id": "autoroute",
+      "nom": "L’autoroute",
+      "role": "Extérieur",
+      "texte": "Le beau-frère y roule comme un taré. Le fils saute de la voiture en marche à un feu."
+    },
+    {
+      "id": "hopital",
+      "nom": "L’hôpital",
+      "role": "Extérieur",
+      "texte": "Le fils du PDG y finit après avoir perdu connaissance. Il a tout oublié.",
+      "detail": "CHU de Valmont (urgences), où travaille Camille. Enzo y est admis à 1 h 21."
+    },
+    {
+      "id": "valmont",
+      "nom": "Valmont-sur-Deûle",
+      "role": "Ville",
+      "texte": "Ville fictive du Nord, près de Lille. Il y pleut 280 jours par an."
+    },
+    {
+      "id": "synergex",
+      "nom": "Synergex",
+      "role": "Entreprise",
+      "texte": "« Leader européen de la transformation transverse ». Personne ne sait ce que la boîte vend. Siège : la Tour Synergie. Slogan : « Ensemble, au-delà du possible ». 400 salariés, et des comptes douteux."
+    },
+    {
+      "id": "bureau",
+      "nom": "Le bureau du PDG",
+      "role": "Pièce du château",
+      "texte": "Une pièce du château réservée au PDG pendant la soirée. Porte capitonnée, panneau « Ne pas déranger – réflexion stratégique »."
+    },
+    {
+      "id": "famiglia",
+      "nom": "La Famiglia Corleoni",
+      "role": "Traiteur",
+      "texte": "Traiteur « depuis 1987 ». Logo : un chef moustachu qui tient une olive. Spécialité : les lasagnes « à la façon de Nonna » et la drogue en coulisses."
+    },
+    {
+      "id": "burgertitan",
+      "nom": "Le Burger Titan",
+      "role": "Extérieur",
+      "texte": "Fast-food géant avec une statue de burger de 6 mètres sur le toit. 212 boulevard Foch. Le carrefour devant a un radar de feu rouge."
+    },
+    {
+      "id": "voix",
+      "nom": "La Voix de Valmont",
+      "role": "Média",
+      "texte": "Le journal local en ligne. Rubriques : faits divers, chiens perdus, horoscope."
+    }
+  ],
+  "objets": [
+    {
+      "id": "suv",
+      "nom": "Le SUV jaune à bandes violettes",
+      "role": "Document",
+      "texte": "SUV de luxe jaune à bandes violettes, la voiture du fils, identique aux voitures de la mafia. C’est la voiture du crime.",
+      "detail": "Marzetti Bestia GT, jaune et violet, GZ-777-LB. Titulaire : Enzo Vanderbeck. Achetée 140 000 €, payée par la société « Chicha Royale SARL », son bar."
+    },
+    {
+      "id": "batte",
+      "nom": "La batte",
+      "role": "Outil",
+      "texte": "Dans le coffre de la voiture du fils. La femme du PDG la prend pour assommer le héros."
+    },
+    {
+      "id": "telephone",
+      "nom": "Le téléphone du héros",
+      "role": "Outil",
+      "texte": "Les policiers ont mal fait la fouille : le héros l’a gardé. Il est verrouillé, le mot de passe est la date de naissance complète du héros. Contient le navigateur, les mails de l’avocat, les stories, les réglages."
+    },
+    {
+      "id": "dingdong",
+      "nom": "La caméra DingDongCam-14",
+      "role": "Document",
+      "texte": "Caméra de la maison du voisin, réseau Wi-Fi « DingDongCam-14 ». Le pote d’enfance peut la pirater avec le nom du réseau.",
+      "motDePasse": "gerard1951 (dit par Jojo, dans la conversation après « DINGDONGCAM-14 »)"
+    },
+    {
+      "id": "plaque",
+      "nom": "La plaque du SUV",
+      "role": "Clé",
+      "texte": "Visible de loin sur la story du parking (enveloppe 1). Le code pour ouvrir l’enveloppe 3 est la plaque complète. Elle mène aussi à la carte grise au nom du fils.",
+      "valeur": "GZ-777-LB"
+    },
+    {
+      "id": "clio",
+      "nom": "La Clio grise",
+      "role": "Outil",
+      "texte": "Renault Clio grise de 2011, la voiture de Max. Il la gare devant la propriété du PDG à 1 h 35. Gaëtan y attend Max après l’accident."
+    }
+  ],
+  "nuit": [
+    {
+      "heure": "19 h",
+      "evenement": "Le héros apprend qu’il va être viré. Il décide de s’incruster à l’afterwork avec le pote d’enfance ; la copine leur impose son frère."
+    },
+    {
+      "heure": "20 h",
+      "evenement": "Ils entrent illégalement."
+    },
+    {
+      "heure": "Pendant la soirée",
+      "evenement": "Le héros insulte le PDG et veut le menacer."
+    },
+    {
+      "heure": "21 h 30",
+      "evenement": "Gaëtan cherche les toilettes, ouvre la porte du bureau du PDG et le surprend avec Julie. Marie-Christine arrive au même moment et hurle « Tu me trompes ! ». La porte se referme. Julie s’enfuit en taxi et rentre chez elle."
+    },
+    {
+      "heure": "22 h",
+      "evenement": "Dispute entre le PDG et son fils sur l’héritage, à cause des liens du fils avec la mafia. Max et Jojo, cachés derrière la fontaine à chocolat, enregistrent tout (album partagé)."
+    },
+    {
+      "heure": "Après la dispute",
+      "evenement": "Le PDG quitte la soirée avec Marie-Christine, pour ne pas être vu avec les Corleoni : ils vont s’expliquer au bar du golf (22 h 20)."
+    },
+    {
+      "heure": "23 h",
+      "evenement": "La soirée part complètement en vrille, façon Projet X. Le beau-frère finit ivre et drogué. Luca « Lasagne » vend des « bonbons » à Gaëtan. Jojo rencontre Bruno en perruque disco."
+    },
+    {
+      "heure": "0 h 30",
+      "evenement": "Le chauffeur du fils sort fumer ; il ne voit pas qui monte dans la Clio. Le beau-frère prend sa place et démarre sans lui, avec le fils assis à l’arrière. Dans le coffre, il y a une batte. Il roule comme un taré sur l’autoroute."
+    },
+    {
+      "heure": "0 h 30",
+      "evenement": "Le héros prend sa voiture et suit le beau-frère, pour mettre un coup de pression au PDG : juste un avertissement. Le pote d’enfance, lui, reste à la fête : drogué, il est sous le charme d’une « femme parfaite », qui est en fait un homme très costaud et pas très beau."
+    },
+    {
+      "heure": "Sur la route",
+      "evenement": "Terrorisé, le fils saute de la voiture en marche à un feu. Il perd connaissance, oublie ce qui s’est passé et finit à l’hôpital."
+    },
+    {
+      "heure": "1 h",
+      "evenement": "Le PDG et sa femme rentrent ensemble chez eux."
+    },
+    {
+      "heure": "1 h 15",
+      "evenement": "Le beau-frère fonce à pleine vitesse dans le portail et le défonce. Le PDG sort, apeuré, pour voir ce qui se passe."
+    },
+    {
+      "heure": "1 h 30",
+      "evenement": "Altercation. Le PDG dit qu’il va appeler la police. Le beau-frère sort de la voiture en oubliant le frein à main : la voiture dévale l’allée et écrase le PDG. Le beau-frère s’enfuit."
+    },
+    {
+      "heure": "Juste après",
+      "evenement": "Le héros entre dans la maison. La femme du PDG, qui vient de découvrir son mari mort, le prend pour le meurtrier et lui fracasse le crâne avec la batte prise dans le coffre de la voiture du fils."
+    },
+    {
+      "heure": "Ensuite",
+      "evenement": "Le beau-frère attend le héros devant la maison, dans la voiture."
+    },
+    {
+      "heure": "Ensuite",
+      "evenement": "La femme du PDG appelle tout de suite la police, qui arrive. Le beau-frère voit le héros embarqué inconscient par la police et s’enfuit à pied, à toute vitesse, jusque chez lui."
+    },
+    {
+      "heure": "7 h",
+      "evenement": "Début de la garde à vue."
+    }
+  ],
+  "planDeDecouverte": {
+    "intro": "Chaque phase pointe vers un suspect, et la suivante la retourne : le joueur n’est jamais sûr de rien avant la fin.",
+    "phases": [
+      {
+        "n": 1,
+        "titre": "« C’est peut-être moi »",
+        "apprend": "Le PDG est mort, le héros a été retrouvé assommé chez lui et la femme du PDG l’accuse. Photos et vidéos : il insulte et menace le PDG. Sa voiture était devant chez la victime. Cause de la mort encore inconnue. Le pote ne sait rien : il a passé la nuit avec sa « femme parfaite ».",
+        "joueurPense": "C’est moi.",
+        "retournement": "—"
+      },
+      {
+        "n": 2,
+        "titre": "« C’est une voiture »",
+        "apprend": "Le PDG a été écrasé par une voiture qui n’est pas celle du héros. Sa photo est identique aux photos des voitures de la mafia.",
+        "joueurPense": "C’est la mafia.",
+        "retournement": "L’avocat : ce n’est pas assez fort pour le disculper, il a pu la conduire lui-même."
+      },
+      {
+        "n": 3,
+        "titre": "« La veuve cache quelque chose »",
+        "apprend": "Les empreintes de la femme du PDG sont sur la voiture ; elle a découvert la tromperie ce soir-là (sans savoir avec qui).",
+        "joueurPense": "C’est elle, et elle m’accuse pour se couvrir.",
+        "retournement": "Vidéo partielle de la caméra du voisin : elle a pris la batte dans le coffre, mais on ne sait toujours pas qui conduisait."
+      },
+      {
+        "n": 4,
+        "titre": "« Le fils et la mafia »",
+        "apprend": "La voiture est au fils, que son père voulait déshériter pour ses liens avec la mafia. La mafia aurait menacé le PDG. Le fils est à l’hôpital, sans souvenirs.",
+        "joueurPense": "Le fils a tué son père pour l’héritage.",
+        "retournement": "Il a sauté de la voiture à un feu, avant l’accident. Photo de radar floue : le fils à l’arrière, une silhouette au volant."
+      },
+      {
+        "n": 5,
+        "titre": "« Qui conduisait ? »",
+        "apprend": "Le chauffeur s’est fait voler la voiture ; le conducteur reste méconnaissable, mais il hurlait le prénom « Julie ».",
+        "joueurPense": "Qui conduisait ? Qui est Julie ?",
+        "retournement": "—"
+      },
+      {
+        "n": 6,
+        "titre": "La vérité",
+        "apprend": "La maîtresse du PDG était la femme du beau-frère. Photo de radar nette : le beau-frère au volant.",
+        "joueurPense": "C’est le frère de ma copine. C’est un accident (frein à main).",
+        "retournement": "—"
+      }
+    ],
+    "regles": "Deux règles : l’identité de la maîtresse reste cachée jusqu’à la phase 6, et le beau-frère ne doit jamais avoir l’air suspect avant la fin."
+  },
+  "piecesMoment1": {
+    "titre": "Moment 1 : le licenciement (19 h)",
+    "pieces": [
+      {
+        "piece": "La lettre ou le mail de licenciement, signé du PDG",
+        "montre": "Le motif, absurde pour faire rire",
+        "sert": "Donne au héros un mobile contre le PDG"
+      },
+      {
+        "piece": "L’enregistrement de la story de quelqu’un : « Le gars est complètement fou »",
+        "montre": "Le héros en colère après l’annonce",
+        "sert": "Fausse piste : l’accuse dès la phase 1"
+      },
+      {
+        "piece": "La conversation avec sa copine : « Je vais à l’afterwork » / « Emmène Gaëtan, il s’ennuie, Julie est en soirée » (Julie : prénom proposé par le PDF, à valider)",
+        "montre": "Pourquoi le beau-frère est là",
+        "sert": "Fait entrer le beau-frère dans le dossier dès le début, l’air de rien"
+      },
+      {
+        "piece": "Le flyer ou l’invitation de l’afterwork",
+        "montre": "Le programme de la soirée, avec le nom du traiteur",
+        "sert": "Première trace discrète de la mafia"
+      }
+    ]
+  },
+  "deverrouillage": {
+    "titre": "Pour commencer : déverrouiller le téléphone",
+    "texte": "L’écran de verrouillage demande un code à 8 chiffres. En faisant défiler les notifications, le joueur voit le message de l’avocat (numéro inconnu) : « Monsieur, je me présente : Maître Hubert Lacombe-Fontaine, votre avocat commis d’office. Votre situation me semble profondément injuste, et j’ai appris par des voies que je ne saurais dévoiler que vous aviez conservé votre téléphone. Pourriez-vous me confirmer que vous êtes bien Monsieur Maxime Duroc, né à Roubaix le 14 mars 1994 ? Veuillez agréer… »",
+    "motDePasse": "Le mot de passe est la date de naissance complète du héros.",
+    "intro": "Écran noir, bruit de verrou. Un texte : « Commissariat central de Valmont, 7 h 02. Vous vous réveillez en cellule. Vous avez mal au crâne, votre t-shirt est plein de sang, et vous ne vous souvenez de rien. Dans votre poche, quelque chose vibre. Les policiers ont oublié votre téléphone. »",
+    "notifications": [
+      {
+        "de": "Maman (14 appels manqués)",
+        "texte": "« Mon loulou t’es où 😱🙏 »"
+      },
+      {
+        "de": "❤️ Camille",
+        "texte": "« T’es rentré ? Réponds stp »"
+      },
+      {
+        "de": "Jojo le Boss",
+        "texte": "« Frérot j’ai trouvé l’amour 😍😍😍 »"
+      }
+    ],
+    "code": "14031994",
+    "premierMessageAvocat": "« Monsieur Duroc, la situation est grave. Vous êtes accusé du meurtre de Monsieur Philippe-Henri Vanderbeck. Le commandant Morel, qui mène l’enquête, joue au golf avec la victime chaque dimanche : n’attendez rien de la police. Je vous transmets ce que j’ai pu obtenir. Fouillez aussi votre propre téléphone : la vérité s’y trouve peut-être. » L’enveloppe 1 s’ouvre."
+  },
+  "enveloppes": [
+    {
+      "n": 1,
+      "titre": "« C’est peut-être moi »",
+      "intro": "Toutes les pièces accusent le héros. La mafia n’apparaît qu’en toile de fond, avec le flyer.",
+      "colonnes": [
+        "Pièce",
+        "Ce qu’elle fait croire",
+        "La vérité, découverte plus tard"
+      ],
+      "pieces": [
+        {
+          "piece": "La lettre de licenciement",
+          "col2": "J’avais une raison d’en vouloir au PDG",
+          "col3": "—",
+          "contenu": "« Monsieur Duroc, nous avons le regret… Motifs : consommation excessive de café (47 gobelets par jour en moyenne), refus répété de participer aux Jeudis Synergy, impression de cartes Pokémon sur l’imprimante couleur de la direction. » Signé : Philippe-Henri Vanderbeck, PDG. Le nom de famille resservira en env. 3."
+        },
+        {
+          "piece": "La story « Le gars est complètement fou »",
+          "col2": "J’étais hors de moi",
+          "col3": "—",
+          "contenu": "Max debout sur son bureau, son badge à la main : « Vanderbeck, tu vas me le payer ! ». Légende : « Le gars est complètement fou 😂😂 »."
+        },
+        {
+          "piece": "Une vidéo de l’afterwork où le héros insulte et menace le PDG devant tout le monde",
+          "col2": "J’ai menacé ma future victime en public",
+          "col3": "—",
+          "contenu": "Vidéo de Steven (groupe WhatsApp, 20 h 45) : Max arrache le micro au PDG : « Ta synergie, tu peux te la garder ! J’irai te le dire chez toi ! » On entend des rires, puis la sécurité."
+        },
+        {
+          "piece": "Les objets saisis sur le héros : clés de voiture, téléphone, t-shirt taché de sang",
+          "col2": "Le sang du PDG est sur moi",
+          "col3": "C’est son propre sang, à cause du coup de batte",
+          "contenu": "« 1 t-shirt taché de sang, 1 trousseau de clés Renault, 1 tablier “La Famiglia”, 1 paire de lunettes disco, 3 tickets boisson. » Le téléphone n’y figure pas, puisque la police l’a oublié."
+        },
+        {
+          "piece": "L’adresse du PDG écrite au stylo sur sa main",
+          "col2": "C’était prémédité",
+          "col3": "Il y allait juste pour lui mettre la pression"
+        },
+        {
+          "piece": "Le PV d’interpellation : retrouvé inconscient dans la propriété, sa voiture devant, le portail défoncé",
+          "col2": "J’ai défoncé le portail",
+          "col3": "C’est le beau-frère, avec la voiture du fils",
+          "contenu": "« 1 h 52. Individu retrouvé inconscient dans l’allée du 15 allée des Magnolias. Véhicule Renault Clio grise stationnée devant le portail, lequel est défoncé. Inscription manuscrite sur la main gauche : “15 allée des Magnolias”. »"
+        },
+        {
+          "piece": "Le témoignage de la femme du PDG : « Il est entré, mon mari était déjà mort, je me suis défendue »",
+          "col2": "Une témoin m’accuse directement",
+          "col3": "Elle s’est trompée de coupable",
+          "contenu": "« Il est entré chez moi. Mon mari était déjà mort dans l’allée. Je me suis défendue. C’est un fou, il l’avait menacé devant tout le monde. »"
+        },
+        {
+          "piece": "La conversation avec Camille (Messages, 19 h 20)",
+          "col2": "[à écrire]",
+          "col3": "[à écrire]",
+          "contenu": "Max : « Ce soir je vais à l’afterwork, je vais leur montrer qui je suis. » Camille : « Fais pas de bêtises… Emmène Gaëtan, il s’ennuie, Julie est en soirée. Moi je suis de garde jusqu’à 8 h 😴 »"
+        },
+        {
+          "piece": "Le flyer (Messages, transféré par Kelly)",
+          "col2": "[à écrire]",
+          "col3": "[à écrire]",
+          "contenu": "« Synergie Disco Night – Domaine de la Colombière. Dress code : disco obligatoire. 20 h : accueil. 20 h 45 : discours du Président. 21 h : atelier lâcher-prise avec Julie M. 22 h : buffet par La Famiglia Corleoni. » Avec le logo du chef moustachu."
+        }
+      ],
+      "graines": {
+        "titre": "Graines pour la phase 2, à remarquer sans comprendre :",
+        "points": [
+          "Dans le navigateur, un article sur les rodéos urbains de la mafia, avec la photo de leurs voitures : des SUV de luxe jaunes à bandes violettes.",
+          "Le logo du traiteur sur le flyer, le même que sur les voitures de l’article.",
+          "La story d’une personne sur le parking de l’afterwork : des voitures classiques, et parmi elles un SUV de luxe jaune à bandes violettes, celui d’un mafieux, identique à la voiture du crime. On le voit de loin, mais sa plaque reste lisible."
+        ]
+      },
+      "piecesEnigme": {
+        "titre": "Deux pièces de plus servent à l’énigme :",
+        "points": [
+          "Une story qui montre le héros quitter le parking de l’afterwork, heure affichée : 0 h 30.",
+          "L’historique GPS de son téléphone : trajet de l’afterwork à la maison du PDG, durée 1 h 05, sans heure d’arrivée (la batterie a lâché)."
+        ]
+      },
+      "ouverture": {
+        "pour": 2,
+        "texte": "L’avocat demande l’heure exacte d’arrivée chez le PDG, pour réclamer le rapport du légiste. Le joueur calcule 0 h 30 + 1 h 05 = 1 h 35 et tape 0135 dans l’application. L’avocat obtient le rapport, et l’enveloppe 2 s’ouvre.",
+        "code": "0135"
+      },
+      "enigme": "L’avocat : « Pour réclamer le rapport du légiste, j’ai besoin de l’heure exacte de votre arrivée. Si vous êtes arrivé après le décès, nous tenons quelque chose. » Code : 0135 (0 h 30 + 1 h 05)."
+    },
+    {
+      "n": 2,
+      "titre": "« C’est une voiture »",
+      "intro": "",
+      "colonnes": [
+        "Pièce",
+        "Où, dans le téléphone",
+        "Ce qu’elle apprend au joueur"
+      ],
+      "pieces": [
+        {
+          "piece": "Le rapport du légiste",
+          "col2": "Mail de l’avocat, en pièce jointe",
+          "col3": "Le PDG a été écrasé par une voiture, vers 1 h 30, juste avant l’arrivée du héros à 1 h 35",
+          "contenu": "« Décès survenu aux alentours de 1 h 30, par écrasement thoracique sous un véhicule lourd. Aucune trace de coups. Observation annexe : traces de sauce tomate et de basilic sur la chemise de la victime. »"
+        },
+        {
+          "piece": "La photo de la voiture, prise par la police",
+          "col2": "Mail de l’avocat",
+          "col3": "Un SUV jaune à bandes violettes en bas de l’allée ; la plaque est à moitié couverte de boue",
+          "contenu": "Un SUV jaune à bandes violettes, en bas de l’allée, le nez dans les hortensias. La plaque est à moitié couverte de boue : on lit seulement « GZ-7… »."
+        },
+        {
+          "piece": "La photo du portail défoncé",
+          "col2": "Mail de l’avocat",
+          "col3": "Des traces de peinture jaune et violette, pas la couleur de la voiture du héros",
+          "contenu": "Le portail doré plié en deux, avec des traces de peinture jaune et violette. Un nain de jardin décapité au premier plan."
+        },
+        {
+          "piece": "Le PV de la police",
+          "col2": "Mail de l’avocat",
+          "col3": "« Le véhicule n’appartient pas au suspect »",
+          "contenu": "« Véhicule n’appartenant pas au suspect. Propriétaire en cours d’identification (plaque partiellement illisible). »"
+        },
+        {
+          "piece": "Le message de l’avocat",
+          "col2": "Appel ou SMS",
+          "col3": "« C’est une bonne piste, mais ce n’est pas assez fort pour te disculper : ton GPS a lâché en route, la police dira que tu as pu arriver plus tôt, au volant de cette voiture. » On peut pas savoir si c’est si fiable que ça.",
+          "contenu": "« C’est une bonne piste, mais ce n’est pas assez fort pour vous disculper : votre GPS a lâché en route, la police dira que vous avez pu arriver plus tôt, au volant de cette voiture. On ne peut pas savoir si c’est si fiable que ça. »"
+        }
+      ],
+      "ouverture": {
+        "pour": 3,
+        "texte": "L’avocat : « Si je donne la plaque complète à la police, ils doivent relever les empreintes sur la voiture. » Le joueur retrouve la plaque sur la story du parking de l’enveloppe 1. Le code est la plaque complète. L’enveloppe 3 s’ouvre : le relevé d’empreintes désigne la femme du PDG.",
+        "code": "GZ-777-LB"
+      },
+      "messageOuverture": "Victoire partielle, Monsieur Duroc : j’ai le rapport. Lisez-le assis.",
+      "enigme": "L’avocat : « Si je donne la plaque complète à la police, ils seront obligés de relever les empreintes sur la voiture. Même le commandant Morel ne pourra pas refuser. » Le joueur retrouve le même SUV sur la story du parking de Kelly (env. 1). Code : GZ-777-LB."
+    },
+    {
+      "n": 3,
+      "titre": "« La veuve cache quelque chose »",
+      "intro": "",
+      "colonnes": [
+        "Pièce",
+        "Où, dans le téléphone",
+        "Ce qu’elle fait croire"
+      ],
+      "pieces": [
+        {
+          "piece": "Le relevé d’empreintes : celles de la veuve sont sur la voiture",
+          "col2": "Mail de l’avocat",
+          "col3": "Elle a peut-être conduit la voiture qui a tué son mari",
+          "contenu": "« Traces papillaires exploitables sur le véhicule GZ-777-LB, partie arrière : identifiées comme appartenant à Mme Marie-Christine Vanderbeck. » Aucune empreinte sur le volant, qui a été nettoyé par la boue et la pluie."
+        },
+        {
+          "piece": "La story d’un invité à 21 h 30 : elle hurle « Tu me trompes ! » devant le bureau, sans qu’on voie avec qui",
+          "col2": "Lien envoyé par l’avocat",
+          "col3": "Elle a un mobile",
+          "contenu": "Le couloir du château, la porte capitonnée du bureau. Marie-Christine hurle « Tu me trompes ! ». La porte claque, on ne voit pas qui. Seul un bout de foulard léopard dépasse de la porte, un détail qui ne sert qu’en env. 6. Légende : « Ambiance 👀 #teambuilding »."
+        },
+        {
+          "piece": "Un post sur le groupe « Voisins vigilants » : « Ma DingDong Cam a sûrement tout filmé, mais je sais pas m’en servir »",
+          "col2": "facebook",
+          "col3": "Une vidéo de la nuit existe",
+          "contenu": "Gérard Lemoine (8 h 12) : « Quelqu’un a entendu ce boucan cette nuit ? Ma DingDong Cam a sûrement tout filmé, mais je sais pas m’en servir. Mon petit-fils vient dimanche. » 14 commentaires, dont « Gérard c’est pas le groupe pour ça »."
+        },
+        {
+          "piece": "Les réglages Wi-Fi du téléphone du héros : les réseaux captés devant chez le PDG, dont « DingDongCam-14 »",
+          "col2": "Réglages du téléphone",
+          "col3": "—",
+          "contenu": "Réseaux captés lors de la dernière position : Livebox-Vanderbeck, FreeWifi_Magnolias, DingDongCam-14, Wi-Fi de Mamie Paulette, PAS_DE_WIFI_POUR_LES_VOISINS."
+        },
+        {
+          "piece": "Un vieil article (navigateur, recherche suggérée)",
+          "col2": "[à écrire]",
+          "col3": "[à écrire]",
+          "contenu": "La Voix de Valmont, archives 1989 : « Marie-Christine Hennequin, batte d’or régionale de softball : “Quand je frappe, je ne rate jamais.” »"
+        }
+      ],
+      "ouverture": {
+        "pour": 4,
+        "texte": "Le joueur donne le nom-prénom du fils à l’avocat, pour la carte grise. C’est le code. L’avocat avance, et l’enveloppe 4 s’ouvre avec la carte grise du SUV à son nom et la suite des informations.",
+        "code": "ENZO VANDERBECK"
+      },
+      "messageOuverture": "Les empreintes sont revenues. Elles ne sont pas les vôtres. Elles sont bien plus surprenantes.",
+      "enigme": "L’avocat : « Un pseudo ne vaut rien devant un juge. Donnez-moi le nom complet du propriétaire, je demande la carte grise. » Code : ENZO VANDERBECK."
+    },
+    {
+      "n": 4,
+      "titre": "« Le fils et la mafia »",
+      "intro": "Récupérer la vidéo (indice, pas une enveloppe). Le joueur appelle le pote, qui peut pirater la caméra s’il a le nom de son réseau Wi-Fi. Le joueur croise la marque (le post Facebook) et la liste des Wi-Fi, puis donne DINGDONGCAM-14 au pote. Ce que contient la vidéo. Elle n’est récupérée qu’en partie : on voit le SUV dévaler l’allée, puis ça bugge, puis on voit de loin la veuve sortir, ouvrir le coffre, prendre la batte et assommer le héros. Ses empreintes et la batte sont expliquées, mais on ne sait toujours pas qui conduisait : le doute sur elle continue. Sur la vitre arrière du SUV, on lit clairement « @labestia ». Le compte Instagram @labestia. C’est un compte fan du SUV, avec très peu d’abonnés, sans nom dans la bio. En ouvrant la liste de ses abonnements, le joueur trouve parmi les comptes suivis celui du fils du PDG, à son nom-prénom : il est lié à ce compte, c’est sa voiture. Le joueur comprend que c’est le fils du PDG grâce au nom de famille, le même que celui du PDG sur la lettre de licenciement (enveloppe 1). Sur son compte personnel, une photo le montre avec le PDG, par exemple à son anniversaire.",
+      "colonnes": [
+        "Pièce",
+        "Où, dans le téléphone",
+        "Ce qu’elle fait croire"
+      ],
+      "pieces": [
+        {
+          "piece": "La carte grise du SUV, au nom du fils",
+          "col2": "Message de l’avocat",
+          "col3": "La voiture du crime est à lui",
+          "contenu": "« Marzetti Bestia GT, jaune et violet, GZ-777-LB. Titulaire : Enzo Vanderbeck. » Achetée 140 000 €, payée par la société « Chicha Royale SARL », son bar."
+        },
+        {
+          "piece": "Dans l’album partagé du héros et de son meilleur pote : une « vidéo » (du son et quelques images fixes) où, cachés derrière quelque chose, ils écoutent le fils et le PDG s’embrouiller sur l’héritage",
+          "col2": "Galerie",
+          "col3": "Le fils avait un mobile, et il est lié à la mafia",
+          "contenu": "Album « Jojo & Max » : Jojo vient de synchroniser son téléphone, et l’album se remplit d’un coup. On y trouve des selfies flous avec Bruno, des photos du buffet, et l’enregistrement de 22 h. Enregistrement (son et 4 images fixes : la fontaine à chocolat, le PDG de dos, Enzo rouge de colère, le doigt de Jojo devant l’objectif) : le PDG : « Tes copains Corleoni sont venus me menacer dans mon propre bureau ! » Enzo : « C’est des partenaires business, papa ! » Le PDG : « Je te raye du testament. Pas un centime. » Enzo : « Tu vas le regretter, je te le jure ! » Jojo chuchote : « Chut, chut, il va nous entendre… », puis il se met à rire."
+        },
+        {
+          "piece": "Une notification : un message de la maman du héros, « T’as vu ça, c’est pas croyable ! », avec un article de faits divers. Un jeune homme a sauté d’un SUV jaune en marche à un feu rouge. La photo montre un immense fast-food, avec son nom",
+          "col2": "Messages",
+          "col3": "Le fils n’était peut-être pas au volant",
+          "contenu": "« Mon loulou t’as vu ça c’est pas croyable 😱🙏 », avec un lien vers La Voix de Valmont : « Un jeune homme saute d’un SUV jaune en marche devant le Burger Titan ! Retrouvé inconscient, il ne se souvient de rien. » Photo : le carrefour, la statue de burger géante, le nom « BURGER TITAN » en lettres rouges. Puis : « Tu manges bien au moins ? »"
+        },
+        {
+          "piece": "Le compte personnel d’Enzo (Instagram)",
+          "col2": "[à écrire]",
+          "col3": "[à écrire]",
+          "contenu": "Ses business ratés, une photo avec Don Totò Corleoni et Luca « Lasagne » : « La famille c’est sacré 👌🇮🇹 », et sa dernière story à 0 h 15 : « Je dors dans la Bestia, trop de bonbons 😵 ». Sur son compte, une photo d’anniversaire avec son père : « Merci papa pour le cadeau 🚗💛💜 »."
+        }
+      ],
+      "ouverture": {
+        "pour": 5,
+        "texte": "Le joueur cherche le fast-food sur la carte du téléphone pour trouver son adresse (numéro et rue) : c’est là qu’il y a un radar de feu rouge. Le code est cette adresse. L’enveloppe 5 s’ouvre avec la photo du radar : le fils est à l’arrière de la voiture, paniqué et terrorisé.",
+        "code": "212 BOULEVARD FOCH"
+      },
+      "messageOuverture": "La carte grise est arrivée. Le SUV appartient à Enzo Vanderbeck, le fils de la victime. L’affaire prend un tour familial.",
+      "enigme": "L’avocat : « Si Enzo a sauté de la voiture avant l’accident, ce n’est pas lui qui conduisait. Trouvez-moi l’adresse exacte de ce carrefour : il y a un radar de feu rouge, je réclame la photo. » Le joueur cherche le Burger Titan dans la Carte. Code : 212 BOULEVARD FOCH."
+    },
+    {
+      "n": 5,
+      "titre": "« Qui conduisait ? »",
+      "intro": "Le joueur sait que le fils ne conduisait pas. Le conducteur reste méconnaissable.",
+      "colonnes": [
+        "Pièce",
+        "Où, dans le téléphone",
+        "Ce qu’elle apporte"
+      ],
+      "pieces": [
+        {
+          "piece": "La photo du radar",
+          "col2": "Message de l’avocat",
+          "col3": "Le fils est à l’arrière, terrorisé ; le conducteur est méconnaissable",
+          "contenu": "« 0 h 52 min 17 s – 212 boulevard Foch – 87 km/h, vitesse autorisée 50 km/h – feu rouge franchi. » Enzo est à l’arrière, les mains sur la vitre, terrorisé. Le conducteur est flou, avec quelque chose noué autour de la tête."
+        },
+        {
+          "piece": "Un message du chauffeur du fils",
+          "col2": "Notification, messages",
+          "col3": "« On m’a volé la voiture pendant ma pause clope ! »"
+        },
+        {
+          "piece": "Le dossier de l’hôpital du fils",
+          "col2": "Message de l’avocat",
+          "col3": "Il ne se souvient presque de rien, sauf que le conducteur hurlait : « Pourquoi elle m’a fait ça, Julie ?! »",
+          "contenu": "« Admission 1 h 21. Patient : Enzo V., 24 ans. Polytraumatisme léger après saut d’un véhicule en marche. Amnésie partielle. Le patient répète en boucle les paroles du conducteur : “Pourquoi elle m’a fait ça, Julie ?!” » Signé : infirmière C. Delattre."
+        },
+        {
+          "piece": "Le message de Dédé (groupe WhatsApp « Synergie Disco Night », 0 h 41)",
+          "col2": "[à écrire]",
+          "col3": "[à écrire]",
+          "contenu": "« QUELQU’UN A VU LA VOITURE DE MONSIEUR ENZO ??? Je suis sorti fumer 5 minutes !!! Le petit dormait dedans !!! » Réponses : Kelly « 😂😂 », Steven « Je partage sur LinkedIn »."
+        }
+      ],
+      "ouverture": {
+        "pour": 6,
+        "texte": "Le joueur recoupe « Julie » avec l’un des tout premiers messages de sa copine (enveloppe 1) : « Emmène mon frère, il s’ennuie, Julie est en soirée. » Julie est la femme du beau-frère : le conducteur, c’est le beau-frère, et la maîtresse du PDG, c’est Julie. Le code est le prénom du beau-frère, donné au pote, qui défloute la photo du radar en la comparant avec les photos du beau-frère dans le téléphone du héros. L’enveloppe 6 s’ouvre : la photo nette montre le beau-frère au volant. Variante acceptée : GAETAN.",
+        "code": "GAËTAN"
+      },
+      "messageOuverture": "La photo du radar est là. Elle innocente le fils… et soulève une nouvelle question.",
+      "enigme": "Le joueur recoupe « Julie » avec le message de Camille de 19 h 20 (env. 1) : « Emmène Gaëtan, il s’ennuie, Julie est en soirée. » Julie est la femme de Gaëtan. Il appelle Jojo, qui peut déflouter la photo du radar s’il sait avec qui la comparer. Code : GAËTAN (accepter aussi GAETAN). Jojo compare la photo avec celles de Gaëtan dans la galerie."
+    },
+    {
+      "n": 6,
+      "titre": "La vérité",
+      "intro": "Le joueur a toute l’histoire : Julie était la maîtresse du PDG, Gaëtan les a surpris, a volé le SUV ivre et drogué, et a oublié le frein à main. C’est un accident. Il reste à le prouver au tribunal.",
+      "colonnes": [
+        "Pièce",
+        "Contenu détaillé",
+        "Ce qu’elle apporte"
+      ],
+      "pieces": [
+        {
+          "piece": "La photo du radar défloutée (Jojo)",
+          "col2": "Gaëtan au volant, les yeux exorbités, la cravate de Max nouée sur le front façon Rambo.",
+          "col3": "[à écrire]"
+        },
+        {
+          "piece": "L’expertise du SUV (avocat)",
+          "col2": "« Frein de stationnement non serré, boîte de vitesses au point mort. Le véhicule a dévalé l’allée sans conducteur. » C’est la preuve que c’est un accident, pas un meurtre.",
+          "col3": "[à écrire]"
+        },
+        {
+          "piece": "Le message de Camille (notification)",
+          "col2": "« Max… Gaëtan vient de m’appeler en pleurs. Il est rentré à 4 h du matin couvert de boue, à pied. Il dit qu’il a fait “la plus grosse connerie de sa vie”. Julie est partie chez sa mère. Qu’est-ce qui se passe ?? »",
+          "col3": "[à écrire]"
+        },
+        {
+          "piece": "La photo du mariage de Gaëtan et Julie (Galerie, album « Famille »)",
+          "col2": "Julie y porte son foulard léopard. Le même foulard dépasse de la porte du bureau sur la story de Steven à 21 h 31 (env. 3).",
+          "col3": "[à écrire]"
+        },
+        {
+          "piece": "Le flyer, relu",
+          "col2": "« Atelier lâcher-prise avec Julie M. » : Julie Marchal, nom de jeune fille de Julie Delattre. Elle était à la soirée depuis le début.",
+          "col3": "[à écrire]"
+        }
+      ],
+      "ouverture": null,
+      "messageOuverture": "Frérot… c’est Gaëtan au volant. Avec ta cravate sur la tête. Je suis désolé. Enfin non, c’est lui qui devrait être désolé."
+    }
+  ],
+  "accusationFinale": "L’écran de déposition demande quatre choix, parmi toutes les pièces récoltées depuis le début : qui était au volant ? (Gaëtan Delattre, pièce : la photo du radar défloutée) ; pourquoi ? le mobile (Julie, sa femme, était la maîtresse du PDG) ; comment le PDG est-il mort ? (un accident : le frein à main oublié) ; pourquoi étiez-vous sur place ? (« J’y allais pour lui parler, et je suis arrivé après sa mort »).",
+  "ideesDIndices": [
+    "Une photo de radar où l’on voit le fils et le beau-frère dans la voiture.",
+    "Dès le début, on voit que la voiture du fils est une voiture de la mafia : sa photo est identique aux photos des voitures des mafieux. Le joueur ne comprend pas tout de suite ; il apprend plus tard que le fils est lié à la mafia.",
+    "On apprend aussi que la mafia a pu menacer le PDG.",
+    "Les empreintes de la femme du PDG sur la voiture du fils.",
+    "Dans le navigateur du téléphone, un article sur les rodéos urbains de la mafia, avec leurs voitures."
+  ],
+  "questionsOuvertes": [
+    {
+      "texte": "Les noms des personnages",
+      "fait": false
+    }
+  ],
+  "pitch": "Max Duroc, 32 ans, « chargé de synergie transverse junior » depuis neuf ans chez Synergex, se fait virer pour abus de machine à café. Le soir même, il s’incruste à la Synergie Disco Night de sa boîte avec son meilleur pote Jojo et son beau-frère Gaëtan, l’homme le plus calme du monde. Au matin, il se réveille en cellule avec une bosse, un t-shirt plein de sang et une accusation de meurtre sur le dos. La police est copine avec la victime, son avocat ne peut que lui écrire, et il a gardé son téléphone. À lui de reconstituer la nuit.",
+  "chronologie": [
+    {
+      "heure": "18 h 47",
+      "quiSePasse": "Les RH envoient à Max sa lettre de licenciement, signée Philippe-Henri Vanderbeck.",
+      "trace": "La lettre (env. 1)"
+    },
+    {
+      "heure": "19 h 05",
+      "quiSePasse": "Max monte sur son bureau et hurle « Vanderbeck, tu vas me le payer ! ». Kelly le filme.",
+      "trace": "Story de Kelly « Le gars est complètement fou 😂😂 » (env. 1)"
+    },
+    {
+      "heure": "19 h 12",
+      "quiSePasse": "Max écrit à Jojo : « Ce soir on s’incruste à l’afterwork. »",
+      "trace": "Conversation avec Jojo"
+    },
+    {
+      "heure": "19 h 20",
+      "quiSePasse": "Camille, qui part pour sa garde de nuit : « Emmène Gaëtan, il s’ennuie, Julie est en soirée. »",
+      "trace": "Conversation avec Camille (env. 1, sert en env. 5)"
+    },
+    {
+      "heure": "20 h 05",
+      "quiSePasse": "Les trois entrent par la porte de service du traiteur, en piquant des tabliers « La Famiglia ».",
+      "trace": "Selfie des trois en tablier"
+    },
+    {
+      "heure": "20 h 45",
+      "quiSePasse": "Discours du PDG. Max lui arrache le micro : « Ta synergie, tu peux te la garder ! J’irai te le dire chez toi ! »",
+      "trace": "Vidéo de Steven (env. 1)"
+    },
+    {
+      "heure": "21 h 00",
+      "quiSePasse": "Atelier « lâcher-prise » animé par Julie M. Gaëtan est au buffet et ne la voit pas.",
+      "trace": "Le flyer (env. 1)"
+    },
+    {
+      "heure": "21 h 30",
+      "quiSePasse": "Gaëtan cherche les toilettes, ouvre la porte du bureau et surprend le PDG avec Julie. Marie-Christine arrive au même moment et hurle « Tu me trompes ! ». La porte se referme.",
+      "trace": "Story de Steven (env. 3)"
+    },
+    {
+      "heure": "21 h 40",
+      "quiSePasse": "Julie s’enfuit en taxi et rentre chez elle. Gaëtan, sonné, se met à boire.",
+      "trace": "—"
+    },
+    {
+      "heure": "22 h 00",
+      "quiSePasse": "Dans un couloir, le PDG et Enzo s’embrouillent sur l’héritage et les Corleoni. Max et Jojo, cachés derrière la fontaine à chocolat, enregistrent tout.",
+      "trace": "Album partagé de Max et Jojo (env. 4)"
+    },
+    {
+      "heure": "22 h 20",
+      "quiSePasse": "Le PDG quitte la soirée avec Marie-Christine, pour ne pas être vu avec les Corleoni. Ils vont s’expliquer au bar du golf.",
+      "trace": "—"
+    },
+    {
+      "heure": "23 h 00",
+      "quiSePasse": "La soirée part en vrille. Luca « Lasagne » vend des « bonbons » à Gaëtan. Jojo rencontre Bruno en perruque disco.",
+      "trace": "Message de Jojo « J’ai rencontré la femme de ma vie 😍 », avec une photo floue de Bruno"
+    },
+    {
+      "heure": "0 h 20",
+      "quiSePasse": "Kelly donne à Max l’adresse du PDG. Max l’écrit sur sa main.",
+      "trace": "L’adresse sur la main (env. 1)"
+    },
+    {
+      "heure": "0 h 25",
+      "quiSePasse": "Max hurle sur le parking : « J’y vais, 15 allée des Magnolias ! ». Gaëtan l’entend.",
+      "trace": "—"
+    },
+    {
+      "heure": "0 h 28",
+      "quiSePasse": "Dédé sort fumer, et laisse les clés sur le SUV. Enzo dort à l’arrière.",
+      "trace": "Story de Kelly sur le parking, plaque lisible (env. 1)"
+    },
+    {
+      "heure": "0 h 30",
+      "quiSePasse": "Gaëtan saute dans le SUV et démarre. Max le suit avec sa Clio.",
+      "trace": "Story du départ (env. 1), début du GPS (env. 1)"
+    },
+    {
+      "heure": "0 h 41",
+      "quiSePasse": "Dédé panique dans le groupe WhatsApp de la soirée.",
+      "trace": "Message de Dédé (env. 5)"
+    },
+    {
+      "heure": "0 h 45",
+      "quiSePasse": "Max perd le SUV de vue sur l’autoroute et se trompe de sortie. Il tourne 30 minutes.",
+      "trace": "Le GPS : trajet de 1 h 05 au lieu de 25 minutes (env. 1)"
+    },
+    {
+      "heure": "0 h 52",
+      "quiSePasse": "Le SUV grille le feu rouge devant le Burger Titan. Flash du radar. Enzo, terrorisé, saute de la voiture en marche.",
+      "trace": "La photo du radar (env. 5 et 6), l’article de faits divers (env. 4)"
+    },
+    {
+      "heure": "1 h 00",
+      "quiSePasse": "Le PDG et Marie-Christine rentrent chez eux.",
+      "trace": "—"
+    },
+    {
+      "heure": "1 h 15",
+      "quiSePasse": "Gaëtan défonce le portail du n° 15. Le PDG sort, apeuré.",
+      "trace": "Photo du portail (env. 2), caméra du voisin (env. 3)"
+    },
+    {
+      "heure": "1 h 20",
+      "quiSePasse": "La batterie du téléphone de Max tombe à 1 % : le GPS s’arrête.",
+      "trace": "GPS sans heure d’arrivée (env. 1)"
+    },
+    {
+      "heure": "1 h 21",
+      "quiSePasse": "Enzo est admis aux urgences. Camille note ce qu’il répète.",
+      "trace": "Dossier de l’hôpital (env. 5)"
+    },
+    {
+      "heure": "1 h 30",
+      "quiSePasse": "Altercation. Le PDG menace d’appeler la police. Gaëtan sort sans mettre le frein à main : le SUV dévale l’allée et écrase le PDG. Gaëtan s’enfuit.",
+      "trace": "Rapport du légiste (env. 2), expertise du SUV (env. 6)"
+    },
+    {
+      "heure": "1 h 35",
+      "quiSePasse": "Max arrive, se gare devant et entre dans la propriété.",
+      "trace": "Heure calculée par le joueur (code de l’env. 1)"
+    },
+    {
+      "heure": "1 h 36",
+      "quiSePasse": "Marie-Christine sort, découvre son mari, voit Max, prend la batte dans le coffre du SUV et l’assomme.",
+      "trace": "Caméra du voisin (env. 3), empreintes (env. 3)"
+    },
+    {
+      "heure": "1 h 37",
+      "quiSePasse": "Elle appelle la police. Gaëtan revient en douce et attend Max dans la Clio.",
+      "trace": "—"
+    },
+    {
+      "heure": "1 h 50",
+      "quiSePasse": "La police arrive avec le commandant Morel. Gaëtan voit Max embarqué et s’enfuit à pied.",
+      "trace": "PV d’interpellation (env. 1)"
+    },
+    {
+      "heure": "4 h 10",
+      "quiSePasse": "Gaëtan rentre chez lui, couvert de boue, après 13 km à pied.",
+      "trace": "Message de Camille (env. 6)"
+    },
+    {
+      "heure": "7 h 00",
+      "quiSePasse": "Max se réveille en cellule. Début du jeu.",
+      "trace": "—"
+    }
+  ],
+  "telephoneAuDepart": [
+    {
+      "appli": "Messages",
+      "contenu": "Les conversations avec Camille (❤️ Camille), Jojo (Jojo le Boss), Maman, Maître Lacombe-Fontaine, et le groupe WhatsApp « Synergie Disco Night 🕺 », où Kelly a ajouté tous les invités."
+    },
+    {
+      "appli": "Mails",
+      "contenu": "La lettre de licenciement, une newsletter Synergex « 10 conseils pour être mieux », un colis Wish en retard."
+    },
+    {
+      "appli": "Galerie",
+      "contenu": "Les photos et vidéos de la soirée, le selfie en tablier, et un album partagé « Jojo & Max 🤙 » (vide au départ, rempli en env. 4)."
+    },
+    {
+      "appli": "Instagram",
+      "contenu": "Les stories de Kelly et de Steven. La recherche marche, pour trouver @labestia en env. 3."
+    },
+    {
+      "appli": "Navigateur",
+      "contenu": "Un onglet resté ouvert : l’article sur les rodéos urbains des SUV jaunes. Historique : « comment se faire virer avec dignité », « synergie transverse définition », « Facebook »."
+    },
+    {
+      "appli": "Carte",
+      "contenu": "L’historique GPS de la nuit. La recherche de lieux sert en env. 4."
+    },
+    {
+      "appli": "Réglages",
+      "contenu": "Wi-Fi : la liste des réseaux captés lors de la dernière position. Batterie : 1 %, avec un écran de recharge comique (la cellule a une prise)."
+    },
+    {
+      "appli": "Notes",
+      "contenu": "« Résolutions 2026 : 1. Arrêter de dire oui à tout. 2. Démissionner (ou se faire virer, ça compte ?). 3. Rappeler Mamie Josette. »"
+    },
+    {
+      "appli": "Santé",
+      "contenu": "42 pas hier, 23 000 pas entre 20 h et 0 h 30 (la piste de danse)."
+    },
+    {
+      "appli": "Dossier",
+      "contenu": "L’appli spéciale du jeu, où les enveloppes s’ouvrent et où l’on tape les codes."
+    }
+  ],
+  "accusationChoix": [
+    {
+      "question": "Qui était au volant ?",
+      "bonneReponse": "Gaëtan Delattre",
+      "piecesQuiLaProuvent": "La photo du radar défloutée"
+    },
+    {
+      "question": "Pourquoi ? (le mobile)",
+      "bonneReponse": "Julie, sa femme, était la maîtresse du PDG",
+      "piecesQuiLaProuvent": "Le dossier de l’hôpital (« Julie »), le message de Camille de 19 h 20, la photo du mariage et le foulard sur la story de Steven"
+    },
+    {
+      "question": "Comment le PDG est-il mort ?",
+      "bonneReponse": "Un accident : le frein à main oublié",
+      "piecesQuiLaProuvent": "L’expertise du SUV et la vidéo de la caméra du voisin"
+    },
+    {
+      "question": "Pourquoi étiez-vous sur place ?",
+      "bonneReponse": "J’y allais pour lui parler, et je suis arrivé après sa mort",
+      "piecesQuiLaProuvent": "Le GPS, la story du départ, le rapport du légiste"
+    }
+  ],
+  "finales": {
+    "mauvaiseCombinaison": "Une mauvaise combinaison n’est pas pénalisée : l’avocat répond « Le procureur va me démolir avec ça. Reprenons. » Mais certains choix déclenchent une fausse fin comique avant de revenir à l’écran.",
+    "fausses": [
+      {
+        "choix": "Accuser Marie-Christine",
+        "texte": "« Madame Vanderbeck porte plainte pour diffamation. Elle a gardé la batte. »"
+      },
+      {
+        "choix": "Accuser Enzo",
+        "texte": "« Enzo publie une story “jsuis innocent 😭” vue 2 millions de fois. Vous êtes annulé sur Internet. »"
+      },
+      {
+        "choix": "Accuser les Corleoni",
+        "texte": "« Don Totò vous fait livrer un tiramisu en cellule, avec un mot : “Sans rancune.” Vous ne le mangez pas. »"
+      },
+      {
+        "choix": "Vous accuser vous-même",
+        "texte": "« Le commandant Morel vous remercie chaleureusement. Il pourra jouer au golf dimanche. »"
+      }
+    ],
+    "vraie": "L’audience se passe en quelques messages de l’avocat, qui commente en direct comme un match de foot. Max est libéré. Gaëtan se rend lui-même, à pied, et il est poursuivi pour homicide involontaire. Le commandant Morel est muté à la brigade fluviale.",
+    "epilogue": [
+      "Synergex propose à Max de le réengager. Il refuse.",
+      "Jojo et Bruno ouvrent ensemble un food-truck disco, « La Montagne qui danse ».",
+      "Enzo rentre de l’hôpital et lance un podcast sur sa « renaissance ».",
+      "Camille et Max se retrouvent. Elle lui dit : « La prochaine fois, c’est toi qui gardes le chat. »",
+      "Dernier message de l’avocat : « Ce fut un honneur. Montesquieu vous salue. Veuillez agréer… »"
+    ]
+  },
+  "messagesFilJeu": {
+    "note": "Ces notifications donnent vie au téléphone entre les énigmes. Aucune ne révèle la fin avant l’enveloppe 6. Le piège à surveiller : les messages de Camille sur Gaëtan doivent sembler anodins jusqu’à l’enveloppe 5.",
+    "lignes": [
+      [
+        "Enveloppe 1",
+        "Camille",
+        "« Gaëtan répond pas non plus. Vous êtes où ?? »"
+      ],
+      [
+        "Enveloppe 1",
+        "Jojo",
+        "« Elle s’appelle Bruna je crois. Ou Bruno. Elle a une voix grave c’est trop sexy 😍 »"
+      ],
+      [
+        "Enveloppe 1",
+        "Groupe « Les Synergies 🔥 »",
+        "Kelly : « Quelqu’un a vu Max ?? 😂 » Steven : « La vidéo du micro fait 3 000 vues sur LinkedIn »"
+      ],
+      [
+        "Enveloppe 2",
+        "Camille",
+        "« La police m’a appelée. Ils disent que t’es en garde à vue ?! Pour MEURTRE ??? »"
+      ],
+      [
+        "Enveloppe 2",
+        "Maman",
+        "« J’ai allumé un cierge 🙏 », puis « J’ai allumé un deuxième cierge au cas où 🙏🙏 »"
+      ],
+      [
+        "Enveloppe 3",
+        "Camille",
+        "« Gaëtan est rentré, Julie me dit. Il a mangé un truc pas frais apparemment, il est malade. »"
+      ],
+      [
+        "Enveloppe 3",
+        "Jojo",
+        "« Bruno m’a fait des lasagnes au petit-déj. C’est ça l’amour frérot. »"
+      ],
+      [
+        "Enveloppe 4",
+        "Camille",
+        "« Grosse nuit aux urgences, un gosse de riche a sauté d’une voiture, il réclamait sa maman et son SUV 😳. Et toi t’es en prison. Super week-end. »"
+      ],
+      [
+        "Enveloppe 4",
+        "Maman",
+        "L’article du Burger Titan (pièce de l’enveloppe 4), puis « Tu manges bien au moins ? »"
+      ],
+      [
+        "Enveloppe 4",
+        "Spam",
+        "« Félicitations ! Vous avez gagné un an de lasagnes La Famiglia 🎉 »"
+      ],
+      [
+        "Enveloppe 5",
+        "Camille",
+        "« Je comprends rien, Gaëtan s’est enfermé dans la salle de bain avec ses trains miniatures. »"
+      ],
+      [
+        "Enveloppe 5",
+        "Maître Lacombe-Fontaine",
+        "« Mon chat Montesquieu est persuadé de votre innocence. C’est un excellent juge de caractère. »"
+      ],
+      [
+        "Enveloppe 6",
+        "Camille",
+        "Le message sur Gaëtan rentré couvert de boue (pièce de l’enveloppe 6)"
+      ],
+      [
+        "Après l’enveloppe 6",
+        "Gaëtan, pour la première fois",
+        "« Max. Je suis désolé. J’ai pas mis le frein à main. Je vais me rendre. Dis à Camille de nourrir mes trains. »"
+      ]
+    ]
+  },
+  "appelsJojo": {
+    "note": "Jojo répond à chaque appel, mais il ne peut agir que si le joueur lui donne la bonne info. Le reste du temps, il parle de Bruno.",
+    "lignes": [
+      [
+        "Premier appel, n’importe quand",
+        "« Frérot ! T’es où ? Moi je suis chez Bruno. Enfin chez Bruna. Enfin je sais plus, c’est compliqué mais c’est beau. Hier ? Rien vu, j’ai dansé jusqu’à 6 h. »"
+      ],
+      [
+        "Appel sans info utile",
+        "« Moi je peux tout pirater, frangin, mais faut me donner un truc. Un Wi-Fi, un nom, une plaque. Je suis un génie, pas un voyant. »"
+      ],
+      [
+        "Env. 3, avant le Wi-Fi",
+        "« Une DingDong Cam ? C’est des passoires, ces trucs ! Donne-moi juste le nom de son réseau, je te sors la vidéo. »"
+      ],
+      [
+        "Env. 3, avec DINGDONGCAM-14",
+        "« Ok… ok… j’y suis. Le mot de passe c’était “gerard1951”. Les vieux, franchement. Je t’envoie la vidéo, mais elle est abîmée. »"
+      ],
+      [
+        "Env. 3, mauvais réseau",
+        "« Là je suis connecté au Wi-Fi de Mamie Paulette. Elle regarde “Des chiffres et des lettres” en replay. C’est pas ça. »"
+      ],
+      [
+        "Env. 5, avant le prénom",
+        "« Je peux déflouter la photo du radar, mais il me faut un visage pour comparer. Donne-moi un nom, je cherche dans ta galerie. »"
+      ],
+      [
+        "Env. 5, avec GAËTAN",
+        "Un long silence. « …Frérot. Assieds-toi. » Puis le message d’ouverture de l’enveloppe 6."
+      ],
+      [
+        "Env. 5, avec un autre nom",
+        "« J’ai comparé avec ta mère. C’est pas ta mère. Heureusement. »"
+      ]
+    ]
+  },
+  "aidesAvocat": {
+    "note": "Quand le joueur bloque, il peut demander de l’aide à l’avocat. Il y a trois niveaux par énigme, du plus vague à la solution.",
+    "lignes": [
+      [
+        "Déverrouillage",
+        "« Les notifications en disent parfois plus qu’on ne croit. »",
+        "« Relisez mon premier message : je vous y demande une confirmation. »",
+        "« Votre date de naissance, en 8 chiffres. »"
+      ],
+      [
+        "Enveloppe 1 → 2",
+        "« Votre téléphone sait où vous étiez. »",
+        "« Une story donne l’heure de votre départ, le GPS la durée du trajet. »",
+        "« 0 h 30 plus 1 h 05. »"
+      ],
+      [
+        "Enveloppe 2 → 3",
+        "« Cette voiture jaune ne vous rappelle rien ? »",
+        "« Les stories de votre collègue Kelly sont très instructives. »",
+        "« La story du parking, à 0 h 28 : la plaque est lisible. »"
+      ],
+      [
+        "Vidéo (Wi-Fi)",
+        "« Un voisin a peut-être tout vu. »",
+        "« Ce monsieur parle d’une marque de caméra. Votre ami informaticien saura quoi en faire. »",
+        "« Les réseaux Wi-Fi captés par votre téléphone : cherchez la marque. »"
+      ],
+      [
+        "Enveloppe 3 → 4",
+        "« Qui se cache derrière @labestia ? »",
+        "« Regardez qui ce compte suit. »",
+        "« Le nom de famille vous est familier : il est sur votre lettre de licenciement. »"
+      ],
+      [
+        "Enveloppe 4 → 5",
+        "« Votre mère vous a envoyé quelque chose d’utile, pour une fois. »",
+        "« Ce fast-food a une adresse. »",
+        "« Cherchez le Burger Titan dans la Carte. »"
+      ],
+      [
+        "Enveloppe 5 → 6",
+        "« Ce prénom, Julie, vous l’avez déjà lu quelque part. »",
+        "« Relisez vos tout premiers messages de la soirée. »",
+        "« Le message de Camille à 19 h 20. Qui est le mari de Julie ? »"
+      ]
+    ]
+  },
+  "ambiance": {
+    "note": "Ces éléments ne servent à aucun code. Ils donnent de la profondeur, font rire, et obligent le joueur à trier.",
+    "cultureEtContexte": [
+      "La newsletter Synergex « 10 conseils pour être mieux ». Conseil n° 7 : « Ne soyez pas bien. »",
+      "L’historique du navigateur : « comment se faire virer avec dignité », « synergie transverse définition », « peut-on mourir de 47 cafés ».",
+      "Le rappel d’agenda : « Dimanche : anniversaire de Mamie Josette 🎂 (NE PAS OUBLIER CETTE ANNÉE) ».",
+      "L’horoscope de La Voix de Valmont, en notification : « Poissons : une rencontre avec la justice est à prévoir. »",
+      "Le colis Wish en retard depuis 47 jours : « Votre lampe en forme de chat est en route. »",
+      "Les résultats de l’appli Santé : 23 000 pas entre 20 h et 0 h 30.",
+      "Les photos de Biscotte, le chat de Camille, dans la galerie."
+    ],
+    "fausses_pistes": [
+      "Un article du navigateur : « Synergex visée par une enquête pour comptes douteux ». On peut soupçonner un mobile financier.",
+      "Une photo du tournoi de golf caritatif : le PDG et le commandant Morel, bras dessus bras dessous. Elle explique pourquoi la police ne cherche pas plus loin.",
+      "La sauce tomate sur la chemise de la victime, dans le rapport du légiste. Elle fait penser à la mafia.",
+      "L’article sur la batte d’or de Marie-Christine en 1989.",
+      "La dernière story d’Enzo, « Je dors dans la Bestia, trop de bonbons 😵 ». Elle fait douter de son état, et donc de son rôle.",
+      "Un message de Kelly : « Max t’as vu Luca ? Il te cherche, tu lui dois 20 balles pour les bonbons 😂 ». Il laisse penser que Max s’est drogué aussi."
+    ],
+    "recompenses": [
+      "Le selfie des trois en tablier « La Famiglia », à 20 h 05. On y voit Gaëtan, souriant, une tisane à la main.",
+      "Dans la galerie, une vidéo de Max et Gaëtan qui dansent sur Boney M. À la fin, Max noue sa cravate sur le front de Gaëtan. Elle explique la photo du radar défloutée."
+    ]
+  },
+  "recapitulatifCodes": {
+    "note": "Pour la saisie, il vaut mieux accepter les variantes : majuscules ou minuscules, avec ou sans accents, tirets et espaces.",
+    "lignes": [
+      [
+        "Déverrouillage",
+        "—",
+        "14031994",
+        "Le message de l’avocat sur l’écran de verrouillage",
+        "Le téléphone et l’enveloppe 1"
+      ],
+      [
+        "Enveloppe 1 → 2",
+        "L’avocat",
+        "0135",
+        "La story du départ (0 h 30) et le GPS (1 h 05)",
+        "Le rapport du légiste"
+      ],
+      [
+        "Enveloppe 2 → 3",
+        "L’avocat",
+        "GZ-777-LB",
+        "La photo de la voiture et la story du parking",
+        "Le relevé d’empreintes"
+      ],
+      [
+        "Vidéo (étape intermédiaire)",
+        "Jojo",
+        "DINGDONGCAM-14",
+        "Le post de Gérard et la liste des Wi-Fi",
+        "La vidéo du voisin"
+      ],
+      [
+        "Enveloppe 3 → 4",
+        "L’avocat",
+        "ENZO VANDERBECK",
+        "La vidéo (@labestia), les abonnements du compte, la lettre de licenciement",
+        "La carte grise"
+      ],
+      [
+        "Enveloppe 4 → 5",
+        "L’avocat",
+        "212 BOULEVARD FOCH",
+        "L’article envoyé par la maman et la Carte",
+        "La photo du radar"
+      ],
+      [
+        "Enveloppe 5 → 6",
+        "Jojo",
+        "GAËTAN",
+        "Le dossier de l’hôpital et le message de Camille de 19 h 20",
+        "La photo défloutée"
+      ],
+      [
+        "Accusation finale",
+        "L’avocat",
+        "4 choix",
+        "Toutes les enveloppes",
+        "La fin"
+      ]
+    ]
+  },
+  "medias": {
+    "note": "Photos générées par IA, captures et sons simples. Les « vidéos » sont un son avec quelques images fixes. Pour les photos IA, garder une fiche de référence par personnage (visage, tenue disco) pour qu’ils restent reconnaissables d’une photo à l’autre. C’est indispensable pour la photo du radar défloutée.",
+    "lignes": [
+      {
+        "n": 1,
+        "media": "Écran de verrouillage et ses notifications",
+        "type": "Capture d’interface",
+        "enveloppe": "Départ"
+      },
+      {
+        "n": 2,
+        "media": "Lettre de licenciement Synergex",
+        "type": "Document PDF",
+        "enveloppe": "1"
+      },
+      {
+        "n": 3,
+        "media": "Story de Kelly : Max debout sur son bureau",
+        "type": "Photo IA + texte",
+        "enveloppe": "1"
+      },
+      {
+        "n": 4,
+        "media": "Flyer « Synergie Disco Night » avec le logo Corleoni",
+        "type": "Visuel",
+        "enveloppe": "1"
+      },
+      {
+        "n": 5,
+        "media": "Selfie des trois en tablier « La Famiglia »",
+        "type": "Photo IA",
+        "enveloppe": "1"
+      },
+      {
+        "n": 6,
+        "media": "Vidéo du micro : Max et le PDG sur scène",
+        "type": "Son + 3 images",
+        "enveloppe": "1"
+      },
+      {
+        "n": 7,
+        "media": "Article « Rodéos urbains » avec trois SUV jaunes",
+        "type": "Page web + photo IA",
+        "enveloppe": "1"
+      },
+      {
+        "n": 8,
+        "media": "Story du parking : SUV jaune, plaque GZ-777-LB",
+        "type": "Photo IA",
+        "enveloppe": "1"
+      },
+      {
+        "n": 9,
+        "media": "Story du départ : Max monte dans sa Clio, 0 h 30",
+        "type": "Photo IA",
+        "enveloppe": "1"
+      },
+      {
+        "n": 10,
+        "media": "Historique GPS de la nuit",
+        "type": "Capture de carte",
+        "enveloppe": "1"
+      },
+      {
+        "n": 11,
+        "media": "PV d’interpellation et inventaire",
+        "type": "Documents",
+        "enveloppe": "1"
+      },
+      {
+        "n": 12,
+        "media": "Témoignage de Marie-Christine",
+        "type": "Document",
+        "enveloppe": "1"
+      },
+      {
+        "n": 13,
+        "media": "Rapport du légiste",
+        "type": "Document",
+        "enveloppe": "2"
+      },
+      {
+        "n": 14,
+        "media": "SUV dans les hortensias, plaque boueuse",
+        "type": "Photo IA",
+        "enveloppe": "2"
+      },
+      {
+        "n": 15,
+        "media": "Portail défoncé, nain de jardin décapité",
+        "type": "Photo IA",
+        "enveloppe": "2"
+      },
+      {
+        "n": 16,
+        "media": "Relevé d’empreintes",
+        "type": "Document",
+        "enveloppe": "3"
+      },
+      {
+        "n": 17,
+        "media": "Story de Steven : couloir, porte, foulard léopard qui dépasse",
+        "type": "Photo IA + son",
+        "enveloppe": "3"
+      },
+      {
+        "n": 18,
+        "media": "Article de 1989 sur la batte d’or",
+        "type": "Page web + photo vieillie",
+        "enveloppe": "3"
+      },
+      {
+        "n": 19,
+        "media": "Post Facebook de Gérard et ses commentaires",
+        "type": "Capture",
+        "enveloppe": "3"
+      },
+      {
+        "n": 20,
+        "media": "Liste des Wi-Fi",
+        "type": "Capture d’interface",
+        "enveloppe": "3"
+      },
+      {
+        "n": 21,
+        "media": "Vidéo de la DingDong Cam (4 images, écran « signal perdu »)",
+        "type": "Images + son",
+        "enveloppe": "3"
+      },
+      {
+        "n": 22,
+        "media": "Compte @labestia et ses abonnements",
+        "type": "Captures Instagram",
+        "enveloppe": "3"
+      },
+      {
+        "n": 23,
+        "media": "Compte d’Enzo : anniversaire avec son père, photo avec les Corleoni",
+        "type": "Photos IA",
+        "enveloppe": "3 et 4"
+      },
+      {
+        "n": 24,
+        "media": "Carte grise",
+        "type": "Document",
+        "enveloppe": "4"
+      },
+      {
+        "n": 25,
+        "media": "Enregistrement de 22 h (fontaine à chocolat)",
+        "type": "Son + 4 images",
+        "enveloppe": "4"
+      },
+      {
+        "n": 26,
+        "media": "Article du Burger Titan avec la statue géante",
+        "type": "Page web + photo IA",
+        "enveloppe": "4"
+      },
+      {
+        "n": 27,
+        "media": "Photo du radar, version floue",
+        "type": "Photo IA + bandeau",
+        "enveloppe": "5"
+      },
+      {
+        "n": 28,
+        "media": "Dossier de l’hôpital",
+        "type": "Document",
+        "enveloppe": "5"
+      },
+      {
+        "n": 29,
+        "media": "Photo du radar défloutée : Gaëtan avec la cravate",
+        "type": "Photo IA",
+        "enveloppe": "6"
+      },
+      {
+        "n": 30,
+        "media": "Expertise du SUV",
+        "type": "Document",
+        "enveloppe": "6"
+      },
+      {
+        "n": 31,
+        "media": "Photo du mariage de Gaëtan et Julie, foulard léopard",
+        "type": "Photo IA",
+        "enveloppe": "6"
+      },
+      {
+        "n": 32,
+        "media": "Vidéo de danse sur Boney M., la cravate",
+        "type": "Son + images",
+        "enveloppe": "Bonus"
+      },
+      {
+        "n": 33,
+        "media": "Photo de golf : le PDG et le commandant Morel",
+        "type": "Photo IA",
+        "enveloppe": "Ambiance"
+      },
+      {
+        "n": 34,
+        "media": "Photos de Biscotte, le chat",
+        "type": "Photos IA",
+        "enveloppe": "Ambiance"
+      },
+      {
+        "n": 35,
+        "media": "Écrans de l’épilogue",
+        "type": "Visuels",
+        "enveloppe": "Fin"
+      }
+    ]
+  },
+  "pointsAValider": [
+    {
+      "texte": "Tous les noms : Max Duroc, Jojo Vasseur, Camille et Gaëtan Delattre, Julie (Marchal) Delattre, la famille Vanderbeck, les Corleoni, Bruno, Dédé, Maître Lacombe-Fontaine, le commandant Morel, Kelly, Steven, Gérard.",
+      "fait": false
+    },
+    {
+      "texte": "Lieux : Valmont-sur-Deûle, Synergex, le Domaine de la Colombière, le 15 allée des Magnolias, le Burger Titan au 212 boulevard Foch.",
+      "fait": false
+    },
+    {
+      "texte": "Julie anime l’atelier « lâcher-prise » de l’afterwork sous le nom de Julie M. C’est une graine discrète dans le flyer de l’enveloppe 1, qui ne prend son sens qu’à la fin.",
+      "fait": false
+    },
+    {
+      "texte": "Camille est infirmière de nuit aux urgences, et c’est elle qui signe le dossier d’Enzo sans le savoir.",
+      "fait": false
+    },
+    {
+      "texte": "Le PDG et sa femme passent au bar du golf entre 22 h 20 et 1 h, pour expliquer le trou dans la chronologie.",
+      "fait": false
+    },
+    {
+      "texte": "Max se perd 30 minutes en route, ce qui explique le trajet de 1 h 05 et son arrivée après l’accident.",
+      "fait": false
+    },
+    {
+      "texte": "Gaëtan entend Max crier l’adresse sur le parking, ce qui explique comment il sait où aller.",
+      "fait": false
+    },
+    {
+      "texte": "Dédé écrit dans le groupe WhatsApp de la soirée, ce qui explique pourquoi son message arrive dans le téléphone de Max.",
+      "fait": false
+    },
+    {
+      "texte": "Le SUV dévale l’allée sans conducteur, prouvé par l’expertise (frein à main et point mort), une nouvelle pièce de l’enveloppe 6.",
+      "fait": false
+    },
+    {
+      "texte": "La cravate de Max sur la tête de Gaëtan, qui rend la photo du radar drôle et reconnaissable.",
+      "fait": false
+    },
+    {
+      "texte": "Le foulard léopard de Julie qui dépasse de la porte sur la story de 21 h 31 (env. 3), et sur la photo du mariage (env. 6).",
+      "fait": false
+    },
+    {
+      "texte": "La phrase sur les menaces des Corleoni dans l’enregistrement de 22 h (« Tes copains Corleoni sont venus me menacer »). C’était encore une question ouverte.",
+      "fait": false
+    },
+    {
+      "texte": "Le message de Kelly sur les 20 balles de « bonbons » laisse penser que Max s’est drogué. Dans la conception, Max est seulement ivre : à garder comme fausse piste, ou à retirer.",
+      "fait": false
+    }
+  ]
+}
