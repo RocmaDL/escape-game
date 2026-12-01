@@ -1,0 +1,67 @@
+<!doctype html><meta charset="utf-8"><title>lock-biscotte</title>
+<script src="../kit/photo.js"></script><script src="../kit/mem.js"></script><script src="../kit/figure.js"></script><script src="../kit/mem-vues.js"></script>
+<script>
+// Fond de l’écran verrouillé : Biscotte de dos sur le rebord de la fenêtre du salon (Résidence du Beffroi),
+// face à la pluie sur les toits de Valmont. Contre-jour : le pelage s’allume sur les bords.
+// Sorties : public/system/lock-biscotte.webp (photo) et public/system/lock-biscotte-depth.webp
+// (même cadre, seulement la chatte, fond transparent) pour l’effet de profondeur : l’heure passe derrière les oreilles.
+// Zone de l’horloge sur un écran 1170 × 2532 : ~ y 330..640 ; les oreilles montent jusqu’à ~ y 470.
+M.run(async () => {
+  const W = 1170, H = 2532; M.init(W, H, 140394);
+  // 1. Vue par la fenêtre (très floue)
+  const view = M.cv(), v = M.cx(view);
+  v.drawImage(VUES.toits(W, H, { seed: 11, horizon: 0.5, lights: 0.2, dusk: 0.35 }), 0, 0);
+  // 2. Vitre : gouttes et coulures
+  const glass = M.cv(), gx = M.cx(glass); gx.drawImage(VUES.pluie(W, H, { seed: 7, n: 700, size: 1.6, streaks: 40 }), 0, 0);
+  // 3. Menuiserie PVC blanche : montants, traverse
+  const frame = M.cv(), f = M.cx(frame);
+  const pvc = (X, Y, w, h, dir) => { const g = dir ? f.createLinearGradient(X, 0, X + w, 0) : f.createLinearGradient(0, Y, 0, Y + h); g.addColorStop(0, "#b9bcbf"); g.addColorStop(0.3, "#eceeef"); g.addColorStop(0.7, "#dfe1e2"); g.addColorStop(1, "#8f9396"); f.fillStyle = g; f.fillRect(X, Y, w, h); };
+  pvc(-40, 0, 150, H, true); pvc(W - 120, 0, 170, H, true); pvc(W * 0.52, 0, 70, H * 0.82, true); pvc(0, H * 0.06, W, 60, false);
+  f.fillStyle = "rgba(40,40,40,.5)"; f.fillRect(W * 0.52 + 70, 0, 6, H * 0.82); f.fillRect(108, 0, 6, H);
+  // poignée
+  f.fillStyle = "#f4f4f2"; f.beginPath(); f.roundRect(W * 0.52 + 16, H * 0.5, 38, 150, 12); f.fill(); f.fillStyle = "rgba(0,0,0,.2)"; f.fillRect(W * 0.52 + 50, H * 0.5 + 10, 4, 130);
+  // 4. Rebord intérieur (tablette blanche) et mur sous la fenêtre
+  const sill = M.cv(), s = M.cx(sill);
+  const sy = H * 0.8;
+  const sg = s.createLinearGradient(0, sy, 0, H); sg.addColorStop(0, "#e6e3dc"); sg.addColorStop(0.06, "#cfcbc2"); sg.addColorStop(0.5, "#b4afa5"); sg.addColorStop(1, "#8c877e");
+  s.fillStyle = sg; s.beginPath(); s.moveTo(-50, sy); s.lineTo(W + 50, sy - 30); s.lineTo(W + 50, H); s.lineTo(-50, H); s.fill();
+  s.fillStyle = "rgba(255,255,255,.5)"; s.fillRect(0, sy - 4, W, 6);
+  // petite plante en pot à droite (calque à part, un peu flou)
+  const plant = M.cv(), pl = M.cx(plant);
+  { const s = pl; s.save(); s.translate(W * 0.9, sy + 30); const pg = s.createLinearGradient(-70, 0, 70, 0); pg.addColorStop(0, "#9a5a3a"); pg.addColorStop(0.4, "#c87a52"); pg.addColorStop(1, "#6a3a24");
+  s.fillStyle = pg; s.beginPath(); s.moveTo(-70, -130); s.lineTo(70, -130); s.lineTo(55, 20); s.lineTo(-55, 20); s.fill();
+  for (let k = 0; k < 14; k++) { const a = -1.3 + k * 0.2; s.save(); s.translate(0, -125); s.rotate(a * 0.7); s.fillStyle = k % 2 ? "#2f4a2c" : "#3d5a36"; s.beginPath(); s.ellipse(0, -60, 18, 70, 0, 0, 7); s.fill(); s.restore(); } s.restore(); }
+  // 5. Biscotte, de dos, assise sur le rebord, en contre-jour
+  const cat = FIG.cat({ pose: "sitBack", h: 1760, view: "back", seed: 31, furDensity: 4,
+    light: { key: [0.25, 0.6, -0.75], keyColor: [255, 245, 235], amb: 0.26, ambColor: [235, 222, 208], rim: [250, 246, 238], rimPow: 2.6, rimK: 1.1 } });
+  const catL = M.cv(), c = M.cx(catL);
+  const cx0 = W * 0.47 - cat.width / 2, cy0 = sy + 60 - cat.height;
+  c.drawImage(cat, cx0, cy0);
+  // ombre de la chatte sur la tablette
+  const sh = M.cv(), shx = M.cx(sh); shx.filter = "blur(30px)"; shx.fillStyle = "rgba(0,0,0,.55)"; shx.beginPath(); shx.ellipse(W * 0.47, sy + 50, 430, 50, 0, 0, 7); shx.fill();
+  // 6. Rideau flou au premier plan à gauche
+  const cur = M.cv(), cu = M.cx(cur); const cg = cu.createLinearGradient(0, 0, 220, 0); cg.addColorStop(0, "rgba(120,110,100,1)"); cg.addColorStop(1, "rgba(160,150,140,0)");
+  cu.fillStyle = cg; cu.fillRect(0, 0, 240, H);
+  for (let i = 0; i < 6; i++) { cu.fillStyle = `rgba(80,70,60,${0.2 + 0.1 * (i % 2)})`; cu.fillRect(i * 34, 0, 14, H); }
+  const img = M.stack([
+    { cv: view, blur: 20, light: 0.72 }, { cv: glass, blur: 3, light: 1.0 }, { cv: frame, blur: 8, light: 0.95 },
+    { cv: sill, blur: 2.5, light: 0.75 }, { cv: plant, blur: 5, light: 0.7 }, { cv: sh, blur: 0 }, { cv: catL, blur: 1.1, light: 1.0 }, { cv: cur, blur: 40, light: 0.6 },
+  ], W, H);
+  const dev = { profile: "indoor", hdr: 0.6, exposure: 0.95, wb: [1.03, 1.0, 0.97], lens: false, tilt: 0, iso: 640, bloom: 0.2, bloomT: 0.7, vignette: 0.3, jpeg: 0.9 };
+  const cv = await M.develop(img, dev);
+  // Détourage : mêmes pixels, alpha de la chatte (contour duveteux conservé)
+  const cut = M.cv(), k = M.cx(cut); k.drawImage(cv, 0, 0); k.globalCompositeOperation = "destination-in"; k.drawImage(catL, 0, 0);
+  // Variante pour l’accueil (option « Flou » d’iOS) : même photo, floutée, plus sombre et plus saturée,
+  // pour que les icônes restent lisibles (équivaut à blur(28px) saturate(1.3) en CSS, sans le coût).
+  const home = M.cv(W, H), hx = M.cx(home);
+  hx.filter = "blur(46px) saturate(1.35) brightness(0.8)"; hx.drawImage(cv, -60, -120, W + 120, H + 240); hx.filter = "none";
+  const hg = hx.createLinearGradient(0, 0, 0, H); hg.addColorStop(0, "rgba(0,0,0,.12)"); hg.addColorStop(1, "rgba(0,0,0,.28)"); hx.fillStyle = hg; hx.fillRect(0, 0, W, H);
+  // léger grain pour éviter les aplats en dégradé (bandes)
+  { const id = hx.getImageData(0, 0, W, H), p = id.data, r = PH.rng(3); for (let i = 0; i < p.length; i += 4) { const n = (r() - 0.5) * 5; p[i] += n; p[i + 1] += n; p[i + 2] += n; } hx.putImageData(id, 0, 0); }
+  window.__extra = [
+    { out: "public/system/lock-biscotte-depth.webp", dataURL: cut.toDataURL("image/webp", 0.86) },
+    { out: "public/system/home-biscotte.webp", dataURL: home.toDataURL("image/webp", 0.82) },
+  ];
+  M.finish(cv, { out: "public/system/lock-biscotte.webp", maxKB: 320, q: 0.88 });
+});
+</script>

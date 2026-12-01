@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>mem-gobelet-8ans</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-lieux.js"></script>
+<script>
+// Jeu. 20 nov. 2025, 10 h 05 — trois gobelets empilés « 6 », « 7 », « 8 », et à côté le gobelet neuf
+// imprimé « 47 » avec un ruban rouge : le cadeau de Kelly.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 825);
+  const O = OFFICE.desk({ seed: 8 });
+  const d = O.ctx, T = O.T;
+  OFFICE.ring(d, ...T(0.2, 0.2));
+  OFFICE.papers(d, ...T(-0.32, 0.3), 0.1);
+  OFFICE.badge(d, ...T(0.2, -0.04), 0.4);
+  OFFICE.lanyard(d, [T(0.21, -0.07), T(0.3, -0.15), T(0.4, -0.05), T(0.45, -0.3)]);
+  const S = OFFICE.room({ W, H, cam: { pos: [0.02, 0.99, -0.17], yaw: -3, pitch: -23, roll: -0.8 }, desk: O });
+  OFFICE.monitor(S, [0.2, 0.75, 0.44], { on: false });
+  S.sprite(OFFICE.plant(0.6, 9), [-0.36, 0.75, 0.47], 0.34);
+  OFFICE.keyboard(S, [-0.2, 0.75, -0.14], 6);
+  OFFICE.placeStack(S, [{ text: "6 ANS", seed: 4 }, { text: "7 ANS", seed: 9, textY: 190, size: 0.85 }, { text: "8 ANS", seed: 14, empty: false, coffee: 0.32, textY: 190, size: 0.85 }], [-0.04, 0.75, 0.12], 0.105, 0.32);
+  // gobelet neuf imprimé « 47 » (kraft, ruban rouge) : cadeau de Kelly
+  const ell = Math.sin(S.elev([0.09, 0.75, 0.08]));
+  const label = M.cv(2048, 512), l = M.cx(label);
+  l.fillStyle = "#1c1c1e"; l.fillRect(0, 0, 2048, 512);
+  M.text(l, "47", 1024, 380, { size: 300, weight: 900, color: [245, 240, 230], align: "center", fam: "Inter, Arial, sans-serif" });
+  M.text(l, "N°", 800, 200, { size: 90, weight: 700, color: [245, 240, 230], align: "center" });
+  l.fillStyle = "#c8102e"; l.fillRect(0, 60, 2048, 40); l.fillRect(1180, 0, 40, 512);
+  const cup = M.cv(520, 760 + 150 * ell), c = M.cx(cup);
+  M.cylinder(c, { cx: 260, y0: 60 + 205 * ell, y1: 690, r0: 205, r1: 150, ell, color: [30, 30, 32], tex: label, rot: 0.02, light: [-0.6, -0.5], amb: 0.4, kd: 0.7, spec: 0.25, shin: 40, inner: [210, 190, 160], rim: 10, rimColor: [235, 225, 210] });
+  // nœud du ruban
+  c.save(); c.translate(306, 60 + 205 * ell + 150); c.fillStyle = "#b80f28";
+  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(s * 70, -70, s * 120, -10, s * 60, 26); c.closePath(); c.fill(); }
+  c.fillStyle = "#e0243f"; c.beginPath(); c.ellipse(0, 4, 16, 13, 0, 0, 7); c.fill(); c.fillStyle = "rgba(255,255,255,.3)"; c.beginPath(); c.ellipse(-34, -26, 18, 7, -0.6, 0, 7); c.fill(); c.restore();
+  const pp = S.project([0.09, 0.75, 0.08]), cw = (S.f * 0.105) / pp[2], rb = cw * 150 / 520;
+  S.paint((x) => { x.filter = `blur(${cw * 0.025}px)`; x.fillStyle = "rgba(0,0,0,.75)"; x.beginPath(); x.ellipse(pp[0], pp[1] + rb * ell * 0.12, rb * 1.1, rb * ell * 1.3, 0, 0, 7); x.fill(); }, 0.0001, { noDepth: true });
+  S.sprite(cup, [0.09, 0.75, 0.08], 0.105, { anchor: [0.5, 690 / cup.height] });
+  const img = M.dof(S.image(), { focus: S.project([0.0, 0.86, 0.1])[2], blur: 18, nearK: 0.7 });
+  const cv = await M.develop(img, { profile: "indoor", wb: [1.02, 1.0, 0.96], exposure: 1.02, tilt: -0.8, iso: 400 });
+  M.finish(cv);
+});
+</script>

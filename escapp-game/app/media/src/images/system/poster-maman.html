@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>poster-maman</title>
+<script src="../kit/photo.js"></script><script src="../kit/mem.js"></script><script src="../kit/mem-plats.js"></script>
+<script>
+// Affiche de contact « Maman 🙏 » (appel entrant plein écran). Max a choisi… le gratin de sa mère :
+// plat en fonte émaillée orange sur la toile cirée à fleurs de la table du balcon (18 rue du Marché),
+// plein soleil (chez Maman, il fait toujours beau), géraniums et ciel bleu flous derrière.
+// Pas de visage : c’est la « dame du gratin ». Le haut de l’image reste dégagé pour le nom.
+M.run(async () => {
+  const W = 1170, H = 2532; M.init(W, H, 52610);
+  // fond : balcon flou (ciel, façade d’en face, rambarde blanche, géraniums)
+  const bg = M.cv(), b = M.cx(bg);
+  const sky = b.createLinearGradient(0, 0, 0, H * 0.55); sky.addColorStop(0, "#4f86c6"); sky.addColorStop(1, "#b5cfe8"); b.fillStyle = sky; b.fillRect(0, 0, W, H);
+  for (let i = 0; i < 10; i++) M.glow(b, (i * 233) % W, 200 + (i * 131) % 600, 200, [255, 255, 255], 0.35, "source-over");
+  b.fillStyle = "#a8644a"; b.fillRect(0, H * 0.36, W, H); b.fillStyle = "#e8e4dc"; for (let k = 0; k < 4; k++) b.fillRect(40 + k * 300, H * 0.4, 170, 260);
+  b.fillStyle = "#33404e"; for (let k = 0; k < 4; k++) b.fillRect(50 + k * 300, H * 0.41, 150, 240);
+  b.fillStyle = "#f4f4f0"; b.fillRect(0, H * 0.52, W, 26); for (let x = 10; x < W; x += 60) b.fillRect(x, H * 0.52, 16, 300);
+  const r = PH.rng(4); for (let i = 0; i < 160; i++) { const X = r() * W, Y = H * 0.47 + r() * 160; b.fillStyle = r() < 0.4 ? M.rgba([210 + r() * 40, 30, 40]) : M.rgba([50, 100 + r() * 40, 40]); b.beginPath(); b.arc(X, Y, 18 + r() * 20, 0, 7); b.fill(); }
+  // table : toile cirée à fleurs en perspective
+  const cloth = PLATS.toileCiree(1400, 1400, "fleurs", 6);
+  const tb = M.cv(), t = M.cx(tb);
+  M.warp(t, cloth, [[-420, H * 0.58], [W + 420, H * 0.58], [W + 160, H + 80], [-160, H + 80]]);
+  // ombre du plat (soleil en haut à gauche, ombre nette vers le bas à droite)
+  const cx = W * 0.5, cy = H * 0.74, rx = 470, ry = 250;
+  const sh = M.cv(), s = M.cx(sh); s.filter = "blur(14px)"; s.fillStyle = "rgba(40,20,10,.6)"; s.beginPath(); s.ellipse(cx + 70, cy + 120, rx + 30, ry + 40, 0.05, 0, 7); s.fill();
+  // plat en fonte émaillée orange : paroi extérieure, bord, anses
+  const dish = M.cv(), d = M.cx(dish);
+  const wall = d.createLinearGradient(cx - rx, 0, cx + rx, 0); wall.addColorStop(0, "#f07a2a"); wall.addColorStop(0.35, "#e8661c"); wall.addColorStop(0.8, "#b8460e"); wall.addColorStop(1, "#8a3008");
+  d.fillStyle = wall; d.beginPath(); d.ellipse(cx, cy + 70, rx, ry, 0, 0, Math.PI); d.lineTo(cx - rx, cy); d.ellipse(cx, cy, rx, ry, 0, Math.PI, 0, true); d.closePath(); d.fill();
+  for (const sgn of [-1, 1]) { d.fillStyle = "#c9520f"; d.beginPath(); d.ellipse(cx + sgn * (rx + 40), cy + 10, 70, 34, 0, 0, 7); d.fill(); d.fillStyle = "rgba(255,200,150,.35)"; d.beginPath(); d.ellipse(cx + sgn * (rx + 40) - 10, cy, 40, 12, 0, 0, 7); d.fill(); }
+  d.fillStyle = "#f6f1e6"; d.beginPath(); d.ellipse(cx, cy, rx, ry, 0, 0, 7); d.fill(); // émail intérieur (bord)
+  d.strokeStyle = "#f48a3a"; d.lineWidth = 16; d.stroke();
+  // gratin : croûte dorée dans l’ovale, crème qui bouillonne sur les bords
+  const crust = PLATS.croute(900, { seed: 11 });
+  d.save(); d.beginPath(); d.ellipse(cx, cy + 6, rx - 26, ry - 18, 0, 0, 7); d.clip();
+  d.drawImage(crust, cx - rx, cy - ry, rx * 2, ry * 2);
+  const rim = d.createRadialGradient(cx, cy, ry * 0.6, cx, cy, rx); rim.addColorStop(0.55, "rgba(80,40,10,0)"); rim.addColorStop(1, "rgba(80,40,10,.55)"); d.fillStyle = rim; d.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+  for (let i = 0; i < 40; i++) { const a = r() * 6.28, rr = 0.82 + r() * 0.12; d.fillStyle = `rgba(250,236,200,${0.3 + r() * 0.4})`; d.beginPath(); d.ellipse(cx + Math.cos(a) * rx * rr, cy + Math.sin(a) * ry * rr, 14 + r() * 16, 6 + r() * 6, a, 0, 7); d.fill(); }
+  // reflets du soleil sur le gras
+  for (let i = 0; i < 60; i++) { d.fillStyle = `rgba(255,250,235,${0.2 + r() * 0.5})`; d.beginPath(); d.arc(cx + (r() - 0.5) * rx * 1.6, cy + (r() - 0.5) * ry * 1.5, 2 + r() * 5, 0, 7); d.fill(); }
+  // la cuillère de service plantée
+  d.restore();
+  d.save(); d.translate(cx + 120, cy - 40); d.rotate(-0.5);
+  const sp = d.createLinearGradient(-14, 0, 14, 0); sp.addColorStop(0, "#9a9a9e"); sp.addColorStop(0.5, "#f2f2f4"); sp.addColorStop(1, "#6a6a70");
+  d.fillStyle = sp; d.fillRect(-14, -560, 28, 560); d.beginPath(); d.ellipse(0, -10, 50, 30, 0, 0, 7); d.fill(); d.restore();
+  const img = M.stack([{ cv: bg, blur: 30, light: 1.15 }, { cv: tb, blur: 1.5, light: 1.05 }, { cv: sh, blur: 0 }, { cv: dish, blur: 0.8, light: 1.0 }], W, H);
+  const cv = await M.develop(img, { profile: "day", hdr: 0.35, exposure: 1.05, wb: [1.03, 1.0, 0.95], lens: false, iso: 50, vignette: 0.25, tilt: -2.2, sat: 1.12, jpeg: 0.88 });
+  M.finish(cv, { out: "public/system/poster-maman.webp", maxKB: 300 });
+});
+</script>
