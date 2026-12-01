@@ -10,7 +10,8 @@ export type Effect =
   | { deliver: string[]; silent?: boolean }
   | { openEnvelope: number }
   | { flag: string }
-  | { notify: { app: AppId | "systeme"; title: string; body: string; link: string } }
+  /** Notification sans élément livré ; `silent` : centre de notifications seulement, sans bannière. */
+  | { notify: { app: AppId | "systeme"; title: string; body: string; link: string; silent?: boolean } }
   | { incomingCall: string }
   | { end: true };
 
@@ -48,7 +49,8 @@ export const TRIGGERS: Record<string, Step[]> = {
     { delay: 150, effects: [{ deliver: ["syn-env1-a", "syn-env1-b", "syn-env1-c"] }] },
     {
       delay: 260,
-      effects: [{ notify: { app: "notes", title: "Rappel", body: "Dimanche : anniversaire de Mamie Josette 🎂 (NE PAS OUBLIER CETTE ANNÉE)", link: "#/notes" } }],
+      // SYS-54 : un rappel vient de l’appli Rappels (titre = le rappel, comme iOS).
+      effects: [{ notify: { app: "rappels", title: "Anniversaire de Mamie Josette 🎂", body: "Demain, 11:00 à Roubaix. NE PAS OUBLIER CETTE ANNÉE.", link: "#/rappels" } }],
     },
   ],
   "env:2": [

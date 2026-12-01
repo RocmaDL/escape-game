@@ -139,7 +139,9 @@ function deliver(game: GameState, ctx: EngineCtx, ids: string[], silent: boolean
     }
     if (silent || def.notify === false) continue;
 
-    const { app, link } = linkFor(def);
+    const target = linkFor(def);
+    const link = target.link;
+    let app: AppId | "systeme" = target.app;
     let title = "";
     let body = "";
     if (def.notify) {
@@ -159,8 +161,12 @@ function deliver(game: GameState, ctx: EngineCtx, ids: string[], silent: boolean
       title = def.group ?? def.author;
       body = `${def.author} : ${short(def.text, 80)}`;
     } else if (def.kind === "article") {
-      title = def.id === "art-batte" ? "Navigateur · Recherche suggérée" : def.site;
-      body = def.title;
+      // SYS-53 : un article de La Voix de Valmont arrive par son appli d’actualité, comme sur
+      // un vrai téléphone (l’article s’ouvre toujours dans le Navigateur). Les archives passent
+      // par la rubrique « Archives ».
+      title = def.site;
+      body = def.id === "art-batte" ? `Archives · ${def.title}` : def.title;
+      if (def.site === "La Voix de Valmont") app = "lavoix";
     } else if (def.kind === "story") {
       title = "Instagrim";
       body = `${def.account} a publié une story`;

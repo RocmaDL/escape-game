@@ -23,11 +23,15 @@ export const THREADS: Thread[] = [
 export const CONTACTS: Contact[] = DIRECTORY.map((c, i) => publicContact(c, i, (id) => THREADS.find((t) => t.contact === id)?.id));
 
 // ——— Écran de verrouillage (public : la date de naissance y est volontairement lisible)
+// Comme iOS : un SMS d’un numéro que Max n’a pas encore enregistré affiche le numéro (SYS-27,
+// annuaire de la bible §11.1) ; les appels manqués et les SMS sont deux notifications distinctes.
+// Les trois premières sont aussi la tête de la section « Plus tôt » du centre de notifications.
 export const LOCK_NOTIFS: LockScreenNotif[] = [
-  { id: "ln-avocat", app: "messages", from: "Numéro inconnu", text: "Monsieur, je me présente : Maître Hubert Lacombe-Fontaine, votre avocat commis d’office. Votre situation me semble profondément injuste, et j’ai appris par des voies que je ne saurais dévoiler que vous aviez conservé votre téléphone. Pourriez-vous me confirmer que vous êtes bien Monsieur Maxime Duroc, né à Roubaix le 14 mars 1994 ? Veuillez agréer…", at: "7:02", link: "#/messages/t-avocat" },
-  { id: "ln-maman", app: "telephone", from: "Maman 🙏 (14 appels manqués)", text: "« Mon loulou t’es où 😱🙏 »", at: "6:58", link: "#/telephone" },
-  { id: "ln-camille", app: "whatsup", from: "❤️ Camille", text: "« T’es rentré ? Réponds stp »", at: "2:14", link: "#/whatsup/w-camille" },
-  { id: "ln-jojo", app: "whatsup", from: "Jojo le Boss", text: "« Frérot j’ai trouvé l’amour 😍😍😍 »", at: "6:40", link: "#/whatsup/w-jojo" },
+  { id: "ln-avocat", app: "messages", from: "+33 6 39 98 00 64", text: "Monsieur, je me présente : Maître Hubert Lacombe-Fontaine, votre avocat commis d’office. Votre situation me semble profondément injuste, et j’ai appris par des voies que je ne saurais dévoiler que vous aviez conservé votre téléphone. Pourriez-vous me confirmer que vous êtes bien Monsieur Maxime Duroc, né à Roubaix le 14 mars 1994 ? Veuillez agréer…", at: "7:02", link: "#/messages/t-avocat" },
+  { id: "ln-maman-sms", app: "messages", from: "Maman 🙏", text: "Ta copine dit que tu es pas rentré !!! 😱😱 Réponds à ta mère", at: "6:58", link: "#/messages/t-maman" },
+  { id: "ln-maman", app: "telephone", from: "Maman 🙏", text: "14 appels manqués", at: "6:58", link: "#/telephone" },
+  { id: "ln-jojo", app: "whatsup", from: "Jojo le Boss", text: "Frérot j’ai trouvé l’amour 😍😍😍", at: "6:40", link: "#/whatsup/w-jojo" },
+  { id: "ln-camille", app: "whatsup", from: "❤️ Camille", text: "T’es rentré ? Réponds stp", at: "2:14", link: "#/whatsup/w-camille" },
 ];
 
 // ——— Enveloppes
