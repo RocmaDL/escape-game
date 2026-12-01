@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { batteryLevel, fictionMinutes, fmtClock } from "@/shared/clock";
 import type { ActionResult, ClientAction, ClientState } from "@/shared/types";
 import { api, type Identity } from "./identity";
 
@@ -207,16 +208,22 @@ export function useTicker(ms: number) {
   }, [ms]);
 }
 
-export function fictionTime(state: ClientState, now: number): string {
-  const base = 7 * 60 + 2;
-  const elapsed = state.startedAt ? Math.max(0, Math.floor((now - state.startedAt) / 60000)) : 0;
-  const m = base + elapsed;
-  return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, "0")}`;
+// Règle : aucun `new Date()` n’est affiché dans la fiction. L’heure d’un instant serveur
+// passe par `fictionTime` (ou `fictionMin` pour calculer), qui suit les sauts d’horloge.
+
+/** Minutes de fiction depuis minuit (samedi 28 novembre) à l’instant serveur `t`. */
+export function fictionMin(state: ClientState, t: number): number {
+  return fictionMinutes(state.startedAt, state.clock, t);
 }
 
+/** Heure de la fiction « H:MM » à l’instant serveur `t` (7:02 au lancement, 9:00 à l’audience). */
+export function fictionTime(state: ClientState, t: number): string {
+  return fmtClock(fictionMin(state, t));
+}
+
+/** Batterie affichée : 1 % au lancement, charge lente, pleine après le saut de l’audience. */
 export function battery(state: ClientState, now: number): number {
-  if (!state.startedAt) return 1;
-  return Math.min(100, 1 + Math.floor((now - state.startedAt) / 30000));
+  return batteryLevel(state.startedAt, state.clock, now);
 }
 
 export function playerById(state: ClientState, id: string | null | undefined) {

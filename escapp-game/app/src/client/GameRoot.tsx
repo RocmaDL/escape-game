@@ -303,8 +303,10 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
           onNew={() => { window.location.href = "/?nouvelle=1"; }}
         />
       )}
-      {state.status === "ended" && endHidden && !team && (
-        <button className="endpill" onClick={() => setEndHidden(false)}>🏛️ Verdict : Max est libre · Revoir</button>
+      {state.status === "ended" && endHidden && !team && !callVisible && !fullView && (
+        <button className="endpill" onClick={() => setEndHidden(false)} aria-label="Verdict : Max est libre. Revoir la fin">
+          <span className="pill">⚖️ Verdict</span>
+        </button>
       )}
       {team && <TeamSheet initialTab={team} onClose={() => setTeam(null)} />}
       {unlocked && <FictionBanners currentHash={hash} />}

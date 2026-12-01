@@ -64,7 +64,7 @@ function Icon({ id, badge, dock, size }: { id: AppId; badge: number; dock?: bool
     >
       <span className="ico"><AppIcon id={id} /></span>
       {!dock && size !== "sm" && <span className="lbl">{APP_NAMES[id]}</span>}
-      {badge > 0 && size !== "sm" && <span className="badge">{badge > 99 ? "99+" : badge}</span>}
+      {badge > 0 && size !== "sm" && <span className="app-badge">{badge > 99 ? "99+" : badge}</span>}
     </button>
   );
 }
@@ -175,7 +175,7 @@ export function PhoneHome({ entering = false }: { entering?: boolean }) {
                   <b>Maître Lacombe-Fontaine</b>
                   <span>{lawyerPending ? "Il vous a posé une question. Répondez-lui." : "Votre avocat · Messages"}</span>
                 </span>
-                {lawyerPending && <span className="badge inline">1</span>}
+                {lawyerPending && <span className="app-badge inline">1</span>}
               </span>
               <span className="sw-apps" aria-hidden>
                 {(["messages", "telephone", "whatsup", "mapz"] as AppId[]).map((a) => <span key={a} className="sw-ic"><AppIcon id={a} /></span>)}

@@ -19,22 +19,42 @@ export function StatusBar({ light = false, real = false }: { light?: boolean; re
     if (real) return;
     setSys({ nc: k === "nc", cc: k === "cc" });
   };
+  // Le téléphone de Max charge sur la prise de la cellule (vert et éclair, comme iOS) ;
+  // réseau : Orangina Mobile en 4G, deux barres, Wi-Fi non connecté (pas de glyphe).
+  const charging = !real;
   return (
     <div className={`sbar${light ? " light" : ""}`}>
       <button type="button" className="sb-l num" tabIndex={-1} aria-hidden onClick={() => open("nc")}>{time}</button>
       <button type="button" className="r sb-r" tabIndex={-1} aria-hidden onClick={() => open("cc")}>
-        <Ico name="signal" size={17} />
-        <Ico name="wifi" size={16} />
-        <span className="bat">
-          {!real && <span className="num">{lvl} %</span>}
-          <i className={real ? "" : "chg"}>
-            <b className={lvl < 10 ? "low" : ""} style={{ width: `${Math.max(6, lvl) * 0.19}px` }} />
+        {real ? <Ico name="signal" size={17} /> : <SignalBars n={2} />}
+        {real ? <Ico name="wifi" size={16} /> : <span className="sb-net">4G</span>}
+        <span className={`bat${charging ? " chg" : ""}${!charging && lvl < 10 ? " low" : ""}${!charging && lvl >= 45 ? " ink" : ""}`}>
+          <i>
+            <b style={{ width: `${Math.max(4, lvl)}%` }} />
+            {!real && <em className="num">{lvl}</em>}
           </i>
+          <s aria-hidden />
+          {charging && <Bolt />}
         </span>
       </button>
     </div>
   );
 }
+
+/** Barres de réseau d’iOS : `n` barres pleines sur 4, les autres estompées. */
+function SignalBars({ n }: { n: number }) {
+  return (
+    <svg width="17" height="12" viewBox="0 0 17 12" aria-hidden fill="currentColor" className="sb-sig">
+      {[0, 1, 2, 3].map((i) => (
+        <rect key={i} x={i * 4.66} y={8 - i * 2.66} width="3" height={4 + i * 2.66} rx=".8" opacity={i < n ? 1 : 0.32} />
+      ))}
+    </svg>
+  );
+}
+
+const Bolt = () => (
+  <svg className="bat-bolt" width="7" height="11" viewBox="0 0 7 11" aria-hidden><path d="M4.2 0L0 6.2h2.7L2.1 11 7 4.3H4.2z" fill="currentColor" /></svg>
+);
 
 /**
  * Barre de navigation. Un retour vers l’écran d’accueil (`backTo="#/"`) n’est pas affiché :

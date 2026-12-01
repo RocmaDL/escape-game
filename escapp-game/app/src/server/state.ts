@@ -1,4 +1,5 @@
 import "server-only";
+import type { ClockJump } from "@/shared/clock";
 import type {
   CallLine,
   CallLogEntry,
@@ -61,6 +62,8 @@ export interface GameState {
   status: GameStatus;
   startedAt: number | null;
   endedAt: number | null;
+  /** Sauts de l’horloge de la fiction (audience, fin). Voir shared/clock.ts. */
+  clock: ClockJump[];
   players: Player[];
   phoneUnlocked: boolean;
   unlockedBy: string | null;
@@ -103,6 +106,7 @@ export function newGame(code: string, now: number): GameState {
     status: "lobby",
     startedAt: null,
     endedAt: null,
+    clock: [],
     players: [],
     phoneUnlocked: false,
     unlockedBy: null,

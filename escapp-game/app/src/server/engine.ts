@@ -1,4 +1,5 @@
 import "server-only";
+import { END_CLOCK_MIN, fictionMinutes, fmtClock, TRIAL_CLOCK } from "@/shared/clock";
 import { clampText, normalizeAddress, normalizeCode, normalizeTime } from "@/shared/normalize";
 import type { ActionResult, AppId, ClientAction, JournalEntry, SearchResult } from "@/shared/types";
 import { CONTACT_NAMES, onChoose, onConnect, onInput, type CallCtx, type DialogueResult } from "./scenario/calls";
@@ -50,11 +51,14 @@ const lastAttempt = new Map<string, number>();
 
 // ————————————————————————————————— utilitaires
 
+/** Heure de la fiction (« H:MM ») à l’instant serveur `t`, sauts d’horloge compris. */
 export function fictionClock(game: GameState, t: number): string {
-  const base = 7 * 60 + 2;
-  const elapsed = game.startedAt ? Math.max(0, Math.floor((t - game.startedAt) / 60000)) : 0;
-  const m = base + elapsed;
-  return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, "0")}`;
+  return fmtClock(fictionMinutes(game.startedAt, game.clock, t));
+}
+
+/** Fait sauter l’horloge de la fiction à `min` (minutes depuis minuit) à l’instant `at`. */
+function jumpClock(game: GameState, at: number, min: number, rate = 1) {
+  game.clock = [...(game.clock ?? []).filter((j) => j.at < at), { at, min, rate }];
 }
 
 function playerName(game: GameState, id: string | null | undefined): string {
@@ -237,7 +241,17 @@ function startTrial(game: GameState, ctx: EngineCtx) {
   game.status = "trial";
   addJournal(game, ctx.now, { kind: "ending", text: "L’audience commence. L’avocat commente en direct." });
   ctx.push({ title: "L’Afterwork", body: "L’audience commence ! Suis-la en direct.", link: "#/", tag: "trial" });
+  trialClock(game, ctx);
   fire(game, ctx, "accused");
+}
+
+/**
+ * Saut dans le temps de l’audience : l’horloge passe à 9:00 au premier SMS de l’avocat
+ * (déclencheur « accused », délai 1 s), puis file à 2 minutes de fiction par seconde pour
+ * que 9:52 tombe sur le dernier SMS. La fin (endGame) la ramène au pas normal, à 10:00.
+ */
+function trialClock(game: GameState, ctx: EngineCtx) {
+  jumpClock(game, ctx.now + 1000, TRIAL_CLOCK.min, TRIAL_CLOCK.rate);
 }
 
 function giveHint(game: GameState, ctx: EngineCtx, by: string): { ok: boolean; text: string } {
@@ -281,6 +295,7 @@ function endGame(game: GameState, ctx: EngineCtx) {
   if (game.status === "ended") return;
   game.status = "ended";
   game.endedAt = ctx.now;
+  jumpClock(game, ctx.now, Math.max(END_CLOCK_MIN, fictionMinutes(game.startedAt, game.clock, ctx.now)));
   addJournal(game, ctx.now, { kind: "ending", text: "Max est libéré. Fin de l’enquête." });
   ctx.push({ title: "L’Afterwork", body: "Verdict : Max est libre ! 🎉", link: "#/", tag: "end" });
 }
@@ -847,6 +862,7 @@ export function applyAction(game: GameState, ctx: EngineCtx, playerId: string, a
         game.status = "trial";
         addJournal(game, ctx.now, { kind: "ending", by: me.id, text: "L’audience commence. L’avocat commente en direct." });
         ctx.push({ title: "L’Afterwork", body: "L’audience commence ! Suis-la en direct.", link: "#/", tag: "trial" });
+        trialClock(game, ctx);
         fire(game, ctx, "accused");
         processDue(game, ctx);
         return { ok: true, data: { verdict: "ok" } };

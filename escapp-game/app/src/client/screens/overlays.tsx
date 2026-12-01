@@ -19,7 +19,7 @@ export function TeamPill({ onOpen }: { low?: boolean; top?: boolean; onOpen: () 
     <button className="teamx" onClick={onOpen} aria-label={`Équipe : journal et messages du groupe${unread ? `, ${unread} nouveautés` : ""}`}>
       <span className="pill">
         <PlayerStack players={state.players} />
-        {unread > 0 && <span className="badge">{unread > 99 ? "99+" : unread}</span>}
+        {unread > 0 && <span className="app-badge">{unread > 99 ? "99+" : unread}</span>}
       </span>
     </button>
   );
@@ -99,8 +99,8 @@ export function TeamSheet({ initialTab, onClose }: { initialTab: "journal" | "me
           ))}
         </div>
         <div className="seg" role="tablist">
-          <button role="tab" aria-selected={tab === "journal"} onClick={() => setTab("journal")}>Journal{jUnread > 0 && tab !== "journal" && <span className="badge inline">{jUnread}</span>}</button>
-          <button role="tab" aria-selected={tab === "messages"} onClick={() => setTab("messages")}>Messages{chatUnread > 0 && tab !== "messages" && <span className="badge inline">{chatUnread}</span>}</button>
+          <button role="tab" aria-selected={tab === "journal"} onClick={() => setTab("journal")}>Journal{jUnread > 0 && tab !== "journal" && <span className="app-badge inline">{jUnread}</span>}</button>
+          <button role="tab" aria-selected={tab === "messages"} onClick={() => setTab("messages")}>Messages{chatUnread > 0 && tab !== "messages" && <span className="app-badge inline">{chatUnread}</span>}</button>
         </div>
         {tab === "journal" ? (
           <>
@@ -340,7 +340,7 @@ export function EndScreen({ onPhone, onJournal, onNew }: { onPhone: () => void; 
   const e = state.ending!;
   const colors = ["#ffd60a", "#ff4fb3", "#30d158", "#0a84ff", "#bf5af2"];
   return (
-    <div className="screen end" style={{ zIndex: 70 }}>
+    <div className="screen end-scr" style={{ zIndex: 70 }}>
       <div className="confetti" aria-hidden>
         {Array.from({ length: 36 }).map((_, i) => (
           <i key={i} style={{ left: `${(i * 37) % 100}%`, background: colors[i % 5], animationDuration: `${3 + (i % 5)}s`, animationDelay: `${(i % 7) * 0.4}s` }} />

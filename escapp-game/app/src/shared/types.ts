@@ -3,6 +3,8 @@
 // Les réponses des énigmes, les aides non demandées et le contenu des enveloppes fermées
 // n’apparaissent jamais dans ces types : ils vivent dans src/server/scenario (server-only).
 
+import type { ClockJump } from "./clock";
+
 export const PLAYER_COLORS = ["#56b4e9", "#e69f00", "#cc79a7", "#009e73"] as const;
 export const PLAYER_COLOR_NAMES = ["Bleu ciel", "Orange", "Rose", "Vert"] as const;
 export const MAX_PLAYERS = 4;
@@ -419,6 +421,8 @@ export interface ClientState {
   players: PublicPlayer[];
   startedAt: number | null;
   endedAt: number | null;
+  /** Sauts de l’horloge de la fiction (audience à 9:00, fin à 10:00). Voir shared/clock.ts. */
+  clock: ClockJump[];
   timeScale: number;
   phoneUnlocked: boolean;
   unlockedBy: string | null;

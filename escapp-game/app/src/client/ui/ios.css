@@ -17,13 +17,13 @@
 .ios-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 44px; padding: 0 8px; flex: none; position: relative; z-index: 4; transition: background .2s, box-shadow .2s; }
 .ios-nav h2 { margin: 0; font-size: 17px; font-weight: 600; text-align: center; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .18s; }
 .ios-nav .end { justify-self: end; display: flex; gap: 4px; align-items: center; }
-.ios-nav.solid { background: rgba(18,18,20,.86); box-shadow: 0 .5px 0 rgba(255,255,255,.14); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.ios-nav.solid { background: rgba(18,18,20,.86); box-shadow: 0 .5px 0 rgba(255,255,255,.14); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 .ios-page .scroll { margin-top: 0; }
 .ios-lt { margin-top: 2px; }
 .ios-icbtn { min-width: 44px; min-height: 44px; display: grid; place-items: center; color: var(--action); }
 
 /* barre d’onglets */
-.ios-tabbar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; padding: 6px 8px calc(var(--home-row) + 2px); background: rgba(22,22,24,.88); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 -.5px 0 rgba(255,255,255,.14); z-index: 6; }
+.ios-tabbar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; padding: 6px 8px calc(var(--home-row) + 2px); background: rgba(22,22,24,.88); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 -.5px 0 rgba(255,255,255,.14); z-index: 6; }
 .ios-tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 500; color: #8e8e93; min-height: 44px; }
 .ios-tabbar button[aria-selected="true"] { color: var(--accent); }
 .ios-tabbar .ti { height: 26px; display: grid; place-items: center; }

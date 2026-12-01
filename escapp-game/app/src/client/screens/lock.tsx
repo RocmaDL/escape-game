@@ -59,41 +59,49 @@ export function LockScreen({ leaving = false }: { leaving?: boolean }) {
     hintsLen.current = h.length;
   }, [state.lockScreen.hints]);
 
+  // Le code saisi vit aussi dans une référence : deux touches dans le même rendu ne se
+  // perdent pas, et l’envoi se fait hors de la fonction de mise à jour de setState
+  // (React la rejoue en développement : le code partait deux fois, SYS-06).
+  const codeRef = useRef("");
+  const setCodeBoth = (c: string) => {
+    codeRef.current = c;
+    setCode(c);
+  };
   const submit = async (c: string) => {
     if (busy) return;
     setBusy(true);
     const r = await act({ type: "unlock", code: c });
     setBusy(false);
     if (!r.ok) {
-      setErr(r.error === "wrong" ? "Code incorrect" : r.message);
-      if (r.error === "wrong") {
-        playError();
+      // iOS n’écrit rien pour un envoi freiné (« slow ») : les points tremblent, c’est tout.
+      if (r.error !== "slow") setErr(r.error === "wrong" ? "Code incorrect" : r.message);
+      if (r.error === "wrong" || r.error === "slow") {
+        if (r.error === "wrong") playError();
         vibrate([40, 60, 40]);
         setShake(true);
         setTimeout(() => setShake(false), 500);
       }
-      setTimeout(() => setCode(""), 250);
+      setTimeout(() => setCodeBoth(""), 250);
     }
   };
   const onKey = (d: string) => {
     unlockAudio();
     setErr("");
     if (mode === "lock") setMode("code");
-    setCode((prev) => {
-      if (prev.length >= 6) return prev;
-      const nc = prev + d;
-      if (nc.length === 6) void submit(nc);
-      return nc;
-    });
+    const prev = codeRef.current;
+    if (prev.length >= 6) return;
+    const nc = prev + d;
+    setCodeBoth(nc);
+    if (nc.length === 6) void submit(nc);
   };
   const onDel = () => {
-    if (!code) {
+    if (!codeRef.current) {
       setMode("lock");
       setErr("");
       setSys({ pending: null });
       return;
     }
-    setCode((c) => c.slice(0, -1));
+    setCodeBoth(codeRef.current.slice(0, -1));
   };
   useKeyboardDigits(!state.phoneUnlocked && !leaving, onKey, onDel);
   useEffect(() => {
@@ -161,7 +169,7 @@ export function LockScreen({ leaving = false }: { leaving?: boolean }) {
             <div className="lk-time num">{time}</div>
             <div className="lk-widgets" aria-label="Widgets">
               <span className="lw"><Rain /><b>9°</b></span>
-              <span className="lw ring" style={{ ["--p" as string]: `${lvl}%` }}><i /><b>{lvl}</b></span>
+              <span className="lw lw-ring" style={{ ["--p" as string]: `${lvl}%` }}><i /><b>{lvl}</b></span>
               <span className="lw wide"><small>DIM.</small><b>Mamie 🎂</b></span>
             </div>
           </div>

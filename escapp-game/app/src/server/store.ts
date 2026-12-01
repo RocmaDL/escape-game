@@ -63,6 +63,7 @@ export function isValidCode(code: string) {
 /** Parties enregistrées par une version antérieure : complète les champs manquants. */
 function migrate(g: GameState): GameState {
   g.typing ??= {};
+  g.clock ??= [];
   g.lastAutoReply ??= {};
   g.dynItems ??= {};
   g.deposition ??= { step: -1, draft: {}, attempts: 0, solved: false };

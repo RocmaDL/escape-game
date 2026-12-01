@@ -3,7 +3,7 @@
 import "./phone.css";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CallLogEntry, Contact as ContactT, MsgItem } from "@/shared/types";
-import { playerById, useGame } from "../game";
+import { fictionTime, playerById, useGame } from "../game";
 import { go, useRoute } from "../router";
 import { playRing, soundOn, vibrate } from "../sound";
 import { Avatar, Contact, StatusBar } from "../ui/common";
@@ -251,7 +251,8 @@ function Recents({ onDial, onInfo }: { onDial: (id: string) => void; onInfo: (id
     .map((l) => {
       const label = l.label ?? "";
       const count = /×\s?(\d+)/.exec(label)?.[1];
-      const when = l.t ? new Date(l.t).toLocaleTimeString("fr-FR", { hour: "numeric", minute: "2-digit" }) : label.split(" · ")[0];
+      // Heure de la fiction, jamais celle de l’ordinateur (SYS-03).
+      const when = l.t ? fictionTime(state, l.t) : label.split(" · ")[0];
       const w = parseAt(l.t ? "" : when);
       const key = l.t ? 10_000_000 + l.t / 1000 : w.day * 1440 + (w.min ?? 0);
       return { l, count, when: l.t ? when : listTime(when), key };
@@ -652,7 +653,8 @@ export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
     if (!r.ok && r.message) toast({ text: r.message, tone: "info" });
   };
   const secs = call.answeredAt ? Math.floor(((call.endedAt ?? now()) - call.answeredAt) / 1000) : 0;
-  const chrono = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
+  // « 0:02 », comme iOS : minutes sans zéro devant (SYS-83).
+  const chrono = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
   const avatar = <Contact initials={c?.initials ?? call.contactName.replace(/[^\p{L}]/gu, "").charAt(0)} color={c?.color ?? "#636366"} size={96} />;
 
   if (call.state === "ringing") {

@@ -100,11 +100,13 @@ export const TRIGGERS: Record<string, Step[]> = {
     { delay: 70, effects: [{ deliver: ["gae-env6"] }] },
     { delay: 90, effects: [{ deliver: ["av-env6-b"] }, { flag: "depositionReady" }] },
   ],
+  // L’horloge saute à 9:00 à 1 s puis file à 2 min de fiction par seconde (shared/clock.ts) :
+  // chaque délai tombe sur l’heure écrite dans le SMS (9:00, 9:12, 9:25, 9:31, 9:40, 9:52).
   accused: [
     { delay: 1, effects: [{ deliver: ["trial-1"] }] },
-    { delay: 6, effects: [{ deliver: ["trial-2"] }] },
-    { delay: 11, effects: [{ deliver: ["trial-3"] }] },
-    { delay: 16, effects: [{ deliver: ["trial-4"] }] },
+    { delay: 7, effects: [{ deliver: ["trial-2"] }] },
+    { delay: 13.5, effects: [{ deliver: ["trial-3"] }] },
+    { delay: 16.5, effects: [{ deliver: ["trial-4"] }] },
     { delay: 21, effects: [{ deliver: ["trial-5"] }] },
     { delay: 27, effects: [{ deliver: ["trial-6"] }] },
     { delay: 31, effects: [{ deliver: ["art-final", "cam-fin", "jo-fin", "mam-fin"], silent: true }, { end: true }] },

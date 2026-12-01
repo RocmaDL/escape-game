@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useGame } from "../game";
 import { unlockAudio, vibrate } from "../sound";
 import { threadItems } from "../apps/messages";
+import { typo } from "../ui/typo";
 
 // Écran verrouillé, accueil et couche système : voir lock.tsx, home.tsx, system.tsx.
 export { LockScreen } from "./lock";
@@ -36,10 +37,10 @@ export function Prologue({ onDone }: { onDone: () => void }) {
   return (
     <div className="screen prologue">
       <div className="band" aria-hidden style={{ margin: "0 -26px 20px" }}><span>NE PAS FRANCHIR · NE PAS FRANCHIR · NE PAS FRANCHIR · NE PAS FRANCHIR</span></div>
-      <div className="big7">7 h 02</div>
+      <div className="big7">{typo("7 h 02")}</div>
       <h1 className="t1" style={{ marginBottom: 22 }}>Garde à vue.</h1>
       {lines.map((l, i) => (
-        <p key={i} style={{ animationDelay: `${0.3 + i * 0.6}s`, fontSize: i === 0 ? 16 : 20, color: i === 0 ? "var(--text2)" : undefined }}>{l}</p>
+        <p key={i} style={{ animationDelay: `${0.3 + i * 0.6}s`, fontSize: i === 0 ? 16 : 20, color: i === 0 ? "var(--text2)" : undefined }}>{typo(l)}</p>
       ))}
       <div style={{ marginTop: "auto" }}>
         <button className="btn" onClick={() => { unlockAudio(); vibrate([80, 60, 80]); onDone(); }} style={{ opacity: ready ? 1 : 0.5 }}>Allumer le téléphone</button>

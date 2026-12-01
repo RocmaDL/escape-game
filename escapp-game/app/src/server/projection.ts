@@ -126,6 +126,7 @@ export function project(game: GameState, playerId: string, isConnected: (id: str
     players,
     startedAt: game.startedAt,
     endedAt: game.endedAt,
+    clock: game.clock ?? [],
     timeScale: TIME_SCALE,
     phoneUnlocked: game.phoneUnlocked,
     unlockedBy: game.unlockedBy,

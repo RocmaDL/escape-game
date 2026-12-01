@@ -1,6 +1,18 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SwRegister } from "@/client/SwRegister";
+
+// Inter 4 (graisses 100 à 900, sous-ensemble latin, licence OFL : fonts/OFL.txt). Elle passe
+// après -apple-system et BlinkMacSystemFont dans --font (globals.css) : les appareils Apple
+// gardent San Francisco, Android et les ordinateurs affichent Inter plutôt que Roboto.
+const inter = localFont({
+  src: "./fonts/InterVariable-latin.woff2",
+  weight: "100 900",
+  style: "normal",
+  display: "swap",
+  variable: "--font-inter",
+});
 
 export const metadata: Metadata = {
   title: "L’Afterwork",
@@ -21,7 +33,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="fr" className={inter.variable}>
       <body>
         {children}
         <SwRegister />

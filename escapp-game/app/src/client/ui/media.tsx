@@ -6,6 +6,7 @@ import { useGame, useView } from "../game";
 import { close, go } from "../router";
 import { NavBar, StatusBar } from "./common";
 import { Ico } from "./icons";
+import { typo } from "./typo";
 
 export function Paper({ doc }: { doc: DocItem }) {
   return (
@@ -15,16 +16,16 @@ export function Paper({ doc }: { doc: DocItem }) {
       <h3>{doc.title}</h3>
       {doc.subheader && <div className="sub">{doc.subheader}</div>}
       {doc.blocks.map((b, i) => {
-        if (b.k === "p") return <p key={i}>{b.text}</p>;
-        if (b.k === "h") return <h4 key={i}>{b.text}</h4>;
-        if (b.k === "quote") return <blockquote key={i}>« {b.text} »</blockquote>;
-        if (b.k === "list") return <ul key={i}>{b.items.map((x) => <li key={x}>{x}</li>)}</ul>;
+        if (b.k === "p") return <p key={i}>{typo(b.text)}</p>;
+        if (b.k === "h") return <h4 key={i}>{typo(b.text)}</h4>;
+        if (b.k === "quote") return <blockquote key={i}>{typo(`« ${b.text} »`)}</blockquote>;
+        if (b.k === "list") return <ul key={i}>{b.items.map((x) => <li key={x}>{typo(x)}</li>)}</ul>;
         return (
           <dl key={i}>
             {b.rows.map(([k, v]) => (
               <div key={k} style={{ display: "contents" }}>
                 <dt>{k}</dt>
-                <dd>{v}</dd>
+                <dd>{typo(v)}</dd>
               </div>
             ))}
           </dl>
