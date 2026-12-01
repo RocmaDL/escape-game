@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>softball</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+// La batte et la balle. Le maillot rouge reste reconnaissable.
+const W = 720, H = 540;
+let s = `<rect width="${W}" height="${H}" fill="#e7d9b8"/>`;
+s += `<path d="M0 280 q180 -40 360 10 t360 0 V${H} H0Z" fill="#c4b48a"/>`;
+s += `<circle cx="560" cy="90" r="22" fill="#fff" stroke="#c33" stroke-width="3"/>`;
+s += K.at(280, 260, 0.34, K.person("julie", { noScarf: true, mood: "angry", right: "bat", holdR: "bat", outfit: { color: "#b0181e" } }));
+K.photo({ w: W, h: H, scene: s, fx: [
+  ["tone", { exposure: 1.02, contrast: 1.04, saturation: 0.75, tint: [1.08, 0.98, 0.86] }],
+  ["vignette", { amount: 0.22 }],
+  ["grain", { amount: 0.04, chroma: 0.2 }],
+]});
+</script>

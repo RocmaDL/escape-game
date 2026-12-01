@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- Généré par build.mjs — composition HyperFrames : Caméra de sonnette, allée des Magnolias -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>vid-cam</title>
+<style>
+  html, body { margin: 0; background: #000; }
+  #root { position: relative; width: 720px; height: 900px; overflow: hidden; background: #000; }
+  #cv { position: absolute; left: 0; top: 0; width: 720px; height: 900px; }
+</style>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/toon.js"></script>
+<script src="assets/cues.js"></script>
+</head>
+<body>
+<div id="root" data-composition-id="vid-cam" data-start="0" data-duration="72" data-fps="24" data-width="720" data-height="900">
+  <canvas id="cv" width="720" height="900"></canvas>
+  <audio id="mix" class="clip" data-start="0" data-duration="72" data-track-index="1" data-volume="1" src="assets/mix.wav"></audio>
+</div>
+<script src="assets/scene.js"></script>
+</body>
+</html>

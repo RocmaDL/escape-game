@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>golf</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+// Le tournoi de golf caritatif Synergex. Deux joueurs, un drapeau, le titre lisible.
+const W = 720, H = 540;
+let s = `<rect width="${W}" height="${H}" fill="#8ec8ef"/>`;
+s += `<path d="M0 280 q180 -80 360 0 t360 0 V${H} H0Z" fill="#3f9d45"/>`;
+s += `<path d="M0 360 q200 -40 400 10 t320 0 V${H} H0Z" fill="#2f8a38"/>`;
+s += `<rect x="560" y="150" width="6" height="150" fill="#f4f4f4"/>`;
+s += `<path d="M566 150 l52 16 l-52 16z" fill="#e10600"/>`;
+s += K.at(200, 250, 0.32, K.person("pdg", { mood: "smile", left: "hip" }));
+s += K.at(400, 260, 0.32, K.person("morel", { mood: "smile" }));
+K.photo({ w: W, h: H, scene: s, overlay: `<div style="position:absolute;left:20px;top:18px;color:#123;font:700 26px/1.2 Georgia,serif">Golf caritatif Synergex</div>`, fx: [
+  ["tone", { exposure: 1.06, contrast: 1.04, saturation: 1.08 }],
+  ["vignette", { amount: 0.22 }],
+  ["grain", { amount: 0.03, chroma: 0.2 }],
+]});
+</script>

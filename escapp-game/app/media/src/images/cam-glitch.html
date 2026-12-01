@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>cam-glitch</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script><script src="kit/scenes.js"></script>
+<script>
+// DingDong Cam : fichier corrompu entre 01:30:04 et 01:36:12.
+const W = 1080, H = 1350;
+let s = K.magnolias(W, H, { broken: true });
+const r = K.rng(77);
+for (let i = 0; i < 40; i++) { const y = r() * H, hh = 6 + r() * 60; s += `<rect x="${-100 + r() * 200}" y="${y}" width="${W + 200}" height="${hh}" fill="${["#0f0", "#f0f", "#0ff", "#fff", "#000"][i % 5]}" opacity="${0.15 + r() * 0.5}" transform="translate(${(r() - 0.5) * 300} 0)"/>`; }
+for (let i = 0; i < 30; i++) s += `<rect x="${r() * W}" y="${r() * H}" width="${40 + r() * 160}" height="${16 + r() * 40}" fill="${["#3a3", "#a3a", "#888"][i % 3]}" opacity=".7"/>`;
+K.photo({ w: W, h: H, scene: s, fx: [["pixel", { factor: 8, smooth: false }], ["grain", { amount: 0.2, chroma: 1.5, size: 3 }], ["scan", { amount: 0.25 }]],
+  overlay: K.doorbellOsd("2026-11-28 01:3▒:▒▒", W) + `<div class="osd" style="left:0;right:0;top:46%;text-align:center;font-size:56px;background:rgba(0,0,0,.6);padding:20px 0">SIGNAL PERDU</div>` });
+</script>

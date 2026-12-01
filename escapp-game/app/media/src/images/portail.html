@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>portail</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+// Photo de police n° 7 : le portail doré est défoncé, des confettis de la soirée traînent, la Clio grise est devant.
+const W = 720, H = 960;
+let s = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aabba"/><stop offset="1" stop-color="#d5d8dc"/></linearGradient>
+<rect width="${W}" height="${H}" fill="url(#sky)"/>`;
+s += `<rect y="620" width="${W}" height="${H - 620}" fill="#6a6a6a"/>`;
+s += `<rect y="760" width="${W}" height="${H - 760}" fill="url(#asphalt)"/>`;
+s += `<rect x="-20" y="300" width="280" height="340" fill="#efe6d6"/><path d="M-20 300 L120 220 L260 300Z" fill="#6d1b24"/>`;
+s += `<rect x="460" y="340" width="280" height="300" fill="#e4dccb"/><path d="M460 340 L600 250 L760 340Z" fill="#4a4036"/>`;
+s += `<g stroke="#c9a227" stroke-width="14" fill="none" stroke-linecap="round">
+<path d="M70 640 V250 q70 -50 140 20 l70 110 q30 60 -20 110 V640"/>
+<path d="M650 640 V250 q-70 -50 -120 30 l-50 70 q-20 50 30 130 V640"/>
+</g>`;
+s += `<g stroke="#c9a227" stroke-width="8" fill="none" opacity=".9">
+<path d="M120 640 q20 -140 60 -260"/><path d="M150 640 q10 -120 40 -240"/><path d="M190 630 q30 -100 20 -200"/>
+<path d="M520 640 q-10 -150 -40 -250"/><path d="M560 640 q-20 -120 -10 -230"/>
+</g>`;
+s += `<g transform="translate(300 430) rotate(28)" stroke="#e2c56a" stroke-width="10" fill="none"><path d="M0 0 q40 20 20 80"/><path d="M20 80 q-30 40 10 90"/></g>`;
+const conf = ["#ffd60a", "#7b2fbf", "#ff4fb3", "#fff"];
+for (let i = 0, r = K.rng(11); i < 28; i++) {
+  const x = 80 + r() * 560, y = 680 + r() * 220;
+  s += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="16" height="8" rx="1" fill="${conf[i % 4]}" transform="rotate(${(r() * 80 - 40).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`;
+}
+s += K.at(470, 900, 0.55, K.clioSide({ color: "#b7bcc2" }));
+s += `<g transform="translate(150 860)"><path d="M0 80 L28 -10 L56 80Z" fill="#e23b2f"/><rect x="8" y="80" width="40" height="8" fill="#ddd"/></g>`;
+K.photo({ w: W, h: H, scene: s, overlay: `<div style="position:absolute;left:0;right:0;top:0;padding:16px 18px;background:rgba(0,0,0,.62);color:#fff;font:600 22px/1.3 Menlo,ui-monospace,monospace">PHOTO POLICE N° 7 · Portail</div>`, fx: [
+  ["tone", { exposure: 0.98, contrast: 1.05, saturation: 0.82, tint: [0.98, 0.99, 1.02] }],
+  ["flash", { amount: 0.18, cx: 0.5, cy: 0.5, r: 0.5 }],
+  ["vignette", { amount: 0.38 }],
+  ["grain", { amount: 0.045, chroma: 0.3 }],
+]});
+</script>

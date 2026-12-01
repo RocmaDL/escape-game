@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>kelly-bureau-2</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+// Même bureau, une seconde plus tard. La phrase doit rester lisible : c’est l’indice du nom.
+const W = 720, H = 1280;
+let s = `<linearGradient id="ceil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe6ee"/><stop offset="1" stop-color="#b7c3d0"/></linearGradient>
+<rect width="${W}" height="${H}" fill="url(#ceil)"/>`;
+s += `<rect y="980" width="${W}" height="${H - 980}" fill="#8f98a6"/>`;
+s += `<rect x="80" y="860" width="560" height="26" fill="#6b4f3a"/><rect x="120" y="886" width="20" height="160" fill="#4d3828"/><rect x="560" y="886" width="20" height="160" fill="#4d3828"/>`;
+s += `<rect x="40" y="180" width="640" height="210" rx="16" fill="#fff"/><rect x="40" y="180" width="640" height="210" rx="16" fill="none" stroke="#b0181e" stroke-width="8"/>`;
+s += `<text x="360" y="268" font-size="54" font-weight="900" text-anchor="middle" fill="#b0181e" letter-spacing="1">VANDERBECK,</text>`;
+s += `<text x="360" y="340" font-size="40" font-weight="900" text-anchor="middle" fill="#b0181e">TU VAS ME</text>`;
+s += `<text x="360" y="392" font-size="40" font-weight="900" text-anchor="middle" fill="#b0181e">LE PAYER !</text>`;
+s += K.at(360, 640, 0.74, K.person("max", { mood: "shout", left: "up", right: "point" }));
+K.photo({ w: W, h: H, scene: s, overlay: K.storySticker("19:06"), fx: [
+  ["tone", { exposure: 1.05, contrast: 1.06, saturation: 0.95, tint: [1.02, 0.99, 0.98] }],
+  ["flash", { amount: 0.2, cx: 0.5, cy: 0.38, r: 0.5 }],
+  ["vignette", { amount: 0.32 }],
+  ["grain", { amount: 0.035, chroma: 0.25 }],
+]});
+</script>

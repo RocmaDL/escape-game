@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>rec-4</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+// Quelqu’un passe très près de l’objectif : une joue dans le cadre.
+const W = 720, H = 900;
+const fontaine = `<g transform="translate(120 680)"><ellipse cx="0" cy="0" rx="50" ry="12" fill="#6b3a1a"/><rect x="-14" y="-50" width="28" height="50" fill="#5a3016"/></g>`;
+let s = `<rect width="${W}" height="${H}" fill="#2b1a10"/>`;
+s += fontaine;
+s += K.at(240, 500, 0.4, K.person("enzo", { mood: "shout" }));
+s += `<ellipse cx="620" cy="520" rx="140" ry="220" fill="#e7c4a8"/>`;
+K.photo({ w: W, h: H, scene: s, overlay: `<div style="position:absolute;left:24px;top:28px;color:#fff;font:600 22px Menlo,monospace">● ENREGISTREMENT</div>`, fx: [
+  ["tone", { exposure: 0.9, contrast: 1.08, saturation: 0.8 }],
+  ["vignette", { amount: 0.4 }],
+  ["grain", { amount: 0.06, chroma: 0.2 }],
+]});
+</script>

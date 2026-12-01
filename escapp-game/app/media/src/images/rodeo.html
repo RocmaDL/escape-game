@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>rodeo</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+// Deux Bestia face à face, traces de pneus. Pas de plaque.
+const W = 720, H = 540;
+let s = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070910"/><stop offset="1" stop-color="#1c2433"/></linearGradient>`;
+s += `<rect width="${W}" height="${H}" fill="url(#sky)"/>`;
+s += `<path d="M-20 250 L80 150 L150 250 L240 120 L340 250 L430 170 L520 250 L640 130 L760 250 V310 H-20Z" fill="#10141c"/>`;
+s += `<rect y="280" width="${W}" height="${H - 280}" fill="#2a2e36"/>`;
+s += K.lamp(90, 470, 250, "#ffb347");
+s += K.lamp(640, 480, 250, "#ffb347");
+s += `<ellipse cx="90" cy="430" rx="160" ry="28" fill="#ffb347" opacity=".16"/>`;
+s += `<ellipse cx="640" cy="440" rx="150" ry="26" fill="#ffb347" opacity=".14"/>`;
+s += `<path d="M40 400 C160 330 280 470 400 360 C500 280 620 450 720 340" stroke="#d9d3c4" stroke-width="7" fill="none" opacity=".45" stroke-linecap="round"/>`;
+s += `<path d="M20 450 C180 390 300 500 460 410 C560 350 660 470 740 400" stroke="#111" stroke-width="16" fill="none" opacity=".35" stroke-linecap="round"/>`;
+s += K.at(210, 470, 0.62, K.suvSide());
+s += K.at(530, 478, 0.58, K.suvSide({ flip: true }));
+K.photo({ w: W, h: H, scene: s, fx: [
+  ["tone", { exposure: 0.96, contrast: 1.08, saturation: 1.02 }],
+  ["vignette", { amount: 0.4 }],
+  ["grain", { amount: 0.045, chroma: 0.25 }],
+]});
+</script>

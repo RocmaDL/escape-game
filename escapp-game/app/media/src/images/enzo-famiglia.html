@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>enzo-famiglia</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+// La Famiglia : Don Totò, Enzo et Luca, sous le médaillon du chef.
+const W = 720, H = 720;
+let s = `<rect width="${W}" height="${H}" fill="#3b1b12"/>`;
+s += `<rect y="520" width="${W}" height="${H - 520}" fill="#2a120c"/>`;
+s += K.chefLogo(360, 130, 1.05);
+s += K.at(140, 400, 0.36, K.person("toto", { mood: "neutral" }));
+s += K.at(360, 390, 0.36, K.person("enzo", { mood: "smile" }));
+s += K.at(560, 410, 0.34, K.person("luca", { mood: "smile" }));
+K.photo({ w: W, h: H, scene: s, fx: [
+  ["tone", { exposure: 1.02, contrast: 1.06, saturation: 1.02, tint: [1.06, 0.96, 0.9] }],
+  ["vignette", { amount: 0.35 }],
+  ["grain", { amount: 0.04, chroma: 0.25 }],
+]});
+</script>

@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>bestia-1</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+// La Bestia au repos, dans un box, phares éteints. Pas de plaque lisible.
+const W = 720, H = 720;
+let s = `<rect width="${W}" height="${H}" fill="#2a2c31"/>`;
+s += `<rect y="430" width="${W}" height="${H - 430}" fill="#1c1e22"/>`;
+s += `<rect x="40" y="80" width="640" height="360" fill="#3a3c42"/>`;
+s += `<rect x="70" y="110" width="250" height="160" fill="#1a1c20"/>`;
+for (let i = 0; i < 6; i++) s += `<rect x="${80 + i * 100}" y="500" width="70" height="8" fill="#3a3c42"/>`;
+s += K.at(360, 640, 0.55, K.suvSide());
+K.photo({ w: W, h: H, scene: s, fx: [
+  ["tone", { exposure: 0.92, contrast: 1.06, saturation: 0.9, tint: [1.02, 1, 0.94] }],
+  ["vignette", { amount: 0.4 }],
+  ["grain", { amount: 0.05, chroma: 0.3 }],
+]});
+</script>

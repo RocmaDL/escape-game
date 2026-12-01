@@ -1,0 +1,51 @@
+/* Briques iOS partagées (A3 Système). Préfixe : ios-, set-, wallpaper. */
+:root {
+  --home-row: max(26px, var(--safe-b));
+  --glass: rgba(30, 30, 34, .62);
+  --glass-hi: rgba(255, 255, 255, .16);
+  --rounded: ui-rounded, "SF Pro Rounded", var(--font);
+}
+
+/* interrupteur */
+.ios-toggle { width: 51px; height: 31px; border-radius: 16px; background: #39393d; position: relative; flex: none; transition: background .25s var(--ease); }
+.ios-toggle i { position: absolute; left: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.25); transition: transform .28s var(--ease); }
+.ios-toggle.on { background: #30d158; }
+.ios-toggle.on i { transform: translateX(20px); }
+.ios-toggle[aria-disabled="true"] { opacity: .5; }
+
+/* page à grand titre */
+.ios-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 44px; padding: 0 8px; flex: none; position: relative; z-index: 4; transition: background .2s, box-shadow .2s; }
+.ios-nav h2 { margin: 0; font-size: 17px; font-weight: 600; text-align: center; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .18s; }
+.ios-nav .end { justify-self: end; display: flex; gap: 4px; align-items: center; }
+.ios-nav.solid { background: rgba(18,18,20,.86); box-shadow: 0 .5px 0 rgba(255,255,255,.14); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.ios-page .scroll { margin-top: 0; }
+.ios-lt { margin-top: 2px; }
+.ios-icbtn { min-width: 44px; min-height: 44px; display: grid; place-items: center; color: var(--action); }
+
+/* barre d’onglets */
+.ios-tabbar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; padding: 6px 8px calc(var(--home-row) + 2px); background: rgba(22,22,24,.88); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 -.5px 0 rgba(255,255,255,.14); z-index: 6; }
+.ios-tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 500; color: #8e8e93; min-height: 44px; }
+.ios-tabbar button[aria-selected="true"] { color: var(--accent); }
+.ios-tabbar .ti { height: 26px; display: grid; place-items: center; }
+.ios-tabbar svg { width: 26px; height: 26px; }
+
+/* contrôle segmenté */
+.ios-seg { display: flex; background: rgba(118,118,128,.24); border-radius: 9px; padding: 2px; margin: 4px 16px 10px; }
+.ios-seg button { flex: 1; height: 30px; border-radius: 7px; font-size: 13px; font-weight: 600; color: #fff; }
+.ios-seg button[aria-selected="true"] { background: #636366; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+
+/* recherche */
+.ios-search { display: flex; align-items: center; gap: 6px; height: 36px; border-radius: 10px; background: rgba(118,118,128,.24); padding: 0 8px; margin: 0 16px 12px; color: #8e8e93; }
+.ios-search input { flex: 1; min-width: 0; background: none; border: 0; outline: none; font-size: 17px; color: #fff; }
+.ios-search input::placeholder { color: #8e8e93; }
+.ios-search .clr { width: 28px; height: 28px; border-radius: 50%; color: #1c1c1e; font-size: 14px; font-weight: 800; display: grid; place-items: center; position: relative; }
+.ios-search .clr::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #8e8e93; z-index: -1; }
+
+/* icônes de Réglages */
+.set-ic { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; flex: none; color: #fff; }
+.set-ic b { font-size: 15px; font-weight: 700; }
+
+/* fond d’écran */
+.wallpaper { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+.wallpaper svg { width: 100%; height: 100%; display: block; }
+.wallpaper .wp-dim { position: absolute; inset: 0; background: #000; transition: opacity .3s; }

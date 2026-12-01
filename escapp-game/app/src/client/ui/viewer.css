@@ -1,0 +1,27 @@
+/* Visionneuse Photos (A3). Préfixe pv-. */
+.pv { position: absolute; inset: 0; z-index: 76; display: flex; flex-direction: column; animation: fade .2s; color: #fff; touch-action: none; }
+.pv-top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; padding: calc(var(--safe-t) + 44px) 6px 8px; background: linear-gradient(rgba(0,0,0,.65), transparent); transition: opacity .2s, transform .25s var(--ease); }
+.pv-title { text-align: center; line-height: 1.2; }
+.pv-title b { display: block; font-size: 15px; }
+.pv-title small { font-size: 12px; color: rgba(255,255,255,.7); }
+.pv-btn { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+.pv-back { width: 13px; height: 13px; border-left: 3px solid #fff; border-bottom: 3px solid #fff; transform: rotate(45deg); margin-left: 6px; border-radius: 1px; }
+.pv-stage { flex: 1; position: relative; overflow: hidden; }
+.pv-slide { position: absolute; inset: 0; display: grid; place-items: center; will-change: transform; }
+.pv-slide.anim { transition: transform .28s var(--ease); }
+.pv-slide img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-select: none; }
+.pv-video { width: 100%; }
+.pv-strip { position: absolute; left: 0; right: 0; bottom: calc(var(--home-row) + 58px); z-index: 3; display: flex; justify-content: center; gap: 2px; transition: opacity .2s; pointer-events: none; }
+.pv-strip i { width: 22px; height: 34px; background: #222 center / cover; border-radius: 2px; opacity: .8; }
+.pv-strip i.on { width: 34px; opacity: 1; margin: 0 4px; }
+.pv-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; justify-content: space-around; padding: 10px 8px calc(var(--home-row) + 4px); background: linear-gradient(transparent, rgba(0,0,0,.7)); transition: opacity .2s, transform .25s var(--ease); }
+.pv-bar button { min-width: 48px; min-height: 44px; display: grid; place-items: center; }
+.pv.bare .pv-top { transform: translateY(-100%); opacity: 0 !important; pointer-events: none; }
+.pv.bare .pv-bar, .pv.bare .pv-strip { transform: translateY(100%); opacity: 0 !important; pointer-events: none; }
+.pv-info { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: #1c1c1e; border-radius: 16px 16px 0 0; padding: 8px 18px calc(var(--home-row) + 70px); display: grid; gap: 10px; animation: up .3s var(--ease); box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
+.pv-grab { width: 36px; height: 5px; border-radius: 3px; background: #48484a; margin: 0 auto 4px; }
+.pv-cap { color: #8e8e93; margin: 0; font-size: 16px; }
+.pv-info b { font-size: 16px; }
+.pv-card { background: #2c2c2e; border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; font-size: 14px; color: #d1d1d6; }
+.pv-card .h { font-weight: 600; color: #fff; font-size: 15px; }
+.pv-place { display: flex; gap: 8px; align-items: center; font-size: 15px; background: #2c2c2e; border-radius: 12px; padding: 12px 14px; }

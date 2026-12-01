@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>mamie</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+// Anniversaire de Mamie Josette, 91 ans. Photo de famille un peu jaune.
+const W = 720, H = 960;
+let s = `<rect width="${W}" height="${H}" fill="#f3e2c8"/>`;
+s += `<rect y="640" width="${W}" height="${H - 640}" fill="#e7d3b4"/>`;
+s += K.at(210, 500, 0.58, K.person("mamie", { mood: "smile" }));
+s += K.at(510, 510, 0.56, K.person("max", { mood: "smile", outfit: { tie: "none" } }));
+s += `<rect x="230" y="700" width="260" height="36" fill="#fff"/><rect x="230" y="686" width="260" height="18" fill="#ff8fb1"/>`;
+for (let i = 0; i < 5; i++) {
+  s += `<rect x="${258 + i * 46}" y="652" width="6" height="36" fill="#7ec8e3"/>`;
+  s += `<circle cx="${261 + i * 46}" cy="646" r="8" fill="#ffd60a"/>`;
+}
+K.photo({ w: W, h: H, scene: s, overlay: `<div style="position:absolute;left:24px;top:28px;color:#3a2a1a;font:700 28px/1.2 Georgia,serif">Mamie Josette, 91 ans</div>`, fx: [
+  ["tone", { exposure: 1.05, contrast: 0.98, saturation: 0.72, tint: [1.08, 1, 0.86] }],
+  ["vignette", { amount: 0.28 }],
+  ["grain", { amount: 0.05, chroma: 0.2 }],
+]});
+</script>

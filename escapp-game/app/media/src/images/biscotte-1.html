@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>biscotte-1</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+// Le chat de la copine, sur le parquet. Il méprise l’objectif.
+const W = 720, H = 960;
+let s = `<rect width="${W}" height="${H}" fill="#e7d7c4"/>`;
+s += `<rect y="620" width="${W}" height="${H - 620}" fill="#b98b5e"/>`;
+for (let i = 0; i < 8; i++) s += `<rect x="${i * 96}" y="620" width="90" height="${H - 620}" fill="${i % 2 ? "#a67c52" : "#c49668"}" opacity=".55"/>`;
+s += `<rect x="40" y="180" width="220" height="280" fill="#f4efe6" stroke="#d9d0c4" stroke-width="8"/>`;
+s += `<rect x="70" y="220" width="160" height="110" fill="#c5d4c8"/>`;
+s += K.at(390, 900, 1.15, K.cat());
+K.photo({ w: W, h: H, scene: s, fx: [
+  ["tone", { exposure: 1.04, contrast: 1.04, saturation: 0.95, tint: [1.04, 1, 0.94] }],
+  ["flash", { amount: 0.16, cx: 0.55, cy: 0.45, r: 0.5 }],
+  ["vignette", { amount: 0.32 }],
+  ["grain", { amount: 0.04, chroma: 0.3 }],
+]});
+</script>

@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>bestia-3</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+// La Bestia a un prénom. Le titre reste lisible. Pas de plaque.
+const W = 720, H = 720;
+let s = `<rect width="${W}" height="${H}" fill="#12141c"/>`;
+s += `<rect y="480" width="${W}" height="${H - 480}" fill="#1a1c24"/>`;
+s += `<text x="360" y="120" font-size="64" font-weight="900" text-anchor="middle" fill="#ffd60a" letter-spacing="4">LA BESTIA</text>`;
+s += K.at(360, 640, 0.58, K.suvSide());
+K.photo({ w: W, h: H, scene: s, fx: [
+  ["tone", { exposure: 0.98, contrast: 1.08, saturation: 1.05 }],
+  ["vignette", { amount: 0.4 }],
+  ["grain", { amount: 0.045, chroma: 0.3 }],
+]});
+</script>

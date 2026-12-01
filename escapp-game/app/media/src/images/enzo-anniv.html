@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>enzo-anniv</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+// Le cadeau du père : Enzo et la Bestia, un nœud rouge sur le capot. Pas de plaque.
+const W = 720, H = 720;
+let s = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0f2"/><stop offset="1" stop-color="#e7f3fb"/></linearGradient>`;
+s += `<rect width="${W}" height="${H}" fill="url(#sky)"/>`;
+s += `<rect y="430" width="${W}" height="${H - 430}" fill="#8d8d8d"/>`;
+s += `<rect y="560" width="${W}" height="${H - 560}" fill="#3a3c42"/>`;
+s += K.at(250, 500, 0.48, K.suvSide());
+s += `<g transform="translate(340 400)"><path d="M0 0 l22 -36 l22 36z" fill="#d21f1f"/><rect x="16" y="-6" width="12" height="18" fill="#ffd60a"/></g>`;
+s += K.at(160, 400, 0.38, K.person("enzo", { mood: "smile", left: "up" }));
+s += K.at(540, 410, 0.4, K.person("pdg", { mood: "smile" }));
+K.photo({ w: W, h: H, scene: s, fx: [
+  ["tone", { exposure: 1.05, contrast: 1.04, saturation: 1.05 }],
+  ["flash", { amount: 0.12, cx: 0.4, cy: 0.4, r: 0.5 }],
+  ["vignette", { amount: 0.28 }],
+  ["grain", { amount: 0.035, chroma: 0.25 }],
+]});
+</script>

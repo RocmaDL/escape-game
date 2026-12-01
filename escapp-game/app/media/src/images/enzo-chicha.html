@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>enzo-chicha</title><link rel="stylesheet" href="kit/kit.css">
+<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<script>
+// L’enseigne du Chicha Royale. Le nom doit rester lisible.
+const W = 720, H = 720;
+let s = `<rect width="${W}" height="${H}" fill="#140818"/>`;
+s += `<rect y="520" width="${W}" height="${H - 520}" fill="#1c1024"/>`;
+s += `<text x="360" y="150" font-size="64" font-weight="900" text-anchor="middle" fill="#ffd60a" letter-spacing="2">CHICHA</text>`;
+s += `<text x="360" y="220" font-size="54" font-weight="900" text-anchor="middle" fill="#ffd60a" letter-spacing="6">ROYALE</text>`;
+s += `<g transform="translate(360 430)">`;
+s += `<path d="M-30 80 h60 l-8 -150 h-44z" fill="#bf5af2"/>`;
+s += `<ellipse cx="0" cy="-80" rx="46" ry="18" fill="#ffd60a"/>`;
+s += `<path d="M40 20 q90 30 120 120" stroke="#888" stroke-width="8" fill="none"/>`;
+s += `</g>`;
+for (let i = 0; i < 5; i++) s += `<circle cx="${250 + i * 28}" cy="${300 - i * 36}" r="${16 + i * 6}" fill="#fff" opacity=".18"/>`;
+K.photo({ w: W, h: H, scene: s, fx: [
+  ["tone", { exposure: 1.02, contrast: 1.08, saturation: 1.1, tint: [1.05, 0.95, 1.08] }],
+  ["bloom", { threshold: 180, radius: 16, strength: 0.45 }],
+  ["vignette", { amount: 0.4 }],
+  ["grain", { amount: 0.04, chroma: 0.35 }],
+]});
+</script>
