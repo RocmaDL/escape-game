@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>mem-somme-phoques</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-paysages.js"></script>
+<script>
+// Sam. 23 mai 2026, 16 h 10 — baie de Somme, pointe du Hourdel : des phoques minuscules sur un banc de sable
+// au loin (zoom numérique ×3, donc flou et bruité), ciel gris, herbes des dunes au premier plan.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2305);
+  const bg = M.cv(), b = M.cx(bg), hz = H * 0.42;
+  PAYS.ciel(b, W, hz, { top: [140, 146, 152], bottom: [196, 198, 200], couvert: 0.95, seed: 31 });
+  PAYS.mer(b, W, hz, H * 0.52, { c1: [118, 126, 128], c2: [160, 166, 166], ecume: 0.3, seed: 32 });
+  // banc de sable et vasières
+  b.fillStyle = "#b8ab92"; b.beginPath(); b.moveTo(0, H * 0.5); b.quadraticCurveTo(W * 0.5, H * 0.47, W, H * 0.505); b.lineTo(W, H * 0.6); b.lineTo(0, H * 0.6); b.fill();
+  b.fillStyle = "rgba(150,160,162,.6)"; b.fillRect(0, H * 0.53, W, 8);
+  // les phoques (minuscules virgules grises allongées)
+  const r = PH.rng(4);
+  for (let i = 0; i < 9; i++) { const X = W * (0.3 + r() * 0.45), Y = H * (0.488 + r() * 0.012); b.fillStyle = r() < 0.5 ? "#5a5a5e" : "#8a8680"; b.beginPath(); b.ellipse(X, Y, 11 + r() * 6, 3.5, (r() - 0.5) * 0.4, 0, 7); b.fill(); if (r() < 0.4) { b.beginPath(); b.ellipse(X - 10, Y - 3, 4, 3, 0, 0, 7); b.fill(); } }
+  PAYS.sable(b, W, H * 0.6, H, { c1: [170, 160, 132], c2: [200, 188, 160], seed: 6 });
+  // herbes des dunes au premier plan (oyats), floues
+  const fg = M.cv(), f = M.cx(fg);
+  for (let i = 0; i < 260; i++) { const X = r() * W, Y = H * (0.78 + r() * 0.25), L = 200 + r() * 420, a = -Math.PI / 2 + (r() - 0.5) * 0.7; f.strokeStyle = M.rgba([120 + r() * 60, 130 + r() * 50, 80 + r() * 30], 0.9); f.lineWidth = 3 + r() * 5; f.beginPath(); f.moveTo(X, Y); f.quadraticCurveTo(X + Math.cos(a) * L * 0.5 + 30, Y + Math.sin(a) * L * 0.5, X + Math.cos(a) * L, Y + Math.sin(a) * L); f.stroke(); }
+  let img = M.stack([{ cv: bg, blur: 2.2 }, { cv: fg, blur: 16, light: 0.8 }]);
+  const cv = await M.develop(img, { profile: "overcast", exposure: 1.05, hdr: 0.35, iso: 400, sharpen: 1.2, sharpR: 1.8, tilt: 0.8, post: (x, c) => M.cx(c) && PH.lowres(c, 2.2) });
+  M.finish(cv);
+});
+</script>

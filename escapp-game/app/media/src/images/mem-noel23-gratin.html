@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><title>mem-noel23-gratin</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-plats.js"></script>
+<script>
+// Dim. 24 déc. 2023, 20 h 34 — Noël chez Maman (18 rue du Marché) : le plat à gratin géant vu du dessus,
+// croûte dorée, cuillère de service plantée debout au milieu, nappe rouge à motifs de houx. Au flash.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2412);
+  const f = M.cv(), x = M.cx(f), r = M.R;
+  x.drawImage(PLATS.toileCiree(W, H, "houx", 12), 0, 0);
+  // dessous-de-plat en liège
+  x.fillStyle = "#b08a5a"; x.beginPath(); x.ellipse(540, 760, 470, 300, 0, 0, 7); x.fill();
+  // plat en céramique blanche, rectangulaire à bords arrondis
+  x.save(); x.translate(540, 720); x.rotate(-0.06);
+  const dish = new Path2D(); dish.roundRect(-470, -540, 940, 1080, 110); M.dropShadow(x, dish, { dx: 10, dy: 22, blur: 26, alpha: 0.55 });
+  const dg = x.createLinearGradient(-470, -540, 470, 540); dg.addColorStop(0, "#ffffff"); dg.addColorStop(1, "#d8d4cc"); x.fillStyle = dg; x.fill(dish);
+  x.fillStyle = "#e8e2d6"; x.beginPath(); x.roundRect(-420, -490, 840, 980, 80); x.fill();
+  x.save(); x.beginPath(); x.roundRect(-400, -470, 800, 940, 70); x.clip();
+  x.drawImage(PLATS.croute(1000, { seed: 23, k: 0.8 }), -400, -470, 800, 940);
+  const rim = x.createLinearGradient(-400, 0, 400, 0); x.restore();
+  // crème caramélisée sur les bords
+  x.strokeStyle = "rgba(110,60,20,.55)"; x.lineWidth = 18; x.beginPath(); x.roundRect(-404, -474, 808, 948, 72); x.stroke();
+  // cuillère plantée debout : on voit le manche de dessus (raccourci), et son ombre
+  x.fillStyle = "rgba(60,30,10,.45)"; x.filter = "blur(8px)"; x.beginPath(); x.ellipse(70, 60, 110, 26, 0.5, 0, 7); x.fill(); x.filter = "none";
+  // manche de la cuillère, penché vers l’objectif (raccourci), avec son reflet
+  x.save(); x.rotate(0.55);
+  const sp = x.createLinearGradient(-16, 0, 16, 0); sp.addColorStop(0, "#7a7c82"); sp.addColorStop(0.45, "#f6f6f8"); sp.addColorStop(1, "#8a8c92");
+  x.fillStyle = sp; x.beginPath(); x.moveTo(-14, 0); x.lineTo(-20, -250); x.quadraticCurveTo(0, -300, 20, -250); x.lineTo(14, 0); x.closePath(); x.fill();
+  x.fillStyle = "rgba(255,255,255,.85)"; x.fillRect(-4, -240, 5, 220);
+  x.restore();
+  x.restore();
+  // bord d’une assiette et d’un verre au premier plan
+  M.plate(x, 120, 1420, 300, 190, { rim: [200, 160, 60] });
+  x.fillStyle = "rgba(200,220,230,.35)"; x.beginPath(); x.arc(980, 180, 110, 0, 7); x.fill(); x.strokeStyle = "rgba(255,255,255,.6)"; x.lineWidth = 6; x.stroke();
+  const img = M.flatlay(f, { tilt: 0.13, blur: 9, focus: 0.5, nearK: 0.9 });
+  const cv = await M.develop(img, { profile: "flash", flash: { cx: 0.5, cy: 0.45, power: 0.9, falloff: 2.4 }, exposure: 0.85, wb: [1.08, 1.0, 0.88], tilt: -2, iso: 320 });
+  M.finish(cv);
+});
+</script>

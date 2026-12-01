@@ -49,4 +49,44 @@
       return c.map((q) => M.clamp(q * s, 0, 255));
     });
   };
+
+  // Flamme de bougie (additive) : cœur clair, enveloppe orangée, halo.
+  P.flame = (ctx, x, y, s = 1) => {
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    M.glow(ctx, x, y - 14 * s, 90 * s, [255, 170, 70], 0.5);
+    const g = ctx.createRadialGradient(x, y - 10 * s, 1, x, y - 12 * s, 22 * s); g.addColorStop(0, "rgba(255,255,240,1)"); g.addColorStop(0.4, "rgba(255,220,120,.95)"); g.addColorStop(1, "rgba(255,120,30,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y - 34 * s); ctx.bezierCurveTo(x + 9 * s, y - 18 * s, x + 8 * s, y - 2 * s, x, y); ctx.bezierCurveTo(x - 8 * s, y - 2 * s, x - 9 * s, y - 18 * s, x, y - 34 * s); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = "rgba(40,30,20,.9)"; ctx.fillRect(x - 1 * s, y - 2 * s, 2 * s, 5 * s);
+  };
+  // Chocolat (praline) vu de dessus : forme, enrobage, décor.
+  P.praline = (ctx, x, y, r, kind = 0, rnd = Math.random) => {
+    const cols = [[58, 30, 18], [104, 60, 34], [236, 222, 196], [80, 44, 26]], c = cols[kind % 4];
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r * 1.1);
+    g.addColorStop(0, M.rgba(c.map((v) => Math.min(255, v * 1.25 + 8)))); g.addColorStop(0.5, M.rgba(c)); g.addColorStop(1, M.rgba(c.map((v) => v * 0.6)));
+    ctx.fillStyle = g; ctx.beginPath();
+    const shape = (kind >> 2) % 4;
+    if (shape === 0) ctx.arc(x, y, r, 0, 7);
+    else if (shape === 1) ctx.roundRect(x - r, y - r, 2 * r, 2 * r, r * 0.25);
+    else if (shape === 2) { ctx.moveTo(x, y + r); ctx.bezierCurveTo(x - r * 1.5, y - r * 0.2, x - r * 0.6, y - r * 1.3, x, y - r * 0.45); ctx.bezierCurveTo(x + r * 0.6, y - r * 1.3, x + r * 1.5, y - r * 0.2, x, y + r); }
+    else { for (let k = 0; k <= 12; k++) { const a = Math.PI * (1 + k / 12), rr = r * (1 + 0.08 * Math.sin(k * 3)); ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8 + r * 0.2); } ctx.lineTo(x + r * 0.3, y + r); ctx.lineTo(x - r * 0.3, y + r); }
+    ctx.fill();
+    if (shape === 3) { ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = r * 0.06; for (let k = 1; k < 6; k++) { ctx.beginPath(); ctx.moveTo(x, y + r * 0.9); ctx.lineTo(x + Math.cos(Math.PI * (1 + k / 6)) * r, y + Math.sin(Math.PI * (1 + k / 6)) * r * 0.8 + r * 0.2); ctx.stroke(); } }
+    const deco = (kind >> 4) % 3;
+    if (deco === 0) { ctx.strokeStyle = kind % 4 === 2 ? "rgba(90,50,30,.8)" : "rgba(240,225,200,.75)"; ctx.lineWidth = r * 0.07; ctx.beginPath(); for (let k = 0; k < 5; k++) { ctx.moveTo(x - r * 0.6, y - r * 0.4 + k * r * 0.2); ctx.lineTo(x + r * 0.6, y - r * 0.5 + k * r * 0.2); } ctx.stroke(); }
+    else if (deco === 1) { ctx.fillStyle = "#c89a5a"; ctx.beginPath(); ctx.ellipse(x, y - r * 0.1, r * 0.32, r * 0.22, rnd() * 3, 0, 7); ctx.fill(); }
+    ctx.fillStyle = "rgba(255,240,220,.22)"; ctx.beginPath(); ctx.ellipse(x - r * 0.35, y - r * 0.45, r * 0.25, r * 0.07, -0.5, 0, 7); ctx.fill();
+  };
+  // Clé (plate, vue de dessus) : métal argenté ou laiton.
+  P.key = (ctx, x, y, s, rot, brass = false) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+    const m = brass ? ["#8a6a2a", "#e8c878", "#b89040"] : ["#6e7278", "#eef0f2", "#a4a8ae"];
+    const g = ctx.createLinearGradient(0, -30, 0, 30); g.addColorStop(0, m[0]); g.addColorStop(0.45, m[1]); g.addColorStop(1, m[2]);
+    const k = new Path2D(); k.arc(-70, 0, 34, 0, 7); k.moveTo(-40, -11); k.lineTo(110, -11); k.lineTo(110, 2); for (let i = 0; i < 6; i++) { k.lineTo(100 - i * 12, 2 + (i % 2 ? 14 : 8)); k.lineTo(94 - i * 12, 2); } k.lineTo(30, 11); k.lineTo(-40, 11); k.closePath(); k.moveTo(-73, 0); k.arc(-82, 0, 9, 0, 7);
+    const sh = new Path2D(); sh.addPath(k);
+    ctx.save(); ctx.translate(5, 7); ctx.filter = "blur(4px)"; ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fill(sh); ctx.restore();
+    ctx.fillStyle = g; ctx.fill(k, "evenodd");
+    ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(100, 0); ctx.stroke();
+    ctx.restore();
+  };
 })();

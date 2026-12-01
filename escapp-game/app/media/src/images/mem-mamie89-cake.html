@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>mem-mamie89-cake</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-plats.js"></script>
+<script>
+// Mer. 29 nov. 2023, 19 h 58 — Roubaix, l’Épeule, chez Mamie Josette : ses 89 ans. Le cake marbré qui penche
+// nettement à gauche, sur l’assiette à fleurs, toile cirée jaune, bougies chiffres « 8 » et « 9 » allumées,
+// la suspension en opaline au-dessus (floue, en haut du cadre).
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2911);
+  // fond : cuisine sombre et chaude, suspension en opaline
+  const bg = M.cv(), b = M.cx(bg);
+  const g0 = b.createLinearGradient(0, 0, 0, H * 0.5); g0.addColorStop(0, "#3a2c22"); g0.addColorStop(1, "#6a5240"); b.fillStyle = g0; b.fillRect(0, 0, W, H);
+  b.fillStyle = "#8a6a4a"; b.fillRect(0, H * 0.28, W, 20); // buffet
+  for (let k = 0; k < 5; k++) { b.fillStyle = "#c8b8a0"; b.fillRect(80 + k * 200, H * 0.18, 60, 90); } // bocaux
+  const op = b.createRadialGradient(W * 0.62, -60, 10, W * 0.62, -30, 360); op.addColorStop(0, "rgba(255,246,225,1)"); op.addColorStop(0.35, "rgba(255,226,180,.85)"); op.addColorStop(1, "rgba(255,200,140,0)"); b.fillStyle = op; b.fillRect(0, 0, W, H * 0.5);
+  b.fillStyle = "#f6efe0"; b.beginPath(); b.ellipse(W * 0.62, 20, 200, 120, 0, 0, Math.PI); b.fill();
+  // table : toile cirée jaune en perspective
+  const tb = M.cv(), t = M.cx(tb);
+  M.warp(t, PLATS.toileCiree(1400, 1400, "jaune", 3), [[-300, H * 0.36], [W + 300, H * 0.36], [W + 200, H + 50], [-200, H + 50]]);
+  // assiette à fleurs et cake qui penche
+  const cake = M.cv(), c = M.cx(cake);
+  const px = W * 0.5, py = H * 0.7;
+  M.plate(c, px, py, 380, 170, { color: [250, 248, 242], rim: [70, 110, 180], deco: (ctx) => { for (let k = 0; k < 16; k++) { const a = (k / 16) * 6.28; ctx.fillStyle = k % 2 ? "#5a8ad0" : "#e86a8a"; ctx.beginPath(); ctx.arc(px + Math.cos(a) * 330, py + Math.sin(a) * 148, 10, 0, 7); ctx.fill(); } } });
+  c.save(); c.translate(px - 10, py + 30); c.transform(1, 0, -0.32, 1, 0, 0); // penche à gauche
+  const side = c.createLinearGradient(0, -260, 0, 0); side.addColorStop(0, "#8a4e22"); side.addColorStop(0.5, "#a86a32"); side.addColorStop(1, "#6a3a18");
+  c.fillStyle = side; c.beginPath(); c.roundRect(-250, -260, 500, 260, [30, 30, 6, 6]); c.fill();
+  // tranche entamée : le marbré
+  c.save(); c.beginPath(); c.rect(150, -255, 100, 255); c.clip(); const mb = M.T.noise({ w: 128, h: 256, c1: [238, 214, 160], c2: [90, 50, 26], scale: 0.03, oct: 3, seed: 9, contrast: 2.2 }); c.drawImage(mb, 150, -255, 100, 255); c.restore();
+  c.fillStyle = "#c47a3a"; c.beginPath(); c.ellipse(-30, -258, 220, 40, 0, Math.PI, 0); c.fill(); // dessus bombé
+  c.strokeStyle = "rgba(60,30,10,.6)"; c.lineWidth = 6; c.beginPath(); c.moveTo(-180, -275); c.quadraticCurveTo(-40, -300, 140, -270); c.stroke(); // fente
+  // bougies chiffres
+  const flames = [];
+  for (const [ch, bx, col] of [["8", -110, [80, 150, 230]], ["9", 40, [240, 110, 160]]]) {
+    c.save(); c.translate(bx, -290); c.font = "900 120px Inter, Arial"; c.textAlign = "center"; c.fillStyle = M.rgba(col); c.fillText(ch, 0, 0); c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 3; c.strokeText(ch, 0, 0); c.restore();
+    const q = c.getTransform().transformPoint(new DOMPoint(bx, -400)); flames.push([q.x, q.y]);
+  }
+  c.restore();
+  for (const [fx, fy] of flames) { c.fillStyle = "#333"; c.fillRect(fx - 2, fy, 4, 14); PLATS.flame(c, fx, fy + 4, 1.6); }
+  const img = M.stack([{ cv: bg, blur: 26, light: 1.0 }, { cv: tb, blur: 2.5, light: 0.85 }, { cv: cake, blur: 0.8, light: 1.0 }]);
+  M.light(img, (u, v) => { const g = 0.5 + 0.9 * Math.exp(-((u - 0.62) ** 2) * 3 - v * 0.8); return [g * 1.1, g, g * 0.82]; });
+  const cv = await M.develop(img, { profile: "indoor", iso: 1250, exposure: 1.0, wb: [1.0, 0.97, 0.96], bloom: 0.35, bloomT: 0.6, tilt: -4.5, hdr: 0.35 });
+  M.finish(cv);
+});
+</script>

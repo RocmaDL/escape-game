@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>mem-pull-avis</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/figure.js"></script>
+<script>
+// Sam. 14 sept. 2024, 9 h 02 — le premier « avis » de Biscotte : le pull gris de Max roulé en boule sur le parquet,
+// une tache au milieu, et une queue rousse qui sort du cadre (la coupable s’éloigne).
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 1409);
+  const f = M.cv(), x = M.cx(f);
+  x.drawImage(M.T.wood({ w: 1080, h: 1440, base: [182, 138, 94], dark: [130, 92, 58], seed: 12, planks: 130, plankLen: 1000, vertical: true }), 0, 0);
+  // pull en boule : union de bosses irrégulières, tricot gris, plis
+  const knit = M.T.knit({ w: 512, h: 512, base: [128, 128, 132], cw: 12, ch: 14, seed: 4 });
+  const ball = new Path2D(), lumps = [[520, 700, 260, 200, 0.3], [380, 620, 160, 140, 0.8], [680, 560, 170, 130, -0.4], [700, 840, 200, 150, 0.6], [430, 860, 170, 120, -0.2], [860, 760, 120, 170, 0.2], [600, 960, 180, 90, 0.1]];
+  for (const [cx, cy, rx, ry, a] of lumps) { ball.moveTo(cx + rx * Math.cos(a), cy + rx * Math.sin(a)); ball.ellipse(cx, cy, rx, ry, a, 0, 7); }
+  M.dropShadow(x, ball, { dx: 18, dy: 24, blur: 26, alpha: 0.5 });
+  x.save(); x.clip(ball); M.fillPattern(x, knit, 1.4, 0.4);
+  for (const [cx, cy, rx, ry, a] of lumps) { const g = x.createRadialGradient(cx - rx * 0.3, cy - ry * 0.4, rx * 0.1, cx, cy, rx * 1.1); g.addColorStop(0, "rgba(255,255,255,.16)"); g.addColorStop(0.6, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.4)"); x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, rx, ry, a, 0, 7); x.fill(); }
+  x.fillStyle = "rgba(70,60,40,.55)"; x.beginPath(); x.ellipse(580, 700, 120, 80, 0.4, 0, 7); x.fill(); x.fillStyle = "rgba(150,130,80,.4)"; x.beginPath(); x.ellipse(570, 690, 70, 40, 0.4, 0, 7); x.fill(); x.fillStyle = "rgba(255,255,240,.35)"; x.beginPath(); x.ellipse(550, 670, 30, 10, 0.4, 0, 7); x.fill();
+  x.restore();
+  // côtes du bas du pull
+  x.strokeStyle = "rgba(80,80,84,.6)"; x.lineWidth = 3; for (let k = 0; k < 14; k++) { x.beginPath(); x.moveTo(300 + k * 10, 800 + k * 6); x.lineTo(320 + k * 10, 870 + k * 6); x.stroke(); }
+  const img = M.flatlay(f, { tilt: 0.1, blur: 6, focus: 0.55 });
+  // queue rousse qui sort du cadre (la coupable s’éloigne), un peu floue : peinte puis incrustée
+  const tail = M.cv(), t = M.cx(tail); FIG.tail(t, [[-60, 520], [120, 420], [180, 220], [110, -40]], 70, { seed: 8 });
+  const tl = M.stack([{ cv: tail, blur: 2.5 }]);
+  { const L = M.lin(tail), A = PH.blurPlane(Float32Array.from({ length: W * H }, (_, i) => L.d[i * 4 + 3]), W, H, 2.5); for (let i = 0; i < W * H; i++) { const a = Math.min(1, A[i] * 1.2); if (a > 0.01) for (let c = 0; c < 3; c++) img.d[i * 3 + c] = img.d[i * 3 + c] * (1 - a) + tl.d[i * 3 + c] * a; } }
+  M.light(img, (u, v) => { const g = 0.5 + 0.7 * Math.exp(-((u - 0.0) ** 2 + (v - 0.0) ** 2) * 1.2); return [g * 1.04, g, g * 0.94]; });
+  const cv = await M.develop(img, { profile: "indoor", iso: 640, exposure: 1.05, tilt: 3, shake: { dx: 4, dy: 2, steps: 4 } });
+  M.finish(cv);
+});
+</script>

@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>mem-raclette-martine</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-raclette.js"></script>
+<script>
+// Dim. 31 déc. 2023, 21 h 52 — chez Martine, 31 rue Jean-Jaurès : réveillon raclette, 1re édition.
+// Photo prise par Jojo et reçue sur WhatsUp (recompressée) : l’appareil à huit poêlons vu du dessus, au flash.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 3112);
+  const f = RACLETTE(W, H, { seed: 31, pulled: [1, 4, 6] });
+  const img = M.flatlay(f, { tilt: 0.12, blur: 7, focus: 0.45 });
+  const cv = await M.develop(img, { profile: "flash", flash: { cx: 0.5, cy: 0.42, power: 0.7, falloff: 2.6 }, exposure: 0.82, wb: [1.1, 1.0, 0.86], tilt: 4, iso: 400, whatsup: true });
+  M.finish(cv);
+});
+</script>

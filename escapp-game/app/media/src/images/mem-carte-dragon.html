@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>mem-carte-dragon</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script>
+<script>
+// Sam. 6 avril 2024, 22 h 15 — studio du 18 rue de Lille : la carte au dragon orange dans son étui rigide,
+// sous la lampe de bureau, reflet sur le plastique, deux doigts qui la tiennent par les bords.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 604);
+  // fond : bureau sombre en bois, lampe hors champ en haut à droite
+  const bg = M.cv(), b = M.cx(bg);
+  b.drawImage(M.T.wood({ w: 1080, h: 1440, base: [96, 66, 44], dark: [52, 34, 22], seed: 8, planks: 0 }), 0, 0);
+  b.fillStyle = "#1e1e22"; b.fillRect(80, 900, 700, 280); // clavier flou
+  for (let i = 0; i < 40; i++) { b.fillStyle = "#33343a"; b.fillRect(100 + (i % 10) * 66, 920 + Math.floor(i / 10) * 62, 54, 50); }
+  // carte dans l’étui rigide
+  const card = M.cv(), c = M.cx(card);
+  c.save(); c.translate(560, 640); c.rotate(0.05);
+  c.fillStyle = "rgba(0,0,0,.55)"; c.filter = "blur(24px)"; c.fillRect(-270, -360, 580, 780); c.filter = "none";
+  c.fillStyle = "rgba(210,220,230,.25)"; c.fillRect(-290, -390, 580, 780); c.strokeStyle = "rgba(255,255,255,.45)"; c.lineWidth = 4; c.strokeRect(-290, -390, 580, 780);
+  c.fillStyle = "#d8b030"; c.fillRect(-250, -350, 500, 700);
+  const holo = c.createLinearGradient(-230, -320, 230, 40); holo.addColorStop(0, "#ff8a2c"); holo.addColorStop(0.3, "#ffd25a"); holo.addColorStop(0.5, "#8cf0ff"); holo.addColorStop(0.7, "#ff74d6"); holo.addColorStop(1, "#ff6a24");
+  c.fillStyle = "#f3e6c0"; c.fillRect(-230, -330, 460, 40); M.text(c, "DRAKOFLAMME", -215, -300, { size: 30, weight: 800, color: [40, 30, 20] }); M.text(c, "220 PV", 215, -300, { size: 26, weight: 800, color: [190, 40, 30], align: "right" });
+  c.fillStyle = holo; c.fillRect(-230, -280, 460, 320);
+  // dragon : silhouette ailée orange
+  c.fillStyle = "#c2410c"; c.beginPath(); c.moveTo(-120, 0); c.bezierCurveTo(-170, -100, -80, -200, 10, -190); c.bezierCurveTo(110, -240, 170, -120, 130, -60); c.lineTo(200, -190); c.lineTo(170, -10); c.bezierCurveTo(80, 50, -40, 50, -120, 0); c.fill();
+  c.fillStyle = "#8a2c08"; c.beginPath(); c.moveTo(-20, -170); c.lineTo(-150, -260); c.lineTo(-60, -140); c.fill(); c.beginPath(); c.moveTo(60, -180); c.lineTo(110, -270); c.lineTo(100, -150); c.fill();
+  c.fillStyle = "#ffe08a"; c.beginPath(); c.arc(60, -150, 8, 0, 7); c.fill();
+  c.fillStyle = "#f6edd2"; c.fillRect(-230, 60, 460, 270); for (let i = 0; i < 7; i++) { c.fillStyle = "rgba(60,50,40,.7)"; c.fillRect(-210, 90 + i * 32, 300 + ((i * 53) % 110), 9); }
+  // reflet de la lampe sur l’étui
+  c.fillStyle = "rgba(255,255,255,.55)"; c.beginPath(); c.moveTo(-290, -390); c.lineTo(-120, -390); c.lineTo(-290, 40); c.fill();
+  c.fillStyle = "rgba(255,255,255,.2)"; c.beginPath(); c.moveTo(60, -390); c.lineTo(150, -390); c.lineTo(-180, 390); c.lineTo(-270, 390); c.fill();
+  c.restore();
+  // deux doigts (pouces) qui tiennent les bords : peau, ongle, un peu flous
+  const fing = M.cv(), f = M.cx(fing);
+  const thumb = (x, y, a) => { f.save(); f.translate(x, y); f.rotate(a); const g = f.createLinearGradient(-70, 0, 70, 0); g.addColorStop(0, "#9a5a42"); g.addColorStop(0.4, "#e2a888"); g.addColorStop(1, "#a8684e"); f.fillStyle = g; f.beginPath(); f.roundRect(-70, -60, 140, 420, 70); f.fill();
+    f.fillStyle = "rgba(255,225,215,.85)"; f.beginPath(); f.roundRect(-44, -40, 88, 110, 40); f.fill(); f.strokeStyle = "rgba(150,90,70,.5)"; f.lineWidth = 3; f.stroke(); f.fillStyle = "rgba(120,60,40,.25)"; f.fillRect(-60, 160, 120, 6); f.restore(); };
+  thumb(250, 820, 0.25); thumb(880, 470, -2.6);
+  const img = M.stack([{ cv: bg, blur: 14, light: 0.55 }, { cv: card, blur: 0.6 }, { cv: fing, blur: 3, light: 0.95 }]);
+  M.light(img, (u, v) => { const g = 0.3 + 1.2 * Math.exp(-((u - 0.85) ** 2 + (v - 0.1) ** 2) * 2.2); return [g * 1.1, g * 1.0, g * 0.82]; });
+  const cv = await M.develop(img, { profile: "indoor", iso: 1000, exposure: 1.1, bloom: 0.25, tilt: -2, hdr: 0.35 });
+  M.finish(cv);
+});
+</script>

@@ -223,4 +223,28 @@
     }, 0.0001, { noDepth: true });
     return S.sprite(cup, pos, width, { anchor: [0.5, by] });
   };
+
+  // ——— CLIO : intérieur de la Clio grise de 2011 (tableau de bord, sièges en tissu gris, pare-brise).
+  const CL = (window.CLIO = {});
+  CL.plastique = (w = 512, h = 512, seed = 3) => M.T.noise({ w, h, c1: [38, 39, 42], c2: [58, 59, 63], scale: 0.2, oct: 2, seed, fine: 0.35 });
+  CL.tissu = (w = 512, h = 512, seed = 4) => {
+    const c = M.T.fabric({ w, h, base: [92, 94, 100], weave: 2.2, fuzz: 0.2, depth: 0.2, seed });
+    const x = M.cx(c); for (let y = 0; y < h; y += 26) { x.fillStyle = "rgba(20,20,26,.18)"; x.fillRect(0, y, w, 10); } // rayures du tissu de siège
+    for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(${150 + (i % 3) * 30},${120 + (i % 5) * 20},140,.25)`; x.fillRect((i * 97) % w, (i * 57) % h, 2, 2); }
+    return c;
+  };
+  // Document A4 (canvas) : en-tête, lignes, champs ; renvoie le canvas pour M.warp.
+  O.doc = ({ w = 840, h = 1188, titre = "", entete = "", lignes = [], seed = 5, surligne = -1, total = "" } = {}) => {
+    const c = M.cv(w, h), d = M.cx(c);
+    d.drawImage(M.T.paper({ w, h, base: [246, 245, 240], seed }), 0, 0);
+    if (entete) M.text(d, entete, 60, 90, { size: 30, weight: 800, color: [30, 40, 90] });
+    if (titre) M.text(d, titre, 60, 150, { size: 26, weight: 700, color: [30, 30, 36] });
+    lignes.forEach((l, i) => {
+      const y = 230 + i * 44;
+      if (i === surligne) { d.fillStyle = "rgba(255,236,40,.6)"; d.fillRect(52, y - 30, w - 104, 40); }
+      M.text(d, l, 60, y, { size: 21, color: [40, 40, 46], fam: "Liberation Mono, monospace" });
+    });
+    if (total) M.text(d, total, w - 60, 230 + lignes.length * 44 + 60, { size: 28, weight: 700, color: [20, 20, 26], align: "right" });
+    return c;
+  };
 })();

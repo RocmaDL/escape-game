@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>mem-ecg-gateau</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-plats.js"></script>
+<script>
+// Mar. 18 mars 2025, 19 h 12 — photo envoyée par Camille (« 3 ans ❤️ ») : petit gâteau au chocolat,
+// un tracé d’électrocardiogramme dessiné au glaçage blanc, sur le plan de travail de la cuisine.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 1803);
+  const f = M.cv(), x = M.cx(f);
+  x.drawImage(M.T.wood({ w: 1080, h: 1440, base: [182, 150, 112], dark: [140, 106, 72], seed: 6, planks: 230, vertical: true }), 0, 0);
+  M.plate(x, 540, 720, 470, 450, { color: [248, 247, 244] });
+  // gâteau rond, glaçage chocolat brillant
+  const cake = new Path2D(); cake.arc(540, 700, 330, 0, 7); M.dropShadow(x, cake, { dx: 10, dy: 22, blur: 22, alpha: 0.5 });
+  const g = x.createRadialGradient(440, 590, 40, 540, 700, 340); g.addColorStop(0, "#6a3a22"); g.addColorStop(0.6, "#3a1c0e"); g.addColorStop(1, "#24100a"); x.fillStyle = g; x.fill(cake);
+  x.fillStyle = "rgba(255,230,210,.22)"; x.beginPath(); x.ellipse(440, 560, 150, 40, -0.5, 0, 7); x.fill();
+  // tracé ECG au glaçage (cornet : trait épais irrégulier, petites bavures)
+  const pts = [[230, 720], [330, 720], [360, 700], [385, 720], [430, 720], [450, 740], [470, 540], [495, 800], [520, 720], [600, 720], [640, 690], [690, 720], [850, 720]];
+  x.lineCap = "round"; x.lineJoin = "round";
+  for (const [lw, col] of [[22, "rgba(0,0,0,.35)"], [18, "#f8f4ec"], [6, "rgba(255,255,255,.9)"]]) { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); pts.forEach(([px, py], i) => { const o = lw === 22 ? 6 : 0; i ? x.lineTo(px + o, py + o) : x.moveTo(px + o, py + o); }); x.stroke(); }
+  // petit cœur au glaçage rouge à la fin du tracé
+  x.fillStyle = "#d8283a"; x.beginPath(); x.moveTo(870, 740); x.bezierCurveTo(820, 700, 840, 660, 870, 690); x.bezierCurveTo(900, 660, 920, 700, 870, 740); x.fill();
+  // fourchette à dessert et serviette
+  x.save(); x.translate(960, 1250); x.rotate(-0.8); const fk = x.createLinearGradient(0, -10, 0, 10); fk.addColorStop(0, "#9a9ca2"); fk.addColorStop(0.5, "#f4f4f6"); fk.addColorStop(1, "#8a8c92"); x.fillStyle = fk; x.fillRect(-160, -8, 260, 16); for (let k = 0; k < 3; k++) x.fillRect(100, -18 + k * 14, 70, 6); x.restore();
+  const img = M.flatlay(f, { tilt: 0.1, blur: 7, focus: 0.5 });
+  M.light(img, (u, v) => { const g = 0.55 + 0.6 * Math.exp(-((u - 0.2) ** 2 + (v - 0.1) ** 2) * 2); return [g * 1.08, g, g * 0.86]; });
+  const cv = await M.develop(img, { profile: "indoor", iso: 800, exposure: 1.05, tilt: 1.5, whatsup: true });
+  M.finish(cv);
+});
+</script>

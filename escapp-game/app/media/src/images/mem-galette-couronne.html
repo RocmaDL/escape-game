@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>mem-galette-couronne</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-lieux.js"></script>
+<script>
+// Ven. 9 janv. 2026, 16 h 05 — open space du 4e : galette des rois Synergex, Max a eu la fève.
+// La couronne en carton doré posée sur le clavier, la fève (une petite tasse) à côté de la souris.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 901);
+  const O = OFFICE.desk({ seed: 11 }), d = O.ctx, T = O.T;
+  // assiette en carton avec miettes de galette, à gauche
+  const [px, py] = T(-0.25, 0.25); d.fillStyle = "rgba(0,0,0,.2)"; d.filter = "blur(10px)"; d.beginPath(); d.ellipse(px + 20, py + 20, 330, 330, 0, 0, 7); d.fill(); d.filter = "none";
+  d.fillStyle = "#f6f4ee"; d.beginPath(); d.arc(px, py, 320, 0, 7); d.fill(); d.strokeStyle = "rgba(0,0,0,.08)"; d.lineWidth = 20; d.beginPath(); d.arc(px, py, 260, 0, 7); d.stroke();
+  const r = PH.rng(4); for (let i = 0; i < 160; i++) { d.fillStyle = r() < 0.5 ? "#d8a050" : "#f2d8a0"; d.beginPath(); d.ellipse(px + (r() - 0.5) * 400, py + (r() - 0.5) * 400, 4 + r() * 12, 3 + r() * 8, r() * 3, 0, 7); d.fill(); }
+  // la fève (petite tasse en céramique) et la souris
+  const [fx, fy] = T(0.17, -0.02); d.fillStyle = "rgba(0,0,0,.35)"; d.filter = "blur(4px)"; d.beginPath(); d.ellipse(fx + 8, fy + 10, 40, 30, 0, 0, 7); d.fill(); d.filter = "none";
+  const fg = d.createRadialGradient(fx - 10, fy - 10, 4, fx, fy, 40); fg.addColorStop(0, "#fffaf0"); fg.addColorStop(1, "#c8bfae"); d.fillStyle = fg; d.beginPath(); d.ellipse(fx, fy, 36, 30, 0, 0, 7); d.fill(); d.fillStyle = "#5a3a1a"; d.beginPath(); d.ellipse(fx, fy - 4, 22, 16, 0, 0, 7); d.fill(); d.strokeStyle = "#e8e0d0"; d.lineWidth = 9; d.beginPath(); d.arc(fx + 40, fy, 14, -1.3, 1.3); d.stroke();
+  const S = OFFICE.room({ W, H, cam: { pos: [0.02, 1.0, -0.22], yaw: 4, pitch: -30, roll: 1.8 }, desk: O });
+  OFFICE.monitor(S, [0.05, 0.75, 0.43], { on: true });
+  OFFICE.keyboard(S, [0.0, 0.75, 0.06], -2);
+  // souris
+  const ms = M.cv(200, 300), m = M.cx(ms); const mg = m.createRadialGradient(80, 100, 10, 100, 150, 140); mg.addColorStop(0, "#5a5a60"); mg.addColorStop(1, "#16161a"); m.fillStyle = mg; m.beginPath(); m.ellipse(100, 150, 80, 140, 0, 0, 7); m.fill(); m.strokeStyle = "rgba(255,255,255,.2)"; m.lineWidth = 3; m.beginPath(); m.moveTo(100, 20); m.lineTo(100, 110); m.stroke();
+  S.sprite(ms, [0.27, 0.75, 0.02], 0.065, { anchor: [0.5, 0.9] });
+  // couronne en carton doré posée sur le clavier (sprite)
+  const cr = M.cv(900, 420), c = M.cx(cr);
+  const gold = c.createLinearGradient(0, 0, 900, 0); for (let k = 0; k <= 10; k++) gold.addColorStop(k / 10, k % 2 ? "#f6dc8a" : "#b8902e");
+  c.fillStyle = "rgba(0,0,0,.4)"; c.filter = "blur(14px)"; c.beginPath(); c.ellipse(450, 380, 420, 40, 0, 0, 7); c.fill(); c.filter = "none";
+  c.fillStyle = gold; c.beginPath(); c.moveTo(20, 380); for (let k = 0; k <= 8; k++) { c.lineTo(20 + k * 107.5, k % 2 ? 60 : 200); } c.lineTo(880, 380); c.quadraticCurveTo(450, 330, 20, 380); c.fill();
+  c.fillStyle = "rgba(255,255,255,.4)"; for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(127 + k * 215, 110, 16, 0, 7); c.fill(); }
+  c.fillStyle = "#c0282a"; for (let k = 0; k < 9; k++) { c.beginPath(); c.arc(50 + k * 100, 300, 12, 0, 7); c.fill(); }
+  M.text(c, "SYNERGEX", 450, 280, { size: 50, weight: 900, color: [120, 80, 20], align: "center", alpha: 0.7, ls: 6 });
+  S.sprite(cr, [0.0, 0.775, 0.06], 0.26, { anchor: [0.5, 0.92] });
+  const img = M.dof(S.image(), { focus: S.project([0, 0.8, 0.06])[2], blur: 16, nearK: 0.7 });
+  const cv = await M.develop(img, { profile: "indoor", exposure: 1.02, wb: [1.02, 1.0, 0.95], tilt: 1.8, iso: 500 });
+  M.finish(cv);
+});
+</script>

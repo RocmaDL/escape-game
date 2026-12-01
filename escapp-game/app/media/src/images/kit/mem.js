@@ -41,6 +41,27 @@
     return c;
   };
   M.T = {
+    // Relief (roche, falaise, écorce, crépi) : hauteur fBm « en arêtes », ombrée par une lumière rasante.
+    relief({ w = 512, h = 512, c1 = [120, 110, 96], c2 = [220, 212, 196], scale = 0.012, oct = 6, seed = 1, light = [-0.6, -0.5], k = 2.2, ridge = 0.6, ax = 1, ay = 1, cavity = 0.35 } = {}) {
+      const n = M.N(seed), H = new Float32Array(w * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = PH.fbm(n, x * scale * ax, y * scale * ay, oct); H[y * w + x] = (1 - ridge) * v + ridge * (1 - Math.abs(v) * 2); }
+      const L = [light[0], light[1]], ll = Math.hypot(L[0], L[1], 1);
+      return M.pix(w, h, (x, y) => {
+        const i = y * w + x, gx = (H[Math.min(w - 1, x + 1) + y * w] - H[Math.max(0, x - 1) + y * w]) * k * 20, gy = (H[x + Math.min(h - 1, y + 1) * w] - H[x + Math.max(0, y - 1) * w]) * k * 20;
+        const sh = M.clamp(0.55 + (-(gx * L[0]) - gy * L[1] + 1) / ll * 0.45 - 0.35);
+        const t = M.clamp(0.5 + H[i] * 0.9), c = M.mixc(c1, c2, t), cav = 1 - cavity * M.clamp(-H[i] * 1.5);
+        return c.map((v) => M.clamp(v * (0.45 + sh * 0.85) * cav, 0, 255));
+      });
+    },
+    // Feuillage dense (haie, garrigue, arbres lointains) : touffes ombrées, trous sombres.
+    foliage({ w = 512, h = 512, c1 = [30, 50, 26], c2 = [120, 140, 70], scale = 0.03, seed = 2 } = {}) {
+      const n = M.N(seed), n2 = M.N(seed + 7), r = PH.rng(seed);
+      return M.pix(w, h, (x, y) => {
+        const v = PH.fbm(n, x * scale, y * scale, 5), cl = Math.abs(PH.fbm(n2, x * scale * 4, y * scale * 4, 3));
+        const lit = M.clamp(0.5 + v * 1.3 - cl * 1.2 + (r() - 0.5) * 0.25), c = M.mixc(c1, c2, lit);
+        return c;
+      });
+    },
     // Bruit fBm entre deux teintes (béton, crépi, sable, asphalte, plâtre, ciel couvert…).
     noise({ w = 512, h = 512, c1 = [120, 120, 120], c2 = [160, 160, 160], scale = 0.01, oct = 5, seed = 1, contrast = 1, ax = 1, ay = 1, fine = 0 } = {}) {
       const n = M.N(seed), r = PH.rng(seed + 7);
@@ -356,7 +377,7 @@
       const c = coc[i], a = Math.abs(c);
       let j = 0; while (j < L - 1 && levels[j + 1] < a) j++;
       const t = j < L - 1 ? (a - levels[j]) / (levels[j + 1] - levels[j]) : 0;
-      const k = r() < t ? j + 1 : j;
+      const k = t > 0.5 ? j + 1 : j; // niveau le plus proche (pas de tramage : il laissait du bruit)
       bi[i] = k === 0 ? 0 : c < 0 ? -k : k;
     }
     const order = []; for (let k = L - 1; k >= 0; k--) order.push(k); for (let k = 1; k < L; k++) order.push(-k);
@@ -381,6 +402,7 @@
   M.stack = (layers, w = M.W, h = M.H) => {
     const n = w * h, out = new Float32Array(n * 3); let first = true;
     for (const Lr of layers) {
+      if (Lr.cv.width !== w || Lr.cv.height !== h) { const t = M.cv(w, h); M.cx(t).drawImage(Lr.cv, 0, 0, w, h); Lr.cv = t; }
       const L = M.lin(Lr.cv), s = Lr.blur || 0, lm = Lr.light ?? 1;
       const C = [new Float32Array(n), new Float32Array(n), new Float32Array(n)], A = new Float32Array(n);
       for (let i = 0; i < n; i++) { const a = L.d[i * 4 + 3]; A[i] = a; C[0][i] = L.d[i * 4] * a * lm; C[1][i] = L.d[i * 4 + 1] * a * lm; C[2][i] = L.d[i * 4 + 2] * a * lm; }
@@ -395,7 +417,8 @@
       }
       first = false;
     }
-    return { w, h, d: out };
+    const res = { w, h, d: out };
+    return M.matter(res, { amount: 0.09 });
   };
   // Conversion canvas → image linéaire opaque (RVB).
   M.img = (c) => { const L = M.lin(c), n = L.w * L.h, d = new Float32Array(n * 3); for (let i = 0; i < n; i++) { d[i * 3] = L.d[i * 4]; d[i * 3 + 1] = L.d[i * 4 + 1]; d[i * 3 + 2] = L.d[i * 4 + 2]; } return { w: L.w, h: L.h, d }; };
@@ -581,6 +604,69 @@
     }
   };
 
+  // Photo d’objets posés à plat : on incline le plan (le haut s’éloigne), puis flou progressif
+  // (net autour de « focus », 0 = haut, 1 = bas). Renvoie une image linéaire.
+  M.flatlay = (src, { tilt = 0.14, blur = 8, focus = 0.6, nearK = 0.6, over = 0.04 } = {}) => {
+    const W = M.W, H = M.H, c = M.cv(W, H), x = M.cx(c); // sortie au format de la page, quelle que soit la source
+    x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
+    M.warp(x, src, [[-over * W, -over * H], [(1 + over) * W, -over * H], [(1 + over + tilt) * W, (1 + over * 0.6) * H], [-(over + tilt) * W, (1 + over * 0.6) * H]]);
+    const img = M.img(c), n = W * H, coc = new Float32Array(n);
+    M.matter(img, { amount: 0.1 });
+    for (let y = 0; y < H; y++) { const t = y / H, v = t < focus ? blur * Math.pow((focus - t) / focus, 1.3) : -blur * nearK * Math.pow((t - focus) / (1 - focus), 1.3); for (let i = 0; i < W; i++) coc[y * W + i] = v; }
+    return M.dofSmooth(img, coc);
+  };
+  // Flou variable sans occultation (plans continus) : interpolation entre des versions floues de toute l’image.
+  M.dofSmooth = (img, coc, levels = [0, 1, 2, 3.5, 5.5, 8, 12, 17, 24, 34, 48]) => {
+    const { w, h, d } = img, n = w * h, planes = [0, 1, 2].map((c) => { const p = new Float32Array(n); for (let i = 0; i < n; i++) p[i] = d[i * 3 + c]; return p; });
+    let maxc = 0; for (let i = 0; i < n; i++) maxc = Math.max(maxc, Math.abs(coc[i]));
+    const L = levels.filter((l, k) => k === 0 || levels[k - 1] < maxc), B = L.map((s) => planes.map((p) => (s > 0.4 ? PH.blurPlane(p, w, h, s) : p)));
+    const out = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const a = Math.abs(coc[i]); let j = 0; while (j < L.length - 1 && L[j + 1] < a) j++; const t = j < L.length - 1 ? M.clamp((a - L[j]) / (L[j + 1] - L[j])) : 0; for (let c = 0; c < 3; c++) out[i * 3 + c] = B[j][c][i] * (1 - t) + (j < L.length - 1 ? B[j + 1][c][i] * t : 0); }
+    return { w, h, d: out };
+  };
+  // Variation de matière (anti « aplat vectoriel ») : modulation douce de la luminance à plusieurs échelles,
+  // plus un léger désaccord de teinte. À appliquer sur l’image linéaire avant le développement.
+  M.matter = (img, { amount = 0.06, seed = 9, scale = 1 } = {}) => {
+    const { w, h, d } = img, n1 = M.N(seed), n2 = M.N(seed + 1), n3 = M.N(seed + 2);
+    const small = M.pix(Math.ceil(w / 4), Math.ceil(h / 4), (x, y) => { const v = 0.6 * PH.fbm(n1, x * 0.04 / scale, y * 0.04 / scale, 4) + 0.4 * PH.fbm(n2, x * 0.3 / scale, y * 0.3 / scale, 2); const t = PH.fbm(n3, x * 0.02, y * 0.02, 2); return [128 + v * 127, 128 + t * 127, 0]; });
+    const L = M.lin(small), r = PH.rng(seed);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const k = (((y / 4) | 0) * small.width + ((x / 4) | 0)) * 4, v = (L.d[k] ** (1 / 2.2) - 0.5) * 2, t = (L.d[k + 1] ** (1 / 2.2) - 0.5) * 2;
+      const g = 1 + v * amount + (r() - 0.5) * amount * 0.5, i = (y * w + x) * 3;
+      d[i] *= g * (1 + t * amount * 0.25); d[i + 1] *= g; d[i + 2] *= g * (1 - t * amount * 0.25);
+    }
+    return img;
+  };
+  // Déplacement par bruit (bords « organiques ») d’une image linéaire : casse les contours trop géométriques.
+  M.displace = (img, { amp = 2.5, scale = 0.02, seed = 13 } = {}) => {
+    const { w, h, d } = img, n1 = M.N(seed), n2 = M.N(seed + 1), o = new Float32Array(d.length);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const dx = PH.fbm(n1, x * scale, y * scale, 3) * amp + PH.fbm(n2, x * scale * 6, y * scale * 6, 2) * amp * 0.4, dy = PH.fbm(n2, x * scale, y * scale, 3) * amp;
+      const sx = Math.min(w - 1, Math.max(0, Math.round(x + dx))), sy = Math.min(h - 1, Math.max(0, Math.round(y + dy))), i = (y * w + x) * 3, j = (sy * w + sx) * 3;
+      o[i] = d[j]; o[i + 1] = d[j + 1]; o[i + 2] = d[j + 2];
+    }
+    img.d = o; return img;
+  };
+  // Multiplie une image linéaire par un éclairage fn(x, y) → gain (ou [r, g, b]).
+  M.light = (img, fn) => { const { w, h, d } = img; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const g = fn(x / w, y / h), i = (y * w + x) * 3; if (typeof g === "number") { d[i] *= g; d[i + 1] *= g; d[i + 2] *= g; } else { d[i] *= g[0]; d[i + 1] *= g[1]; d[i + 2] *= g[2]; } } return img; };
+  // Ombre douce sous une forme (Path2D) : décalée, floue.
+  M.dropShadow = (ctx, path, { dx = 14, dy = 18, blur = 18, alpha = 0.45 } = {}) => {
+    const c = M.cv(ctx.canvas.width, ctx.canvas.height), x = M.cx(c); x.translate(dx, dy); x.fillStyle = "#000"; x.fill(path);
+    ctx.save(); ctx.globalAlpha = alpha; ctx.filter = `blur(${blur}px)`; ctx.drawImage(c, 0, 0); ctx.restore();
+  };
+  // Assiette ronde vue de dessus (légère perspective ry/rx), porcelaine, liseré, ombre.
+  M.plate = (ctx, cx, cy, rx, ry, { color = [246, 244, 238], rim = null, deco = null, shadow = 0.4 } = {}) => {
+    const p = new Path2D(); p.ellipse(cx, cy, rx, ry, 0, 0, 7);
+    M.dropShadow(ctx, p, { dx: rx * 0.05, dy: ry * 0.1, blur: rx * 0.08, alpha: shadow });
+    const g = ctx.createRadialGradient(cx - rx * 0.3, cy - ry * 0.4, rx * 0.1, cx, cy, rx);
+    g.addColorStop(0, M.rgba(color.map((v) => Math.min(255, v * 1.04)))); g.addColorStop(0.7, M.rgba(color)); g.addColorStop(1, M.rgba(color.map((v) => v * 0.82)));
+    ctx.fillStyle = g; ctx.fill(p);
+    ctx.strokeStyle = "rgba(0,0,0,.08)"; ctx.lineWidth = rx * 0.02; ctx.beginPath(); ctx.ellipse(cx, cy, rx * 0.72, ry * 0.72, 0, 0, 7); ctx.stroke();
+    if (rim) { ctx.strokeStyle = M.rgba(rim); ctx.lineWidth = rx * 0.025; ctx.beginPath(); ctx.ellipse(cx, cy, rx * 0.93, ry * 0.93, 0, 0, 7); ctx.stroke(); }
+    if (deco) deco(ctx);
+    ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.ellipse(cx - rx * 0.45, cy - ry * 0.55, rx * 0.25, ry * 0.08, -0.4, 0, 7); ctx.fill();
+  };
+
   // ———————————————————————————————— Développement « téléphone »
   // Profils de départ ; chaque page peut surcharger n’importe quelle clé.
   M.PROFILES = {
@@ -597,6 +683,7 @@
     const P = { ...M.PROFILES[o.profile || "day"], ...o };
     const im = { w: img.w, h: img.h, d: new Float32Array(img.d) };
     const { w, h } = im, n = w * h;
+    if (P.wobble !== 0) M.displace(im, { amp: P.wobble ?? 2.2 });
     if (P.shake) PH.op.shake(im, P.shake);
     if (P.soft) PH.blur(im, P.soft);
     PH.op.wb(im, { gain: P.wb || [1, 1, 1], exposure: P.exposure });

@@ -258,6 +258,23 @@
     return c;
   };
 
+  // Queue de chat seule (qui entre dans le cadre) : poils le long d’une courbe, bandes tigrées.
+  F.tail = (ctx, pts, width = 60, { seed = 5, color = [200, 122, 64], dark = [128, 64, 30], light = 1 } = {}) => {
+    const r = PH.rng(seed), n = 400, P = [];
+    const bez = (t) => { const [a, b, c, d] = pts, u = 1 - t; return [u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]]; };
+    for (let i = 0; i <= n; i++) P.push(bez(i / n));
+    ctx.save(); ctx.lineCap = "round";
+    for (let k = 0; k < 9000; k++) {
+      const t = r(), i = Math.min(n - 1, (t * n) | 0), [x0, y0] = P[i], [x1, y1] = P[i + 1], tx = x1 - x0, ty = y1 - y0, tl = Math.hypot(tx, ty) || 1;
+      const wdt = width * (1 - t * 0.45), off = (r() - 0.5) * wdt, nx = -ty / tl, ny = tx / tl;
+      const band = Math.sin(t * 34 + 1.5) > 0.35 ? 1 : 0, c = M.mixc(color, dark, band * 0.7 + (r() - 0.5) * 0.15).map((v) => v * light * (0.75 + 0.35 * (0.5 - Math.abs(off) / wdt) * 2));
+      const L = width * (0.25 + r() * 0.3), ang = Math.atan2(ty, tx) + (off / wdt) * 1.2 + (r() - 0.5) * 0.3;
+      const X = x0 + nx * off, Y = y0 + ny * off;
+      ctx.strokeStyle = M.rgba(c, 0.55 + r() * 0.4); ctx.lineWidth = 1.2 + r() * 1.8; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X + Math.cos(ang) * L, Y + Math.sin(ang) * L); ctx.stroke();
+    }
+    ctx.restore();
+  };
+
   // ——— Biscotte : chatte rousse tigrée, yeux verts, paupières mi-closes de mépris (bible §2.8, §4.4)
   // Poses : "sitBack" (assise de dos), "curl" (roulée en boule, dort), "loaf" (couchée, de face, yeux mi-clos),
   // "walk" (de profil, s’enfuit). Rendu : volume SDF + pelage en traits orientés + rayures tigrées.

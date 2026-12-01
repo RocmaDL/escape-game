@@ -47,7 +47,7 @@ M.run(async () => {
     { cv: view, blur: 20, light: 0.72 }, { cv: glass, blur: 3, light: 1.0 }, { cv: frame, blur: 8, light: 0.95 },
     { cv: sill, blur: 2.5, light: 0.75 }, { cv: plant, blur: 5, light: 0.7 }, { cv: sh, blur: 0 }, { cv: catL, blur: 1.1, light: 1.0 }, { cv: cur, blur: 40, light: 0.6 },
   ], W, H);
-  const dev = { profile: "indoor", hdr: 0.6, exposure: 0.95, wb: [1.03, 1.0, 0.97], lens: false, tilt: 0, iso: 640, bloom: 0.2, bloomT: 0.7, vignette: 0.3, jpeg: 0.9 };
+  const dev = { wobble: 0, profile: "indoor", hdr: 0.6, exposure: 0.95, wb: [1.03, 1.0, 0.97], lens: false, tilt: 0, iso: 640, bloom: 0.2, bloomT: 0.7, vignette: 0.3, jpeg: 0.9 };
   const cv = await M.develop(img, dev);
   // Détourage : mêmes pixels, alpha de la chatte (contour duveteux conservé)
   const cut = M.cv(), k = M.cx(cut); k.drawImage(cv, 0, 0); k.globalCompositeOperation = "destination-in"; k.drawImage(catL, 0, 0);

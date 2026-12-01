@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>mem-biarritz-carte-postale</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-paysages.js"></script><script src="kit/mem-vues.js"></script>
+<script>
+// Jeu. 17 juil. 2025, 10 h 20 — appartement de location, Biarritz : la carte postale « Biarritz sous le soleil »
+// (ciel bleu, plage pleine) posée contre la vitre ruisselante, derrière laquelle il pleut à verse.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 1707);
+  const bg = M.cv(), b = M.cx(bg), hz = H * 0.4;
+  PAYS.ciel(b, W, hz, { top: [110, 118, 128], bottom: [170, 176, 182], couvert: 1, seed: 41 });
+  PAYS.mer(b, W, hz, H * 0.55, { c1: [76, 88, 96], c2: [130, 140, 146], seed: 42 }); PAYS.sable(b, W, H * 0.55, H, { c1: [140, 128, 108], c2: [166, 152, 128], wet: 0.5 });
+  const glass = VUES.pluie(W, H, { seed: 19, n: 1100, size: 1.5, streaks: 60 });
+  // la carte postale : photo saturée « carte postale » (ciel bleu, plage, parasols), titre jaune
+  const pc = M.cv(900, 620), p = M.cx(pc);
+  const sky = p.createLinearGradient(0, 0, 0, 330); sky.addColorStop(0, "#1a74d8"); sky.addColorStop(1, "#7cc4f4"); p.fillStyle = sky; p.fillRect(0, 0, 900, 330);
+  p.fillStyle = "#1660a8"; p.fillRect(0, 300, 900, 90); p.fillStyle = "#f2dca0"; p.fillRect(0, 380, 900, 240);
+  const rr = PH.rng(5); for (let i = 0; i < 40; i++) { const X = rr() * 900, Y = 400 + rr() * 200; p.fillStyle = ["#e8382a", "#f2c81a", "#2a8ad8", "#ffffff"][(rr() * 4) | 0]; p.beginPath(); p.arc(X, Y, 14 + rr() * 10, Math.PI, 0); p.fill(); p.fillStyle = "#666"; p.fillRect(X - 1, Y, 2, 22); }
+  p.fillStyle = "#e8e4dc"; p.fillRect(640, 120, 40, 190); p.fillStyle = "#c83a2a"; p.fillRect(640, 120, 40, 30); // phare
+  M.glow(p, 120, 70, 140, [255, 250, 200], 0.9, "source-over");
+  p.save(); p.font = "italic 900 92px Georgia, serif"; p.fillStyle = "#ffd21a"; p.strokeStyle = "#a8341a"; p.lineWidth = 6; p.strokeText("Biarritz", 40, 120); p.fillText("Biarritz", 40, 120); p.font = "italic 700 44px Georgia, serif"; p.strokeText("sous le soleil", 60, 180); p.fillText("sous le soleil", 60, 180); p.restore();
+  p.strokeStyle = "#fff"; p.lineWidth = 22; p.strokeRect(0, 0, 900, 620);
+  const card = M.cv(), c = M.cx(card);
+  c.fillStyle = "rgba(0,0,0,.45)"; c.filter = "blur(22px)"; c.beginPath(); c.moveTo(150, 1260); c.lineTo(980, 1220); c.lineTo(1000, 1300); c.lineTo(170, 1340); c.fill(); c.filter = "none";
+  M.warp(c, pc, [[130, 640], [960, 600], [990, 1230], [150, 1270]]);
+  // rebord de fenêtre
+  const sill = M.cv(), s = M.cx(sill); const sg = s.createLinearGradient(0, H * 0.86, 0, H); sg.addColorStop(0, "#ecebe6"); sg.addColorStop(1, "#b8b4aa"); s.fillStyle = sg; s.fillRect(0, H * 0.86, W, H);
+  const img = M.stack([{ cv: bg, blur: 18, light: 1.0 }, { cv: glass, blur: 2, light: 1.2 }, { cv: sill, blur: 3, light: 0.8 }, { cv: card, blur: 0.7, light: 0.85 }]);
+  const cv = await M.develop(img, { profile: "indoor", iso: 400, exposure: 1.0, hdr: 0.5, tilt: -2.2 });
+  M.finish(cv);
+});
+</script>

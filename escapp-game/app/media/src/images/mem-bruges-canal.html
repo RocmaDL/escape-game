@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><title>mem-bruges-canal</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-paysages.js"></script>
+<script>
+// Sam. 24 mai 2025, 17 h 40 — Bruges : un canal, façades de briques à pignons à gradins, pluie fine,
+// une barque vide amarrée au premier plan. Reflets troublés par les gouttes.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2405);
+  const sc = M.cv(), x = M.cx(sc), r = PH.rng(4), wl = H * 0.6;
+  PAYS.ciel(x, W, wl, { top: [128, 136, 146], bottom: [190, 194, 198], couvert: 0.9, seed: 5 });
+  // façades à pignons (de la plus lointaine à la plus proche), côté gauche en perspective
+  const fac = (x0, w0, h0, col, seed) => {
+    const q = PH.rng(seed);
+    x.fillStyle = M.rgba(col); x.beginPath(); x.moveTo(x0, wl); x.lineTo(x0, wl - h0);
+    const steps = 4; for (let k = 0; k < steps; k++) { x.lineTo(x0 + (w0 / 2) * (k / steps), wl - h0 - (k + 1) * w0 * 0.12); x.lineTo(x0 + (w0 / 2) * ((k + 1) / steps), wl - h0 - (k + 1) * w0 * 0.12); }
+    for (let k = steps - 1; k >= 0; k--) { x.lineTo(x0 + w0 - (w0 / 2) * ((k + 1) / steps), wl - h0 - (k + 1) * w0 * 0.12); x.lineTo(x0 + w0 - (w0 / 2) * (k / steps), wl - h0 - (k + 1) * w0 * 0.12); }
+    x.lineTo(x0 + w0, wl - h0); x.lineTo(x0 + w0, wl); x.fill();
+    x.save(); x.clip(); x.globalCompositeOperation = "multiply"; x.drawImage(brick, x0 - q() * 200, wl - h0 - w0 * 0.6); x.globalCompositeOperation = "source-over";
+    const sg = x.createLinearGradient(x0, 0, x0 + w0, 0); sg.addColorStop(0, "rgba(0,0,0,.12)"); sg.addColorStop(0.5, "rgba(0,0,0,0)"); sg.addColorStop(1, "rgba(0,0,0,.18)"); x.fillStyle = sg; x.fillRect(x0, 0, w0, wl); x.restore();
+    for (let rr = 0; rr < 3; rr++) for (let k = 0; k < 3; k++) { const wx = x0 + w0 * (0.15 + k * 0.27), wy = wl - h0 * (0.85 - rr * 0.3); x.fillStyle = "#e6e2d8"; x.fillRect(wx - 3, wy - 3, w0 * 0.16 + 6, h0 * 0.2 + 6); x.fillStyle = q() < 0.2 ? "#e8c890" : "#3a4048"; x.fillRect(wx, wy, w0 * 0.16, h0 * 0.2); x.fillStyle = "#e6e2d8"; x.fillRect(wx + w0 * 0.075, wy, 3, h0 * 0.2); }
+  };
+  const brick = M.T.brick({ w: 600, h: 800, bw: 26, bh: 9, mortar: 1.5, c1: [235, 215, 200], c2: [190, 170, 160], mc: [250, 246, 240], seed: 5 });
+  const cols = [[140, 70, 52], [166, 96, 70], [120, 62, 48], [176, 120, 90], [150, 84, 60], [128, 80, 64]];
+  let X0 = -40; for (let i = 0; i < 7; i++) { const w0 = 150 + r() * 90; fac(X0, w0, 260 + r() * 160, cols[i % cols.length], i + 3); X0 += w0 - 2; }
+  // arbres au bout du canal, quai
+  PAYS.arbres(x, W, wl - 10, 140, { seed: 11, c1: [52, 70, 48], c2: [96, 116, 80] });
+  x.fillStyle = "#6a625a"; x.fillRect(0, wl - 14, W, 16);
+  // eau : reflet inversé des façades, assombri, rides
+  const water = M.cv(), w = M.cx(water);
+  w.save(); w.translate(0, wl * 2); w.scale(1, -1); w.drawImage(sc, 0, 0); w.restore();
+  w.globalCompositeOperation = "source-atop"; w.fillStyle = "rgba(40,52,50,.55)"; w.fillRect(0, wl, W, H); w.globalCompositeOperation = "source-over";
+  w.globalCompositeOperation = "destination-in"; w.fillRect(0, wl, W, H); w.globalCompositeOperation = "source-over";
+  for (let i = 0; i < 260; i++) { const y = wl + Math.pow(r(), 1.3) * (H - wl), rad = 4 + (y - wl) * 0.06 * r(); w.strokeStyle = `rgba(210,216,220,${0.12 + r() * 0.2})`; w.lineWidth = 1.5; w.beginPath(); w.ellipse(r() * W, y, rad * 2.5, rad * 0.6, 0, 0, 7); w.stroke(); }
+  // barque vide amarrée (bois vert, intérieur sombre) en bas à droite
+  const boat = M.cv(), bt = M.cx(boat);
+  bt.save(); bt.translate(W * 0.66, H * 0.86); bt.rotate(-0.12);
+  bt.fillStyle = "rgba(0,0,0,.35)"; bt.filter = "blur(14px)"; bt.beginPath(); bt.ellipse(0, 40, 460, 80, 0, 0, 7); bt.fill(); bt.filter = "none";
+  bt.fillStyle = "#2e4a3c"; bt.beginPath(); bt.moveTo(-480, -40); bt.quadraticCurveTo(0, 90, 480, -60); bt.lineTo(430, 20); bt.quadraticCurveTo(0, 150, -430, 30); bt.closePath(); bt.fill();
+  bt.fillStyle = "#1a2620"; bt.beginPath(); bt.moveTo(-460, -40); bt.quadraticCurveTo(0, 60, 460, -58); bt.quadraticCurveTo(0, -60, -460, -40); bt.fill();
+  bt.fillStyle = "#6a4a2a"; for (const sx of [-200, 60, 280]) bt.fillRect(sx, -50, 40, 80);
+  bt.fillStyle = "rgba(160,190,190,.3)"; bt.beginPath(); bt.ellipse(-60, 10, 200, 16, 0, 0, 7); bt.fill(); // eau de pluie au fond
+  bt.strokeStyle = "#c8b890"; bt.lineWidth = 5; bt.beginPath(); bt.moveTo(-470, -40); bt.quadraticCurveTo(-620, -120, -700, -260); bt.stroke(); // amarre
+  bt.restore();
+  const rain = PAYS.averse(W, H, { n: 600, alpha: 0.09, angle: 0.05 });
+  const img = M.stack([{ cv: sc, blur: 1.0 }, { cv: water, blur: 2.2 }, { cv: boat, blur: 1.2, light: 0.9 }, { cv: rain, blur: 1.2, add: true }]);
+  const cv = await M.develop(img, { profile: "overcast", exposure: 1.05, hdr: 0.4, wb: [0.99, 1.0, 1.02], tilt: 1.2, sat: 0.95, iso: 250 });
+  M.finish(cv);
+});
+</script>

@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>mem-devis-garage</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-lieux.js"></script><script src="kit/mem-vues.js"></script>
+<script>
+// Sam. 10 févr. 2024, 11 h 25 — dans la Clio, sur le parking du garage : le devis papier
+// « Garage Deûle Auto — remplacement barillet et poignée AVD : 340,00 € TTC » posé sur le tableau de bord,
+// un gobelet de café à côté, pare-brise gris d’hiver.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 1002);
+  const bg = M.cv(), b = M.cx(bg);
+  // vue par le pare-brise : parking de la zone artisanale, ciel blanc, givre sur les bords
+  b.drawImage(VUES.toits(W, H * 0.5, { seed: 4, horizon: 0.7, beffroi: false, lights: 0 }), 0, 0);
+  b.fillStyle = "#8a8c8e"; b.fillRect(0, H * 0.36, W, H * 0.2);
+  b.fillStyle = "#d8dadc"; b.fillRect(W * 0.1, H * 0.22, W * 0.5, H * 0.14); M.text(b, "GARAGE DEÛLE AUTO", W * 0.35, H * 0.27, { size: 44, weight: 800, color: [30, 60, 140], align: "center" });
+  const frost = M.T.noise({ w: 256, h: 256, c1: [255, 255, 255], c2: [255, 255, 255], scale: 0.05, seed: 7 });
+  // tableau de bord en perspective (plastique grainé), objets dessus
+  const dash = M.cv(1400, 900), d = M.cx(dash);
+  d.drawImage(window.CLIO.plastique(1400, 900, 5), 0, 0);
+  const doc = OFFICE.doc({ entete: "GARAGE DEÛLE AUTO", titre: "DEVIS n° D-2024-0211", seed: 3, surligne: 4, total: "TOTAL TTC  340,00 €",
+    lignes: ["Client : M. DUROC Maxime", "Véhicule : Renault Clio III — 2011", "Immat. : (non lue)", "", "Remplacement barillet + poignée AVD", "  Pièce barillet ........ 118,00", "  Poignée ext. AVD ....... 74,00", "  Main d’œuvre 1,5 h .... 91,50", "", "Validité : 3 mois", "Bon pour accord : ___________"] });
+  d.save(); d.translate(560, 470); d.rotate(-0.12); d.fillStyle = "rgba(0,0,0,.5)"; d.filter = "blur(10px)"; d.fillRect(-300, -400, 620, 860); d.filter = "none"; d.drawImage(doc, -310, -420, 600, 848);
+  // pli du devis
+  d.fillStyle = "rgba(0,0,0,.08)"; d.fillRect(-310, -10, 600, 6); d.restore();
+  const tb = M.cv(), t = M.cx(tb);
+  M.warp(t, dash, [[-260, H * 0.5], [W + 260, H * 0.46], [W + 700, H * 1.05], [-700, H * 1.1]]);
+  // reflet du devis dans le pare-brise (fantôme clair)
+  const refl = M.cv(), rf = M.cx(refl); rf.globalAlpha = 0.18; rf.save(); rf.translate(0, H * 0.96); rf.scale(1, -1); rf.drawImage(tb, 0, 0); rf.restore();
+  rf.globalAlpha = 1; rf.globalCompositeOperation = "destination-in"; rf.fillStyle = "#000"; rf.fillRect(0, 0, W, H * 0.48);
+  // gobelet de café (sprite cylindre) à droite
+  const cup = M.cv(), c = M.cx(cup);
+  c.fillStyle = "rgba(0,0,0,.45)"; c.filter = "blur(12px)"; c.beginPath(); c.ellipse(900, 1010, 120, 34, 0, 0, 7); c.fill(); c.filter = "none";
+  const lab = M.cv(1024, 256), l = M.cx(lab); l.fillStyle = "#7a4a2a"; l.fillRect(0, 90, 1024, 70); M.text(l, "HYPER NORDIS · café", 512, 140, { size: 40, weight: 700, color: [250, 240, 220], align: "center" });
+  M.cylinder(c, { cx: 880, y0: 740, y1: 1000, r0: 100, r1: 76, ell: 0.42, color: [244, 240, 232], tex: lab, light: [-0.6, -0.4], amb: 0.45, kd: 0.6, inner: [230, 224, 214], fill: 0.2, liquid: [58, 34, 18], rim: 7 });
+  // montants du pare-brise et rétroviseur, sombres
+  const fr = M.cv(), f = M.cx(fr); f.fillStyle = "#1a1b1e"; f.beginPath(); f.moveTo(0, 0); f.lineTo(120, 0); f.lineTo(40, H * 0.52); f.lineTo(0, H * 0.54); f.fill(); f.beginPath(); f.moveTo(W, 0); f.lineTo(W - 100, 0); f.lineTo(W - 20, H * 0.5); f.lineTo(W, H * 0.5); f.fill(); f.fillRect(0, 0, W, 50);
+  f.fillStyle = "#222"; f.beginPath(); f.roundRect(W * 0.38, 40, 260, 90, 30); f.fill();
+  const img = M.stack([{ cv: bg, blur: 14, light: 0.8 }, { cv: frost, blur: 30, light: 0.08, add: true }, { cv: tb, blur: 1.2, light: 0.95 }, { cv: refl, blur: 4, add: true }, { cv: cup, blur: 2.5, light: 0.95 }, { cv: fr, blur: 12, light: 0.6 }]);
+  const cv = await M.develop(img, { profile: "overcast", exposure: 0.95, hdr: 0.55, wb: [0.98, 1.0, 1.04], tilt: -2.5, iso: 250 });
+  M.finish(cv);
+});
+</script>
