@@ -27,6 +27,7 @@ import { Prologue } from "./screens/phone";
 import { fetchInfo, FullScreen, InstallHelp, Lobby, ProfileForm, ReclaimList, type PublicInfo } from "./screens/session";
 import { Spinner } from "./ui/common";
 import { ItemViewer } from "./ui/media";
+import { AlertHost } from "./ui/alert";
 import { getSys, setSys, useSys } from "./ui/ios";
 import { currentMusic, stopMusic } from "./sound";
 
@@ -319,6 +320,8 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
       )}
       {sys.brightness < 0.99 && <div className="dimmer" style={{ opacity: (1 - sys.brightness) * 0.85 }} aria-hidden />}
       {sys.torch && unlocked && <div className="torch-glow" aria-hidden />}
+      {/* Alertes, feuilles d’actions et HUD de la fiction (ui/alert.tsx). */}
+      <AlertHost />
       <PeerToasts />
       <Toasts />
       <ConnBanner onJournal={() => setTeam("journal")} />
