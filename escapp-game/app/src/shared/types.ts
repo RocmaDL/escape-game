@@ -126,6 +126,8 @@ export interface StoryFrame {
   caption?: string;
   /** Autocollant posé par l’application (ne pas l’ajouter s’il est déjà dans l’image). */
   sticker?: string;
+  /** [Social 2] Story « texte sur fond » (media vide) : basculée en image à l’intégration. */
+  slide?: PostSlide;
 }
 
 export interface StoryItem extends BaseItem {
@@ -171,6 +173,12 @@ export interface PostItem extends BaseItem {
   cta?: string;
   /** Mention de suggestion au-dessus de la publication (« Suggestion pour vous · Groupe public »). */
   suggested?: string;
+  /** [Social 2] Lien partagé (carte d’aperçu Facebouc) ; `media` servi par allowedMedia. */
+  share?: { url: string; site: string; title: string; media?: string; article?: string };
+  /** [Social 2] Carte « Vos souvenirs » de Facebouc (« Il y a 9 ans »). */
+  memory?: string;
+  /** [Social 2] Événement de vie Facebouc (« En couple avec… »), affiché en carte. */
+  life?: string;
 }
 
 export interface PostComment {
@@ -200,7 +208,30 @@ export interface ArticleItem extends BaseItem {
   media?: string;
   mediaCaption?: string;
   url: string;
+  // ——— [Social 2] Pages web du Navigateur (audit 04 §7.2), toutes facultatives.
+  /** Habillage du site (voir navigateur.tsx). */
+  skin?: WebSkin;
+  /** Page structurée (forum, annuaire, intranet, boutique, wiki) : remplace `body` à l’affichage. */
+  blocks?: WebBlock[];
+  /** Commentaires des lecteurs sous l’article. */
+  comments?: { who: string; text: string; at?: string; likes?: number }[];
 }
+
+export type WebSkin = "voix" | "forum" | "wiki" | "shop" | "intranet" | "jobs" | "sante" | "tuto" | "gouv" | "resto" | "plain";
+
+export type WebBlock =
+  | { k: "h"; text: string }
+  | { k: "p"; text: string }
+  | { k: "post"; who: string; at: string; text: string; badge?: string; op?: boolean }
+  | { k: "kv"; rows: [string, string][] }
+  | { k: "list"; items: string[]; ordered?: boolean }
+  | { k: "notice"; text: string; tone?: "bad" | "info" | "ok" }
+  | { k: "ad"; title: string; text: string; cta?: string }
+  | { k: "review"; who: string; stars: number; text: string; at?: string }
+  | { k: "field"; label: string; value: string; secure?: boolean }
+  | { k: "btn"; label: string; alert?: [string, string]; go?: string }
+  | { k: "img"; media: string; caption?: string }
+  | { k: "price"; label: string; price: string; note?: string };
 
 export interface PhotoItem extends BaseItem {
   kind: "photo";
@@ -614,6 +645,8 @@ export type ClientAction =
   | { type: "call-takeover" }
   | { type: "accuse"; answers: Record<string, string> }
   | { type: "search"; app: "navigateur" | "mapz" | "instagrim"; q: string }
+  /** [Social 2] Ouvrir une page trouvée par la recherche du Navigateur (la recherche ne livre rien). */
+  | { type: "open"; app: "navigateur"; id: string }
   | { type: "profile"; handle: string }
   | { type: "leave" }
   | { type: "rename"; name: string; color: number };
@@ -624,6 +657,28 @@ export interface SearchResult {
   subtitle?: string;
   ref?: string;
   extra?: Record<string, string>;
+  // ——— [Social 2] facultatif
+  /** Extrait (Navigateur). */
+  snippet?: string;
+  /** Nature du résultat : page livrable, raccourci d’appli, résultat générique (page injoignable), annonce. */
+  kind?: "page" | "app" | "generic" | "ad";
+  /** Fiche Mapz détaillée (note, avis, photos, téléphone). */
+  place?: PlaceDetail;
+}
+
+/** [Social 2] Fiche d’un lieu Mapz, servie par la recherche (jamais en bloc). */
+export interface PlaceDetail {
+  rating?: number;
+  reviewsCount?: number;
+  reviews?: { who: string; stars: number; text: string; at: string }[];
+  photos?: string[];
+  phone?: string;
+  hours?: [string, string][];
+  /** Page du Navigateur ouverte par « Site web ». */
+  site?: string;
+  glyph?: string;
+  color?: string;
+  note?: string;
 }
 
 export interface InstaProfile {
@@ -637,6 +692,8 @@ export interface InstaProfile {
   color: string;
   /** Photo de profil (id de média) — audit 04 §4.1. */
   avatar?: string;
+  /** [Social 2] Compte privé que Max ne suit pas : seuls les compteurs s’affichent. */
+  private?: boolean;
   posts: { media: string; caption: string; at: string }[];
   stories: { media: string; caption: string; at: string }[];
 }

@@ -3,7 +3,8 @@ import type { ItemDef } from "../content";
 import type { Step } from "../events";
 
 // [Proposition] Fil Facebouc et pages du navigateur.
-// Les articles ne sont pas livrés tout seuls : ils s’ouvrent quand on retape une recherche.
+// Articles et pages livrés en silence au déverrouillage (onglets, favoris, liens) ; la recherche
+// du Navigateur n’en livre aucun (action « open », engine.ts). Suite du groupe : extra/social2.ts.
 
 export const ITEMS: ItemDef[] = [
   {
@@ -31,8 +32,8 @@ export const ITEMS: ItemDef[] = [
     ],
   },
   {
-    kind: "post", id: "fb-josette", author: "Josette Duroc", at: "Dim. 11:30", notify: false,
-    text: "Premier texte ici. Si vous lisez ceci, dites-le à Maxime : je ne sais pas si c’est parti, et le cake penche toujours.",
+    kind: "post", id: "fb-josette", author: "Josette Duroc", at: "Hier 10:15", notify: false,
+    text: "Deuxième texte ici. Brigitte dit que c’est Facebouc. Si vous lisez ceci, dites-le à Maxime : je ne sais pas si c’est parti, et le cake penche toujours.",
     likes: 11, commentsCount: 1,
     comments: [{ author: "Brigitte Duroc", text: "C’est parti maman. Le cake aussi, je passe le chercher. 🙏" }],
   },
@@ -63,7 +64,7 @@ export const ITEMS: ItemDef[] = [
     ],
   },
   {
-    kind: "article", id: "art-meteo", site: "Météo Valmont", section: "Ce soir", date: "Aujourd’hui", url: "meteovalmont.fr/ce-soir",
+    kind: "article", id: "art-meteo", site: "Météo Valmont", section: "Hier soir", date: "Hier", url: "meteovalmont.fr/ce-soir",
     notify: false,
     title: "Pluie fine dès 20 h, vent dans les manteaux",
     lead: "Rien de dramatique. Assez pour regretter une veste.",
@@ -131,17 +132,17 @@ export const ITEMS: ItemDef[] = [
     comments: [{ author: "Sylvie Carpentier", text: "Bonne journée Brigitte 🌸 (il est 7 h, on dort)", at: "Hier" }],
   },
   {
-    kind: "post", id: "fb-kelly", author: "Kelly Compta", at: "Il y a 6 h", notify: false,
+    kind: "post", id: "fb-kelly", author: "Kelly Compta", at: "Il y a 40 min", notify: false,
     text: "Hier soir c’était LÉGENDAIRE 😂😂😂 Je ne me souviens de rien mais j’ai 214 stories pour me rafraîchir la mémoire 😂",
     likes: 46, commentsCount: 2, reactions: ["😆", "👍", "❤️"],
     comments: [
-      { author: "Steven Stagiaire", text: "J’ai tout filmé aussi, on fait un montage ?", at: "6 h", likes: 2 },
-      { author: "Kelly Compta", text: "NON 😂😂", at: "6 h", reply: true, likes: 11 },
+      { author: "Steven Stagiaire", text: "J’ai tout filmé aussi, on fait un montage ?", at: "30 min", likes: 2 },
+      { author: "Kelly Compta", text: "NON 😂😂", at: "28 min", reply: true, likes: 11 },
     ],
   },
   {
     kind: "post", id: "fb-steven", author: "Steven Stagiaire", at: "Il y a 4 h", notify: false,
-    text: "Ce que l’afterwork d’hier m’a appris sur le leadership 🧵 (1/47)\n\n1. Un buffet n’est jamais « juste un buffet ».\n2. La fontaine à chocolat est un écosystème.\n3. Quand le micro est ouvert, il est ouvert.\n\nAgree ? 🚀 #growthmindset",
+    text: "Ce que l’afterwork d’hier m’a appris sur le leadership 🧵 (1/12)\n\n1. Un buffet n’est jamais « juste un buffet ».\n2. La fontaine à chocolat est un écosystème.\n3. Quand le micro est ouvert, il est ouvert.\n\nAgree ? 🚀 #growthmindset",
     likes: 3, commentsCount: 1, reactions: ["👍"],
     comments: [{ author: "Brigitte Duroc", text: "Très bien jeune homme 👍🙏 Vous connaissez mon fils ?", at: "4 h", likes: 1 }],
   },
@@ -184,7 +185,7 @@ export const ITEMS: ItemDef[] = [
   },
   {
     kind: "post", id: "fb-video-lasagnes", author: "La Famiglia Corleoni", at: "Il y a 4 j", notify: false, reel: true, media: "buffet",
-    text: "Les lasagnes de Nonna en 47 secondes 🍝 (la recette complète reste dans la famille. Pour toujours.)",
+    text: "Les lasagnes de Nonna en 60 secondes 🍝 (la recette complète reste dans la famille. Pour toujours.)",
     likes: 312, commentsCount: 1, reactions: ["❤️", "😮"], shares: 88,
     comments: [{ author: "Brigitte Duroc", text: "Il manque la crème 🙏", at: "4 j", likes: 3 }],
   },
@@ -207,7 +208,7 @@ export const ITEMS: ItemDef[] = [
       { author: "Josette Duroc", text: "Partagé 🙏 Maxime appelle ta grand-mère", at: "à l’instant", likes: 8 },
       { author: "Sylvie Carpentier", text: "Courage Brigitte. Il a l’air si gentil sur les photos de communion.", at: "à l’instant", likes: 3 },
       { author: "Brigitte Duroc", text: "Merci Sylvie 🙏 Il avait 8 ans mais il n’a pas changé", at: "à l’instant", reply: true },
-      { author: "Steven Stagiaire", text: "Je peux partager ça sur LinkedIn ? #resilience", at: "à l’instant" },
+      { author: "Steven Stagiaire", text: "Je peux partager ça sur LinkedOut ? #resilience", at: "à l’instant" },
     ],
   },
   {
@@ -244,18 +245,18 @@ export const ITEMS: ItemDef[] = [
     ],
   },
   {
-    kind: "post", id: "ig-kelly-tablier", app: "instagrim", handle: "kelly.compta", author: "Kelly 💅", at: "Il y a 13 h", rank: 90, notify: false, media: "selfie-tablier",
+    kind: "post", id: "ig-kelly-tablier", app: "instagrim", handle: "kelly.compta", author: "Kelly 💅", at: "Hier 21:02", rank: 90, notify: false, media: "selfie-tablier",
     location: "Domaine de la Colombière", likedBy: "steven.stagiaire", tagged: ["le_maxou", "jojo_h4ck"],
     text: "Spotted : Max et ses potes en tablier 😂😂 La Famiglia a sorti les tabliers, on a sorti les téléphones #afterwork #synergie #tablierGate",
     likes: 74, commentsCount: 3,
     comments: [
       { author: "jojo_h4ck", text: "frérot t’es beau 😍", at: "12 h", likes: 3 },
-      { author: "steven.stagiaire", text: "Je peux reposter sur LinkedIn ?", at: "12 h" },
+      { author: "steven.stagiaire", text: "Je peux reposter sur LinkedOut ?", at: "12 h" },
       { author: "kelly.compta", text: "@steven.stagiaire NON 😂😂", at: "12 h", likes: 15 },
     ],
   },
   {
-    kind: "post", id: "ig-steven-buffet", app: "instagrim", handle: "steven.stagiaire", author: "Steven | Growth Mindset 🚀", at: "Il y a 11 h", rank: 85, notify: false, media: "buffet",
+    kind: "post", id: "ig-steven-buffet", app: "instagrim", handle: "steven.stagiaire", author: "Steven | Growth Mindset 🚀", at: "Hier 22:12", rank: 85, notify: false, media: "buffet",
     location: "Domaine de la Colombière",
     slides: [
       { text: "Leçon n° 1 : le buffet, c’est du réseau.", emoji: "🍝", bg: "#0a6cff" },
@@ -291,7 +292,7 @@ export const ITEMS: ItemDef[] = [
     comments: [{ author: "kelly.compta", text: "C’est moi 😂😂 c’est littéralement moi", at: "7 h", likes: 3 }],
   },
   {
-    kind: "post", id: "ig-synergex", app: "instagrim", handle: "synergex_officiel", author: "Synergex", at: "Hier", rank: 70, notify: false,
+    kind: "post", id: "ig-synergex", app: "instagrim", handle: "synergex_officiel", author: "Synergex", at: "Hier 9:00", rank: 70, notify: false,
     slides: [
       { text: "10 conseils pour être mieux", emoji: "✨", bg: "#0a6cff" },
       { text: "Conseil n° 7 : ne soyez pas bien.", emoji: "🙅", bg: "#0050c8" },
@@ -302,11 +303,11 @@ export const ITEMS: ItemDef[] = [
     comments: [{ author: "steven.stagiaire", text: "Le conseil n° 7 a changé ma vie 🙏", at: "Hier" }],
   },
   {
-    kind: "post", id: "ig-famiglia", app: "instagrim", handle: "lafamiglia.corleoni", author: "La Famiglia Corleoni", at: "Hier", rank: 65, notify: false,
+    kind: "post", id: "ig-famiglia", app: "instagrim", handle: "lafamiglia.corleoni", author: "La Famiglia Corleoni", at: "Hier 11:00", rank: 65, notify: false,
     slides: [{ text: "La lasagne de Nonna. Recette secrète. Vraiment secrète. Ne demandez pas.", emoji: "🍝🤌", bg: "#6d1b24" }],
     text: "Rien d’autre. 🍝 #traiteur #depuis1987 #rienDAutre",
     likes: 402, commentsCount: 1,
-    comments: [{ author: "steven.stagiaire", text: "Je peux avoir la recette pour mon LinkedIn ?", at: "Hier" }],
+    comments: [{ author: "steven.stagiaire", text: "Je peux avoir la recette pour mon LinkedOut ?", at: "Hier" }],
   },
   {
     kind: "post", id: "ig-burgertitan", app: "instagrim", handle: "burgertitan.valmont", author: "Burger Titan Valmont 🍔", at: "Il y a 2 j", rank: 60, notify: false, media: "burger-titan",
@@ -323,7 +324,7 @@ export const ITEMS: ItemDef[] = [
   {
     kind: "post", id: "ig-reel-steven", app: "instagrim", handle: "steven.stagiaire", author: "Steven | Growth Mindset 🚀", at: "Il y a 9 h", rank: 50, notify: false, reel: true, media: "buffet",
     location: "Son original · steven.stagiaire",
-    text: "POV : tu es stagiaire et tu filmes tout pour le LinkedIn 🎥 #pov #stagiaire",
+    text: "POV : tu es stagiaire et tu filmes tout pour le LinkedOut 🎥 #pov #stagiaire",
     likes: 41, commentsCount: 1,
     comments: [{ author: "kelly.compta", text: "Tu m’as filmée en train de manger 😭😂", at: "8 h" }],
   },
