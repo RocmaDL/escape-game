@@ -6,8 +6,9 @@
 // `clock` de l’état. Règle : aucun `new Date()` n’est affiché dans la fiction, tout passe
 // par `fictionMinutes()` (heure du jeu) et `fmtClock()` (affichage « H:MM »).
 
-/** Heure affichée au lancement de la partie (minutes depuis minuit) : 7:02. */
-export const CLOCK_START_MIN = 7 * 60 + 2;
+import { CLOCK_START_MIN, fmtClock } from "./fiction-date";
+
+export { CLOCK_START_MIN, fmtClock };
 
 /** Un saut d’horloge : à partir de `at` (instant serveur, ms), l’heure vaut `min` et avance de `rate` minutes de fiction par minute réelle. */
 export interface ClockJump {
@@ -23,12 +24,6 @@ export function fictionMinutes(startedAt: number | null, clock: readonly ClockJu
   if (jump) return jump.min + Math.floor(((t - jump.at) / 60000) * jump.rate);
   const elapsed = startedAt ? Math.max(0, Math.floor((t - startedAt) / 60000)) : 0;
   return CLOCK_START_MIN + elapsed;
-}
-
-/** « 7:02 », « 21:10 » (heures sans zéro devant, comme la barre d’état d’iOS en français). */
-export function fmtClock(min: number): string {
-  const m = ((Math.floor(min) % 1440) + 1440) % 1440;
-  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 }
 
 /**

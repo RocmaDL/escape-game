@@ -7,6 +7,7 @@ import { playerById, useGame, useTicker, useView } from "../game";
 import { back, go } from "../router";
 import { Contact, StatusBar } from "../ui/common";
 import { AttachmentView } from "../ui/media";
+import { dateKey, dayOf, fmtDayChip, fmtList, fmtTime, parseFictionDate, sepParts } from "@/shared/fiction-date";
 const CONTACT_OF_THREAD: Record<string, string> = {
   "t-maman": "maman",
   "t-avocat": "avocat",
@@ -40,62 +41,46 @@ function phoneOf(id: string) {
 
 type ConvItem = MsgItem | RequestItem;
 
-// ——— Horodatage « dans la fiction » : « 7:02 », « Hier 19:20 », « Lun. 21:10 »…
-// Le jour de la partie est un samedi (l’afterwork, c’était hier vendredi).
-const WEEKDAYS: [RegExp, number, string][] = [
-  [/^Avant-hier\b/, -2, "jeudi"],
-  [/^Hier\b/, -1, "Hier"],
-  [/^Ven\.?\b/, -1, "Hier"],
-  [/^Jeu\.?\b/, -2, "jeudi"],
-  [/^Mer\.?\b/, -3, "mercredi"],
-  [/^Mar\.?\b/, -4, "mardi"],
-  [/^Lun\.?\b/, -5, "lundi"],
-  [/^Dim\.?\b/, -6, "dimanche"],
-];
+// ——— Horodatage « dans la fiction » : tout passe par le modèle de date partagé
+// (src/shared/fiction-date.ts) : « 7:02 », « Hier 19:20 », « Lun. 21:10 », « 2024-09-01 15:42 »…
+// Le jour de la partie est le samedi 28 novembre 2026 (l’afterwork, c’était hier vendredi).
 
 export interface When {
+  /** Décalage en jours (0 = samedi 28 novembre 2026). */
   day: number;
+  /** Minute de la journée, ou null si l’heure est inconnue. */
   min: number | null;
+  /** « 21:10 », ou « » si l’heure est inconnue. */
   hm: string;
+  /** « Aujourd’hui », « Hier », « lundi », « sam. 14 mars », « 14 mars 2024 ». */
   dayLabel: string;
 }
 
 export function parseAt(at: string): When {
-  let day = 0;
-  let dayLabel = "Aujourd’hui";
-  let rest = at.trim();
-  for (const [re, d, label] of WEEKDAYS) {
-    if (re.test(rest)) {
-      day = d;
-      dayLabel = label;
-      rest = rest.replace(re, "").trim();
-      break;
-    }
-  }
-  const m = /^(\d{1,2}):(\d{2})$/.exec(rest);
-  if (!m && rest && !/^\d/.test(rest)) return { day: -30, min: null, hm: "", dayLabel: at };
-  return { day, min: m ? Number(m[1]) * 60 + Number(m[2]) : null, hm: m ? `${Number(m[1])}:${m[2]}` : "", dayLabel };
+  const fd = parseFictionDate(at);
+  if (!fd) return at.trim() ? { day: -100_000, min: null, hm: "", dayLabel: at } : { day: 0, min: null, hm: "", dayLabel: "Aujourd’hui" };
+  const day = dayOf(fd);
+  const min = fd.timed ? fd.m - day * 1440 : null;
+  const d = sepParts(fd).day;
+  const dayLabel = day === 0 || day === -1 ? d : day >= -6 && day < 0 ? d.toLowerCase() : d.charAt(0).toLowerCase() + d.slice(1);
+  return { day, min, hm: fmtTime(fd), dayLabel };
 }
 
 function atKey(at: string) {
-  const w = parseAt(at);
-  return w.day * 1440 + (w.min ?? 720);
+  return dateKey(at);
 }
 
-/** Libellé court pour une liste (iOS : heure du jour, « Hier », jour de la semaine). */
+/** Libellé court pour une liste (iOS : heure du jour, « Hier », jour de la semaine, date). */
 export function listTime(at?: string) {
   if (!at) return "";
-  const w = parseAt(at);
-  if (w.day === 0) return w.hm || at;
-  if (w.day === -1) return "Hier";
-  if (w.day >= -6) return w.dayLabel;
-  return at;
+  return fmtList(at);
 }
 
 export function threadItems(items: Record<string, Item>, thread: string): ConvItem[] {
   return Object.values(items)
     .filter((i): i is ConvItem => (i.kind === "msg" || i.kind === "request") && i.thread === thread)
-    .sort((a, b) => a.t - b.t || atKey(a.at) - atKey(b.at) || (a.id < b.id ? -1 : 1));
+    // Ordre chronologique de la fiction, puis ordre d’arrivée (même minute), puis identifiant.
+    .sort((a, b) => atKey(a.at) - atKey(b.at) || a.t - b.t || (a.id < b.id ? -1 : 1));
 }
 
 export function unreadIn(items: Record<string, Item>, thread: string, seenT: number, base: number) {
@@ -146,11 +131,12 @@ function buildRows(list: ConvItem[], th: Thread, gapMin: number): Row[] {
     let day: string | undefined;
     const minutes = w.day * 1440 + (w.min ?? 0);
     const pmin = prev ? prev.w.day * 1440 + (prev.w.min ?? 0) : 0;
+    const sp = sepParts(m.at);
     if (!prev || prev.w.day !== w.day) {
-      day = w.dayLabel;
-      sep = `${w.dayLabel}|${w.hm}`;
+      day = fmtDayChip(m.at);
+      sep = `${sp.day}|${sp.time}`;
     } else if (minutes - pmin >= gapMin) {
-      sep = `${w.dayLabel}|${w.hm}`;
+      sep = `${sp.day}|${sp.time}`;
     }
     const sameRun = !!prev && !sep && prev.from === m.from && prev.by === m.by && minutes - pmin <= 3;
     rows.push({ m, out, pos: sameRun ? "last" : "single", sep, day });
@@ -608,7 +594,7 @@ function ImList() {
       const list = threadItems(state.items, t.id);
       return { t, list, last: list[list.length - 1], unread: unreadIn(state.items, t.id, seen[t.id] ?? 0, base) };
     })
-    .sort((a, b) => (b.last?.t ?? 0) - (a.last?.t ?? 0) || atKey(b.last?.at ?? "") - atKey(a.last?.at ?? ""));
+    .sort((a, b) => atKey(b.last?.at ?? "") - atKey(a.last?.at ?? "") || (b.last?.t ?? 0) - (a.last?.t ?? 0));
   const matches = needle ? rows.filter(({ t, list }) => t.title.toLowerCase().includes(needle) || list.some((m) => previewText(m).toLowerCase().includes(needle))) : rows;
   const pinned = needle ? [] : rows.filter((r) => IM_PINNED.includes(r.t.id));
   const others = matches.filter((r) => needle || !IM_PINNED.includes(r.t.id));
@@ -890,7 +876,7 @@ function useWaThreads() {
       const pa = WA_PINNED.indexOf(a.t.id);
       const pb = WA_PINNED.indexOf(b.t.id);
       if (pa !== pb) return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb);
-      return (b.last?.t ?? 0) - (a.last?.t ?? 0) || atKey(b.last?.at ?? "") - atKey(a.last?.at ?? "");
+      return atKey(b.last?.at ?? "") - atKey(a.last?.at ?? "") || (b.last?.t ?? 0) - (a.last?.t ?? 0);
     });
 }
 

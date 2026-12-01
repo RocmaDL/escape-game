@@ -343,7 +343,13 @@ export interface CallLogEntry {
   contactName: string;
   direction: "in" | "out";
   missed: boolean;
+  /** Instant serveur de l’appel (0 pour l’historique d’avant la partie). */
   t: number;
+  /** Date de la fiction (voir shared/fiction-date.ts) ; remplie par le serveur pour les appels de la partie. */
+  at?: string;
+  /** Appels regroupés (« Maman (14) »). */
+  count?: number;
+  /** « refusé » pour un appel entrant refusé. */
   label?: string;
 }
 

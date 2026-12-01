@@ -5,6 +5,7 @@
 // Les métadonnées affichées sont neutres : rien qui devance l’enquête.
 import "./sysapps.css";
 import { useEffect, useMemo, useState } from "react";
+import { fmtTime, toLocalDate } from "@/shared/fiction-date";
 import type { PhotoItem, VideoItem } from "@/shared/types";
 import { useGame } from "../game";
 import { back, go } from "../router";
@@ -16,21 +17,15 @@ type M = PhotoItem | VideoItem;
 const SUBS = new Set(["souvenirs", "albums", "album", "recherche", "souvenir"]);
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const DAYS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
-const WEEK: Record<string, number> = { "lun.": 23, "mar.": 24, "mer.": 25, "jeu.": 26, "ven.": 27 };
-
-/** Date de prise de vue déduite du libellé « at » (le jeu se passe le samedi 28 novembre 2026). */
+/**
+ * Date de prise de vue, lue dans le libellé « at » par le modèle de date partagé
+ * (shared/fiction-date.ts : « Hier 20:05 », « Mar. 8:02 », « 2024-09-01 15:42 »…).
+ * Sans date lisible (pièces de l’avocat, livrées pendant la partie) : le samedi 28 novembre 2026.
+ */
 export function shotDate(it: M): { d: Date; time?: string } {
-  const at = (it.at ?? "").trim();
-  const low = at.toLowerCase();
-  const time = /(\d{1,2}:\d{2})/.exec(at)?.[1];
-  const day = (n: number, y = 2026, mo = 10) => new Date(y, mo, n, ...(time ? (time.split(":").map(Number) as [number, number]) : [12, 0]));
-  if (low.startsWith("hier")) return { d: day(27), time };
-  if (low.startsWith("avant-hier")) return { d: day(26), time };
-  if (low.startsWith("l’an dernier") || low.startsWith("l'an dernier")) return { d: day(29, 2025), time };
-  const ans = /il y a (\d+) ans/.exec(low);
-  if (ans) return { d: new Date(2026 - Number(ans[1]), 5, 13, 15, 0), time };
-  for (const [k, n] of Object.entries(WEEK)) if (low.startsWith(k)) return { d: day(n), time };
-  return { d: day(28), time };
+  const d = toLocalDate(it.at);
+  const time = fmtTime(it.at) || undefined;
+  return { d: d ?? new Date(2026, 10, 28, 12, 0), time };
 }
 
 const dayLabel = (d: Date, year = true) => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}${year ? ` ${d.getFullYear()}` : ""}`;

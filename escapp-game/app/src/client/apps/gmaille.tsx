@@ -6,7 +6,7 @@ import type { Attachment, DocItem, MailItem, StoryItem, VideoItem } from "@/shar
 import { useGame, useView } from "../game";
 import { back, go } from "../router";
 import { StatusBar } from "../ui/common";
-import { listTime, parseAt } from "./messages";
+import { dateKey, fmtDetail, fmtMail } from "@/shared/fiction-date";
 
 // Gmaille (parodie de l’appli mail de Google) : recherche arrondie, catégories, gestes de balayage,
 // bouton flottant « Nouveau message », pièces jointes en vignettes.
@@ -111,7 +111,7 @@ export function GmailleApp({ id }: { id?: string }) {
   };
   const mails = Object.values(state.items)
     .filter((i): i is MailItem => i.kind === "mail")
-    .sort((a, b) => b.t - a.t || mailKey(b) - mailKey(a) || (a.id < b.id ? 1 : -1));
+    .sort((a, b) => mailKey(b) - mailKey(a) || b.t - a.t || (a.id < b.id ? 1 : -1));
   const isUnread = (m: MailItem) => (prefs.unread[m.id] ? true : !seen[`mail:${m.id}`]);
 
   if (id) {
@@ -261,17 +261,14 @@ export function GmailleApp({ id }: { id?: string }) {
   );
 }
 
+// Dates de la fiction (shared/fiction-date.ts) : tri chronologique et libellés façon Gmail.
 function mailKey(m: MailItem) {
-  const w = parseAt(m.at);
-  return w.day * 1440 + (w.min ?? 720);
+  return dateKey(m.at);
 }
 
+/** « 7:02 » aujourd’hui, « 26 nov. » cette année, « 12/03/2025 » avant. */
 function mailTime(at: string) {
-  const w = parseAt(at);
-  if (w.day === 0) return w.hm || at;
-  if (w.day === -1) return "Hier";
-  if (w.day >= -6) return listTime(at).slice(0, 3) + ".";
-  return at;
+  return fmtMail(at);
 }
 
 function SwipeRow({ children, onArchive, onRead, unread }: { children: ReactNode; onArchive: () => void; onRead: () => void; unread: boolean }) {
@@ -432,7 +429,7 @@ function MailView({ m, starred, onStar, onArchive, onUnread, onReply }: { m?: Ma
           <div className="gm-from">
             <span className="gm-av" style={{ background: avColor(m.from) }} aria-hidden>{initialOf(m.from)}</span>
             <div className="grow">
-              <div className="gm-fromtop"><b>{m.from}</b><span className="gm-time num">{m.at}</span></div>
+              <div className="gm-fromtop"><b>{m.from}</b><span className="gm-time num">{mailTime(m.at)}</span></div>
               <button className="gm-tome" onClick={() => setDetails((d) => !d)} aria-expanded={details}>à moi <Caret /></button>
             </div>
             <button className="gm-ib" onClick={() => onReply("re")} aria-label="Répondre"><ReplyGlyph /></button>
@@ -441,7 +438,7 @@ function MailView({ m, starred, onStar, onArchive, onUnread, onReply }: { m?: Ma
             <dl className="gm-details">
               <dt>De</dt><dd>{m.from} • {m.fromAddr}</dd>
               <dt>À</dt><dd>max.duroc@gmaille.fr</dd>
-              <dt>Date</dt><dd>{m.at}</dd>
+              <dt>Date</dt><dd>{fmtDetail(m.at)}</dd>
               <dt>Sécurité</dt><dd>Chiffrement standard (TLS). En savoir plus</dd>
             </dl>
           )}
@@ -517,7 +514,7 @@ const DRAFT_DEMISSION = {
 };
 
 function draftFor(m: MailItem, kind: "re" | "fw") {
-  const quote = `\n\n— Le ${m.at || "aujourd’hui"}, ${m.from} <${m.fromAddr}> a écrit :\n> ${m.body.slice(0, 2).join("\n> ")}`;
+  const quote = `\n\n— Le ${m.at ? fmtDetail(m.at) : "aujourd’hui"}, ${m.from} <${m.fromAddr}> a écrit :\n> ${m.body.slice(0, 2).join("\n> ")}`;
   if (kind === "re") {
     const lawyer = /lacombe/i.test(m.fromAddr);
     return {

@@ -2,13 +2,14 @@
 
 import "./phone.css";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { CallLogEntry, Contact as ContactT, MsgItem } from "@/shared/types";
-import { fictionTime, playerById, useGame } from "../game";
+import type { Contact as ContactT, MsgItem } from "@/shared/types";
+import { dateKey, fmtList } from "@/shared/fiction-date";
+import { playerById, useGame } from "../game";
 import { go, useRoute } from "../router";
 import { playRing, soundOn, vibrate } from "../sound";
 import { Avatar, Contact, StatusBar } from "../ui/common";
 import { Ico } from "../ui/icons";
-import { listTime, parseAt, useVoice } from "./messages";
+import { listTime, useVoice } from "./messages";
 
 // Téléphone (parodie de l’appli iOS) : Favoris, Récents, Contacts, Clavier, Messagerie, et l’écran d’appel.
 
@@ -109,7 +110,7 @@ function useVoicemails(): MsgItem[] {
     () =>
       Object.values(state.items)
         .filter((i): i is MsgItem => i.kind === "msg" && i.thread === "voicemail" && !!i.voice)
-        .sort((a, b) => b.t - a.t || (parseAt(b.at).day * 1440 + (parseAt(b.at).min ?? 0)) - (parseAt(a.at).day * 1440 + (parseAt(a.at).min ?? 0))),
+        .sort((a, b) => dateKey(b.at) - dateKey(a.at) || b.t - a.t),
     [state.items],
   );
 }
@@ -236,28 +237,15 @@ function Favorites({ onDial, onInfo }: { onDial: (id: string) => void; onInfo: (
   );
 }
 
-const DECOR_RECENTS: CallLogEntry[] = [
-  { id: "dr-1", contact: "synergex", contactName: "Synergex – Standard", direction: "in", missed: false, t: 0, label: "Hier 18:52" },
-  { id: "dr-2", contact: "jojo", contactName: "Jojo le Boss", direction: "out", missed: false, t: 0, label: "Hier 19:14" },
-  { id: "dr-3", contact: "josette", contactName: "Mamie Josette", direction: "out", missed: false, t: 0, label: "Dim. 14:05" },
-  { id: "dr-4", contact: "dentiste", contactName: "Dr El Yazidi", direction: "in", missed: true, t: 0, label: "Mar. 10:05" },
-];
-
 function Recents({ onDial, onInfo }: { onDial: (id: string) => void; onInfo: (id: string) => void }) {
   const { state } = useGame();
   const [only, setOnly] = useState(false);
   const [small, onScroll] = useSmall();
-  const rows = [...DECOR_RECENTS, ...state.callLog]
-    .map((l) => {
-      const label = l.label ?? "";
-      const count = /×\s?(\d+)/.exec(label)?.[1];
-      // Heure de la fiction, jamais celle de l’ordinateur (SYS-03).
-      const when = l.t ? fictionTime(state, l.t) : label.split(" · ")[0];
-      const w = parseAt(l.t ? "" : when);
-      const key = l.t ? 10_000_000 + l.t / 1000 : w.day * 1440 + (w.min ?? 0);
-      return { l, count, when: l.t ? when : listTime(when), key };
-    })
-    .sort((a, b) => b.key - a.key)
+  // Date de la fiction remplie par le serveur (jamais l’heure de l’ordinateur, SYS-03),
+  // libellés et tri façon iOS : « 7:02 », « Hier », « Mardi », « 12/03/2025 ».
+  const rows = state.callLog
+    .map((l) => ({ l, count: l.count ? String(l.count) : undefined, when: fmtList(l.at ?? ""), key: dateKey(l.at ?? "") }))
+    .sort((a, b) => b.key - a.key || b.l.t - a.l.t)
     .filter((r) => !only || r.l.missed);
   return (
     <>

@@ -6,14 +6,20 @@ import { ITEM_BY_ID } from "./scenario/content";
 import { CONTACTS, DEPOSITION, ENVELOPES, LAWYER, LOCK_NOTIFS, PUZZLES, THREADS } from "./scenario/world";
 import { activePlayers, type GameState } from "./state";
 
+// Journal d’appels d’avant la partie (une seule liste, servie par le serveur ; le client
+// n’a plus de « décor » à lui). Dates au format de shared/fiction-date.ts.
 const STATIC_CALLS: CallLogEntry[] = [
-  { id: "sc-jos", contact: "josette", contactName: "Mamie Josette", direction: "in", missed: true, t: 0, label: "Dim. 11:20" },
-  { id: "sc-dent", contact: "dentiste", contactName: "Dr El Yazidi", direction: "in", missed: true, t: 0, label: "Mar. 9:04" },
-  { id: "sc-synd", contact: "syndic", contactName: "Syndic Les Magnolias", direction: "out", missed: false, t: 0, label: "Lun. 12:40" },
-  { id: "sc-luca", contact: "luca", contactName: "Luca · épicerie", direction: "in", missed: false, t: 0, label: "Hier 18:12" },
-  { id: "sc-1", contact: "maman", contactName: "Maman 🙏", direction: "in", missed: true, t: 0, label: "6:58 · ×14" },
-  { id: "sc-2", contact: "jojo", contactName: "Jojo le Boss", direction: "in", missed: true, t: 0, label: "6:41" },
-  { id: "sc-3", contact: "camille", contactName: "❤️ Camille", direction: "in", missed: true, t: 0, label: "2:14" },
+  { id: "sc-jos", contact: "josette", contactName: "Mamie Josette", direction: "in", missed: true, t: 0, at: "Dim. 11:20" },
+  { id: "sc-jos-2", contact: "josette", contactName: "Mamie Josette", direction: "out", missed: false, t: 0, at: "Dim. 14:05" },
+  { id: "sc-dent", contact: "dentiste", contactName: "Dr El Yazidi", direction: "in", missed: true, t: 0, at: "Mar. 9:04" },
+  { id: "sc-dent-2", contact: "dentiste", contactName: "Dr El Yazidi", direction: "in", missed: true, t: 0, at: "Mar. 10:05" },
+  { id: "sc-synd", contact: "syndic", contactName: "Syndic Les Magnolias", direction: "out", missed: false, t: 0, at: "Lun. 12:40" },
+  { id: "sc-luca", contact: "luca", contactName: "Luca · épicerie", direction: "in", missed: false, t: 0, at: "Hier 18:12" },
+  { id: "sc-syn", contact: "synergex", contactName: "Synergex – Standard", direction: "in", missed: true, t: 0, at: "Hier 18:52" },
+  { id: "sc-jojo-0", contact: "jojo", contactName: "Jojo le Boss", direction: "out", missed: false, t: 0, at: "Hier 19:14" },
+  { id: "sc-1", contact: "maman", contactName: "Maman 🙏", direction: "in", missed: true, t: 0, at: "6:58", count: 14 },
+  { id: "sc-2", contact: "jojo", contactName: "Jojo le Boss", direction: "in", missed: true, t: 0, at: "6:41" },
+  { id: "sc-3", contact: "camille", contactName: "❤️ Camille", direction: "in", missed: true, t: 0, at: "2:14" },
 ];
 
 function suggestionsFor(game: GameState): ClientState["suggestions"] {
@@ -145,7 +151,7 @@ export function project(game: GameState, playerId: string, isConnected: (id: str
     journal: game.journal,
     chat: game.chat,
     call,
-    callLog: game.phoneUnlocked ? [...STATIC_CALLS, ...game.callLog] : [],
+    callLog: game.phoneUnlocked ? [...STATIC_CALLS, ...game.callLog.map((l) => ({ ...l, at: fictionClock(game, l.t) }))] : [],
     contacts: CONTACTS,
     notifications: game.phoneUnlocked ? game.notifications : [],
     hints: hintsView(game),
