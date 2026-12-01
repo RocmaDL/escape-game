@@ -1,0 +1,12 @@
+# testing
+/coverage
+
+# next.js
+/out/
+
+# production
+/build
+
+# état local de la relecture automatique du document (voir story/MISE-A-JOUR.md)
+/story/.baseline/
+/story/.backup-*.json

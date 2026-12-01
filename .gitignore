@@ -1,7 +1,7 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Motifs communs à tout le dépôt. Chaque appli (escapp-editor/, escapp-game/app/) a son propre .gitignore.
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -10,15 +10,8 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
 # next.js
-/.next/
-/out/
-
-# production
-/build
+.next/
 
 # misc
 .DS_Store
