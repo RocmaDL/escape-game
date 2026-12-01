@@ -1,0 +1,5 @@
+# Planche de contrôle des indices (node media/src/images/check.mjs) : se régénère, ne se versionne pas.
+snaps/planche-*.png
+snaps/.planche-*.html
+# Pages d’essai locales
+src/images/_t-*.html
