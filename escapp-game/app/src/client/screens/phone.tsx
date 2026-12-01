@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useGame } from "../game";
-import { unlockAudio, vibrate } from "../sound";
+import { startAmbience, stopAmbience, unlockAudio } from "../sound";
 import { threadItems } from "../apps/messages";
 import { typo } from "../ui/typo";
+import { BootSequence, bootSeenBefore, markFreshBoot, rememberBootSeen } from "./boot";
 
 // Écran verrouillé, accueil et couche système : voir lock.tsx, home.tsx, system.tsx.
 export { LockScreen } from "./lock";
@@ -12,38 +13,76 @@ export { PhoneHome, useBadges } from "./home";
 
 // ————————————————————————————————— Prologue
 
+/**
+ * Début de partie (audit 01, SYS-10 et SYS-12), en deux temps :
+ *  1. couche application : trois phrases sur fond noir, l’ambiance de la cellule ;
+ *  2. le téléphone lui-même : on le branche, il s’allume (boot.tsx), puis l’écran verrouillé
+ *     joue l’arrivée des notifications et le SMS de l’avocat (lock.tsx).
+ * Le joueur qui a déjà vu l’allumage (une autre partie) peut tout passer.
+ * Un joueur arrivé en cours de partie ne voit pas ce prologue (GameRoot, « late »).
+ */
 export function Prologue({ onDone }: { onDone: () => void }) {
-  const lines = [
-    "Écran noir. Bruit de verrou.",
-    "Commissariat central de Valmont, 7 h 02.",
-    "Vous vous réveillez en cellule. Vous avez mal au crâne, votre t-shirt est plein de sang, et vous ne vous souvenez de rien.",
-    "Dans votre poche, quelque chose vibre. Les policiers ont oublié votre téléphone.",
-  ];
-  const [ready, setReady] = useState(false);
+  const [phase, setPhase] = useState<"intro" | "boot">("intro");
+  const [canSkip] = useState(bootSeenBefore);
+
+  // Ambiance de la cellule (néon, ventilation) par le moteur sonore : volume maître, coupure
+  // quand l’onglet est caché. Le premier geste débloque le son si ce n’est pas déjà fait.
   useEffect(() => {
-    const t = setTimeout(() => setReady(true), 2200);
-    const a = new Audio("/ambience/cell.wav");
-    a.loop = true;
-    a.volume = 0.35;
-    const start = () => { void a.play().catch(() => {}); };
-    start();
-    window.addEventListener("pointerdown", start);
+    startAmbience("cell", 2.5);
+    const kick = () => {
+      unlockAudio();
+      startAmbience("cell", 2.5);
+    };
+    window.addEventListener("pointerdown", kick);
     return () => {
-      clearTimeout(t);
-      window.removeEventListener("pointerdown", start);
-      a.pause();
+      window.removeEventListener("pointerdown", kick);
+      stopAmbience(2);
     };
   }, []);
+
+  const finish = useCallback(() => {
+    rememberBootSeen();
+    markFreshBoot();
+    onDone();
+  }, [onDone]);
+
+  if (phase === "boot") {
+    return (
+      <div className="screen pro-wrap">
+        <BootSequence onDone={finish} />
+        {canSkip && <button className="pro-skip-top" onClick={finish}>Passer</button>}
+      </div>
+    );
+  }
+
+  const lines: { t: string; c?: string }[] = [
+    { t: "Commissariat central de Valmont-sur-Deûle.", c: "pro-place" },
+    { t: "Samedi 28 novembre, 7 h 02. Cellule de dégrisement n° 3.", c: "pro-time" },
+    { t: "Vous vous réveillez sur un banc en béton. Mal au crâne, un t-shirt plein de sang, et aucun souvenir de la nuit." },
+    { t: "Les policiers ont oublié votre téléphone dans votre poche. Il est éteint : batterie vide." },
+    { t: "Au mur, un vieux chargeur pend de la prise." },
+  ];
+  const delay = (i: number) => 0.5 + i * 0.85;
   return (
-    <div className="screen prologue">
-      <div className="band" aria-hidden style={{ margin: "0 -26px 20px" }}><span>NE PAS FRANCHIR · NE PAS FRANCHIR · NE PAS FRANCHIR · NE PAS FRANCHIR</span></div>
-      <div className="big7">{typo("7 h 02")}</div>
-      <h1 className="t1" style={{ marginBottom: 22 }}>Garde à vue.</h1>
-      {lines.map((l, i) => (
-        <p key={i} style={{ animationDelay: `${0.3 + i * 0.6}s`, fontSize: i === 0 ? 16 : 20, color: i === 0 ? "var(--text2)" : undefined }}>{typo(l)}</p>
-      ))}
-      <div style={{ marginTop: "auto" }}>
-        <button className="btn" onClick={() => { unlockAudio(); vibrate([80, 60, 80]); onDone(); }} style={{ opacity: ready ? 1 : 0.5 }}>Allumer le téléphone</button>
+    <div className="screen pro-x">
+      <div className="pro-tape" aria-hidden><span>NE PAS FRANCHIR · NE PAS FRANCHIR · NE PAS FRANCHIR · NE PAS FRANCHIR</span></div>
+      {canSkip && <button className="pro-skip-top" onClick={finish}>Passer</button>}
+      <div className="pro-body">
+        {lines.map((l, i) => (
+          <p key={i} className={l.c} style={{ animationDelay: `${delay(i)}s` }}>{typo(l.t)}</p>
+        ))}
+      </div>
+      <div className="pro-foot" style={{ animationDelay: `${delay(lines.length) + 0.2}s` }}>
+        <button
+          className="pro-go"
+          onClick={() => {
+            unlockAudio();
+            setPhase("boot");
+          }}
+        >
+          <svg width="18" height="22" viewBox="0 0 18 22" aria-hidden><path d="M5 1v6M13 1v6" stroke="#000" strokeWidth="2.2" strokeLinecap="round" /><path d="M2 7h14v4a7 7 0 01-14 0z" fill="#000" /><path d="M9 18v4" stroke="#000" strokeWidth="2.4" strokeLinecap="round" /></svg>
+          Brancher le téléphone
+        </button>
       </div>
     </div>
   );

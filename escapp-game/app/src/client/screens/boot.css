@@ -1,0 +1,43 @@
+/* Prologue (couche application) et allumage du jPhone. Préfixes : pro-, boot-. */
+
+/* ——— Prologue : trois lignes sur fond noir, puis « Brancher le téléphone » */
+.pro-x { position: absolute; inset: 0; background: #000; color: #f2f2f4; display: flex; flex-direction: column; padding: calc(var(--safe-t) + 18px) 28px calc(var(--safe-b) + 22px); overflow: hidden; }
+.pro-x::before { content: ""; position: absolute; inset: -20% -40% auto; height: 70%; background: radial-gradient(50% 50% at 50% 0%, rgba(214,226,255,.07), transparent 70%); pointer-events: none; animation: proNeon 7s ease-in-out infinite; }
+@keyframes proNeon { 0%, 100% { opacity: 1; } 47% { opacity: 1; } 48% { opacity: .35; } 49% { opacity: 1; } 71% { opacity: .8; } }
+.pro-tape { position: relative; height: 54px; margin: 6px -60px 0; pointer-events: none; }
+.pro-tape span { position: absolute; left: 0; right: 0; top: 14px; background: var(--band, #ffd60a); color: #000; font-weight: 800; letter-spacing: 2.4px; font-size: 12px; padding: 5px 0; transform: rotate(-3.5deg); white-space: nowrap; text-align: center; opacity: 0; animation: proIn .9s .2s var(--ease) forwards; }
+.pro-body { margin-top: auto; margin-bottom: auto; display: grid; gap: 18px; max-width: 30em; }
+.pro-body p { margin: 0; font-size: 19px; line-height: 1.42; letter-spacing: -.1px; opacity: 0; transform: translateY(8px); animation: proIn 1s var(--ease) forwards; text-wrap: pretty; }
+.pro-body p.pro-place { font-size: 15px; color: var(--text2); letter-spacing: .1px; }
+.pro-body p.pro-time { font-size: 15px; color: var(--text2); font-variant-numeric: tabular-nums; }
+@keyframes proIn { to { opacity: 1; transform: none; } }
+.pro-foot { display: grid; gap: 6px; opacity: 0; animation: proIn .8s var(--ease) forwards; }
+.pro-go { height: 52px; border-radius: 14px; background: #f2f2f4; color: #000; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px; transition: transform .15s var(--ease), opacity .2s; }
+.pro-go:active { transform: scale(.98); opacity: .85; }
+.pro-go svg { flex: none; }
+.pro-skip { min-height: 44px; font-size: 15px; color: var(--text2); }
+.pro-skip-top { position: absolute; right: 14px; top: calc(var(--safe-t) + 8px); z-index: 3; min-height: 44px; padding: 0 12px; font-size: 15px; color: rgba(255,255,255,.55); }
+
+/* ——— Allumage : l’écran du téléphone, noir, puis pile vide, puis logo */
+.boot-x { position: absolute; inset: 0; background: #000; display: grid; place-items: center; cursor: default; }
+.boot-charge { display: grid; justify-items: center; gap: 26px; animation: bootFade .5s ease-out; }
+.boot-bat { overflow: visible; }
+.boot-red { animation: bootBlink 1.4s ease-in-out infinite; }
+@keyframes bootBlink { 50% { opacity: .55; } }
+.boot-cable { animation: bootPlug .7s .2s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes bootPlug { from { transform: translateY(26px); opacity: 0; } }
+.boot-logo { display: grid; justify-items: center; gap: 64px; animation: bootFade .6s ease-out; transform: translateY(18px); }
+.boot-prog { width: 150px; height: 4px; border-radius: 2px; background: #3a3a3c; overflow: hidden; }
+.boot-prog i { display: block; height: 100%; width: 100%; border-radius: 2px; background: #f5f5f7; transform-origin: left; animation: bootProg 1.8s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes bootProg { 0% { transform: scaleX(0); } 30% { transform: scaleX(.22); } 60% { transform: scaleX(.5); } 100% { transform: scaleX(1); } }
+@keyframes bootFade { from { opacity: 0; } }
+.boot-x.st-out .boot-logo { opacity: 0; transition: opacity .35s ease-in; }
+
+/* Le Prologue enveloppe l’allumage : le texte s’efface, le téléphone prend tout l’écran. */
+.pro-wrap { position: absolute; inset: 0; background: #000; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pro-x::before { animation: none; }
+  .pro-body p, .pro-tape span, .pro-foot { animation-duration: .01s; animation-delay: 0s !important; }
+  .boot-red, .boot-cable { animation: none; }
+}
