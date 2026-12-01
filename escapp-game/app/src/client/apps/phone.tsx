@@ -389,7 +389,7 @@ function Voicemail({ list, onDial }: { list: MsgItem[]; onDial: (id: string) => 
   const [small, onScroll] = useSmall();
   return (
     <>
-      <Header title="Messagerie" small={small} right={<button className="ph-link" onClick={() => toast({ text: "Message d’accueil actuel : « Gné ? ». Enregistré à 1 h 52, apparemment.", tone: "info" })}>Accueil vocal</button>} />
+      <Header title="Messagerie" small={small} right={<button className="ph-link" onClick={() => toast({ text: "Message d’accueil actuel : « Gné ? ».", tone: "info" })}>Accueil vocal</button>} />
       <div className="scroll" onScroll={onScroll}>
         <h1 className="ph-large">Messagerie</h1>
         {!shown.length && <p className="empty">Aucun message vocal.</p>}

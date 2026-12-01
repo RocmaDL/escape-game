@@ -53,7 +53,7 @@ export function ReglagesApp({ sub }: { sub?: string }) {
           </div>
           <div className="group" style={{ margin: 0 }}>
             <div className="cell"><span className="grow t">Santé de la batterie</span><span className="muted">« Fatiguée, comme vous »</span></div>
-            <div className="cell"><span className="grow t">Dernier arrêt</span><span className="muted num">1:20 (1 %)</span></div>
+            <div className="cell"><span className="grow t">Mode économie d’énergie</span><span className="muted">Activé automatiquement à 1 %</span></div>
             <div className="cell"><span className="grow t">Appli la plus gourmande</span><span className="muted">Mapz (GPS)</span></div>
           </div>
         </div>

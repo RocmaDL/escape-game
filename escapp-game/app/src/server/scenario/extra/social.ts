@@ -220,15 +220,16 @@ export const ITEMS: ItemDef[] = [
   {
     kind: "comments", id: "fb-gerard-suite", post: "fb-gerard",
     comments: [
-      { author: "Jean-Marc D.", text: "Il y avait des gyrophares en face vers 2 h. Quelqu’un sait ce qui se passe ?", at: "8:31", likes: 2 },
-      { author: "Monique R.", text: "On ne fait pas de commérages dans ce groupe. (Mais quelqu’un sait ?)", at: "8:33", likes: 6 },
-      { author: "Paulette V.", text: "Gérard ta caméra elle fait aussi la radio ?", at: "8:40" },
-      { author: "Gérard Lemoine", text: "Paulette c’est pas une radio c’est une caméra. Avec son wifi à elle. C’est le vendeur qui a dit.", at: "8:44", reply: true },
-      { author: "Paulette V.", text: "Moi j’ai entendu un bruit de portail, puis plus rien. J’ai remis mes boules Quies.", at: "8:51", likes: 1 },
-      { author: "Jean-Marc D.", text: "Ma femme dit que c’était un klaxon. Moi je dormais. Je dors toujours, techniquement.", at: "8:58", likes: 3 },
-      { author: "Paulette V.", text: "Gérard tu as encore laissé ta lumière de garage allumée, ça fait trois nuits", at: "9:02" },
-      { author: "Gérard Lemoine", text: "C’est pour la caméra Paulette", at: "9:03", reply: true },
-      { author: "Monique R.", text: "Je rappelle la règle n° 4 : on ne publie pas les vidéos des voisins sans leur accord. Même si on ne sait pas s’en servir.", at: "9:10", likes: 4 },
+      // « at: "" » : heure de jeu de la livraison (projection.ts), jamais une heure dans le futur.
+      { author: "Jean-Marc D.", text: "Il y avait des gyrophares en face vers 2 h. Quelqu’un sait ce qui se passe ?", at: "", likes: 2 },
+      { author: "Monique R.", text: "On ne fait pas de commérages dans ce groupe. (Mais quelqu’un sait ?)", at: "", likes: 6 },
+      { author: "Paulette V.", text: "Gérard ta caméra elle fait aussi la radio ?", at: "" },
+      { author: "Gérard Lemoine", text: "Paulette c’est pas une radio c’est une caméra. Avec son wifi à elle. C’est le vendeur qui a dit.", at: "", reply: true },
+      { author: "Paulette V.", text: "Moi j’ai entendu un bruit de portail, puis plus rien. J’ai remis mes boules Quies.", at: "", likes: 1 },
+      { author: "Jean-Marc D.", text: "Ma femme dit que c’était un klaxon. Moi je dormais. Je dors toujours, techniquement.", at: "", likes: 3 },
+      { author: "Paulette V.", text: "Gérard tu as encore laissé ta lumière de garage allumée, ça fait trois nuits", at: "" },
+      { author: "Gérard Lemoine", text: "C’est pour la caméra Paulette", at: "", reply: true },
+      { author: "Monique R.", text: "Je rappelle la règle n° 4 : on ne publie pas les vidéos des voisins sans leur accord. Même si on ne sait pas s’en servir.", at: "", likes: 4 },
     ],
   },
 

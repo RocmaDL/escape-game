@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ArticleItem, Attachment, DocItem, Item, StoryItem, VideoItem } from "@/shared/types";
-import { useGame, useView } from "../game";
+import { fmtAgo } from "@/shared/fiction-date";
+import { fictionMin, useGame, useView } from "../game";
 import { close, go } from "../router";
 import { NavBar, StatusBar } from "./common";
 import { Ico } from "./icons";
@@ -111,7 +112,7 @@ function FramePlayer({ video, autoPlay }: { video: VideoItem; autoPlay: boolean 
 }
 
 export function StoryViewer({ story, onClose }: { story: StoryItem; onClose: () => void }) {
-  const { media, markSeen } = useGame();
+  const { media, markSeen, state, now } = useGame();
   const [i, setI] = useState(0);
   const [p, setP] = useState(0);
   useView(story.id);
@@ -138,7 +139,7 @@ export function StoryViewer({ story, onClose }: { story: StoryItem; onClose: () 
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 12px 8px" }}>
         <span className="av" style={{ background: "#ff9f0a" }}>{story.account.charAt(0).toUpperCase()}</span>
         <b style={{ fontSize: 15 }}>{story.account}</b>
-        <span className="small">{story.at}</span>
+        <span className="small">{fmtAgo(story.at, fictionMin(state, now()))}</span>
         <button style={{ marginLeft: "auto", minWidth: 44, minHeight: 44 }} onClick={onClose} aria-label="Fermer la story"><Ico name="x" size={26} /></button>
       </div>
       <div className="img">

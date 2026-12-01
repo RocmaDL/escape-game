@@ -58,6 +58,11 @@ export function project(game: GameState, playerId: string, isConnected: (id: str
       void _n; void _l;
       const item = { ...rest, t } as Item;
       if ("at" in item && item.at === "") (item as { at: string }).at = fictionClock(game, t);
+      // Commentaires sans heure (« at: "" ») : heure de jeu de la livraison, comme leur publication.
+      if (item.kind === "post" || item.kind === "comments") {
+        const clock = fictionClock(game, t);
+        item.comments = item.comments.map((c) => (c.at === "" ? { ...c, at: clock } : c));
+      }
       if (item.kind === "request" && game.solved[item.puzzle]) {
         const s = game.solved[item.puzzle];
         item.solved = { by: s.by, value: s.value, t: s.t };

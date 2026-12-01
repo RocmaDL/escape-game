@@ -601,7 +601,7 @@ function TripCard({ gps, onClose }: { gps: GpsItem; onClose: () => void }) {
       </div>
       <div className="group mz-group">
         <div className="cell"><span className="grow t">Départ</span><span className="muted">{gps.from}</span></div>
-        <div className="cell"><span className="grow t">Heure de départ</span><span className="num">{gps.departure}</span></div>
+        {/* Pas d’heure de départ ni d’arrivée : seule la story de Kelly donne l’heure du départ. */}
         <div className="cell"><span className="grow t">Durée</span><span className="num">{gps.duration}</span></div>
         <div className="cell"><span className="grow t">Heure d’arrivée</span><span className="muted">{gps.arrival}</span></div>
         <div className="cell"><span className="grow t">Trajet habituel</span><span className="muted">25 min</span></div>

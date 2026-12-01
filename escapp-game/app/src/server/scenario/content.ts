@@ -102,7 +102,7 @@ export const ITEMS: ItemDef[] = [
   { kind: "msg", id: "cam-2", thread: "w-camille", from: "Camille", at: "Hier 19:21", text: "Emmène Gaëtan, il s’ennuie, Julie est en soirée. Moi je suis de garde jusqu’à 8 h 😴" },
   { kind: "msg", id: "cam-3", thread: "w-camille", from: "me", at: "Hier 19:23", text: "Ok. Il va boire sa tisane dans un coin, ça va être sauvage." },
   { kind: "msg", id: "cam-4", thread: "w-camille", from: "Camille", at: "Hier 19:24", text: "Sois gentil avec lui 😘 Et donne pas à manger à Biscotte, je l’ai déjà fait" },
-  { kind: "msg", id: "cam-5", thread: "w-camille", from: "Camille", at: "2:14", text: "T’es rentré ? Réponds stp", voice: { duration: "0:05", transcript: "T’es rentré ? Réponds, s’il te plaît. Je sors de garde." } },
+  { kind: "msg", id: "cam-5", thread: "w-camille", from: "Camille", at: "2:14", text: "T’es rentré ? Réponds stp", voice: { duration: "0:05", transcript: "T’es rentré ? Réponds, s’il te plaît. Je suis en pause." } },
   { kind: "msg", id: "cam-env1", thread: "w-camille", from: "Camille", at: "", text: "Gaëtan répond pas non plus. Vous êtes où ??" },
   { kind: "msg", id: "cam-env2", thread: "w-camille", from: "Camille", at: "", text: "La police m’a appelée. Ils disent que t’es en garde à vue ?! Pour MEURTRE ???" },
   { kind: "msg", id: "cam-env3", thread: "w-camille", from: "Camille", at: "", text: "Gaëtan est rentré, Julie me dit. Il a mangé un truc pas frais apparemment, il est malade." },
@@ -325,8 +325,10 @@ export const ITEMS: ItemDef[] = [
     ],
   },
   { kind: "story", id: "story-buffet", account: "steven.stagiaire", at: "Hier 21:58", frames: [{ media: "buffet", caption: "Buffet by La Famiglia 🤌 #networking" }] },
-  { kind: "story", id: "story-parking", account: "kelly.compta", at: "0:28", frames: [{ media: "parking", caption: "Le parking c’est le vrai afterwork 🚗✨", sticker: "00:28" }] },
-  { kind: "story", id: "story-depart", account: "kelly.compta", at: "0:30", frames: [{ media: "depart", caption: "Max part en mission 😂 « J’y vais ! »", sticker: "00:30" }] },
+  // L’autocollant d’heure (« 00:28 », « 00:30 ») est déjà dans l’image (media/src/images) :
+  // pas de second autocollant par-dessus (il s’affichait en double).
+  { kind: "story", id: "story-parking", account: "kelly.compta", at: "0:28", frames: [{ media: "parking", caption: "Le parking c’est le vrai afterwork 🚗✨" }] },
+  { kind: "story", id: "story-depart", account: "kelly.compta", at: "0:30", frames: [{ media: "depart", caption: "Max part en mission 😂 « J’y vais ! »" }] },
   { kind: "story", id: "story-couloir", account: "steven.stagiaire", at: "Hier 21:31", frames: [{ media: "couloir", caption: "Ambiance 👀 #teambuilding" }], notify: false },
 
   // ————————————————————————————————— FACEBOUC
@@ -335,7 +337,9 @@ export const ITEMS: ItemDef[] = [
   { kind: "post", id: "fb-golf", author: "Synergex", at: "Il y a 3 sem.", text: "Tournoi de golf caritatif : notre Président Philippe-Henri Vanderbeck et son fidèle partenaire, le commandant Patrick Morel. Ensemble, au-delà du par. 🏌️", media: "golf", likes: 12, commentsCount: 0, comments: [] },
   { kind: "post", id: "fb-pigeon", author: "Brigitte Duroc", at: "Il y a 1 sem.", text: "Qui a déjà vu un pigeon avec un seul pied ? 😱🙏 Il vient tous les jours sur mon balcon. Je l’ai appelé Jean-Pierre.", likes: 8, commentsCount: 0, comments: [] },
   {
-    kind: "post", id: "fb-gerard", author: "Gérard Lemoine", group: "Voisins Vigilants – Les Magnolias", at: "8:12",
+    // Daté à l’heure de jeu où il est livré (le « 8 h 12 » du document tombait dans le futur) ;
+    // ses commentaires aussi (« at: "" », remplis par projection.ts).
+    kind: "post", id: "fb-gerard", author: "Gérard Lemoine", group: "Voisins Vigilants – Les Magnolias", at: "",
     text: "Quelqu’un a entendu ce boucan cette nuit ? Ma DingDong Cam a sûrement tout filmé, mais je sais pas m’en servir. Mon petit-fils vient dimanche.",
     likes: 3, commentsCount: 14,
     comments: [
@@ -498,16 +502,48 @@ export const ITEMS: ItemDef[] = [
   // ————————————————————————————————— NOTES, SANTÉ, RÉGLAGES, MAPZ
   { kind: "note", id: "note-resolutions", title: "Résolutions 2026", at: "1er janvier", body: ["1. Arrêter de dire oui à tout.", "2. Démissionner (ou se faire virer, ça compte ?).", "3. Rappeler Mamie Josette."] },
   { kind: "note", id: "note-courses", title: "Courses", at: "Mardi", body: ["Café (beaucoup)", "Croquettes Biscotte", "Dignité"] },
+  // Santé : historique de la semaine jour par jour (décision de la synthèse, audit 03 §3.7).
+  // Vendredi = la soirée (23 000 pas entre 20 h et 0 h 30 [Document], puis plus rien) ;
+  // jeudi = 42 pas [Document « 42 pas »]. Granularité : l’heure, jamais la minute. Aucune donnée
+  // entre 1 h et 7 h, ni sommeil ni rythme cardiaque cette nuit : rien qui date l’arrivée ou le décès.
   {
-    kind: "health", id: "health", yesterday: 42,
+    kind: "health", id: "health", yesterday: 25240,
     hours: [
-      { h: "18h", steps: 120 }, { h: "19h", steps: 640 }, { h: "20h", steps: 4200 }, { h: "21h", steps: 5800 }, { h: "22h", steps: 6100 },
-      { h: "23h", steps: 4900 }, { h: "0h", steps: 1980 }, { h: "1h", steps: 260 }, { h: "2h", steps: 0 },
+      { h: "18h", steps: 560 }, { h: "19h", steps: 980 }, { h: "20h", steps: 4600 }, { h: "21h", steps: 6200 }, { h: "22h", steps: 3100 }, { h: "23h", steps: 7400 },
     ],
-    comment: "23 000 pas entre 20 h et 0 h 30. Le téléphone a rangé ça dans « cardio ». Hier : 42 pas.",
+    comment: "Vous avez fait plus de pas hier que pendant les 10 jours précédents réunis.",
+    days: [
+      { date: "2026-11-22", steps: 512, km: 0.4 },
+      { date: "2026-11-23", steps: 3412, km: 2.4, floors: 1 },
+      { date: "2026-11-24", steps: 4108, km: 2.9, floors: 2 },
+      { date: "2026-11-25", steps: 2960, km: 2.1, floors: 1 },
+      { date: "2026-11-26", steps: 42, km: 0, note: "Télétravail" },
+      { date: "2026-11-27", steps: 25240, km: 17.9, floors: 3, note: "23 000 pas entre 20 h et 0 h 30" },
+      { date: "2026-11-28", steps: 1714, km: 1.2 },
+    ],
+    byHour: {
+      "2026-11-26": [{ h: "8h", steps: 12 }, { h: "12h", steps: 18 }, { h: "19h", steps: 12 }],
+      "2026-11-27": [
+        { h: "7h", steps: 310 }, { h: "8h", steps: 620 }, { h: "9h", steps: 140 }, { h: "10h", steps: 60 }, { h: "11h", steps: 90 }, { h: "12h", steps: 470 },
+        { h: "13h", steps: 220 }, { h: "14h", steps: 80 }, { h: "15h", steps: 60 }, { h: "16h", steps: 110 }, { h: "17h", steps: 240 }, { h: "18h", steps: 560 },
+        { h: "19h", steps: 980 }, { h: "20h", steps: 4600 }, { h: "21h", steps: 6200 }, { h: "22h", steps: 3100 }, { h: "23h", steps: 7400 },
+      ],
+      "2026-11-28": [
+        { h: "0h", steps: 1700 }, { h: "1h", steps: null }, { h: "2h", steps: null }, { h: "3h", steps: null }, { h: "4h", steps: null },
+        { h: "5h", steps: null }, { h: "6h", steps: null }, { h: "7h", steps: 14 },
+      ],
+    },
+    rows: [
+      { label: "Sommeil", value: "Aucune donnée cette nuit", color: "#5e5ce6" },
+      { label: "Fréquence cardiaque", value: "Aucune donnée · jMontre non connectée depuis mardi", color: "#ff453a" },
+      { label: "Caféine", value: "47 gobelets hier · objectif 46", color: "#ac8e68" },
+      { label: "Étages gravis", value: "3 hier", color: "#30d158" },
+    ],
   },
   {
-    kind: "wifi", id: "wifi", where: "Réseaux captés à la dernière position (allée des Magnolias, 1:20)",
+    // Sans heure : « 1:20 » à côté de l’allée des Magnolias plaçait Max devant chez le PDG
+    // avant le décès (décision de la synthèse : aucune activité de Max horodatée entre 0:30 et 7:00).
+    kind: "wifi", id: "wifi", where: "Réseaux captés à la dernière position connue (allée des Magnolias)",
     networks: [
       { name: "Livebox-Vanderbeck", locked: true, strength: 3 },
       { name: "FreeWifi_Magnolias", locked: false, strength: 2 },
@@ -516,7 +552,9 @@ export const ITEMS: ItemDef[] = [
       { name: "PAS_DE_WIFI_POUR_LES_VOISINS", locked: true, strength: 1 },
     ],
   },
-  { kind: "gps", id: "gps", from: "Domaine de la Colombière", departure: "0:30", duration: "1 h 05", arrival: "non enregistrée", note: "Suivi interrompu : batterie à 1 % pendant le trajet." },
+  // Mapz donne la durée (1 h 05), jamais l’heure de départ ni d’arrivée : l’heure de départ
+  // ne vient que de la story de Kelly (0:30). Sinon l’enveloppe 2 se résout sans elle.
+  { kind: "gps", id: "gps", from: "Domaine de la Colombière", departure: "", duration: "1 h 05", arrival: "non enregistrée", note: "Trajet reconstitué par le capteur de mouvement : 1 h 05 de conduite. Horodatage perdu : mode économie d’énergie, batterie à 1 %." },
 ];
 
 import { EXTRA_ITEMS } from "./extra";

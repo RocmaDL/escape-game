@@ -230,9 +230,18 @@ export interface GpsItem extends BaseItem {
 
 export interface HealthItem extends BaseItem {
   kind: "health";
+  /** Pas d’hier (vendredi 27). */
   yesterday: number;
+  /** Pas par heure d’hier (compatibilité : voir `byHour`). */
   hours: { h: string; steps: number }[];
+  /** Tendance, phrase sobre façon iOS. */
   comment: string;
+  /** Historique jour par jour (date AAAA-MM-JJ), du plus ancien au plus récent. */
+  days?: { date: string; steps: number; km?: number; floors?: number; note?: string }[];
+  /** Pas par heure pour certains jours (clé : date AAAA-MM-JJ) ; null = aucune donnée. Jamais à la minute. */
+  byHour?: Record<string, { h: string; steps: number | null }[]>;
+  /** Autres mesures du résumé (sommeil, fréquence cardiaque, caféine…). */
+  rows?: { label: string; value: string; color?: string }[];
 }
 
 export type Item =

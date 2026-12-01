@@ -5,7 +5,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { InstaProfile, PostComment, PostItem, PostSlide, SearchResult, StoryItem } from "@/shared/types";
-import { useGame } from "../game";
+import { fmtAgo } from "@/shared/fiction-date";
+import { fictionMin, useGame } from "../game";
 import { back, close, go } from "../router";
 import { StatusBar } from "../ui/common";
 import { colorOf, fmtCount, hashOf, initialsOf, reducedMotion, SafeImg, Sheet, SIco, TextSlide, useLocal, useToggles } from "./social-ui";
@@ -448,7 +449,7 @@ interface Reel {
 const SEG_MS = 5500;
 
 function StoryViewer({ reels, start, onClose }: { reels: Reel[]; start: { r: number; s: number }; onClose: () => void }) {
-  const { media, markSeen, act, identity, toast } = useGame();
+  const { media, markSeen, act, identity, toast, state, now } = useGame();
   const [pos, setPos] = useState(start);
   const [prog, setProg] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -574,7 +575,9 @@ function StoryViewer({ reels, start, onClose }: { reels: Reel[]; start: { r: num
           <div className="ig-story-hd">
             <Av handle={reel.account} size={32} onClick={() => { onClose(); setTimeout(() => go(`#/instagrim/profile/${reel.account}`), 30); }} />
             <b>{reel.account}</b>
-            <span className="t">{seg.at}</span>
+            {/* Âge de la story, comme Instagram (« 7 h ») : l’heure exacte ne s’affiche que si
+                l’auteur a posé un autocollant d’heure (pas de « 00:30 » en double). */}
+            <span className="t">{fmtAgo(seg.at, fictionMin(state, now()))}</span>
             <span className="grow" />
             <button className="ig-ib" aria-label={paused ? "Lire" : "Mettre en pause"} onClick={() => setPaused((p) => !p)}>
               {paused ? <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg> : <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor" /><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor" /></svg>}

@@ -27,7 +27,8 @@ export const ITEMS: ItemDef[] = [
     body: ["Des chaussons. Pas connectés. Pas rose bonbon.", "Le cake penche : dire « artisanal », pas « accident ».", "Rappeler. Pour de vrai, pas « en rentrant »."],
   },
   {
-    kind: "note", id: "note-demission", title: "Brouillon", at: "2 h du matin", notify: false,
+    // Mercredi 25, nuit d’insomnie (bible §1.2) : « 2 h du matin » sans date se lisait comme cette nuit.
+    kind: "note", id: "note-demission", title: "Brouillon", at: "Mer. 2:04", notify: false,
     body: ["« Je poursuis d’autres synergies. » Trop lisse.", "« Je m’en vais. » Trop vrai.", "Garder les deux. Envoyer aucun."],
   },
 
