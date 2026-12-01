@@ -3,19 +3,8 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
-import { MessagesApp } from "./apps/messages";
-import { CallScreen, TelephoneApp } from "./apps/phone";
-import { FaceboucApp } from "./apps/facebouc";
-import { GmailleApp } from "./apps/gmaille";
-import { InstagrimApp } from "./apps/instagrim";
-import { GalerieApp } from "./apps/galerie";
-import { MapzApp } from "./apps/mapz";
-import { NavigateurApp } from "./apps/navigateur";
-import { NotesApp } from "./apps/notes";
-import { ReglagesApp } from "./apps/reglages";
-import { SanteApp } from "./apps/sante";
-import { MeteoApp } from "./apps/meteo";
-import { CalendrierApp } from "./apps/calendrier";
+import { CallScreen } from "./apps/phone";
+import { preloadApps, renderApp } from "./apps/registry";
 import { GameProvider, useGame } from "./game";
 import { api, clearIdentity, getRecent, getSessionIdentity, readSession, setIdentity, subscribeSession, type Identity } from "./identity";
 import { go, useRoute } from "./router";
@@ -229,6 +218,11 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
     onLeft();
   };
 
+  // Les applis chargées à la demande (décor) se préchargent une fois le téléphone ouvert.
+  useEffect(() => {
+    if (state.phoneUnlocked) preloadApps();
+  }, [state.phoneUnlocked]);
+
   // Déverrouillage vu en direct (par soi ou par un autre joueur) : l’animation se joue chez tous.
   const sys = useSys();
   const [unlockAnim, setUnlockAnim] = useState(false);
@@ -329,46 +323,12 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
   );
 }
 
+/** Toutes les applis passent par le registre (apps/registry.tsx) ; « view » est la visionneuse de pièces. */
 function PhoneRouter({ route }: { route: string[] }) {
-  const [app, a1, a2] = route;
-  switch (app) {
-    case undefined:
-    case "":
-    case "call":
-      return null;
-    case "messages":
-      return <MessagesApp app="messages" thread={a1} />;
-    case "whatsup":
-      return <MessagesApp app="whatsup" thread={a1} />;
-    case "gmaille":
-      return <GmailleApp id={a1} />;
-    case "instagrim":
-      return <InstagrimApp sub={a1} arg={a2} />;
-    case "facebouc":
-      return <FaceboucApp id={a1} />;
-    case "navigateur":
-      return <NavigateurApp id={a1} />;
-    case "reglages":
-      return <ReglagesApp sub={a1} />;
-    case "mapz":
-      return <MapzApp sub={a1} />;
-    case "galerie":
-      return <GalerieApp sub={a1} arg={a2} />;
-    case "telephone":
-      return <TelephoneApp />;
-    case "notes":
-      return <NotesApp id={a1} arg={a2} />;
-    case "sante":
-      return <SanteApp sub={a1} />;
-    case "meteo":
-      return <MeteoApp />;
-    case "calendrier":
-      return <CalendrierApp day={a1} />;
-    case "view":
-      return <ItemViewer refId={route.slice(1).join("/")} />;
-    default:
-      return <UnknownApp />;
-  }
+  const app = route[0];
+  if (app === undefined || app === "" || app === "call") return null;
+  if (app === "view") return <ItemViewer refId={route.slice(1).join("/")} />;
+  return renderApp(route) ?? <UnknownApp />;
 }
 
 function UnknownApp() {

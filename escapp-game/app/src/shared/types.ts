@@ -11,22 +11,26 @@ export const MAX_PLAYERS = 4;
 
 export type GameStatus = "lobby" | "playing" | "trial" | "ended";
 
-export type AppId =
-  | "messages"
-  | "whatsup"
-  | "gmaille"
-  | "instagrim"
-  | "facebouc"
-  | "navigateur"
-  | "reglages"
-  | "mapz"
-  | "galerie"
-  | "telephone"
-  | "dossier"
-  | "notes"
-  | "sante"
-  | "meteo"
-  | "calendrier";
+/**
+ * Toutes les applis du téléphone. Le registre (client/apps/registry.tsx) associe chaque
+ * identifiant à son écran ; icônes et noms : client/ui/icons.tsx.
+ * - applis du jeu (14) : celles des énigmes et de la vie de Max ;
+ * - applis perso (audit 03) : un fichier client/apps/<id>.tsx chacune ;
+ * - applis de décor (audit 01, SYS-30) : un seul écran crédible chacune, client/apps/decor/<id>.tsx,
+ *   sans champ de code ni rien qui ressemble à une énigme, rien de daté entre 23 h et 2 h 30.
+ */
+export const APP_IDS = [
+  // jeu
+  "messages", "whatsup", "gmaille", "instagrim", "facebouc", "navigateur", "reglages", "mapz", "galerie", "telephone",
+  "notes", "sante", "meteo", "calendrier",
+  // perso (audit 03 §2.7 et §3.10 ; appareil photo et calculette existent déjà dans le centre de contrôle)
+  "wallette", "horloge", "rappels", "fichiers", "outes", "dictaphone", "appareil", "calculatrice",
+  // décor (audit 01 SYS-30 et SYS-31 ; marques de la bible §6.4)
+  "jstore", "linkedout", "tchims", "spotifaille", "ubaireats", "hiboulingo", "creditnord", "doctoliste",
+  "stravaille", "bonrecoin", "candycrouche", "trains", "boussole", "lavoix",
+] as const;
+
+export type AppId = (typeof APP_IDS)[number];
 
 export interface PublicPlayer {
   id: string;

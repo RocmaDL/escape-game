@@ -3,7 +3,7 @@
 // Écran d’accueil : pages balayables avec points, widgets, dock, badges, Bibliothèque d’apps.
 import "./home.css";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { AppId, CalendarItem, ClientState, Item, PhotoItem, WeatherItem } from "@/shared/types";
+import { APP_IDS, type AppId, type CalendarItem, type ClientState, type Item, type PhotoItem, type WeatherItem } from "@/shared/types";
 import { battery, useGame, useTicker } from "../game";
 import { unreadIn } from "../apps/messages";
 import { StatusBar } from "../ui/common";
@@ -36,7 +36,10 @@ function computeBadges(state: ClientState, seen: Record<string, number>): Record
   const items = Object.values(state.items);
   const newer = (pred: (i: Item) => boolean, key: string) => items.filter((i) => pred(i) && i.t > Math.max(base, seen[key] ?? 0)).length;
   const sumThreads = (app: "messages" | "whatsup") => state.threads.filter((t) => t.app === app).reduce((a, t) => a + unreadIn(state.items, t.id, seen[t.id] ?? 0, base), 0);
+  // Les applis sans compteur (perso, décor) partent de zéro ; state.initialBadges (phase 2) s’y ajoutera.
+  const zero = Object.fromEntries(APP_IDS.map((id) => [id, 0])) as Record<AppId, number>;
   return {
+    ...zero,
     messages: sumThreads("messages"),
     whatsup: sumThreads("whatsup"),
     gmaille: items.filter((i) => i.kind === "mail" && i.t > base && !seen[`mail:${i.id}`]).length,
@@ -44,7 +47,6 @@ function computeBadges(state: ClientState, seen: Record<string, number>): Record
     facebouc: newer((i) => i.kind === "post", "facebouc"),
     navigateur: newer((i) => i.kind === "article", "navigateur"),
     galerie: newer((i) => i.kind === "photo" || i.kind === "video", "galerie"),
-    dossier: 0,
     telephone: state.callLog.filter((c) => c.missed && c.t > (seen.telephone ?? 0)).length,
     reglages: seen["reglages:maj"] ? 0 : 1,
     mapz: 0,

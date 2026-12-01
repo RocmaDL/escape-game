@@ -67,6 +67,95 @@ export function AppIcon({ id }: { id: AppId | "app" | "systeme" }) {
       return (
         <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#fff" /><path d="M30 46S12 35 12 23.5C12 17 16.5 13 21.5 13c3.6 0 6.6 2 8.5 5 1.9-3 4.9-5 8.5-5 5 0 9.5 4 9.5 10.5C48 35 30 46 30 46z" fill="#ff2d55" /></svg>
       );
+    // ——— Applis perso et de décor (phase 1 : silhouettes simples, sans logo réel ; à peaufiner)
+    case "wallette":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#111214" /><rect x="11" y="13" width="38" height="14" rx="4" fill="#2f8f5b" /><rect x="11" y="20" width="38" height="14" rx="4" fill="#e0a526" /><rect x="11" y="27" width="38" height="14" rx="4" fill="#d9534a" /><path d="M9 34h42v12a4 4 0 01-4 4H13a4 4 0 01-4-4z" fill="#2a2b30" /><path d="M9 34c7 0 9 6 21 6s14-6 21-6" fill="none" stroke="#3a3b42" strokeWidth="1.6" /></svg>
+      );
+    case "horloge":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#0b0b0c" /><circle cx="30" cy="30" r="21" fill="#f4f4f5" />{Array.from({ length: 12 }).map((_, i) => <rect key={i} x="29.3" y="11.5" width="1.4" height="3.4" rx=".6" fill="#1c1c1e" transform={`rotate(${i * 30} 30 30)`} />)}<path d="M30 30V18.5" stroke="#1c1c1e" strokeWidth="2.6" strokeLinecap="round" /><path d="M30 30l9 5" stroke="#1c1c1e" strokeWidth="2.6" strokeLinecap="round" /><path d="M30 30l-6.5 11" stroke="#ff9f0a" strokeWidth="1.2" strokeLinecap="round" /><circle cx="30" cy="30" r="2" fill="#ff9f0a" /></svg>
+      );
+    case "rappels":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#fff" />{[["#0a84ff", 17], ["#ff453a", 30], ["#ff9f0a", 43]].map(([c, y]) => <g key={String(y)}><circle cx="15" cy={Number(y)} r="5" fill="none" stroke={String(c)} strokeWidth="2.4" /><circle cx="15" cy={Number(y)} r="2.2" fill={String(c)} /><rect x="24" y={Number(y) - 1.2} width="24" height="2.4" rx="1.2" fill="#d1d1d6" /></g>)}</svg>
+      );
+    case "fichiers":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#fff" /><path d="M10 19a4 4 0 014-4h10l4 4h18a4 4 0 014 4v19a4 4 0 01-4 4H14a4 4 0 01-4-4z" fill="#1e8cff" /><path d="M10 25h40v17a4 4 0 01-4 4H14a4 4 0 01-4-4z" fill="#44a6ff" /></svg>
+      );
+    case "outes":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><defs><linearGradient id="ic-outes" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4cd964" /><stop offset="1" stopColor="#25a244" /></linearGradient></defs><rect width="60" height="60" fill="url(#ic-outes)" /><circle cx="30" cy="30" r="19" fill="none" stroke="#fff" strokeWidth="2.4" opacity=".55" /><circle cx="30" cy="30" r="11" fill="none" stroke="#fff" strokeWidth="2.4" opacity=".8" /><circle cx="30" cy="30" r="4.5" fill="#fff" /></svg>
+      );
+    case "dictaphone":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#0b0b0c" />{[6, 12, 20, 28, 16, 24, 10, 18, 8].map((h, i) => <rect key={i} x={9 + i * 5} y={30 - h / 2} width="2.6" height={h} rx="1.3" fill="#ff3b30" />)}</svg>
+      );
+    case "appareil":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><defs><linearGradient id="ic-cam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d8d8dc" /><stop offset="1" stopColor="#9d9da3" /></linearGradient></defs><rect width="60" height="60" fill="url(#ic-cam)" /><rect x="9" y="19" width="42" height="26" rx="5" fill="#2c2c2e" /><path d="M22 19l3-5h10l3 5z" fill="#2c2c2e" /><circle cx="30" cy="32" r="9" fill="#48484a" /><circle cx="30" cy="32" r="5.5" fill="#1c1c1e" /><circle cx="44" cy="24" r="1.6" fill="#ffd60a" /></svg>
+      );
+    case "calculatrice":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#1c1c1e" /><circle cx="20" cy="20" r="8" fill="#5a5a5f" /><circle cx="40" cy="20" r="8" fill="#ff9f0a" /><circle cx="20" cy="40" r="8" fill="#5a5a5f" /><circle cx="40" cy="40" r="8" fill="#ff9f0a" /><path d="M36 20h8M40 16v8M36 40h8M36 37h8" stroke="#fff" strokeWidth="2" strokeLinecap="round" /><path d="M16.5 40h7" stroke="#fff" strokeWidth="2" strokeLinecap="round" /></svg>
+      );
+    case "jstore":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><defs><linearGradient id="ic-js" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#25a5ff" /><stop offset="1" stopColor="#0a63e0" /></linearGradient></defs><rect width="60" height="60" fill="url(#ic-js)" /><path d="M34 14v20a8 8 0 01-14 5.3" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" /><circle cx="34" cy="7.5" r="3.2" fill="#fff" /><path d="M16 45h28" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".9" /></svg>
+      );
+    case "linkedout":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#1d5ea8" /><text x="30" y="39" textAnchor="middle" fontSize="23" fontWeight="800" fill="#fff" fontFamily="-apple-system, system-ui, sans-serif">out</text></svg>
+      );
+    case "tchims":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#5558af" /><rect x="10" y="17" width="26" height="26" rx="5" fill="#fff" /><path d="M16 24h14M23 24v13" stroke="#5558af" strokeWidth="4" strokeLinecap="round" /><circle cx="44" cy="22" r="5" fill="#c8c9f0" /><path d="M37 43c0-7 3-11 7-11s7 4 7 11z" fill="#c8c9f0" /></svg>
+      );
+    case "spotifaille":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#121212" /><circle cx="30" cy="30" r="19" fill="#2ebd59" /><path d="M23 38V22l15-3v16" fill="none" stroke="#121212" strokeWidth="3" strokeLinejoin="round" /><circle cx="20.5" cy="38.5" r="3.5" fill="#121212" /><circle cx="35.5" cy="35.5" r="3.5" fill="#121212" /><path d="M41 11l-4 9 5 2-5 9" fill="none" stroke="#121212" strokeWidth="1.6" strokeLinejoin="round" /></svg>
+      );
+    case "ubaireats":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#0f0f10" /><path d="M17 23h26l-2.5 22h-21z" fill="#3fc46d" /><path d="M24 23v-3a6 6 0 0112 0v3" fill="none" stroke="#fff" strokeWidth="2.6" /><text x="30" y="40" textAnchor="middle" fontSize="11" fontWeight="800" fill="#0f0f10" fontFamily="-apple-system, system-ui, sans-serif">UE</text></svg>
+      );
+    case "hiboulingo":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#5bb82a" /><path d="M14 44c0-14 6-26 16-26s16 12 16 26z" fill="#7ed957" /><circle cx="23" cy="30" r="7" fill="#fff" /><circle cx="37" cy="30" r="7" fill="#fff" /><circle cx="24" cy="31" r="3.2" fill="#1c1c1e" /><circle cx="36" cy="31" r="3.2" fill="#1c1c1e" /><path d="M27 37l3 3 3-3z" fill="#ff9f0a" /><path d="M16 20l6 5M44 20l-6 5" stroke="#3f8f1a" strokeWidth="3" strokeLinecap="round" /></svg>
+      );
+    case "creditnord":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#12355b" /><path d="M30 9l5 12h-10z" fill="#e8c56a" /><text x="30" y="44" textAnchor="middle" fontSize="18" fontWeight="800" fill="#fff" fontFamily="-apple-system, system-ui, sans-serif">CN</text></svg>
+      );
+    case "doctoliste":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#1f6fc5" /><rect x="14" y="16" width="32" height="30" rx="5" fill="#fff" /><path d="M14 24h32" stroke="#1f6fc5" strokeWidth="2" /><path d="M30 29v11M24.5 34.5h11" stroke="#1f6fc5" strokeWidth="3.6" strokeLinecap="round" /><path d="M22 13v6M38 13v6" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></svg>
+      );
+    case "stravaille":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#f25a19" /><path d="M14 40l8-14 6 9 6-13 12 18" fill="none" stroke="#fff" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      );
+    case "bonrecoin":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#f56b1c" /><text x="30" y="39" textAnchor="middle" fontSize="22" fontWeight="800" fill="#fff" fontFamily="-apple-system, system-ui, sans-serif">bR</text><path d="M14 46h32" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity=".7" /></svg>
+      );
+    case "candycrouche":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><defs><linearGradient id="ic-cc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff5ba8" /><stop offset="1" stopColor="#8b3fd9" /></linearGradient></defs><rect width="60" height="60" fill="url(#ic-cc)" /><path d="M11 22l9 4-2 8-9 2zM49 38l-9-4 2-8 9-2z" fill="#ffe066" /><circle cx="30" cy="30" r="11" fill="#ffb020" /><path d="M22 26c5 4 11 4 16 0M22 34c5-4 11-4 16 0" fill="none" stroke="#fff" strokeWidth="2" opacity=".8" /></svg>
+      );
+    case "trains":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#1b3a8a" /><rect x="17" y="12" width="26" height="30" rx="8" fill="#fff" /><rect x="21" y="17" width="18" height="10" rx="2.5" fill="#1b3a8a" /><circle cx="23" cy="34" r="2.4" fill="#e63946" /><circle cx="37" cy="34" r="2.4" fill="#e63946" /><path d="M20 49l5-7M40 49l-5-7" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></svg>
+      );
+    case "boussole":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#0b0b0c" /><circle cx="30" cy="30" r="20" fill="none" stroke="#fff" strokeWidth="1.6" />{Array.from({ length: 24 }).map((_, i) => <rect key={i} x="29.5" y="11" width="1" height={i % 6 === 0 ? 4 : 2} fill="#fff" transform={`rotate(${i * 15} 30 30)`} />)}<path d="M30 17l4 13h-8z" fill="#ff3b30" /><path d="M30 43l-4-13h8z" fill="#f4f4f5" /></svg>
+      );
+    case "lavoix":
+      return (
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#f6f1e8" /><rect y="0" width="60" height="9" fill="#c8102e" /><text x="30" y="45" textAnchor="middle" fontSize="34" fontWeight="700" fill="#c8102e" fontFamily="Georgia, 'Times New Roman', serif">V</text></svg>
+      );
     case "app":
     case "systeme":
     default:
@@ -87,11 +176,32 @@ export const APP_NAMES: Record<AppId, string> = {
   mapz: "Mapz",
   galerie: "Galerie",
   telephone: "Téléphone",
-  dossier: "",
   meteo: "Météo",
   calendrier: "Calendrier",
   notes: "Notes",
   sante: "Santé",
+  wallette: "Wallette",
+  horloge: "Horloge",
+  rappels: "Rappels",
+  fichiers: "Fichiers",
+  outes: "OùT’es",
+  dictaphone: "Dictaphone",
+  appareil: "Appareil photo",
+  calculatrice: "Calculette",
+  jstore: "jStore",
+  linkedout: "LinkedOut",
+  tchims: "Tchims",
+  spotifaille: "Spotifaille",
+  ubaireats: "Ubair Eats",
+  hiboulingo: "Hiboulingo",
+  creditnord: "Crédit Nordique",
+  doctoliste: "Doctoliste",
+  stravaille: "Stravaille",
+  bonrecoin: "Le Bon Recoin",
+  candycrouche: "Candy Crouche",
+  trains: "Trains du Nord",
+  boussole: "Boussole",
+  lavoix: "La Voix",
 };
 
 export function Ico({ name, size = 20 }: { name: "lock" | "send" | "share" | "plus" | "bell" | "doc" | "play" | "phone" | "hangup" | "search" | "check" | "x" | "copy" | "wifi" | "signal" | "people" | "pin" | "info"; size?: number }) {
