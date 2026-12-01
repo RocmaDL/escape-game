@@ -8,6 +8,7 @@ import { WritingField } from "@/components/WritingField";
 import { NotesEditor } from "@/components/NotesEditor";
 import { EntitySheet } from "@/components/EntitySheet";
 import { RelationMap } from "@/components/RelationMap";
+import { EntityGraph } from "@/components/EntityGraph";
 
 type Tab = "story" | "sheets" | "notes" | "links";
 
@@ -43,6 +44,7 @@ export function WritingStudio({
   const [tab, setTab] = useState<Tab>("story");
   const [kind, setKind] = useState<EntityKind>("character");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [graphOpen, setGraphOpen] = useState(false);
   const [removed, setRemoved] = useState<{
     entity: StoryEntity;
     index: number;
@@ -255,6 +257,26 @@ export function WritingStudio({
         )}
 
         {/* -------------------------------------------------------------- Fiches */}
+        {tab === "sheets" && !open && entities.length > 1 && (
+          <button
+            type="button"
+            onClick={() => setGraphOpen(true)}
+            className="mb-3 inline-flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-50"
+          >
+            <Share2 className="h-4 w-4" aria-hidden="true" />
+            Voir le graphe des fiches
+          </button>
+        )}
+        {graphOpen && (
+          <EntityGraph
+            entities={entities}
+            onClose={() => setGraphOpen(false)}
+            onOpen={(id) => {
+              setGraphOpen(false);
+              goToEntity(id);
+            }}
+          />
+        )}
         {tab === "sheets" &&
           (open ? (
             <EntitySheet
