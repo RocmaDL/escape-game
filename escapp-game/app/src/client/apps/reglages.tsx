@@ -101,7 +101,7 @@ export function ReglagesApp({ sub }: { sub?: string }) {
     const rows = [
       ["Messages", "Maman, l’avocat, le reste en silence"],
       ["WhatsUp", "Groupes inclus. Vous avez essayé de les quitter."],
-      ["Gmaille", "Le syndic écrit. Vous lisez plus tard."],
+      ["Gmaille", "Le gardien écrit. Vous lisez plus tard."],
       ["Facebouc", "La boulangerie, la mamie, le tram"],
       ["Santé", "« Vous avez peu bougé. » Mensonge, cette nuit."],
     ];

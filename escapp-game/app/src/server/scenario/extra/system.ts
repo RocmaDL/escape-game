@@ -16,7 +16,7 @@ export const ITEMS: ItemDef[] = [
   },
   {
     kind: "note", id: "note-loyer", title: "Loyer", at: "Le 5", notify: false,
-    body: ["Prélèvement le 5. Le syndic appelle ça « harmonisation ».", "Traduction : la moquette sent encore le chou.", "Ne pas répondre au mail avant d’avoir bu un café."],
+    body: ["Prélèvement le 5. L’agence appelle ça « harmonisation ».", "Traduction : la moquette sent encore le chou.", "Ne pas répondre au mail avant d’avoir bu un café."],
   },
   {
     kind: "note", id: "note-playlist", title: "À passer à Jojo", at: "Avant la soirée", notify: false,
@@ -24,7 +24,7 @@ export const ITEMS: ItemDef[] = [
   },
   {
     kind: "note", id: "note-mamie", title: "Pour Mamie", at: "Dimanche", notify: false,
-    body: ["Un foulard. Pas connecté. Pas rose bonbon.", "Le cake penche : dire « artisanal », pas « accident ».", "Rappeler. Pour de vrai, pas « en rentrant »."],
+    body: ["Des chaussons. Pas connectés. Pas rose bonbon.", "Le cake penche : dire « artisanal », pas « accident ».", "Rappeler. Pour de vrai, pas « en rentrant »."],
   },
   {
     kind: "note", id: "note-demission", title: "Brouillon", at: "2 h du matin", notify: false,
@@ -32,7 +32,7 @@ export const ITEMS: ItemDef[] = [
   },
 
   {
-    kind: "mail", id: "mail-syndic", from: "Syndic Les Magnolias", fromAddr: "contact@magnolias-syndic.fr",
+    kind: "mail", id: "mail-gardien", from: "Gardien Beffroi", fromAddr: "gardien@residence-beffroi.fr",
     subject: "Harmonisation des parties communes", at: "Lun. 9:18", notify: false,
     body: [
       "Madame, Monsieur,",
@@ -60,13 +60,13 @@ export const ITEMS: ItemDef[] = [
     ],
   },
   {
-    kind: "mail", id: "mail-luca", from: "Luca Courses", fromAddr: "luca@courses-magnolias.fr",
+    kind: "mail", id: "mail-yannick", from: "Yannick · Proxi", fromAddr: "yannick@proxi-beffroi.fr",
     subject: "Votre plat est sur le frigo", at: "Hier 19:06", notify: false,
     body: [
       "Maxime,",
-      "Je l’ai mis au-dessus des bonbons acidulés. Il prend de la place et des avis.",
+      "Je l’ai mis au-dessus des conserves. Il prend de la place et des avis.",
       "Passez avant 20 h, ou j’ouvre une dégustation. Je plaisante à moitié.",
-      "Luca",
+      "Yannick",
     ],
   },
   {
@@ -110,14 +110,14 @@ export const ITEMS: ItemDef[] = [
       { id: "ev-dentiste", date: "2026-11-26", time: "14:30", title: "Dentiste", place: "Rue Pasteur", color: "#0a84ff", note: "Carte de mutuelle. Pas la photo floue." },
       { id: "ev-disco", date: "2026-11-27", time: "20:00", title: "Synergie Disco Night", place: "Domaine de la Colombière", color: "#bf5af2", note: "Dress code : disco. Jojo insiste." },
       { id: "ev-mamie", date: "2026-11-29", time: "11:00", title: "Mamie Josette", place: "Chez elle", color: "#ff9f0a", note: "Le cake penche. Dire artisanal." },
-      { id: "ev-loyer", date: "2026-12-05", title: "Loyer", color: "#ff453a", note: "Le syndic appelle ça une harmonisation." },
+      { id: "ev-loyer", date: "2026-12-05", title: "Loyer", color: "#ff453a", note: "L’agence appelle ça une harmonisation." },
     ],
   },
 ];
 
 export const BASE: string[] = [
   "note-dentiste", "note-wifi-maison", "note-loyer", "note-playlist", "note-mamie", "note-demission",
-  "mail-syndic", "mail-mutuelle", "mail-tram", "mail-luca", "mail-dentiste",
+  "mail-gardien", "mail-mutuelle", "mail-tram", "mail-yannick", "mail-dentiste",
   "weather", "calendar",
 ];
 

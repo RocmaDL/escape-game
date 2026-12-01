@@ -7,7 +7,7 @@ export const THREADS: Thread[] = [
   { id: "t-avocat", app: "messages", title: "Maître Lacombe-Fontaine", initials: "HL", color: "#6e6e73", contact: "avocat" },
   { id: "t-maman", app: "messages", title: "Maman 🙏", initials: "M", color: "#cc79a7", contact: "maman" },
   { id: "t-spam", app: "messages", title: "LASAGNES-PROMO", initials: "LP", color: "#8e8e93" },
-  { id: "t-luca", app: "messages", title: "Luca · épicerie", initials: "L", color: "#34c759", contact: "yannick" },
+  { id: "t-yannick", app: "messages", title: "Yannick · Proxi d’en bas", initials: "YP", color: "#34c759", contact: "yannick" },
   { id: "t-josette", app: "messages", title: "Mamie Josette", initials: "J", color: "#ff9f0a", contact: "josette" },
   { id: "w-camille", app: "whatsup", title: "❤️ Camille", initials: "C", color: "#ff6b81", contact: "camille" },
   { id: "w-jojo", app: "whatsup", title: "Jojo le Boss", initials: "J", color: "#ffb340", contact: "jojo" },
@@ -15,7 +15,7 @@ export const THREADS: Thread[] = [
   { id: "w-synergies", app: "whatsup", title: "Les Synergies 🔥", initials: "LS", color: "#ff9f0a", group: true, members: "Kelly, Steven, vous" },
   { id: "w-gaetan", app: "whatsup", title: "Gaëtan", initials: "G", color: "#64d2ff", contact: "gaetan" },
   { id: "w-nadege", app: "whatsup", title: "Nadège · RH", initials: "N", color: "#5e5ce6", contact: "nadege" },
-  { id: "w-voisins", app: "whatsup", title: "Immeuble Les Magnolias", initials: "LM", color: "#30d158", group: true, members: "Mme Khelifi, Luca, M. Pelletier, vous" },
+  { id: "w-voisins", app: "whatsup", title: "Résidence du Beffroi – Bât. B", initials: "RB", color: "#30d158", group: true, members: "Mme Khelifi, Yannick, M. Vercruysse, vous" },
 ];
 
 // ——— Contacts : l’annuaire unique vit dans ./contacts.ts (bible §11.1). Chaque fiche y est

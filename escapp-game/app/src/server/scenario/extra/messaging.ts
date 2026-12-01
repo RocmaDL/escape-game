@@ -8,7 +8,7 @@ import type { Step } from "../events";
 
 export const ITEMS: ItemDef[] = [
   { kind: "msg", id: "a-mam-1", thread: "t-maman", from: "me", at: "Hier 12:02", notify: false, text: "Maman je passe dimanche. Dis à mamie que j’apporte rien d’électrique." },
-  { kind: "msg", id: "a-mam-2", thread: "t-maman", from: "Maman", at: "Hier 12:04", notify: false, text: "Elle veut un foulard. Pas un robot. Elle a été claire. 🙏" },
+  { kind: "msg", id: "a-mam-2", thread: "t-maman", from: "Maman", at: "Hier 12:04", notify: false, text: "Elle veut des chaussons. Pas un robot. Elle a été claire. 🙏" },
   { kind: "msg", id: "a-mam-3", thread: "t-maman", from: "Maman", at: "Hier 18:40", notify: false, text: "J’ai fait un gratin. Il t’attend. Il refroidit. Il juge." },
 
   { kind: "msg", id: "a-cam-1", thread: "w-camille", from: "me", at: "Lun. 21:10", notify: false, text: "Biscotte a vomi sur le canapé. Je crois que c’est un avis." },
@@ -28,9 +28,9 @@ export const ITEMS: ItemDef[] = [
   { kind: "msg", id: "a-spam-1", thread: "t-spam", from: "LASAGNES-PROMO", at: "Lun. 11:02", notify: false, text: "−10 % sur les lasagnes de 18 h à 18 h 10. La ponctualité se mérite." },
   { kind: "msg", id: "a-spam-2", thread: "t-spam", from: "LASAGNES-PROMO", at: "Mar. 18:09", notify: false, text: "Vous nous manquez. La lasagne, elle, n’attend pas. Enfin si : 4 minutes au micro-ondes." },
 
-  { kind: "msg", id: "luc-1", thread: "t-luca", from: "Luca", at: "Hier 18:40", notify: false, text: "Maxime, votre mère a encore sonné. Elle a laissé un plat. Il déborde sur les biscottes." },
-  { kind: "msg", id: "luc-2", thread: "t-luca", from: "me", at: "Hier 18:55", notify: false, text: "Mettez-le au frais. Je passe. Je dis ça à chaque fois, je sais." },
-  { kind: "msg", id: "luc-3", thread: "t-luca", from: "Luca", at: "Hier 19:01", notify: false, text: "Il est sur le frigo du magasin. Un client a demandé si c’était une promo." },
+  { kind: "msg", id: "yan-1", thread: "t-yannick", from: "Yannick", at: "Hier 18:40", notify: false, text: "Maxime, votre mère a encore sonné. Elle a laissé un plat. Il déborde sur les biscottes." },
+  { kind: "msg", id: "yan-2", thread: "t-yannick", from: "me", at: "Hier 18:55", notify: false, text: "Mettez-le au frais. Je passe. Je dis ça à chaque fois, je sais." },
+  { kind: "msg", id: "yan-3", thread: "t-yannick", from: "Yannick", at: "Hier 19:01", notify: false, text: "Il est sur le frigo du magasin. Un client a demandé si c’était une promo." },
 
   { kind: "msg", id: "jos-1", thread: "t-josette", from: "Mamie Josette", at: "Dim. 11:18", notify: false, text: "Coucou c’est mamie. Le petit de la voisine m’a montré le bouton. Je crois que ça part." },
   { kind: "msg", id: "jos-2", thread: "t-josette", from: "Mamie Josette", at: "Dim. 11:19", notify: false, text: "Tu viens dimanche ? J’ai fait un cake. Il penche, mais le goût est droit." },
@@ -41,12 +41,12 @@ export const ITEMS: ItemDef[] = [
   { kind: "msg", id: "nad-3", thread: "w-nadege", from: "Nadège", at: "Lun. 9:01", notify: false, text: "L’ascenseur non plus ne te reconnaît pas. Le bâtiment a un avis." },
 
   { kind: "msg", id: "voi-1", thread: "w-voisins", from: "Mme Khelifi", at: "Mar. 7:40", notify: false, text: "Le local vélos était ouvert. Encore. Je note, je date, je soupire." },
-  { kind: "msg", id: "voi-2", thread: "w-voisins", from: "Luca", at: "Mar. 7:52", notify: false, text: "Pas moi. J’étais à la caisse. J’ai des témoins. Ils achetaient du pain." },
-  { kind: "msg", id: "voi-3", thread: "w-voisins", from: "M. Pelletier", at: "Mar. 8:10", notify: false, text: "Le chat du 3e a encore laissé un avis sur mon paillasson." },
+  { kind: "msg", id: "voi-2", thread: "w-voisins", from: "Yannick", at: "Mar. 7:52", notify: false, text: "Pas moi. J’étais à la caisse. J’ai des témoins. Ils achetaient du pain." },
+  { kind: "msg", id: "voi-3", thread: "w-voisins", from: "M. Vercruysse", at: "Mar. 8:10", notify: false, text: "Le chat du 3e a encore laissé un avis sur mon paillasson." },
   { kind: "msg", id: "voi-4", thread: "w-voisins", from: "me", at: "Mar. 8:16", notify: false, text: "Biscotte ne vote pas. Elle sanctionne. Je passe un coup d’éponge." },
 
   { kind: "msg", id: "mam-live", thread: "t-maman", from: "Maman", at: "", notify: false, text: "Mon loulou il paraît qu’il pleut. Tu as un manteau ? Un vrai, pas une chemise qui brille. 🙏" },
-  { kind: "msg", id: "luc-live", thread: "t-luca", from: "Luca", at: "", notify: false, text: "Le plat de votre mère a trouvé preneur. Le client a cru que c’était un échantillon. Il a raison sur le volume." },
+  { kind: "msg", id: "yan-live", thread: "t-yannick", from: "Yannick", at: "", notify: false, text: "Le plat de votre mère a trouvé preneur. Le client a cru que c’était un échantillon. Il a raison sur le volume." },
   { kind: "msg", id: "jos-live", thread: "t-josette", from: "Mamie Josette", at: "", notify: false, text: "J’ai rallumé la radio. Ils parlent de la pluie. Toi, tu manges quelque chose de chaud ?" },
 
   // ——— Messages vocaux WhatsUp (fichier audio:<id> produit par B3 ; sinon forme d’onde décorative + transcription)
@@ -188,7 +188,7 @@ export const BASE: string[] = [
   "a-disco-1", "a-disco-2", "a-disco-3",
   "a-syn-1", "a-syn-2",
   "a-spam-1", "a-spam-2",
-  "luc-1", "luc-2", "luc-3",
+  "yan-1", "yan-2", "yan-3",
   "jos-1", "jos-2", "jos-3",
   "nad-1", "nad-2", "nad-3",
   "voi-1", "voi-2", "voi-3", "voi-4",
@@ -202,7 +202,7 @@ const VOICEMAIL_NOTIF = (body: string) => ({ notify: { app: "telephone" as const
 export const STEPS: Record<string, Step[]> = {
   "env:1": [
     { delay: 18, effects: [{ deliver: ["mam-live"], silent: true }] },
-    { delay: 90, effects: [{ deliver: ["luc-live"], silent: true }] },
+    { delay: 90, effects: [{ deliver: ["yan-live"], silent: true }] },
   ],
   "env:2": [
     { delay: 80, effects: [{ deliver: ["jos-live"], silent: true }] },

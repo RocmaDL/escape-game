@@ -36,11 +36,15 @@ interface Group {
   about: string;
   rules: [string, string][];
   people: { name: string; role?: string }[];
+  /** Max est-il membre ? (par défaut : oui) */
+  member?: boolean;
 }
 
 const GROUPS: Group[] = [
   {
-    name: MAGNOLIAS, emoji: "🌸🏡", bg: "linear-gradient(135deg,#6b3fa0,#d4689b)", members: 23, privacy: "Groupe privé",
+    // Groupe public des riverains de l’allée des Magnolias : Max n’en est pas membre (il n’y
+    // habite pas, il n’y était jamais allé avant la nuit) ; il lui est seulement suggéré.
+    name: MAGNOLIAS, emoji: "🌸🏡", bg: "linear-gradient(135deg,#6b3fa0,#d4689b)", members: 23, privacy: "Groupe public", member: false,
     about: "Groupe d’entraide des riverains de l’allée des Magnolias. Signalements, objets trouvés, poubelles. Surtout les poubelles.",
     rules: [
       ["Soyez courtois", "On se dit bonjour, même à Gérard."],
@@ -54,8 +58,21 @@ const GROUPS: Group[] = [
       { name: "Monique R.", role: "Modératrice · a lu le règlement" },
       { name: "Paulette V.", role: "Membre depuis 2014" },
       { name: "Jean-Marc D.", role: "Membre · haie en forme de canard" },
-      { name: "Mme Khelifi", role: "Membre · local vélos" },
-      { name: "Luca", role: "Membre · le gant" },
+    ],
+  },
+  {
+    // L’immeuble de Max et Camille (bible §3) : 27 rue des Tanneurs, bâtiment B.
+    name: "Résidence du Beffroi – Entraide", emoji: "🏢", bg: "linear-gradient(135deg,#2f5d50,#6aa58e)", members: 18, privacy: "Groupe privé",
+    about: "Entraide des habitants de la Résidence du Beffroi, 27 rue des Tanneurs. Colis, local vélos, ascenseur.",
+    rules: [
+      ["Le local vélos se ferme à clé", "Toujours. Même pour cinq minutes."],
+      ["Les plats déposés chez Yannick se récupèrent le jour même", "Gratins compris."],
+    ],
+    people: [
+      { name: "Mme Khelifi", role: "Admin · local vélos" },
+      { name: "Yannick (Proxi)", role: "Membre · épicerie du rez-de-chaussée" },
+      { name: "M. Vercruysse", role: "Membre · 2e étage" },
+      { name: ME, role: "Membre · bât. B" },
     ],
   },
   {
@@ -613,7 +630,7 @@ function Groupes() {
       <header className="fb-sub-hd"><b className="big">Groupes</b><span className="grow" /><button className="fb-round" aria-label="Rechercher un groupe"><SIco name="search" size={20} stroke={2.4} /></button></header>
       <div className="fb-chiprow"><button className="on">Votre fil</button><button>Découvrir</button><button>Vos groupes</button></div>
       <div className="fb-gpills" role="list">
-        {GROUPS.map((g) => {
+        {GROUPS.filter((g) => g.member !== false).map((g) => {
           const n = posts.filter((p) => p.group === g.name).length;
           return (
             <button key={g.name} role="listitem" className="fb-gpill" onClick={() => go(profileLink(g.name))}>
@@ -644,7 +661,7 @@ function GroupPage({ g }: { g: Group }) {
           <h1>{g.name} <SIco name="chev-r" size={16} /></h1>
           <p><SIco name={g.privacy.includes("privé") ? "lock" : "globe"} size={13} /> {g.privacy} · <b>{g.members} membres</b></p>
           <div className="fb-gstack">{g.people.slice(0, 6).map((m) => <Av key={m.name} name={m.name} size={30} />)}</div>
-          <div className="fb-gbtns"><button className="fb-btn">✓ Membre <SIco name="chev-d" size={11} /></button><button className="fb-btn pri">＋ Inviter</button></div>
+          <div className="fb-gbtns">{g.member === false ? <button className="fb-btn pri">Rejoindre le groupe</button> : <><button className="fb-btn">✓ Membre <SIco name="chev-d" size={11} /></button><button className="fb-btn pri">＋ Inviter</button></>}</div>
         </div>
         <div className="fb-chiprow sep" role="tablist">
           <button role="tab" aria-selected={tab === "disc"} className={tab === "disc" ? "on" : ""} onClick={() => setTab("disc")}>Discussion</button>
@@ -763,7 +780,7 @@ function useNotifs(): Notif[] {
     const fixed: Notif[] = [
       { who: "Brigitte Duroc", text: "vous a identifié dans une publication : « Bon anniversaire en avance à ma maman Josette 🎂 »", at: "2 j", link: "#/facebouc/fb-brigitte-mamie", ico: "🏷️" },
       { who: "Josette Duroc", text: "C’est l’anniversaire de Josette Duroc dimanche. Aidez-la à passer une belle journée !", at: "1 j", ico: "🎂" },
-      { who: "Brigitte Duroc", text: "vous a invité à aimer la page « Amis de Jean-Pierre le pigeon 🕊️ ».", at: "3 j", link: profileLink(GROUPS[1].name), ico: "🕊️" },
+      { who: "Brigitte Duroc", text: "vous a invité à aimer la page « Amis de Jean-Pierre le pigeon 🕊️ ».", at: "3 j", link: profileLink("Amis de Jean-Pierre le pigeon 🕊️"), ico: "🕊️" },
       { who: "Kelly Compta", text: "a réagi 😆 à votre commentaire : « On est là pour être mieux, pas pour être bien. »", at: "4 j", ico: "😆" },
       { who: "Synergex", text: "a mis à jour sa photo de couverture.", at: "1 sem.", ico: "🖼️" },
       { who: ME, text: "Vous avez de nouveaux souvenirs : il y a 9 ans, vous rejoigniez Synergex 🎉", at: "1 sem.", ico: "🕘" },
