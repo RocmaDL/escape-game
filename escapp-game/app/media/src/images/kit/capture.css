@@ -1,0 +1,18 @@
+/* kit/capture.css : captures d’écran du jPhone 12 de Max (1170 × 2532 rendues à mi-résolution : 585 × 1266).
+   La page fait 390 × 844 points CSS, agrandie ×1,5. Barre d’état iOS avec encoche. */
+html, body { margin: 0; padding: 0; background: #000; }
+body { width: 585px; height: 1266px; overflow: hidden; }
+.ecran { width: 390px; height: 844px; zoom: 1.5; position: relative; overflow: hidden; font-family: Inter, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; background: #fff; color: #111; }
+.etat { position: absolute; top: 0; left: 0; right: 0; height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px 0 34px; font-weight: 600; font-size: 16px; letter-spacing: -0.2px; z-index: 5; }
+.etat .encoche { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 160px; height: 31px; background: #000; border-radius: 0 0 20px 20px; }
+.etat .droite { display: flex; gap: 5px; align-items: center; }
+.etat .reseau { display: flex; gap: 1.6px; align-items: flex-end; height: 11px; }
+.etat .reseau i { display: block; width: 3px; background: currentColor; border-radius: 1px; }
+.etat .reseau i:nth-child(1) { height: 4px; } .etat .reseau i:nth-child(2) { height: 6px; } .etat .reseau i:nth-child(3) { height: 8.5px; } .etat .reseau i:nth-child(4) { height: 11px; }
+.etat .reseau i.off { opacity: .3; }
+.etat .g { font-size: 13px; font-weight: 600; }
+.etat .batt { position: relative; width: 25px; height: 12px; border: 1px solid currentColor; border-radius: 4px; opacity: .95; }
+.etat .batt::after { content: ""; position: absolute; right: -3.5px; top: 3.5px; width: 1.5px; height: 4px; background: currentColor; border-radius: 0 1px 1px 0; opacity: .5; }
+.etat .batt b { position: absolute; left: 1.5px; top: 1.5px; bottom: 1.5px; background: currentColor; border-radius: 2px; }
+.etat .batt.low b { background: #ff3b30; }
+.barre-accueil { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: #000; opacity: .9; z-index: 5; }

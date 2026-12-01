@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><title>mem-capture-bonrecoin-vente</title>
+<link rel="stylesheet" href="kit/capture.css"><script src="kit/capture.js"></script>
+<style>
+  .app { position: absolute; inset: 0; background: #fff; }
+  .top { position: absolute; top: 47px; left: 0; right: 0; height: 52px; display: flex; align-items: center; padding: 0 14px; gap: 12px; border-bottom: 1px solid #e6e7ea; }
+  .top .back { font-size: 26px; color: #1f8f57; margin-top: -3px; }
+  .top .av { width: 34px; height: 34px; border-radius: 17px; background: radial-gradient(circle at 35% 35%, #9bd2ff, #2b6cb0); }
+  .top b { font-size: 15px; display: block; } .top small { font-size: 12px; color: #6b6f76; }
+  .annonce { position: absolute; top: 100px; left: 0; right: 0; height: 74px; background: #f6f7f9; display: flex; gap: 12px; align-items: center; padding: 0 14px; border-bottom: 1px solid #e6e7ea; }
+  .annonce canvas { width: 54px; height: 54px; border-radius: 8px; }
+  .annonce .t { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .annonce .p { font-size: 14px; color: #6b6f76; }
+  .vendu { margin-left: auto; background: #111; color: #fff; font-weight: 800; font-size: 12px; padding: 5px 9px; border-radius: 6px; letter-spacing: .3px; }
+  .fil { position: absolute; top: 186px; left: 0; right: 0; padding: 0 12px; font-size: 15px; line-height: 1.35; }
+  .jour { text-align: center; color: #8a8e96; font-size: 12px; margin: 6px 0 12px; }
+  .b { max-width: 255px; padding: 9px 13px; border-radius: 18px; margin: 4px 0; }
+  .moi { margin-left: auto; background: #1f8f57; color: #fff; border-bottom-right-radius: 5px; }
+  .lui { background: #eef0f3; color: #111; border-bottom-left-radius: 5px; }
+  .sys { margin: 14px auto; text-align: center; font-size: 12.5px; color: #1f8f57; background: #e7f6ee; border-radius: 10px; padding: 8px 12px; max-width: 280px; }
+  .h { font-size: 11px; color: #9aa0a8; margin: 2px 6px 10px; }
+  .h.r { text-align: right; }
+  .saisie { position: absolute; bottom: 0; left: 0; right: 0; height: 86px; border-top: 1px solid #e6e7ea; padding: 10px 12px 34px; box-sizing: border-box; display: flex; gap: 10px; align-items: center; }
+  .saisie div { flex: 1; height: 38px; border-radius: 19px; background: #f1f2f4; color: #9aa0a8; font-size: 15px; display: flex; align-items: center; padding: 0 14px; }
+</style>
+<div class="ecran"><div class="app">
+  <div class="top"><span class="back">‹</span><span class="av"></span><span><b>Thomas_D</b><small>En ligne il y a 3 min</small></span></div>
+  <div class="annonce"><canvas id="ph" width="108" height="108"></canvas><div><div class="t">Carte rare dragon holographique</div><div class="p">60 €</div></div><span class="vendu">VENDU</span></div>
+  <div class="fil">
+    <div class="jour">Mer. 4 juin</div>
+    <div class="b lui">Bonjour, la carte dragon est toujours dispo ? Vous feriez 55 ?</div>
+    <div class="h">10:12</div>
+    <div class="b moi">Bonjour. 60, et je vous laisse l’étui.</div>
+    <div class="h r">10:31</div>
+    <div class="b lui">Ok pour 60</div>
+    <div class="h">10:33</div>
+    <div class="jour">Aujourd’hui</div>
+    <div class="sys">Vente conclue · 60,00 € versés sur votre porte-monnaie</div>
+    <div class="b lui">Merci, je cherchais une bonne affaire</div>
+    <div class="h">11:47</div>
+  </div>
+  <div class="saisie"><div>Écrire un message…</div></div>
+  <div class="barre-accueil"></div>
+</div></div>
+<script>
+document.querySelector(".ecran").insertAdjacentHTML("afterbegin", CAP.etat({ heure: "11:52", barres: 4, reseau: "wifi", batterie: 78 }));
+const c = document.getElementById("ph"), x = c.getContext("2d");
+x.fillStyle = "#3a332c"; x.fillRect(0, 0, 108, 108); x.fillStyle = "#e8c440"; x.fillRect(30, 14, 50, 80);
+const h = x.createLinearGradient(30, 18, 80, 60); h.addColorStop(0, "#ff9a3c"); h.addColorStop(0.5, "#9ef0ff"); h.addColorStop(1, "#ff7ad9"); x.fillStyle = h; x.fillRect(34, 20, 42, 34);
+x.fillStyle = "#c2410c"; x.beginPath(); x.ellipse(55, 40, 13, 9, -0.3, 0, 7); x.fill(); x.fillStyle = "#fef3c7"; x.fillRect(34, 58, 42, 30);
+CAP.pret();
+</script>
