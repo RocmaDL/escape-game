@@ -8,34 +8,8 @@ import { back, go } from "../router";
 import { Contact, StatusBar } from "../ui/common";
 import { AttachmentView } from "../ui/media";
 import { dateKey, dayOf, fmtDayChip, fmtList, fmtTime, parseFictionDate, sepParts } from "@/shared/fiction-date";
-const CONTACT_OF_THREAD: Record<string, string> = {
-  "t-maman": "maman",
-  "t-avocat": "avocat",
-  "t-luca": "luca",
-  "t-josette": "josette",
-  "t-spam": "spam",
-  "w-camille": "camille",
-  "w-jojo": "jojo",
-  "w-gaetan": "gaetan",
-  "w-nadege": "nadege",
-  "w-disco": "jojo",
-  "w-synergies": "nadege",
-};
-
-function phoneOf(id: string) {
-  return (
-    {
-      maman: "06 18 44 27 91",
-      avocat: "01 84 80 22 16",
-      luca: "03 20 44 18 02",
-      josette: "03 20 91 44 07",
-      camille: "06 51 77 02 14",
-      jojo: "06 42 20 08 45",
-      gaetan: "06 87 22 41 09",
-      nadege: "01 76 22 09 18",
-    } as Record<string, string>
-  )[id] ?? "";
-}
+// Les fiches viennent de l’annuaire unique du serveur (state.contacts) ; un fil à deux
+// pointe vers son contact par `thread.contact`. Un groupe n’a pas de contact : pas d’appel.
 
 // Messages (parodie d’iMessage) et WhatsUp (parodie de WhatsApp) : même moteur, deux habillages.
 
@@ -495,8 +469,7 @@ function ReactOverlay({ m, wa, out, current, onPick, onClose }: { m: MsgItem; wa
 
 function InfoSheet({ th, wa, onClose }: { th: Thread; wa: boolean; onClose: () => void }) {
   const { state, act, toast } = useGame();
-  const cid = CONTACT_OF_THREAD[th.id];
-  const contact = state.contacts.find((c) => c.id === cid);
+  const contact = th.contact ? state.contacts.find((c) => c.id === th.contact) : undefined;
   const items = threadItems(state.items, th.id);
   const mediaCount = items.reduce((a, m) => a + (m.kind === "msg" ? m.att?.length ?? 0 : 0), 0);
   const members = (th.members ?? "").split(/,\s*| et /).filter(Boolean);
@@ -509,7 +482,7 @@ function InfoSheet({ th, wa, onClose }: { th: Thread; wa: boolean; onClose: () =
     if (!r.ok) toast({ text: r.message, tone: "info" });
     else go("#/call");
   };
-  const num = cid ? phoneOf(cid) : "";
+  const num = contact?.phones[0]?.number ?? "";
   return (
     <div className={`sheet-veil${wa ? " wa" : ""}`} onClick={onClose}>
       <div className={`sheet ${wa ? "wa-sheet" : "im-sheet"}`} role="dialog" aria-label={`Infos : ${th.title}`} onClick={(e) => e.stopPropagation()}>
@@ -532,7 +505,7 @@ function InfoSheet({ th, wa, onClose }: { th: Thread; wa: boolean; onClose: () =
           </div>
           {!th.group && contact && (
             <div className="sheet-group">
-              <div className="sheet-row"><span className="k">{wa ? "Infos" : "mobile"}</span><span className="v">{wa ? infoLine(th.id) : num}</span></div>
+              <div className="sheet-row"><span className="k">{wa ? "Infos" : contact?.phones[0]?.label ?? "mobile"}</span><span className="v">{wa ? infoLine(th.id) : num}</span></div>
               {!wa && <div className="sheet-row"><span className="k">note</span><span className="v">{contact.subtitle}</span></div>}
             </div>
           )}
@@ -1115,12 +1088,13 @@ function WaUpdates() {
 
 function WaCalls() {
   const { state, act, toast } = useGame();
+  // Noms tirés de l’annuaire (state.contacts) ; l’historique lui-même reste à passer côté serveur.
   const list = [
-    { n: "❤️ Camille", c: "camille", missed: true, video: false, at: "2:13", dir: "in" },
-    { n: "Jojo le Boss", c: "jojo", missed: false, video: true, at: "Hier 19:14", dir: "out" },
-    { n: "Maman 🙏", c: "maman", missed: true, video: true, at: "Hier 21:02", dir: "in" },
-    { n: "Gaëtan", c: "gaetan", missed: false, video: false, at: "Mar. 20:30", dir: "in" },
-  ];
+    { c: "camille", missed: true, video: false, at: "2:13", dir: "in" },
+    { c: "jojo", missed: false, video: true, at: "Hier 19:14", dir: "out" },
+    { c: "maman", missed: true, video: true, at: "Hier 21:02", dir: "in" },
+    { c: "gaetan", missed: false, video: false, at: "Mar. 20:30", dir: "in" },
+  ].map((l) => ({ ...l, n: state.contacts.find((x) => x.id === l.c)?.name ?? l.c }));
   const call = async (id: string) => {
     const r = await act({ type: "call", contact: id });
     if (!r.ok) toast({ text: r.message, tone: "info" });
@@ -1207,8 +1181,7 @@ function WaConversation({ threadId }: { threadId: string }) {
   if (!th) return <Missing app="whatsup" />;
   const rows = buildRows(list, th, 100000);
   const t = now();
-  const cid = CONTACT_OF_THREAD[threadId];
-  const contact = state.contacts.find((c) => c.id === cid);
+  const contact = th?.contact ? state.contacts.find((c) => c.id === th.contact) : undefined;
   const call = async () => {
     if (!contact?.callable) {
       toast({ text: th.group ? "Un appel de groupe avec 87 personnes ? Même Steven n’ose pas." : `${th.title} ne peut pas être appelé pour l’instant.`, tone: "info" });

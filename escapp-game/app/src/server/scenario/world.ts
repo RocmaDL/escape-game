@@ -1,36 +1,26 @@
 import "server-only";
 import type { AppId, Contact, InstaProfile, LockScreenNotif, Thread } from "@/shared/types";
+import { DIRECTORY, publicContact } from "./contacts";
 
 // ——— Conversations
 export const THREADS: Thread[] = [
-  { id: "t-avocat", app: "messages", title: "Maître Lacombe-Fontaine", initials: "HL", color: "#6e6e73" },
-  { id: "t-maman", app: "messages", title: "Maman 🙏", initials: "M", color: "#cc79a7" },
+  { id: "t-avocat", app: "messages", title: "Maître Lacombe-Fontaine", initials: "HL", color: "#6e6e73", contact: "avocat" },
+  { id: "t-maman", app: "messages", title: "Maman 🙏", initials: "M", color: "#cc79a7", contact: "maman" },
   { id: "t-spam", app: "messages", title: "LASAGNES-PROMO", initials: "LP", color: "#8e8e93" },
-  { id: "t-luca", app: "messages", title: "Luca · épicerie", initials: "L", color: "#34c759" },
-  { id: "t-josette", app: "messages", title: "Mamie Josette", initials: "J", color: "#ff9f0a" },
-  { id: "w-camille", app: "whatsup", title: "❤️ Camille", initials: "C", color: "#ff6b81" },
-  { id: "w-jojo", app: "whatsup", title: "Jojo le Boss", initials: "J", color: "#ffb340" },
+  { id: "t-luca", app: "messages", title: "Luca · épicerie", initials: "L", color: "#34c759", contact: "yannick" },
+  { id: "t-josette", app: "messages", title: "Mamie Josette", initials: "J", color: "#ff9f0a", contact: "josette" },
+  { id: "w-camille", app: "whatsup", title: "❤️ Camille", initials: "C", color: "#ff6b81", contact: "camille" },
+  { id: "w-jojo", app: "whatsup", title: "Jojo le Boss", initials: "J", color: "#ffb340", contact: "jojo" },
   { id: "w-disco", app: "whatsup", title: "Synergie Disco Night 🕺", initials: "SD", color: "#bf5af2", group: true, members: "Kelly, Steven, Dédé et 84 autres" },
   { id: "w-synergies", app: "whatsup", title: "Les Synergies 🔥", initials: "LS", color: "#ff9f0a", group: true, members: "Kelly, Steven, vous" },
-  { id: "w-gaetan", app: "whatsup", title: "Gaëtan", initials: "G", color: "#64d2ff" },
-  { id: "w-nadege", app: "whatsup", title: "Nadège · RH", initials: "N", color: "#5e5ce6" },
+  { id: "w-gaetan", app: "whatsup", title: "Gaëtan", initials: "G", color: "#64d2ff", contact: "gaetan" },
+  { id: "w-nadege", app: "whatsup", title: "Nadège · RH", initials: "N", color: "#5e5ce6", contact: "nadege" },
   { id: "w-voisins", app: "whatsup", title: "Immeuble Les Magnolias", initials: "LM", color: "#30d158", group: true, members: "Mme Khelifi, Luca, M. Pelletier, vous" },
 ];
 
-// ——— Contacts du Téléphone
-export const CONTACTS: Contact[] = [
-  { id: "jojo", name: "Jojo le Boss", initials: "J", color: "#ffb340", subtitle: "Pirate informatique (selon lui)", callable: true },
-  { id: "maman", name: "Maman 🙏", initials: "M", color: "#cc79a7", subtitle: "Mobile", callable: true },
-  { id: "camille", name: "❤️ Camille", initials: "C", color: "#ff6b81", subtitle: "De garde aux urgences", callable: true },
-  { id: "avocat", name: "Maître Lacombe-Fontaine", initials: "HL", color: "#6e6e73", subtitle: "Ne communique que par écrit", callable: true },
-  { id: "gaetan", name: "Gaëtan", initials: "G", color: "#64d2ff", subtitle: "Mobile", callable: true },
-  { id: "synergex", name: "Synergex – Standard", initials: "S", color: "#0a6cff", subtitle: "Bureau", callable: true },
-  { id: "luca", name: "Luca · épicerie", initials: "L", color: "#34c759", subtitle: "En bas de l’immeuble", callable: false },
-  { id: "josette", name: "Mamie Josette", initials: "J", color: "#ff9f0a", subtitle: "Fixe · elle décroche à la troisième", callable: false },
-  { id: "nadege", name: "Nadège · RH", initials: "N", color: "#5e5ce6", subtitle: "Synergex · badges et soupirs", callable: false },
-  { id: "dentiste", name: "Dr El Yazidi", initials: "E", color: "#64d2ff", subtitle: "Cabinet · rue Pasteur", callable: false },
-  { id: "syndic", name: "Syndic Les Magnolias", initials: "S", color: "#8e8e93", subtitle: "Hall, odeurs, ascenseur", callable: false },
-];
+// ——— Contacts : l’annuaire unique vit dans ./contacts.ts (bible §11.1). Chaque fiche y est
+// reliée à son fil (Thread.contact) ; Messages, WhatsUp, Téléphone et l’écran d’appel s’en servent.
+export const CONTACTS: Contact[] = DIRECTORY.map((c, i) => publicContact(c, i, (id) => THREADS.find((t) => t.contact === id)?.id));
 
 // ——— Écran de verrouillage (public : la date de naissance y est volontairement lisible)
 export const LOCK_NOTIFS: LockScreenNotif[] = [

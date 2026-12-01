@@ -7,6 +7,7 @@ import { ITEM_BY_ID, type ItemDef } from "./scenario/content";
 import { TRIGGERS, UNSCALED_TRIGGERS, type Effect } from "./scenario/events";
 import {
   AUTOREPLY,
+  CONTACTS,
   ENVELOPE_GOT,
   LAWYER,
   ALWAYS_SEARCHABLE_ARTICLES,
@@ -919,6 +920,8 @@ export function allowedMedia(game: GameState): Set<string> {
     if (d.kind === "article" && d.media) out.add(d.media);
     if ((d.kind === "msg" || d.kind === "mail") && d.att) for (const a of d.att) if (a.type === "image") out.add(a.media);
   }
+  // Photos de contact de l’annuaire : publiques, servies une fois le téléphone ouvert.
+  if (game.phoneUnlocked) for (const c of CONTACTS) if (c.avatar) out.add(c.avatar);
   for (const h of game.profilesSeen) {
     const p = PROFILES.find((x) => x.handle === h);
     p?.posts.forEach((x) => out.add(x.media));

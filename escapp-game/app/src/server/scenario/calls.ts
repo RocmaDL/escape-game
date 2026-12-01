@@ -1,7 +1,10 @@
 import "server-only";
 import { normalizeCode } from "@/shared/normalize";
 import type { Effect } from "./events";
+import { contactDef, CONTACT_NAMES } from "./contacts";
 import { PUZZLES } from "./world";
+
+export { CONTACT_NAMES };
 
 // Dialogues des appels. Les répliques de Jojo viennent du tableau « Les appels à Jojo »
 // du document ; les autres contacts sont des [Propositions] courtes et sans indice.
@@ -75,10 +78,10 @@ const SIMPLE: Record<string, (ctx: CallCtx) => DialogueResult> = {
     end: true,
     effects: [{ deliver: ["av-refus-appel"] }],
   }),
-  luca: () => ({
+  yannick: () => ({
     lines: [
       { who: "sys", text: "Messagerie" },
-      { who: "them", text: "Luca, épicerie. Je suis en caisse ou en livraison de gratin, c’est selon. Laissez un message court. Les longs, je les écoute en rangeant les bonbons. Biiip." },
+      { who: "them", text: "Yannick, Proxi d’en bas. Je suis en caisse ou en livraison de gratin, c’est selon. Laissez un message court. Les longs, je les écoute en rangeant les conserves. Biiip." },
     ],
     end: true,
   }),
@@ -102,13 +105,23 @@ const SIMPLE: Record<string, (ctx: CallCtx) => DialogueResult> = {
     ],
     end: true,
   }),
-  syndic: () => ({
-    lines: [
-      { who: "them", text: "Syndic des Magnolias. Si c’est pour l’odeur du hall, on sait. Si c’est pour l’ascenseur, jeudi. Si c’est pour autre chose, écrivez. On lit. Parfois." },
-    ],
-    end: true,
-  }),
 };
+
+/**
+ * Messagerie d’un contact de l’annuaire sans dialogue écrit : son annonce enregistrée
+ * (`greeting`), sinon l’annonce de l’opérateur (mobile) ou du répondeur (fixe).
+ */
+function voicemail(contact: string): DialogueResult | null {
+  const c = contactDef(contact);
+  if (!c) return null;
+  const num = c.phones[0]?.number ?? "";
+  const text =
+    c.greeting ??
+    (num.startsWith("03")
+      ? `Bonjour, vous êtes bien chez ${c.name.replace(/[^\p{L}\p{N}\s’'·–-]/gu, "").trim()}. Nous ne pouvons pas vous répondre pour le moment. Merci de rappeler aux heures d’ouverture.`
+      : `Bonjour, vous êtes bien sur la messagerie du ${num}. Votre correspondant n’est pas disponible. Laissez un message après le bip.`);
+  return { lines: [{ who: "sys", text: "Messagerie" }, { who: "them", text }], end: true };
+}
 
 export function onConnect(contact: string, ctx: CallCtx): DialogueResult {
   if (SIMPLE[contact]) return SIMPLE[contact](ctx);
@@ -141,7 +154,7 @@ export function onConnect(contact: string, ctx: CallCtx): DialogueResult {
     return { lines, options: jojoOptions(ctx) };
   }
 
-  return { lines: [{ who: "sys", text: "Le numéro n’est pas attribué." }], end: true };
+  return voicemail(contact) ?? { lines: [{ who: "sys", text: "Le numéro n’est pas attribué." }], end: true };
 }
 
 export function onChoose(contact: string, option: string, ctx: CallCtx, turn: number): DialogueResult {
@@ -265,16 +278,3 @@ export function onInput(contact: string, raw: string, ctx: CallCtx): DialogueRes
   return { lines: [me, { who: "them", text: reply }], options: opts() };
 }
 
-export const CONTACT_NAMES: Record<string, string> = {
-  jojo: "Jojo le Boss",
-  maman: "Maman 🙏",
-  camille: "❤️ Camille",
-  avocat: "Maître Lacombe-Fontaine",
-  gaetan: "Gaëtan",
-  synergex: "Synergex – Standard",
-  luca: "Luca · épicerie",
-  josette: "Mamie Josette",
-  nadege: "Nadège · RH",
-  dentiste: "Dr El Yazidi",
-  syndic: "Syndic Les Magnolias",
-};

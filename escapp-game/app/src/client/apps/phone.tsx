@@ -13,47 +13,20 @@ import { listTime, useVoice } from "./messages";
 
 // Téléphone (parodie de l’appli iOS) : Favoris, Récents, Contacts, Clavier, Messagerie, et l’écran d’appel.
 
-// ——— Annuaire fictif (tranche 06 39 98 réservée aux œuvres de fiction). Rien de secret ici.
-const NUMBERS: Record<string, string> = {
-  jojo: "06 39 98 14 07",
-  maman: "06 39 98 52 61",
-  camille: "06 39 98 31 22",
-  avocat: "06 39 98 00 64",
-  gaetan: "06 39 98 87 35",
-  synergex: "03 53 01 47 47",
-  luca: "06 39 98 20 20",
-  josette: "03 53 01 19 40",
-  nadege: "06 39 98 66 13",
-  dentiste: "03 53 01 32 10",
-  syndic: "03 53 01 88 00",
-};
+// ——— L’annuaire vient du serveur (state.contacts, server/scenario/contacts.ts) : noms,
+// numéros des plages de fiction (06 39 98 / 03 53 01), favoris, fil de conversation,
+// alertes des contacts injoignables. Le client ne garde que le numéro de Max (« Ma fiche »).
 const MY_NUMBER = "06 39 98 14 03";
 
-export function phoneOf(contactId: string) {
-  return NUMBERS[contactId] ?? "";
+/** Premier numéro d’un contact (« 06 39 98 14 07 »), ou « » s’il n’en a pas. */
+export function phoneOf(c: ContactT | undefined): string {
+  return c?.phones[0]?.number ?? "";
 }
 
-export const CONTACT_OF_THREAD: Record<string, string> = {
-  "t-avocat": "avocat",
-  "t-maman": "maman",
-  "w-camille": "camille",
-  "w-jojo": "jojo",
-  "w-gaetan": "gaetan",
-  "t-luca": "luca",
-  "t-josette": "josette",
-  "w-nadege": "nadege",
-};
-const THREAD_OF_CONTACT: Record<string, string> = Object.fromEntries(Object.entries(CONTACT_OF_THREAD).map(([t, c]) => [c, t]));
-const FAVORITES = ["camille", "jojo", "maman", "josette"];
-
-/** Ce que répondent les contacts qu’on ne peut pas joindre (alerte façon iOS). */
-const UNREACHABLE: Record<string, [string, string]> = {
-  luca: ["Échec de l’appel", "Luca est en train de rendre la monnaie. Il rappelle « dans deux minutes », comme depuis 2019."],
-  josette: ["Ligne occupée", "Mamie Josette est au téléphone avec Maman. Ça peut durer jusqu’à dimanche."],
-  nadege: ["Appel refusé", "Nadège ne prend pas les appels des badges désactivés."],
-  dentiste: ["Cabinet fermé", "Le cabinet rouvre lundi à 8 h 30. Pensez à venir avec vos dents."],
-  syndic: ["Musique d’attente", "Vous êtes le 47e dans la file. Votre appel est important pour nous, mais moins que l’ascenseur."],
-};
+/** Libellé iOS du premier numéro (« mobile », « domicile », « travail »). */
+function phoneLabel(c: ContactT | undefined): string {
+  return c?.phones[0]?.label ?? "mobile";
+}
 
 const SPECIAL_NUMBERS: Record<string, [string, string]> = {
   "17": ["Police secours", "Vous êtes déjà au commissariat. Ils sont juste derrière la porte, en train de finir les croissants."],
@@ -131,7 +104,7 @@ export function TelephoneApp() {
   const dial = async (id: string) => {
     const c = state.contacts.find((x) => x.id === id);
     if (c && !c.callable) {
-      setAlert(UNREACHABLE[id] ?? ["Échec de l’appel", `${c.name} n’est pas joignable.`]);
+      setAlert(c.unreachable ?? ["Échec de l’appel", `${c.name} n’est pas joignable.`]);
       return;
     }
     if (call) {
@@ -215,7 +188,7 @@ function InfoBtn({ onClick, name }: { onClick: () => void; name: string }) {
 function Favorites({ onDial, onInfo }: { onDial: (id: string) => void; onInfo: (id: string) => void }) {
   const { state } = useGame();
   const [small, onScroll] = useSmall();
-  const favs = FAVORITES.map((id) => state.contacts.find((c) => c.id === id)).filter((c): c is ContactT => !!c);
+  const favs = state.contacts.filter((c) => c.favorite);
   return (
     <>
       <Header title="Favoris" small={small} right={<button className="ph-link" aria-label="Ajouter un favori" onClick={() => onInfo("jojo")}>+</button>} />
@@ -226,7 +199,7 @@ function Favorites({ onDial, onInfo }: { onDial: (id: string) => void; onInfo: (
             <div key={c.id} className="ph-row">
               <button className="ph-hit" onClick={() => onDial(c.id)} aria-label={`Appeler ${c.name}`}>
                 <Contact initials={c.initials} color={c.color} size={42} />
-                <span className="ph-main"><b>{c.name}</b><span><PhoneMini /> {c.id === "josette" ? "domicile" : "mobile"}</span></span>
+                <span className="ph-main"><b>{c.name}</b><span><PhoneMini /> {phoneLabel(c)}</span></span>
               </button>
               <InfoBtn onClick={() => onInfo(c.id)} name={c.name} />
             </div>
@@ -270,7 +243,7 @@ function Recents({ onDial, onInfo }: { onDial: (id: string) => void; onInfo: (id
                   <span className="ph-dir" aria-hidden>{l.direction === "out" ? <OutGlyph /> : null}</span>
                   <span className="ph-main">
                     <b className={l.missed ? "missed" : ""}>{l.contactName}{count ? ` (${count})` : ""}</b>
-                    <span>{l.label === "refusé" ? "Refusé" : l.missed ? "Appel manqué" : c?.id === "josette" || c?.id === "synergex" ? "domicile" : "mobile"}</span>
+                    <span>{l.label === "refusé" ? "Refusé" : l.missed ? "Appel manqué" : phoneLabel(c)}</span>
                   </span>
                   <span className="ph-when num">{l.label === "refusé" ? when : when}</span>
                 </button>
@@ -344,12 +317,12 @@ function Dialer({ onDial, onAlert }: { onDial: (id: string) => void; onAlert: (a
     return () => window.removeEventListener("keydown", h);
   }, []);
   const digits = d.replace(/^\+33/, "0").replace(/\D/g, "");
-  const match = Object.entries(NUMBERS).find(([, n]) => n.replace(/\s/g, "") === digits)?.[0];
+  const match = state.contacts.find((c) => c.phones.some((p) => p.number.replace(/\s/g, "") === digits))?.id;
   const matchName = match ? state.contacts.find((c) => c.id === match)?.name : null;
   const callIt = () => {
     if (!d) {
       const last = state.callLog.filter((l) => l.direction === "out").slice(-1)[0];
-      if (last) setD(NUMBERS[last.contact]?.replace(/\s/g, "") ?? "");
+      if (last) setD(phoneOf(state.contacts.find((c) => c.id === last.contact)).replace(/\s/g, ""));
       return;
     }
     if (SPECIAL_NUMBERS[digits]) return onAlert(SPECIAL_NUMBERS[digits]);
@@ -422,11 +395,13 @@ function Voicemail({ list, onDial }: { list: MsgItem[]; onDial: (id: string) => 
         {!shown.length && <p className="empty">Aucun message vocal.</p>}
         <div className="ph-list">
           {shown.map((v) => {
-            const cid = state.contacts.find((c) => c.name === v.from)?.id;
+            const vc = state.contacts.find((c) => c.name === v.from);
+            const cid = vc?.id;
             return (
               <VmRow
                 key={v.id}
                 v={v}
+                label={phoneLabel(vc)}
                 heard={!!seen[`voice:${v.id}`]}
                 open={open === v.id}
                 onToggle={() => setOpen(open === v.id ? null : v.id)}
@@ -446,7 +421,7 @@ function Voicemail({ list, onDial }: { list: MsgItem[]; onDial: (id: string) => 
   );
 }
 
-function VmRow({ v, heard, open, onToggle, onCall, onDelete }: { v: MsgItem; heard: boolean; open: boolean; onToggle: () => void; onCall?: () => void; onDelete: () => void }) {
+function VmRow({ v, label, heard, open, onToggle, onCall, onDelete }: { v: MsgItem; label: string; heard: boolean; open: boolean; onToggle: () => void; onCall?: () => void; onDelete: () => void }) {
   const p = useVoice(v.id, v.voice!.duration);
   const [speaker, setSpeaker] = useState(false);
   const elapsed = p.pos;
@@ -458,7 +433,7 @@ function VmRow({ v, heard, open, onToggle, onCall, onDelete }: { v: MsgItem; hea
         <span className="ph-vmdot">{!heard && <i aria-label="Non écouté" />}</span>
         <span className="ph-main">
           <b>{v.from}</b>
-          <span>{v.from.includes("Synergex") || v.from.includes("Dr") ? "bureau" : "mobile"}</span>
+          <span>{label}</span>
         </span>
         <span className="ph-vmright">
           <span className="ph-when num">{listTime(v.at)}</span>
@@ -489,7 +464,7 @@ function VmRow({ v, heard, open, onToggle, onCall, onDelete }: { v: MsgItem; hea
 
 function ContactCard({ c, onClose, onDial }: { c: ContactT; onClose: () => void; onDial: (id: string) => void }) {
   const { toast } = useGame();
-  const thread = THREAD_OF_CONTACT[c.id];
+  const thread = c.thread;
   const app = thread?.startsWith("w-") ? "whatsup" : "messages";
   return (
     <div className="ph-card" role="dialog" aria-label={`Fiche de ${c.name}`}>
@@ -510,14 +485,21 @@ function ContactCard({ c, onClose, onDial }: { c: ContactT; onClose: () => void;
           <button onClick={() => go("#/gmaille")}><MailMini />mail</button>
         </div>
         <div className="ph-cgroup">
-          <div className="ph-crow2"><small>{c.id === "josette" || c.id === "synergex" ? "domicile" : "mobile"}</small><span className="link num">{phoneOf(c.id) || "—"}</span></div>
+          {c.phones.length ? (
+            c.phones.map((p) => (
+              <div key={p.number} className="ph-crow2"><small>{p.label}</small><span className="link num">{p.number}</span></div>
+            ))
+          ) : (
+            <div className="ph-crow2"><small>mobile</small><span className="link num">—</span></div>
+          )}
+          {c.email && <div className="ph-crow2"><small>e-mail</small><span className="link">{c.email}</span></div>}
         </div>
         <div className="ph-cgroup">
           <div className="ph-crow2"><small>notes</small><span>{c.subtitle}</span></div>
         </div>
         <div className="ph-cgroup">
           <button className="ph-crow2 link" onClick={() => toast({ text: "Fiche partagée avec… personne. Tu es en garde à vue.", tone: "info" })}>Partager la fiche</button>
-          <button className="ph-crow2 link" onClick={() => toast({ text: FAVORITES.includes(c.id) ? "Déjà dans les favoris." : "Ajouté aux favoris. Enfin, presque.", tone: "info" })}>{FAVORITES.includes(c.id) ? "Dans les favoris" : "Ajouter aux favoris"}</button>
+          <button className="ph-crow2 link" onClick={() => toast({ text: c.favorite ? "Déjà dans les favoris." : "Ajouté aux favoris. Enfin, presque.", tone: "info" })}>{c.favorite ? "Dans les favoris" : "Ajouter aux favoris"}</button>
         </div>
         <div className="ph-cgroup">
           <button className="ph-crow2 bad" onClick={() => toast({ text: "Bloquer ce contact ? Pas aujourd’hui : chaque allié compte.", tone: "info" })}>Bloquer ce correspondant</button>

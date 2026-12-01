@@ -261,6 +261,8 @@ export interface Thread {
   color: string;
   group?: boolean;
   members?: string;
+  /** Contact de l’annuaire (server/scenario/contacts.ts) pour un fil à deux ; absent pour un groupe ou un expéditeur. */
+  contact?: string;
 }
 
 export interface EnvelopePiece {
@@ -353,13 +355,33 @@ export interface CallLogEntry {
   label?: string;
 }
 
+export interface ContactPhone {
+  label: "mobile" | "domicile" | "travail" | "principal";
+  /** Toujours dans les plages de fiction : 06 39 98 xx xx ou 03 53 01 xx xx. */
+  number: string;
+}
+
+/** Fiche de l’annuaire unique (server/scenario/contacts.ts). */
 export interface Contact {
   id: string;
+  /** Nom affiché, tel que Max l’a enregistré. */
   name: string;
   initials: string;
   color: string;
+  /** Note de la fiche (« De garde aux urgences »). */
   subtitle: string;
   callable: boolean;
+  phones: ContactPhone[];
+  email?: string;
+  /** Photo de contact : identifiant de média servi par /media/<id> (sinon les initiales). */
+  avatar?: string;
+  favorite?: boolean;
+  /** Fil de conversation avec ce contact (Messages ou WhatsUp). */
+  thread?: string;
+  /** A un compte WhatsUp (les fixes et Mamie Josette n’en ont pas). */
+  whatsup?: boolean;
+  /** Alerte iOS à la place de l’appel : titre, texte. */
+  unreachable?: [string, string];
 }
 
 export interface FictionNotif {
