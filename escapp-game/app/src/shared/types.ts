@@ -67,6 +67,29 @@ export interface MsgItem extends BaseItem {
   by?: string;
   /** Message vocal : le fichier est servi par /media/audio:<id du message>. */
   voice?: { duration: string; transcript: string };
+  // ——— Champs facultatifs prévus pour la phase 2 (audit 02, P1-2), tous rétrocompatibles.
+  /** Non lu au déverrouillage (nuit passée sans toucher au téléphone). */
+  unread?: boolean;
+  /** Réactions d’autrui, visibles sur la bulle. */
+  reactions?: { emoji: string; from: string }[];
+  /** Id du message cité (bloc de citation au-dessus du texte). */
+  replyTo?: string;
+  /** « Vous avez supprimé ce message » / « Ce message a été supprimé ». */
+  deleted?: "me" | "them";
+  /** Ligne système de groupe (« Kelly vous a ajouté »). */
+  system?: string;
+  /** Aperçu de lien ; `media` doit être servi par allowedMedia (engine.ts). */
+  link?: { url: string; site: string; title: string; desc?: string; media?: string };
+  /** « Transféré » (1) / « Transféré plusieurs fois » (5). */
+  forwarded?: 1 | 5;
+  edited?: boolean;
+  /** Bulle d’appel WhatsUp. */
+  call?: { video?: boolean; missed?: boolean; dur?: string };
+  poll?: { q: string; options: { label: string; votes: number; mine?: boolean }[] };
+  /** Emoji seul, en grand. */
+  big?: boolean;
+  /** « Non distribué » (point d’exclamation rouge). */
+  failed?: boolean;
 }
 
 export interface RequestItem extends BaseItem {
@@ -88,11 +111,20 @@ export interface MailItem extends BaseItem {
   body: string[];
   att?: Attachment[];
   signature?: string;
+  // ——— Phase 2 (audit 02, P1-16 à P1-19), facultatif.
+  read?: boolean;
+  box?: "inbox" | "sent" | "drafts" | "trash" | "spam";
+  to?: string;
+  labels?: string[];
+  /** Échanges précédents du fil (repliés). */
+  thread?: { from: string; fromAddr: string; at: string; body: string[] }[];
+  layout?: "plain" | "newsletter" | "receipt" | "invite" | "notif";
 }
 
 export interface StoryFrame {
   media: string;
   caption?: string;
+  /** Autocollant posé par l’application (ne pas l’ajouter s’il est déjà dans l’image). */
   sticker?: string;
 }
 
@@ -101,6 +133,8 @@ export interface StoryItem extends BaseItem {
   account: string;
   at: string;
   frames: StoryFrame[];
+  /** Story « Amis proches » (anneau vert) — audit 04 §5.1. */
+  closeFriends?: boolean;
 }
 
 export interface PostItem extends BaseItem {
@@ -130,6 +164,13 @@ export interface PostItem extends BaseItem {
   shares?: number;
   /** Réactions Facebouc affichées (emoji). */
   reactions?: string[];
+  /** Photo de profil de l’auteur (id de média) — audit 04 §4.1. */
+  avatar?: string;
+  /** Publication sponsorisée, et son bouton d’action. */
+  sponsored?: boolean;
+  cta?: string;
+  /** Mention de suggestion au-dessus de la publication (« Suggestion pour vous · Groupe public »). */
+  suggested?: string;
 }
 
 export interface PostComment {
@@ -164,9 +205,24 @@ export interface ArticleItem extends BaseItem {
 export interface PhotoItem extends BaseItem {
   kind: "photo";
   album: string;
+  /** Date de prise de vue (format de shared/fiction-date.ts, de préférence « 2024-09-01 15:42 »). */
   at: string;
   title: string;
   media: string;
+  // ——— Phase 2 (audit 03 §4), facultatif.
+  place?: string;
+  cam?: "back" | "front" | "screenshot" | "saved" | "scan" | "pano";
+  device?: string;
+  exif?: string[];
+  file?: string;
+  fav?: boolean;
+  /** « camille », « jojo », « biscotte »… jamais « julie » avant l’enveloppe 6. */
+  people?: string[];
+  tags?: string[];
+  live?: string[];
+  burst?: string[];
+  hidden?: boolean;
+  deletedDaysLeft?: number;
 }
 
 export interface VideoFrame {
@@ -186,6 +242,10 @@ export interface VideoItem extends BaseItem {
   audioOnly?: boolean;
   /** Une vraie vidéo MP4 existe (servie par /media/video:<id>) ; sinon, diaporama de frames. */
   mp4?: boolean;
+  place?: string;
+  fav?: boolean;
+  people?: string[];
+  tags?: string[];
 }
 
 export type DocBlock =
@@ -215,6 +275,10 @@ export interface NoteItem extends BaseItem {
   /** [A3] dossier Notes (« Notes » par défaut), note épinglée. */
   folder?: string;
   pinned?: boolean;
+  // ——— Phase 2 (audit 03 §4), facultatif.
+  locked?: boolean;
+  /** Partagée avec (« Camille »). */
+  shared?: string;
 }
 
 export interface WifiItem extends BaseItem {
@@ -246,6 +310,10 @@ export interface HealthItem extends BaseItem {
   byHour?: Record<string, { h: string; steps: number | null }[]>;
   /** Autres mesures du résumé (sommeil, fréquence cardiaque, caféine…). */
   rows?: { label: string; value: string; color?: string }[];
+  /** Phase 2 (audit 03 §3.7) : nuits (total null = aucune donnée), fiche médicale, entraînements. */
+  sleep?: { night: string; total: string | null; span?: string }[];
+  medical?: { label: string; value: string }[];
+  workouts?: { date: string; kind: string; detail: string }[];
 }
 
 export type Item =
@@ -276,6 +344,18 @@ export interface Thread {
   members?: string;
   /** Contact de l’annuaire (server/scenario/contacts.ts) pour un fil à deux ; absent pour un groupe ou un expéditeur. */
   contact?: string;
+  // ——— Phase 2 (audit 02, P1-2), facultatif.
+  /** Bulles vertes, pas d’accusé de lecture. */
+  sms?: boolean;
+  /** Expéditeur alphanumérique : pas de réponse possible. */
+  noReply?: boolean;
+  /** Expéditeur inconnu (filtre iOS). */
+  unknown?: boolean;
+  filter?: "transactions" | "promotions" | "indesirables";
+  muted?: boolean;
+  pinned?: boolean;
+  archived?: boolean;
+  draft?: string;
 }
 
 export interface EnvelopePiece {
@@ -366,6 +446,10 @@ export interface CallLogEntry {
   count?: number;
   /** « refusé » pour un appel entrant refusé. */
   label?: string;
+  /** Phase 2 (audit 02 §4.1) : appel WhatsUp, vidéo, durée (« 4 min »). */
+  app?: "phone" | "whatsup";
+  video?: boolean;
+  dur?: string;
 }
 
 export interface ContactPhone {
@@ -395,6 +479,9 @@ export interface Contact {
   whatsup?: boolean;
   /** Alerte iOS à la place de l’appel : titre, texte. */
   unreachable?: [string, string];
+  /** Phase 2 : fiche complète (date « AAAA-MM-JJ », adresse postale). */
+  birthday?: string;
+  address?: string;
 }
 
 export interface FictionNotif {
@@ -434,6 +521,21 @@ export interface ClientEnding {
     players: number;
     discoveries: number;
   };
+}
+
+/**
+ * Notification d’avant la partie (historique de la nuit et de la veille, centre de
+ * notifications, section « Plus tôt ») : server/scenario/extra/night.ts. Aucun secret,
+ * rien qui date une action de Max entre 0:30 et 7:00.
+ */
+export interface NightNotif {
+  id: string;
+  app: AppId | "systeme";
+  title: string;
+  body: string;
+  /** Date de la fiction (shared/fiction-date.ts) : « Hier 17:45 », « 7:02 ». */
+  at: string;
+  link?: string;
 }
 
 export interface LockScreenNotif {
@@ -486,6 +588,10 @@ export interface ClientState {
   typing: string[];
   /** Réponses suggérées (barre QuickType) par fil : indice, choix de la déposition. */
   suggestions: Record<string, { id: string; label: string }[]>;
+  /** Pastilles « vécues » au déverrouillage, ajoutées aux compteurs de l’accueil (SYS-32). Rien de secret. */
+  initialBadges: Partial<Record<AppId, number>>;
+  /** Historique de la nuit et de la veille pour le centre de notifications (SYS-50). */
+  nightNotifs: NightNotif[];
 }
 
 // ——— Actions envoyées au serveur ———
@@ -529,6 +635,8 @@ export interface InstaProfile {
   following: string[];
   verified?: boolean;
   color: string;
+  /** Photo de profil (id de média) — audit 04 §4.1. */
+  avatar?: string;
   posts: { media: string; caption: string; at: string }[];
   stories: { media: string; caption: string; at: string }[];
 }
@@ -547,8 +655,24 @@ export interface PostCommentsItem extends BaseItem {
 // ——— [A3 Système iOS] Agenda et météo du téléphone (contenu : extra/system.ts).
 export interface CalendarItem extends BaseItem {
   kind: "calendar";
-  /** date au format AAAA-MM-JJ */
-  events: { id: string; date: string; time?: string; title: string; place?: string; color?: string; note?: string }[];
+  /** date au format AAAA-MM-JJ ; champs facultatifs de phase 2 (audit 03 §4). */
+  events: {
+    id: string;
+    date: string;
+    time?: string;
+    title: string;
+    place?: string;
+    color?: string;
+    note?: string;
+    cal?: string;
+    end?: string;
+    allDay?: boolean;
+    status?: "declined" | "cancelled";
+    recur?: string;
+    organizer?: string;
+    alert?: string;
+  }[];
+  calendars?: { id: string; name: string; color: string; shared?: string }[];
 }
 
 export interface WeatherItem extends BaseItem {
@@ -562,4 +686,9 @@ export interface WeatherItem extends BaseItem {
   hours: { h: string; t: number; sky: "pluie" | "averse" | "nuage" | "orage" | "lune" }[];
   days: { d: string; min: number; max: number; sky: "pluie" | "averse" | "nuage" | "orage" | "lune"; rain: number }[];
   cards: { title: string; value: string; note: string }[];
+  /** Phase 2 (audit 03 §3.8), facultatif. */
+  cities?: { name: string; now: number; sky: string }[];
+  alert?: string;
+  summary?: string;
+  precip24h?: string;
 }
