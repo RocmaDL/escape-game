@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Bandes-son des vidéos de « L’Afterwork » (voix `say`, foule, rires, musique disco ORIGINALE).
+"""Bandes-son des vidéos de « L’Afterwork » (voix, foule, rires, musique disco ORIGINALE, bruitages).
 
 Usage : python3 audio.py <itemId>
 Écrit <itemId>/assets/mix.wav (mono 44,1 kHz) et <itemId>/assets/cues.js
-(répliques horodatées + enveloppe de la voix pour animer les bouches et les sous-titres).
-Tout est déterministe (graines fixes) ; les voix sont mises en cache dans .cache/.
+(répliques horodatées : sous-titres WebVTT, synchronisation des images).
+Tout est déterministe (graines fixes).
+
+Voix : on garde les prises déjà enregistrées (.cache/, versionné). Aucune nouvelle voix de synthèse :
+si une réplique n’est pas dans le cache, le script s’arrête au lieu d’appeler un moteur de voix.
+Seule dépendance : numpy (pas de scipy, pas de `say`).
 """
 import hashlib
 import json
 import os
-import subprocess
 import sys
 import wave
 
@@ -47,17 +50,16 @@ def load_wav(path):
 
 
 def say(text, who, rate=None, pitch=1.0):
-    """Synthèse `say` → numpy (44,1 kHz), mise en cache."""
+    """Prise de voix enregistrée (cache .cache/<clé>.wav) → numpy (44,1 kHz).
+
+    Le cache vient des enregistrements d’origine ; on n’en crée pas de nouveaux (décision de l’audit :
+    on garde les voix existantes). Une réplique absente arrête le script."""
     voice, r = VOICES[who]
     r = rate or r
-    os.makedirs(CACHE, exist_ok=True)
     key = hashlib.sha1(f"{voice}|{r}|{text}".encode()).hexdigest()[:16]
     wav = os.path.join(CACHE, f"{key}.wav")
     if not os.path.exists(wav):
-        aiff = os.path.join(CACHE, f"{key}.aiff")
-        subprocess.run(["say", "-v", voice, "-r", str(r), "-o", aiff, text], check=True)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", aiff, "-ar", str(SR), "-ac", "1", wav], check=True)
-        os.remove(aiff)
+        raise RuntimeError(f"Réplique absente du cache ({who}, {r}) : « {text} ». Aucune nouvelle voix de synthèse.")
     x = load_wav(wav)
     # retire les silences de début/fin
     idx = np.where(np.abs(x) > 0.01)[0]
@@ -398,77 +400,240 @@ def vid_dance():
     return T, L, {"bpm": bpm}
 
 
+# ————————————————————————————————————————————— sonnette : bruitages et chaîne du micro
+TAU_ = 2 * np.pi
+
+
+def env_follow(x, win=0.05, step=0.01, attack=0.02, release=0.8):
+    """Enveloppe RMS lissée (attaque/relâchement), calculée à 100 Hz puis interpolée."""
+    hop = int(step * SR)
+    n = len(x) // hop + 1
+    w = int(win * SR)
+    rms = np.array([np.sqrt(np.mean(x[i * hop:i * hop + w] ** 2) + 1e-12) if i * hop < len(x) else 0.0 for i in range(n)], dtype=np.float32)
+    out = np.zeros_like(rms)
+    a_up, a_dn = np.exp(-step / attack), np.exp(-step / release)
+    e = rms[0]
+    for i, v in enumerate(rms):
+        e = a_up * e + (1 - a_up) * v if v > e else a_dn * e + (1 - a_dn) * v
+        out[i] = e
+    return np.interp(np.arange(len(x)) / hop, np.arange(n), out).astype(np.float32)
+
+
+def agc(x, target=0.09, max_gain=6.0, attack=0.015, release=1.2):
+    """Gain automatique de micro bon marché : il remonte le souffle dans les silences et pompe sur les chocs."""
+    e = env_follow(x, attack=attack, release=release)
+    g = np.minimum(max_gain, target / (e + 1e-4))
+    return (x * g).astype(np.float32)
+
+
+def engine(dur, rpm, seed, rough=0.35):
+    """Moteur à 4 cylindres : harmoniques de la fréquence d’allumage, irrégularités, souffle d’admission."""
+    n = int(dur * SR)
+    tt = np.arange(n) / SR
+    r = np.interp(tt, rpm[0], rpm[1]).astype(np.float32)
+    f0 = r / 30.0
+    ph = TAU_ * np.cumsum(f0) / SR
+    rng = np.random.default_rng(seed)
+    y = np.zeros(n, dtype=np.float32)
+    for k in range(1, 14):
+        y += np.sin(k * ph + rng.uniform(0, 6.28)).astype(np.float32) * (1.0 / k ** 0.75)
+    wob = 1 + rough * band(rng.standard_normal(n).astype(np.float32), None, 30) * 6
+    y *= wob
+    puff = band(rng.standard_normal(n).astype(np.float32), 300, 2600) * (0.5 + 0.5 * np.sin(ph)) ** 4
+    return (y * 0.25 + puff * 0.8).astype(np.float32)
+
+
+def metal_hit(seed, gain=1.0, dur=1.6, freqs=(430, 670, 1130, 1580, 2210, 2900, 3550)):
+    rng = np.random.default_rng(seed)
+    n = int(dur * SR)
+    tt = np.arange(n) / SR
+    y = np.zeros(n, dtype=np.float32)
+    for f in freqs:
+        f2 = f * rng.uniform(0.95, 1.05)
+        y += np.sin(TAU_ * f2 * tt + rng.uniform(0, 6)).astype(np.float32) * np.exp(-tt * rng.uniform(2.5, 7.0)).astype(np.float32) * rng.uniform(0.3, 1.0)
+    burst = rng.standard_normal(n).astype(np.float32) * np.exp(-tt * 28).astype(np.float32)
+    return ((y * 0.25 + band(burst, 200, 7000) * 1.0) * gain).astype(np.float32)
+
+
+def crash(seed=91):
+    """Grille en fer forgé arrachée par un SUV : impact, fracas, cliquetis, débris."""
+    T = Track(2.6)
+    T.add(thump(1.4, 55, 0.6, seed), 0.0)
+    T.add(metal_hit(seed + 1, 1.2), 0.0)
+    T.add(metal_hit(seed + 2, 0.7, freqs=(520, 910, 1440, 2050, 2780)), 0.06)
+    rng = np.random.default_rng(seed + 3)
+    for k in range(34):
+        at = 0.08 + rng.exponential(0.35)
+        if at < 2.4:
+            T.add(metal_hit(seed + 10 + k, rng.uniform(0.05, 0.25) * np.exp(-at * 1.2), dur=0.25, freqs=tuple(rng.uniform(900, 4200, 3))), at)
+    return T.out()
+
+
+def step_sound(seed, hard=1.0, grit=0.5):
+    n = int(0.16 * SR)
+    tt = np.arange(n) / SR
+    rng = np.random.default_rng(seed)
+    heel = rng.standard_normal(n).astype(np.float32) * np.exp(-tt * 60).astype(np.float32)
+    scuff = rng.standard_normal(n).astype(np.float32) * np.exp(-((tt - 0.05) / 0.035) ** 2).astype(np.float32)
+    y = band(heel, 150, 3000) * hard + band(scuff, 1500, 6000) * grit * 0.6
+    return y.astype(np.float32)
+
+
+def steps(T, t0, t1, rate, seed, gain, hard=1.0, grit=0.5, jitter=0.12, dist=None):
+    rng = np.random.default_rng(seed)
+    at = t0
+    k = 0
+    while at < t1:
+        g = gain * (float(dist(at)) if dist else 1.0) * rng.uniform(0.7, 1.1)
+        T.add(step_sound(seed * 100 + k, hard, grit), at, g)
+        at += (1 / rate) * rng.uniform(1 - jitter, 1 + jitter)
+        k += 1
+
+
+def creak(dur=0.9, seed=5, f0=420, f1=260):
+    """Grincement de gond : impulsions dont la cadence glisse, filtrées par une résonance."""
+    n = int(dur * SR)
+    tt = np.arange(n) / SR
+    rate = np.interp(tt, [0, dur], [f0, f1])
+    ph = np.cumsum(rate) / SR
+    pulses = (np.diff(np.floor(ph), prepend=0) > 0).astype(np.float32)
+    rng = np.random.default_rng(seed)
+    pulses *= rng.uniform(0.5, 1.0, n).astype(np.float32)
+    y = band(pulses, 600, 2600)
+    return (y * adsr(n, 0.05, 0.3) * 3.0).astype(np.float32)
+
+
+def rolling(dur, speed_fn, seed):
+    """Pneus sur des pavés : grondement + claquements aux joints (cadence = vitesse / 0,22 m)."""
+    n = int(dur * SR)
+    tt = np.arange(n) / SR
+    v = speed_fn(tt).astype(np.float32)
+    rng = np.random.default_rng(seed)
+    rumble = band(rng.standard_normal(n).astype(np.float32), 120, 1400) * (0.2 + v) * 0.5
+    ph = np.cumsum(v / 0.22) / SR
+    clicks = (np.diff(np.floor(ph), prepend=0) > 0).astype(np.float32) * rng.uniform(0.3, 1.0, n).astype(np.float32)
+    clicks = band(clicks, 300, 3500) * 6.0 * np.minimum(1.0, v)
+    crunch = band(rng.standard_normal(n).astype(np.float32), 1500, 5000) * (v ** 1.5) * 0.15
+    return (rumble + clicks + crunch).astype(np.float32)
+
+
+def stutter(src, at, dur, seed, piece=0.045):
+    """Son d’un fichier corrompu : le même petit morceau répété, puis des trous."""
+    rng = np.random.default_rng(seed)
+    i0 = max(0, int((at - piece) * SR))
+    seg = src[i0:i0 + int(piece * SR)].copy()
+    out = np.zeros(int(dur * SR) + 1, dtype=np.float32)
+    i = 0
+    while i < len(out):
+        if rng.uniform() < 0.65 and len(seg):
+            ln = min(len(seg), len(out) - i)
+            out[i:i + ln] = seg[:ln] * rng.uniform(0.4, 1.0)
+            i += ln
+        else:
+            i += int(rng.uniform(0.02, 0.09) * SR)
+    return out
+
+
+def digital_noise(d, seed):
+    r = np.random.default_rng(seed)
+    y = np.zeros(int(d * SR) + 1, dtype=np.float32)
+    i = 0
+    while i < len(y):
+        ln = int(r.uniform(0.01, 0.07) * SR)
+        f = r.uniform(200, 2500)
+        m = min(ln, len(y) - i)
+        y[i:i + m] = np.sign(np.sin(2 * np.pi * f * np.arange(m) / SR)) * r.uniform(0.01, 0.06)
+        i += ln + int(r.uniform(0, 0.06) * SR)
+    return y
+
+
 def vid_cam():
-    D = 72.0
+    """DingDong Cam de Gérard : micro mono de sonnette, montage de vid-cam/meta.json (voir vid-cam/scene.js)."""
+    with open(os.path.join(HERE, "vid-cam", "meta.json")) as f:
+        tl = json.load(f)
+    D = tl["duration"]
+    seg = {(g["kind"], g.get("id")): g for g in tl["segments"]}
+    A, B, C, Dd = seg[("clip", "A")]["t0"], seg[("clip", "B")]["t0"], seg[("clip", "C")]["t0"], seg[("clip", "D")]["t0"]
     T = Track(D)
     L = []
     rng = np.random.default_rng(77)
-    # micro de sonnette : souffle, grillons, vent
-    hiss = noise(D, 71, 2000, 9000, 0.02)
-    T.add(hiss, 0)
-    wind = noise(D, 72, 60, 500, 0.05) * (0.6 + 0.4 * np.sin(np.linspace(0, 9, int(D * SR)))).astype(np.float32)
-    T.add(wind, 0)
-    for k in range(70):
-        at = rng.uniform(0, D)
-        n = int(0.05 * SR)
-        y = np.sin(2 * np.pi * 4300 * np.arange(n) / SR).astype(np.float32) * adsr(n, 0.005, 0.03) * 0.02
-        for r in range(3):
-            T.add(y, at + r * 0.07)
-    # segment A/B (0–24 s) : portière qui grince, frein qui lâche, le SUV roule
-    T.add(band(say("couic", "secu", rate=90, pitch=0.6), 400, 3000) * 0.15, 3.0)
-    T.add(band(say("couiiic", "secu", rate=80, pitch=0.55), 400, 3000) * 0.12, 8.2)
-    T.add(thump(0.5, 140, 0.25, 5), 12.6)  # clac
-    roll = noise(11.5, 73, 80, 1600, 0.0)
-    rr = noise(11.5, 74, 100, 2500, 1.0) * np.linspace(0.02, 0.35, int(11.5 * SR)).astype(np.float32)
-    rr *= (0.7 + 0.3 * np.abs(np.sin(np.linspace(0, 60, len(rr))))).astype(np.float32)
-    T.add(rr + roll, 13.0)
-    T.add(thump(1.2, 50, 0.8, 6), 23.6)
-    # coupure : bruit numérique
-    def digital(d, seed):
-        r = np.random.default_rng(seed)
-        y = np.zeros(int(d * SR), dtype=np.float32)
-        i = 0
-        while i < len(y):
-            ln = int(r.uniform(0.01, 0.09) * SR)
-            f = r.uniform(200, 3000)
-            y[i:i + ln] = np.sign(np.sin(2 * np.pi * f * np.arange(min(ln, len(y) - i)) / SR)) * r.uniform(0.02, 0.12)
-            i += ln + int(r.uniform(0, 0.05) * SR)
-        return y
-    T.fade(23.9, 24.0, 1, 0)
-    T.fade(24.0, 29.0, 0, 0)
-    T.add(digital(5.0, 75), 24.0)
-    # segment C (29–37) : la Clio arrive, portière, pas sur le gravier
-    T.add(noise(4, 76, 40, 400, 0.25) * adsr(int(4 * SR), 1.5, 1.5), 29.0)
-    T.add(thump(0.5, 160, 0.2, 7), 33.2)
-    for k in range(10):
-        T.add(noise(0.12, 80 + k, 800, 5000, 0.08) * adsr(int(0.12 * SR), 0.005, 0.1), 33.8 + k * 0.42)
-    T.fade(36.95, 37.0, 1, 0)
-    T.fade(37.0, 37.5, 0, 0)
-    T.add(digital(0.5, 77), 37.0)
-    # segment D1 (37,5–47) : porte de la maison, elle sort
-    T.add(thump(0.4, 200, 0.2, 8), 43.6)
-    cue(L, T, 44.6, "mc", "Philippe-Henri ?!", "Femme : « Philippe-Henri ?! »", fx=lambda x: band(x, 300, 3200), gain=0.6, pitch=1.08)
-    cue(L, T, 46.0, "mc", "Toi !", "Femme : « TOI ! »", fx=lambda x: band(x, 300, 3200), gain=0.7, rate=140, pitch=1.06)
-    T.fade(46.95, 47.0, 1, 0)
-    T.fade(47.0, 47.5, 0, 0)
-    T.add(digital(0.5, 78), 47.0)
-    # segment D2 (47,5–64) : coffre, batte, BONK
-    T.add(thump(0.35, 300, 0.15, 9), 50.4)
-    T.add(band(say("clonk", "secu", rate=90, pitch=0.8), 300, 3000) * 0.2, 52.0)
-    cue(L, T, 53.4, "mc", "Softball régional, quatre-vingt-neuf, mon grand.", "Femme : « Softball régional 1989, mon grand. »", fx=lambda x: band(x, 300, 3200), gain=0.6, pitch=1.06)
-    T.add(noise(0.4, 79, 300, 3000, 0.25) * np.linspace(0.2, 1, int(0.4 * SR)).astype(np.float32), 60.8)
-    T.add(bonk(1.0), 61.5)
-    L.append({"t0": 61.5, "t1": 62.9, "who": "sfx", "text": "[BONK]", "env": []})
-    T.add(thump(0.6, 80, 0.4, 10), 62.4)
-    # D3 (64–69) : téléphone
-    cue(L, T, 64.4, "mc", "Allô, la police ? J'ai attrapé l'assassin.", "Femme : « Allô, la police ? J’ai attrapé l’assassin. »", fx=lambda x: band(x, 300, 3200), gain=0.55, pitch=1.06)
-    T.fade(68.95, 69.0, 1, 0)
-    T.fade(69.0, 72.0, 0, 0)
-    T.add(digital(3.0, 79), 69.0)
-    L.append({"t0": 13.4, "t1": 16.5, "who": "sfx", "text": "[clac métallique… gravier qui crisse]", "env": []})
-    L.append({"t0": 23.5, "t1": 24.0, "who": "sfx", "text": "[choc sourd]", "env": []})
-    L.append({"t0": 29.5, "t1": 32.5, "who": "sfx", "text": "[moteur de petite voiture, portière]", "env": []})
-    return T, L, {}
+    # —— fond : vent par rafales (le micro sature un peu), circulation lointaine
+    gust = (0.4 + 0.6 * np.clip(band(rng.standard_normal(int(D * SR)).astype(np.float32), None, 0.6) * 30, 0, 1)).astype(np.float32)
+    T.add(noise(D, 72, 40, 700, 0.07) * gust, 0)
+    T.add(noise(D, 73, 200, 1200, 0.012), 0)
+    # —— A (01:15) : le SUV arrive vite par la droite, braque, emboutit le portail, monte l’allée
+    na = int(9.4 * SR)
+    ta = np.arange(na) / SR
+    amp_a = np.interp(ta, [0, 0.5, 1.2, 1.9, 2.6, 3.3, 3.6, 5.0, 7.8, 9.4], [0.05, 0.25, 0.8, 1.0, 0.9, 1.0, 0.75, 0.45, 0.22, 0.18]).astype(np.float32)
+    eng = engine(9.4, ([0, 1.0, 2.4, 2.8, 3.3, 3.5, 4.5, 6.8, 7.8, 9.4], [3200, 3600, 2600, 2400, 4200, 3000, 4800, 3800, 1100, 950]), 81)
+    T.add(eng[:na] * amp_a * 0.5, A)
+    tires = noise(9.4, 82, 400, 4500, 1.0)[:na] * np.interp(ta, [0, 0.6, 1.4, 2.4, 3.2, 3.4, 4.5, 7.8, 8.0], [0, 0.05, 0.25, 0.3, 0.12, 0.05, 0.12, 0.02, 0]).astype(np.float32)
+    T.add(tires, A)
+    T.add(crash(91), A + 3.3, 1.1)
+    L.append({"t0": A + 0.8, "t1": A + 3.2, "who": "sfx", "text": "[moteur qui arrive vite]", "env": []})
+    L.append({"t0": A + 3.3, "t1": A + 5.0, "who": "sfx", "text": "[fracas métallique]", "env": []})
+    nq = int(0.45 * SR)
+    tq = np.arange(nq) / SR
+    squeal = np.sin(TAU_ * 2480 * tq * (1 + 0.01 * np.sin(TAU_ * 9 * tq))).astype(np.float32)
+    T.add(squeal * adsr(nq, 0.05, 0.2) * 0.02, A + 7.3)
+    # —— B (01:29:51) : le SUV en haut, portière ouverte ; à 01:30:02, clac, il dévale l’allée
+    def sB(s):
+        return B + s
+    T.add(thump(0.55, 150, 0.22, 5), sB(11.0))
+    T.add(metal_hit(97, 0.15, dur=0.3, freqs=(1800, 2600, 3900)), sB(11.0))
+    L.append({"t0": sB(11.0), "t1": sB(11.6), "who": "sfx", "text": "[clac métallique]", "env": []})
+    roll = rolling(7.6, lambda tt: 0.26 * tt * np.interp(tt, [0, 7.6], [0.6, 1.4]), 83)
+    T.add(roll * np.interp(np.arange(len(roll)) / SR, [0, 2, 7.6], [0.15, 0.3, 1.0]).astype(np.float32) * 0.2, sB(11.0))
+    L.append({"t0": sB(12.0), "t1": sB(18.4), "who": "sfx", "text": "[le SUV roule sur les pavés]", "env": []})
+    T.add(thump(1.3, 50, 0.8, 6), sB(18.48))
+
+    # —— C (01:36:04) : Max arrive en titubant, la porte s’ouvre, Marie-Christine, la batte, BONK
+    def sC(s):
+        return C + s
+    steps(T, sC(0.2), sC(8.1), 1.55, 301, 0.22, hard=0.9, grit=0.7, jitter=0.2, dist=lambda at: np.interp(at - C, [0, 4.4, 8.1], [1.0, 0.7, 0.45]))
+    T.add(noise(0.8, 302, 800, 5000, 0.04) * adsr(int(0.8 * SR), 0.1, 0.4), sC(8.2))
+    T.add(metal_hit(303, 0.05, dur=0.2, freqs=(2100, 3300)), sC(7.3))
+    T.add(creak(1.1, 304), sC(7.4), 0.05)
+    cue(L, T, sC(8.6), "mc", "Philippe-Henri ?!", "Femme, au loin : « Philippe-Henri ?! »", fx=lambda x: reverb(band(x, 300, 3200), 0.9, 0.45, seed=21), gain=0.32, pitch=1.08)
+    steps(T, sC(9.3), sC(13.7), 2.4, 305, 0.07, hard=0.35, grit=1.0, jitter=0.1, dist=lambda at: np.interp(at - C, [9.3, 13.7], [0.4, 1.0]))
+    cue(L, T, sC(14.0), "mc", "Toi !", "Femme : « TOI ! »", fx=lambda x: reverb(band(x, 300, 3200), 0.6, 0.3, seed=22), gain=0.6, rate=140, pitch=1.06)
+    steps(T, sC(14.9), sC(16.9), 2.3, 306, 0.1, hard=0.35, grit=1.0)
+    T.add(thump(0.25, 420, 0.08, 307), sC(17.0))
+    nw = int(0.9 * SR)
+    whoosh = noise(0.9, 308, 600, 3000, 0.05)[:nw] * np.linspace(0.2, 1, nw).astype(np.float32) * adsr(nw, 0.05, 0.2)
+    T.add(whoosh, sC(17.05))
+    L.append({"t0": sC(17.0), "t1": sC(17.9), "who": "sfx", "text": "[le hayon s’ouvre]", "env": []})
+    T.add(metal_hit(309, 0.22, dur=0.5, freqs=(1250, 2870, 4100)), sC(18.4))
+    cue(L, T, sC(19.6), "mc", "Softball régional, quatre-vingt-neuf, mon grand.", "Femme : « Softball régional 1989, mon grand. »", fx=lambda x: reverb(band(x, 300, 3400), 0.5, 0.22, seed=23), gain=0.8, pitch=1.06)
+    steps(T, sC(21.8), sC(24.4), 2.2, 310, 0.12, hard=0.4, grit=1.0)
+    ns = int(0.4 * SR)
+    sw = noise(0.4, 311, 400, 2500, 0.18)[:ns] * (np.sin(np.linspace(0, np.pi, ns)) ** 2).astype(np.float32)
+    T.add(sw, sC(25.35))
+    T.add(thump(1.5, 75, 0.5, 312), sC(25.75))
+    T.add(metal_hit(313, 0.35, dur=0.9, freqs=(820, 1310, 2120, 3020)), sC(25.75))
+    L.append({"t0": sC(25.75), "t1": sC(26.5), "who": "sfx", "text": "[BONK]", "env": []})
+    T.add(thump(0.9, 60, 0.5, 314), sC(26.45))
+    T.add(noise(0.6, 315, 300, 3000, 0.06) * adsr(int(0.6 * SR), 0.01, 0.4), sC(26.45))
+    # —— D (01:37:02) : au téléphone
+    cue(L, T, Dd + 0.6, "mc", "Allô, la police ? J'ai attrapé l'assassin.", "Femme : « Allô, la police ? J’ai attrapé l’assassin. »", fx=lambda x: reverb(band(x, 300, 3200), 0.6, 0.3, seed=24), gain=0.62, pitch=1.06)
+    # —— chaîne du micro de sonnette : bande étroite, saturation légère, gain automatique qui pompe, souffle
+    y = T.out()
+    y = band(y, 260, 3800)
+    y = np.tanh(y * 2.2) / 2.2
+    y = agc(y, target=0.08, max_gain=2.5)
+    y = y + noise(D, 74, 1200, 4000, 0.006)[: len(y)]
+    y = np.tanh(y * 1.6) / 1.6
+    # —— coupures du fichier : son haché puis silence (mêmes segments que l’image)
+    for g in tl["segments"]:
+        a0, a1 = int(g["t0"] * SR), int(g["t1"] * SR)
+        if g["kind"] in ("cut", "lost", "end"):
+            st = stutter(y, g["t0"], g["t1"] - g["t0"], int(g["t0"] * 10))
+            y[a0:a1] = st[: a1 - a0] + digital_noise(g["t1"] - g["t0"], int(g["t0"] * 7))[: a1 - a0] * 0.5
+        elif g["kind"] == "card":
+            y[a0:a1] = 0.0
+    T2 = Track(D)
+    T2.x[: len(y)] = y
+    return T2, L, {}
 
 
 def vid_rec22():
