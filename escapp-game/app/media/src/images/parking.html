@@ -1,45 +1,58 @@
-<!doctype html><meta charset="utf-8"><title>parking</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<script>
-// Story de Kelly, 0 h 28, parking du Domaine de la Colombière. La Bestia de face, plaque lisible.
+<!doctype html><meta charset="utf-8"><title>parking</title>
+<!-- Story de Kelly, 0 h 28, parking du Domaine de la Colombière : la Bestia de face, Dédé qui fume à côté.
+     INDICE : plaque complète GZ-777-LB lisible (seule image du jeu où elle l’est, réponse de l’enveloppe 3).
+     L’heure 00:28 n’est PAS dans l’image : l’appli l’affiche (champ `sticker` de la story).
+     Appareil : jPhone de Kelly, image extraite d’une story filmée (pas de flash), recompression Instagrim. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, envFromScene, setEnv, castAll, glowSprite } from "./kit/gl3d.js";
+import { bestia } from "./kit/cars.js";
+import { figure } from "./kit/people3d.js";
+import { colombiere } from "./kit/scene-colombiere.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["800 40px Inter", "700 40px Inter"]);
 const W = 720, H = 1280;
-let s = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060d"/><stop offset=".55" stop-color="#151a33"/><stop offset="1" stop-color="#2a2140"/></linearGradient>
-<rect width="${W}" height="${H}" fill="url(#sky)"/>`;
-// Étoiles, lune voilée, arbres
-for (let i = 0, r = K.rng(2); i < 40; i++) s += `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * 420).toFixed(0)}" r="${(0.8 + r() * 1.6).toFixed(1)}" fill="#fff" opacity="${(0.3 + r() * 0.6).toFixed(2)}"/>`;
-s += `<circle cx="140" cy="200" r="38" fill="#f2efe0" filter="url(#glow)" opacity=".85"/><circle cx="140" cy="200" r="110" fill="#8fa0d0" opacity=".12" filter="url(#bigglow)"/>`;
-for (let i = 0, r = K.rng(8); i < 9; i++) { const x = -40 + i * 100 + r() * 40, hh = 200 + r() * 120; s += `<ellipse cx="${x}" cy="${560 - hh / 2}" rx="${70 + r() * 30}" ry="${hh / 2}" fill="#0b0d16"/><rect x="${x - 6}" y="${520}" width="12" height="60" fill="#0b0d16"/>`; }
-// Bâtiment de la salle au fond, fenêtres colorées par la fête
-s += `<path d="M-20 700 V520 L120 460 L380 460 L520 520 V700Z" fill="#14121c"/><path d="M500 700 V560 H760 V700Z" fill="#100f18"/>`;
-const wc = ["#ff4fb3", "#7b5cff", "#ffd60a", "#30d5ff"];
-for (let i = 0; i < 7; i++) s += `<rect x="${20 + i * 66}" y="560" width="40" height="70" rx="4" fill="${wc[i % 4]}" opacity=".75"/><rect x="${20 + i * 66}" y="560" width="40" height="70" rx="4" fill="${wc[i % 4]}" filter="url(#glow)" opacity=".5"/>`;
-s += `<path d="M-20 520 Q120 500 250 520 T520 520" stroke="#ffe7a0" stroke-width="2" fill="none" opacity=".6"/>`;
-for (let i = 0; i < 18; i++) s += `<circle cx="${i * 30}" cy="${512 + Math.sin(i * 0.7) * 6}" r="4" fill="#ffe7a0" filter="url(#glow)"/>`;
-s += `<text x="250" y="500" font-size="26" font-weight="700" text-anchor="middle" fill="#ff4fb3" font-family="Snell Roundhand,Brush Script MT,cursive" filter="url(#glow)">Domaine de la Colombière</text>`;
-// Sol
-s += `<rect y="690" width="${W}" height="${H - 690}" fill="url(#asphalt)"/><linearGradient id="gfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset=".5" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient><rect y="690" width="${W}" height="${H - 690}" fill="url(#gfade)"/>`;
-for (let i = -4; i < 9; i++) s += `<path d="M${360 + i * 60} 700 L${360 + i * 230} ${H}" stroke="#e8e2cf" stroke-width="${3 + Math.abs(i) * 0.4}" opacity=".35"/>`;
-s += `<path d="M0 760 H${W}" stroke="#e8e2cf" stroke-width="3" opacity=".25"/>`;
-// Voitures garées au fond
-s += K.at(70, 740, 0.32, K.car("#7a1f1f")) + K.at(600, 745, 0.3, K.car("#2d4a6a", { flip: true })) + K.at(690, 790, 0.4, K.car("#888c90", { flip: true }));
-// Max au loin qui gesticule (0 h 25 : « J’y vais ! »)
-s += K.at(210, 742, 0.075, K.person("max", { left: "up", right: "wave", mood: "shout", outfit: { tie: "none" } }));
-// Lampadaire
-s += K.lamp(560, 1020, 760, "#ffb347");
-// Flaque de lumière du lampadaire
-s += `<ellipse cx="600" cy="1040" rx="320" ry="90" fill="#ffb347" opacity=".18" filter="url(#bigglow)"/>`;
-// Dédé fume sa Gitane à côté du SUV
-s += K.at(78, 880, 0.44, K.person("dede", { right: "face", holdR: "cig", turn: 0.5, look: 1, stance: 6 }));
-// La Bestia
-s += K.at(330, 1090, 0.86, K.suvFront({ plate: "GZ-777-LB", inside: `<g opacity=".55"><ellipse cx="90" cy="-282" rx="22" ry="26" fill="#3a2a22"/><path d="M60 -262 q30 -14 60 0 v10 h-60z" fill="#4a2a6a"/></g>` }));
-// Reflet de lampadaire sur le capot
-s += `<ellipse cx="420" cy="860" rx="90" ry="14" fill="#ffe3a8" opacity=".25" filter="url(#soft)"/>`;
-// Autocollant d’heure de la story
-K.photo({ w: W, h: H, scene: s, overlay: K.storySticker("00:28"), fx: [
-  ["tone", { exposure: 1.05, contrast: 1.08, saturation: 1.05, tint: [1.04, 1, 0.96] }],
-  ["bloom", { threshold: 210, radius: 22, strength: 0.7 }],
-  ["ca", { px: 2 }],
-  ["vignette", { amount: 0.55 }],
-  ["grain", { amount: 0.045, chroma: 0.5 }],
-]});
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 62 });
+const { scene, camera } = st;
+const set = colombiere(st);
+
+// La Bestia, garée face à Kelly, légèrement de trois quarts
+const car = castAll(bestia({ lights: "drl", plate: "GZ-777-LB" }));
+car.rotation.y = -Math.PI / 2 + 0.24;
+car.position.set(0.35, 0, -7.3);
+scene.add(car);
+
+// Dédé, à côté de l’aile avant droite, casquette, cigarette à la main droite
+const dede = figure("dede", { armR: [1.15, 0.3, 1.95], armL: [0.05, 0.1, 0.15], head: [0.6, 0.15], lean: 0.04 });
+dede.position.set(2.35, 0, -4.7); dede.rotation.y = -1.1;
+scene.add(dede);
+dede.updateMatrixWorld(true);
+const hp = new THREE.Vector3(); dede.userData.parts.armR.hand.getWorldPosition(hp);
+const ember = glowSprite("#ff6a20", 0.06, 90);
+ember.position.copy(hp).add(new THREE.Vector3(0.02, 0.06, 0.02));
+scene.add(ember);
+const emberL = new THREE.PointLight("#ff5a18", 0.3, 1.5, 2); emberL.position.copy(ember.position); scene.add(emberL);
+
+// Reflets réels du décor sur les voitures
+setEnv(car, envFromScene(st, [0.35, 1.4, -7.3], { hide: [car] }), 1.4);
+const envBg = envFromScene(st, [0, 1.4, -8], { hide: [car, ...set.cars] });
+for (const c of set.cars) setEnv(c, envBg, 1.2);
+
+// Caméra : téléphone de Kelly, à hauteur de poitrine, un peu penché
+camera.position.set(-0.15, 1.38, -1.1);
+camera.lookAt(0.45, 0.82, -5.3);
+camera.rotateZ(-0.045);
+camera.updateMatrixWorld();
+
+window.__clues = { text: "Plaque complète GZ-777-LB lisible ; Dédé à côté du SUV ; aucune pastille d’heure cuite (00:28 affiché par l’appli)", zones: [clueBox(st, car.getObjectByName("plateF"), "Plaque avant", 2.2)] };
+
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "jphone-nuit", {
+  depth, dof: { focus: 4.0, aperture: 0.9, max: 9 },
+  exposure: 0.16, wb: [0.92, 0.98, 1.12], iso: 3200, shake: { dx: 2, dy: 1, steps: 4 }, jpeg: 0.82,
+});
+await DEV.recompress(cv, 0.74); // recompression Instagrim
+DEV.show(cv);
 </script>

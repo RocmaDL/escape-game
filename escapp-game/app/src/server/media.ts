@@ -1,9 +1,11 @@
 import "server-only";
 
-// Médias du jeu dessinés en SVG côté serveur. Le chantier médias (photos IA) n’a pas
-// encore produit d’images : ces illustrations les remplacent, avec les détails dont les
-// énigmes ont besoin (plaque, heure, foulard, cravate…). Elles ne partent vers un appareil
-// que si l’élément qui les contient a été livré (voir allowedMedia).
+// Images de SECOURS dessinées en SVG côté serveur. Les vraies images sont les fichiers de
+// media/out/<id>.webp, fabriqués par media/src/images/render.mjs (scènes HTML/CSS/three.js
+// développées comme de vraies photos, sans IA) : la route des médias les sert en premier et
+// ne tombe sur ce fichier que si un id n’a pas de fichier. Les dessins ci-dessous gardent les
+// détails dont les énigmes ont besoin (plaque, heure, foulard, cravate…). Comme les fichiers,
+// ils ne partent vers un appareil que si l’élément qui les contient a été livré (allowedMedia).
 
 type Arms = "down" | "up" | "one" | "mic" | "bat" | "phone";
 interface P {

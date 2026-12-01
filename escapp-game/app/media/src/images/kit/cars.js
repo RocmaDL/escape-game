@@ -1,6 +1,6 @@
 // Voitures en volume pour les scènes three.js : la Bestia (Marzetti Bestia GT, SUV jaune à bandes violettes,
 // une seule et même voiture dans tous les médias) et la Clio grise de Max.
-// Repère : x vers l’avant, y vers le haut, z vers la gauche du conducteur (le conducteur est côté +z, conduite à gauche).
+// Repère : x vers l’avant, y vers le haut ; la gauche de la voiture est du côté −z : le conducteur (conduite à gauche) est en z < 0.
 // Origine au sol, au milieu de l’empattement. Unités : mètres.
 import { THREE, M, extrude, bez, arc, drawCanvas, tex, mergeGeometries, RoundedBoxGeometry } from "./gl3d.js";
 
@@ -211,7 +211,7 @@ function buildCar(S, o) {
     }
   }
   const sw = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.025, 10, 40), M.plastic("#111", 0.5));
-  sw.position.set(S.dashX - 0.38, S.beltY + 0.02, 0.42);
+  sw.position.set(S.dashX - 0.38, S.beltY + 0.02, -0.42);
   sw.rotation.y = Math.PI / 2; sw.rotation.x = 0;
   sw.rotateX(0.45);
   inside.add(sw);
