@@ -11,6 +11,8 @@
 import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { ClientState, HealthItem, Item } from "@/shared/types";
 import type { PersoItem } from "@/shared/perso";
+import { calendarOf, fmtClock } from "@/shared/fiction-date";
+import { fictionMin } from "../game";
 import { hud, sysPrompt } from "../ui/alert";
 
 // ————————————————————————————————— données servies
@@ -40,7 +42,24 @@ export interface LocalMemo {
   sec: number;
 }
 
+export interface LocalNote {
+  id: string;
+  /** Date de fiction de la dernière modification (« AAAA-MM-JJ HH:MM »). */
+  at: string;
+  text: string;
+}
+
+export interface LocalAlarm {
+  id: string;
+  time: string;
+  label: string;
+}
+
 interface PersoLocal {
+  /** Notes écrites par les joueurs sur ce téléphone. */
+  notes: LocalNote[];
+  /** Alarmes ajoutées dans Horloge. */
+  newAlarms: LocalAlarm[];
   favs: Record<string, boolean>;
   /** Supprimées par le joueur : id → instant (ms) de suppression. */
   deleted: Record<string, number>;
@@ -52,7 +71,7 @@ interface PersoLocal {
   alarms: Record<string, boolean>;
 }
 
-const EMPTY: PersoLocal = { favs: {}, deleted: {}, shots: [], memos: [], checks: {}, alarms: {} };
+const EMPTY: PersoLocal = { notes: [], newAlarms: [], favs: {}, deleted: {}, shots: [], memos: [], checks: {}, alarms: {} };
 let local: PersoLocal = EMPTY;
 let loadedKey = "";
 const listeners = new Set<() => void>();
@@ -157,6 +176,13 @@ export function tint(seed: string): string {
   const a = h % 360;
   const b = (a + 40 + (h >> 8) % 60) % 360;
   return `linear-gradient(${135 + (h % 90)}deg, hsl(${a} 22% 30%), hsl(${b} 26% 18%))`;
+}
+
+/** Date de fiction « AAAA-MM-JJ H:MM » de l’instant serveur `t` (photos, mémos, notes créés en jeu). */
+export function nowStamp(state: ClientState, t: number): string {
+  const m = fictionMin(state, t);
+  const c = calendarOf(Math.floor(m / 1440));
+  return `${c.y}-${String(c.mo).padStart(2, "0")}-${String(c.d).padStart(2, "0")} ${fmtClock(m)}`;
 }
 
 /** Nombre à la française : « 4 812 » (espace fine insécable). */
