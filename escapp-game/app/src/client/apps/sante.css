@@ -1,0 +1,23 @@
+/* Santé (préfixe hs-) : résumé, semaine jour par jour, heures du jour choisi */
+.hs-card { background: var(--bg1); border-radius: 14px; margin: 0 16px; padding: 14px 16px; }
+.hs-head { display: flex; align-items: center; gap: 6px; color: #ff6b3d; font-size: 15px; }
+.hs-head b { font-weight: 650; }
+.hs-head small { margin-left: auto; color: var(--text2); font-size: 13px; }
+.hs-ico { font-size: 15px; }
+.hs-big { font-size: 32px; font-weight: 700; margin-top: 6px; letter-spacing: -.3px; }
+.hs-big small, .hs-avg small { font-size: 15px; font-weight: 500; color: var(--text2); }
+.hs-avg b { font-size: 22px; font-weight: 700; margin: 0 2px 0 6px; }
+.hs-sub { margin: 2px 0 8px; color: var(--text2); font-size: 14px; }
+.hs-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 150px; margin-top: 10px; }
+.hs-week button { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-height: 44px; }
+.hs-week small { font-size: 12px; color: var(--text2); text-align: center; }
+.hs-week button[aria-selected="true"] small { color: #fff; font-weight: 700; }
+.hs-bar { flex: 1; display: flex; align-items: flex-end; border-radius: 6px; background: rgba(255,255,255,.04); }
+.hs-bar b { width: 100%; border-radius: 6px; background: #ff6b3d; opacity: .55; transition: opacity .2s; }
+.hs-week button[aria-selected="true"] .hs-bar b { opacity: 1; }
+.hs-hours { display: flex; align-items: flex-end; gap: 3px; height: 120px; margin-top: 6px; }
+.hs-hours div { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.hs-hours b { width: 100%; border-radius: 3px 3px 0 0; background: #ff6b3d; min-height: 2px; }
+.hs-hours b.none { height: 2px; background: rgba(255,255,255,.18); }
+.hs-hours span { font-size: 9.5px; color: var(--text2); white-space: nowrap; }
+.hs-trend { margin: 0; font-size: 16px; line-height: 1.4; }

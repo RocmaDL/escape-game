@@ -3,7 +3,7 @@
 // Santé (parodie de l’appli iOS) : résumé, pas de la semaine jour par jour, détail heure par
 // heure du jour choisi. Tout le contenu vient du serveur (item « health », content.ts).
 // Règle : rien n’est horodaté à la minute, et la nuit (de 1 h à 7 h) n’a aucune donnée.
-import "./sysapps.css";
+import "./sante.css";
 import { useState } from "react";
 import type { HealthItem } from "@/shared/types";
 import { calendarOf, dayFromCalendar, MONTHS, WEEKDAYS } from "@/shared/fiction-date";
