@@ -129,7 +129,7 @@ function attachmentRefs(def: ItemDef): string[] {
 
 const PUSH_THREADS = new Set(["t-avocat", "w-jojo", "w-camille", "w-gaetan"]);
 
-function deliver(game: GameState, ctx: EngineCtx, ids: string[], silent: boolean) {
+function deliver(game: GameState, ctx: EngineCtx, ids: string[], silent: boolean, quiet = false) {
   for (const id of ids) {
     const def = ITEM_BY_ID.get(id);
     if (!def || game.delivered[id]) continue;
@@ -172,7 +172,7 @@ function deliver(game: GameState, ctx: EngineCtx, ids: string[], silent: boolean
       body = `${def.account} a publié une story`;
     } else continue;
 
-    addNotif(game, ctx.now, { app, title, body, link });
+    addNotif(game, ctx.now, { app, title, body, link, ...(quiet ? { silent: true } : {}) });
     if ((def.kind === "msg" || def.kind === "request") && PUSH_THREADS.has(def.thread)) {
       ctx.push({ title, body, link, tag: `msg-${def.thread}` });
     }
@@ -289,7 +289,7 @@ function openEnvelope(game: GameState, ctx: EngineCtx, n: number, by: string | n
 
 function applyEffects(game: GameState, ctx: EngineCtx, effects: Effect[], by: string | null = null) {
   for (const e of effects) {
-    if ("deliver" in e) deliver(game, ctx, e.deliver, !!e.silent);
+    if ("deliver" in e) deliver(game, ctx, e.deliver, !!e.silent, !!e.quiet);
     else if ("openEnvelope" in e) openEnvelope(game, ctx, e.openEnvelope, by);
     else if ("flag" in e) setFlag(game, ctx, e.flag);
     else if ("notify" in e) addNotif(game, ctx.now, e.notify);

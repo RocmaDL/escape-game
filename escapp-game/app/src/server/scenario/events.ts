@@ -7,7 +7,8 @@ import { EXTRA_BASE, EXTRA_STEPS } from "./extra";
 // AFW_TIME_SCALE) et une liste d’effets. Ce sont des données, pas du code.
 
 export type Effect =
-  | { deliver: string[]; silent?: boolean }
+  /** `silent` : aucune notification ; `quiet` : centre de notifications seulement, sans bannière ni son. */
+  | { deliver: string[]; silent?: boolean; quiet?: boolean }
   | { openEnvelope: number }
   | { flag: string }
   /** Notification sans élément livré ; `silent` : centre de notifications seulement, sans bannière. */
@@ -116,7 +117,13 @@ export const TRIGGERS: Record<string, Step[]> = {
 };
 
 // Étapes ajoutées par les fichiers extra/ (fusionnées dans les déclencheurs).
-for (const steps of EXTRA_STEPS) for (const [k, v] of Object.entries(steps)) TRIGGERS[k] = [...(TRIGGERS[k] ?? []), ...v];
+// Les ajouts de décor (phase 2 : vie du téléphone, réseaux, mails, livreurs…) arrivent en silence :
+// centre de notifications et pastilles, sans bannière ni son. Seul le scénario d’origine sonne,
+// sinon la partie sature de notifications et les vrais indices s’y perdent.
+const quiet = (e: Effect): Effect =>
+  "deliver" in e ? (e.silent ? e : { ...e, quiet: true }) : "notify" in e ? { notify: { ...e.notify, silent: true } } : e;
+for (const steps of EXTRA_STEPS)
+  for (const [k, v] of Object.entries(steps)) TRIGGERS[k] = [...(TRIGGERS[k] ?? []), ...v.map((st) => ({ ...st, effects: st.effects.map(quiet) }))];
 
 /** Les délais du procès ne sont pas accélérés : la scène doit se lire. */
 export const UNSCALED_TRIGGERS = new Set(["accused", "unlock"]);
