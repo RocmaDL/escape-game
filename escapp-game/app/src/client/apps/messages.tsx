@@ -7,6 +7,8 @@ import { playerById, useGame, useTicker, useView } from "../game";
 import { back, go } from "../router";
 import { Contact, StatusBar } from "../ui/common";
 import { AttachmentView } from "../ui/media";
+import { actionSheet, hud, sysAlert } from "../ui/alert";
+import { typo } from "../ui/typo";
 import { dateKey, dayOf, fmtDayChip, fmtList, fmtTime, parseFictionDate, sepParts } from "@/shared/fiction-date";
 // Les fiches viennent de l’annuaire unique du serveur (state.contacts) ; un fil à deux
 // pointe vers son contact par `thread.contact`. Un groupe n’a pas de contact : pas d’appel.
@@ -57,8 +59,38 @@ export function threadItems(items: Record<string, Item>, thread: string): ConvIt
     .sort((a, b) => atKey(a.at) - atKey(b.at) || a.t - b.t || (a.id < b.id ? -1 : 1));
 }
 
+/**
+ * Messages non lus d’un fil : ce qui est arrivé après la dernière lecture, plus ce qui était
+ * déjà non lu au déverrouillage (`unread` : la nuit, personne n’a touché au téléphone).
+ */
 export function unreadIn(items: Record<string, Item>, thread: string, seenT: number, base: number) {
-  return threadItems(items, thread).filter((m) => m.t > Math.max(seenT, base) && !(m.kind === "msg" && m.from === "me")).length;
+  return threadItems(items, thread).filter(
+    (m) => !(m.kind === "msg" && (m.from === "me" || m.system)) && (m.t > Math.max(seenT, base) || (m.kind === "msg" && !!m.unread && m.t > seenT)),
+  ).length;
+}
+
+// ——— Préférences locales des listes (masquer les alertes, conversations supprimées), par joueur.
+function useListPrefs(app: "messages" | "whatsup") {
+  const { identity } = useGame();
+  const key = `afw:lp:${app}:${identity.code}:${identity.playerId}`;
+  const [p, setP] = useState<{ muted: Record<string, boolean>; deleted: Record<string, boolean> }>(() => {
+    try {
+      return { muted: {}, deleted: {}, ...JSON.parse(localStorage.getItem(key) ?? "{}") };
+    } catch {
+      return { muted: {}, deleted: {} };
+    }
+  });
+  const update = (fn: (x: typeof p) => typeof p) =>
+    setP((cur) => {
+      const next = fn(cur);
+      try {
+        localStorage.setItem(key, JSON.stringify(next));
+      } catch {
+        /* rien */
+      }
+      return next;
+    });
+  return [p, update] as const;
 }
 
 export function MessagesApp({ app, thread }: { app: "messages" | "whatsup"; thread?: string }) {
@@ -76,12 +108,35 @@ function asMsg(m: ConvItem, th: Thread): MsgItem {
 function previewText(m?: ConvItem, group?: boolean) {
   if (!m) return "";
   if (m.kind === "request") return m.prompt;
-  const who = m.from === "me" ? "" : group ? `${m.from} : ` : "";
+  if (m.system) return m.system;
+  if (m.deleted) return m.deleted === "me" ? "Vous avez supprimé ce message." : "🚫 Ce message a été supprimé.";
+  const who = m.from === "me" ? (group ? "Vous : " : "") : group ? `${m.from} : ` : "";
+  if (m.call) return `${m.call.missed ? "Appel vocal manqué" : m.call.video ? "Appel vidéo" : "Appel vocal"}${m.call.dur ? ` · ${m.call.dur}` : ""}`;
+  if (m.poll) return `${who}📊 ${m.poll.q}`;
   if (m.voice) return `${who}🎤 Message vocal (${m.voice.duration})`;
   if (m.text) return who + m.text;
+  if (m.link) return `${who}${m.link.url}`;
   const a = m.att?.[0];
   if (!a) return "";
   return who + (a.type === "image" ? "📷 Photo" : a.type === "video" ? "🎥 Vidéo" : a.type === "doc" ? "📄 Document" : a.type === "article" ? "🔗 Lien" : "📎 Pièce jointe");
+}
+
+/** Dernier message « visible » d’un fil pour la liste (une ligne système ne remplace pas l’aperçu). */
+function lastShown(list: ConvItem[]) {
+  for (let i = list.length - 1; i >= 0; i--) {
+    const m = list[i];
+    if (!(m.kind === "msg" && m.system)) return m;
+  }
+  return list[list.length - 1];
+}
+
+/** « Lu à 7:04 », « Lu hier », « Lu le 14/03/2026 » : jamais la date d’envoi brute. */
+function readLabel(at: string) {
+  const w = parseAt(at);
+  if (w.day === 0) return w.hm ? `à ${w.hm}` : "";
+  if (w.day === -1) return "hier";
+  if (w.day >= -6) return w.dayLabel;
+  return `le ${fmtList(at)}`;
 }
 
 type RunPos = "single" | "first" | "mid" | "last";
@@ -97,8 +152,9 @@ interface Row {
 function buildRows(list: ConvItem[], th: Thread, gapMin: number): Row[] {
   const msgs = list.map((m) => asMsg(m, th));
   const rows: Row[] = [];
-  let prev: { w: When; from: string; by?: string } | null = null;
+  let prev: { w: When; from: string; by?: string; special: boolean } | null = null;
   msgs.forEach((m, i) => {
+    const special = !!(m.system || m.call);
     const w = parseAt(m.at);
     const out = m.from === "me";
     let sep: string | undefined;
@@ -112,13 +168,13 @@ function buildRows(list: ConvItem[], th: Thread, gapMin: number): Row[] {
     } else if (minutes - pmin >= gapMin) {
       sep = `${sp.day}|${sp.time}`;
     }
-    const sameRun = !!prev && !sep && prev.from === m.from && prev.by === m.by && minutes - pmin <= 3;
+    const sameRun = !!prev && !sep && !special && !prev.special && prev.from === m.from && prev.by === m.by && minutes - pmin <= 3;
     rows.push({ m, out, pos: sameRun ? "last" : "single", sep, day });
     if (sameRun) {
       const p = rows[i - 1];
       p.pos = p.pos === "single" ? "first" : p.pos === "last" ? "mid" : p.pos;
     }
-    prev = { w, from: m.from, by: m.by };
+    prev = { w, from: m.from, by: m.by, special };
   });
   return rows;
 }
@@ -279,6 +335,12 @@ export function useVoice(id: string, duration: string) {
     if (audio.current) audio.current.playbackRate = rate;
   }, [rate]);
 
+  // Fichier absent (pas encore produit) : un vrai téléphone ne joue pas un silence, il le dit.
+  const unavailable = () => {
+    setMissing(true);
+    setPlaying(false);
+    void sysAlert({ title: "Lecture impossible", message: "Ce message audio n’est pas disponible pour le moment. Réessayez plus tard." });
+  };
   const toggle = () => {
     markSeen(`voice:${id}`);
     if (playing) {
@@ -288,7 +350,7 @@ export function useVoice(id: string, duration: string) {
       return;
     }
     if (missing) {
-      startSim();
+      unavailable();
       return;
     }
     if (!audio.current) {
@@ -301,9 +363,8 @@ export function useVoice(id: string, duration: string) {
         setPos(0);
       };
       a.onerror = () => {
-        setMissing(true);
         audio.current = null;
-        startSim();
+        unavailable();
       };
       audio.current = a;
     }
@@ -312,12 +373,10 @@ export function useVoice(id: string, duration: string) {
     a.play()
       .then(() => setPlaying(true))
       .catch(() => {
-        if (audio.current === a && a.error) {
-          setMissing(true);
-          startSim();
-        }
+        if (audio.current === a && a.error) unavailable();
       });
   };
+  void startSim;
   const len = real ?? total;
   const frac = Math.min(1, pos / len);
   const cycleRate = () => setRate((r) => (r === 1 ? 1.5 : r === 1.5 ? 2 : 1));
@@ -342,13 +401,26 @@ function VoiceBubble({ m, wa, out, th }: { m: MsgItem; wa: boolean; out: boolean
   const v = useVoice(m.id, m.voice!.duration);
   const [open, setOpen] = useState(false);
   const shown = v.playing || v.pos > 0 ? fmtDur(v.pos) : m.voice!.duration;
+  const offline = !!m.voice!.offline;
+  // Vocal jamais téléchargé (stockage du jPhone saturé, bible §2.7) : flèche de téléchargement.
+  const download = () =>
+    void sysAlert({
+      title: "Téléchargement impossible",
+      message: "Il n’y a pas assez d’espace de stockage sur ce jPhone. Libérez de l’espace dans Réglages › Général › Stockage du jPhone.",
+    });
   if (wa) {
     return (
       <div className="wa-voice">
         <div className="wa-vrow">
+          {offline ? (
+            <button className="wa-vplay dl" onClick={download} aria-label={`Télécharger le message vocal de ${m.from} (${m.voice!.duration})`}>
+              <DownloadGlyph />
+            </button>
+          ) : (
           <button className="wa-vplay" onClick={v.toggle} aria-label={v.playing ? "Pause" : `Écouter le message vocal de ${m.from} (${m.voice!.duration})`}>
             {v.playing ? <PauseGlyph /> : <PlayGlyph />}
           </button>
+          )}
           <div className="wa-vmid">
             <Wave id={m.id} frac={v.frac} n={34} cls="wa-wave" />
             <span className="wa-vmeta num">
@@ -391,6 +463,9 @@ function VoiceBubble({ m, wa, out, th }: { m: MsgItem; wa: boolean; out: boolean
   );
 }
 
+function DownloadGlyph() {
+  return <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M12 7v9M8 12.5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
 function PlayGlyph() {
   return <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" /></svg>;
 }
@@ -429,7 +504,6 @@ const IM_TAPBACKS = ["❤️", "👍", "👎", "😂", "‼️", "❓"];
 const WA_REACTS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 
 function ReactOverlay({ m, wa, out, current, onPick, onClose }: { m: MsgItem; wa: boolean; out: boolean; current?: string; onPick: (e: string) => void; onClose: () => void }) {
-  const { toast } = useGame();
   const set = wa ? WA_REACTS : IM_TAPBACKS;
   const text = m.text ?? m.voice?.transcript ?? "";
   return (
@@ -444,7 +518,7 @@ function ReactOverlay({ m, wa, out, current, onPick, onClose }: { m: MsgItem; wa
         </div>
         <div className={`tb-clone ${wa ? "wa-b" : "im-b"} ${out ? "out" : "in"} single`}>{text || "📎 Pièce jointe"}</div>
         <div className="tb-menu">
-          <button onClick={() => { onClose(); toast({ text: "Répondre : écris ta réponse en bas du fil.", tone: "info" }); }}>Répondre <span aria-hidden>↩︎</span></button>
+          <button onClick={() => { onClose(); window.dispatchEvent(new CustomEvent("afw:compose-focus")); }}>Répondre <span aria-hidden>↩︎</span></button>
           <button
             onClick={() => {
               try {
@@ -453,12 +527,12 @@ function ReactOverlay({ m, wa, out, current, onPick, onClose }: { m: MsgItem; wa
                 /* rien */
               }
               onClose();
-              toast({ text: "Copié", tone: "ok" });
+              hud({ icon: "copy", text: "Copié" });
             }}
           >
             Copier <span aria-hidden>⧉</span>
           </button>
-          {wa && <button onClick={() => { onClose(); toast({ text: "Message ajouté aux favoris ⭐", tone: "ok" }); }}>Favori <span aria-hidden>☆</span></button>}
+          {wa && <button onClick={() => { onClose(); hud({ icon: "⭐", text: "Ajouté aux favoris" }); }}>Favori <span aria-hidden>☆</span></button>}
         </div>
       </div>
     </div>
@@ -467,20 +541,119 @@ function ReactOverlay({ m, wa, out, current, onPick, onClose }: { m: MsgItem; wa
 
 // ————————————————————————————————— Fiche contact / infos (feuille)
 
+function groupCount(members?: string) {
+  const parts = (members ?? "").split(/,\s*| et /).map((s) => s.trim()).filter(Boolean);
+  let n = 0;
+  for (const p of parts) {
+    const m = /^(\d+) autres?$/.exec(p);
+    n += m ? Number(m[1]) : 1;
+  }
+  return { parts, n };
+}
+
+/** Photo d’un message : le fichier peut manquer encore (chantier médias), le repli reste propre. */
+export function MsgPhoto({ media, caption, wa }: { media: string; caption?: string; wa?: boolean }) {
+  const { media: url } = useGame();
+  const [broken, setBroken] = useState(false);
+  if (broken) {
+    return (
+      <button
+        className={`msg-ph-missing${wa ? " wa" : ""}`}
+        onClick={() => void sysAlert({ title: "Photo indisponible", message: "Cette photo n’est pas encore téléchargée sur ce jPhone. Elle le sera dès qu’il y aura assez d’espace de stockage." })}
+        aria-label="Photo non téléchargée"
+      >
+        <DownloadGlyph />
+        <span>Photo</span>
+      </button>
+    );
+  }
+  return (
+    <button className="att" onClick={() => go(`#/view/media:${media}`)} aria-label={caption ?? "Ouvrir la photo"}>
+      <img src={url(media)} alt={caption ?? "Photo"} loading="lazy" onError={() => setBroken(true)} />
+    </button>
+  );
+}
+
+function Attachments({ m, wa }: { m: MsgItem; wa?: boolean }) {
+  return (
+    <>
+      {(m.att ?? []).map((a, i) =>
+        a.type === "image" && !a.item ? <MsgPhoto key={i} media={a.media} caption={a.caption} wa={wa} /> : <AttachmentView key={i} a={a} />,
+      )}
+    </>
+  );
+}
+
+function LinkCard({ l, wa }: { l: NonNullable<MsgItem["link"]>; wa?: boolean }) {
+  const { media } = useGame();
+  const [broken, setBroken] = useState(false);
+  return (
+    <span className={`lk${wa ? " wa" : ""}`}>
+      {l.media && !broken ? <img src={media(l.media)} alt="" loading="lazy" onError={() => setBroken(true)} /> : <span className="lk-art" aria-hidden>{l.site.charAt(0)}</span>}
+      <span className="lk-txt">
+        <b>{typo(l.title)}</b>
+        {l.desc && <span>{typo(l.desc)}</span>}
+        <small>{l.site}</small>
+      </span>
+    </span>
+  );
+}
+
+function PollCard({ p, wa }: { p: NonNullable<MsgItem["poll"]>; wa?: boolean }) {
+  const total = p.options.reduce((a, o) => a + o.votes, 0) || 1;
+  return (
+    <span className={`poll${wa ? " wa" : ""}`}>
+      <b>{typo(p.q)}</b>
+      <small>Choisissez une réponse</small>
+      {p.options.map((o) => (
+        <span key={o.label} className={`poll-o${o.mine ? " mine" : ""}`}>
+          <i aria-hidden>{o.mine ? "✓" : ""}</i>
+          <span className="poll-l">{typo(o.label)}</span>
+          <span className="poll-n num">{o.votes}</span>
+          <span className="poll-bar" aria-hidden><span style={{ width: `${(o.votes / total) * 100}%` }} /></span>
+        </span>
+      ))}
+      <span className="poll-see">Voir les votes</span>
+    </span>
+  );
+}
+
+function Quote({ id, list, wa }: { id: string; list: ConvItem[]; wa?: boolean }) {
+  const q = list.find((x) => x.id === id);
+  if (!q || q.kind !== "msg") return null;
+  const who = q.from === "me" ? "Vous" : q.from;
+  return (
+    <span className={`qt-quote${wa ? " wa" : ""}`} style={wa ? { borderColor: q.from === "me" ? "#06cf9c" : waColor(q.from) } : undefined}>
+      <b style={wa ? { color: q.from === "me" ? "#06cf9c" : waColor(q.from) } : undefined}>{who}</b>
+      <span>{typo(previewText(q))}</span>
+    </span>
+  );
+}
+
 function InfoSheet({ th, wa, onClose }: { th: Thread; wa: boolean; onClose: () => void }) {
   const { state, act, toast } = useGame();
   const contact = th.contact ? state.contacts.find((c) => c.id === th.contact) : undefined;
   const items = threadItems(state.items, th.id);
-  const mediaCount = items.reduce((a, m) => a + (m.kind === "msg" ? m.att?.length ?? 0 : 0), 0);
-  const members = (th.members ?? "").split(/,\s*| et /).filter(Boolean);
+  const photos = items.flatMap((m) => (m.kind === "msg" ? (m.att ?? []).filter((a) => a.type === "image").map((a) => (a as { media: string }).media) : []));
+  const links = items.filter((m) => m.kind === "msg" && m.link).length;
+  const { parts, n } = groupCount(th.members);
+  const first = contact?.name.replace(/[^\p{L}\s’'-]/gu, "").trim().split(/\s+/)[0] ?? "";
+  const common = contact
+    ? state.threads.filter((g) => g.app === th.app && g.group && first && (g.members ?? "").split(/,\s*| et /).some((x) => x.trim() === first || x.trim().startsWith(`${first} `)))
+    : [];
   const call = async () => {
-    if (!contact?.callable) {
-      toast({ text: `${th.title} : appel impossible pour l’instant.`, tone: "info" });
-      return;
-    }
+    if (!contact) return;
     const r = await act({ type: "call", contact: contact.id });
     if (!r.ok) toast({ text: r.message, tone: "info" });
     else go("#/call");
+  };
+  const video = () => void sysAlert({ title: "Appel vidéo impossible", message: "La connexion est trop faible pour passer un appel vidéo." });
+  const block = async () => {
+    const r = await actionSheet({
+      title: th.group ? `Quitter « ${th.title} » ?` : `Vous ne recevrez plus d’appels ni de messages de ${th.title}.`,
+      actions: [{ id: "ok", label: th.group ? "Quitter le groupe" : "Bloquer ce contact", style: "destructive" }],
+    });
+    if (r) void sysAlert({ title: "Action impossible", message: "Ce réglage ne peut pas être modifié pour le moment. Réessayez plus tard." });
   };
   const num = contact?.phones[0]?.number ?? "";
   return (
@@ -492,38 +665,56 @@ function InfoSheet({ th, wa, onClose }: { th: Thread; wa: boolean; onClose: () =
         </div>
         <div className="sheet-body">
           <div className="sheet-hero">
-            <Contact initials={th.initials} color={th.color} size={96} />
+            <Contact initials={th.initials || "#"} color={th.color} size={96} />
             <h2>{th.title}</h2>
-            <p>{th.group ? `Groupe · ${members.length > 3 ? "87" : members.length} membres` : num || contact?.subtitle || ""}</p>
+            <p className="num">{th.group ? `Groupe · ${n} membres` : num || (th.noReply ? "Expéditeur professionnel" : contact?.subtitle ?? "")}</p>
           </div>
-          <div className="sheet-actions">
-            {!th.group && <button onClick={call} aria-label="Appeler"><PhoneGlyph />{wa ? "Appel" : "appeler"}</button>}
-            <button onClick={() => toast({ text: "La caméra de la cellule est éteinte. Heureusement.", tone: "info" })} aria-label="Vidéo"><VideoGlyph />Vidéo</button>
-            {!wa && !th.group && <button onClick={onClose} aria-label="Message"><BubbleGlyph />message</button>}
-            {!wa && !th.group && <button onClick={() => go("#/gmaille")} aria-label="Mail"><MailGlyph />mail</button>}
-            {wa && <button onClick={onClose} aria-label="Rechercher"><SearchGlyph />Rechercher</button>}
-          </div>
+          {!th.noReply && (
+            <div className="sheet-actions">
+              {!th.group && contact && <button onClick={call} aria-label="Appeler"><PhoneGlyph />{wa ? "Appel" : "appeler"}</button>}
+              <button onClick={video} aria-label="Vidéo"><VideoGlyph />{wa ? "Vidéo" : "vidéo"}</button>
+              {!wa && !th.group && contact?.email && <button onClick={() => go("#/gmaille")} aria-label="Mail"><MailGlyph />mail</button>}
+              {wa && <button onClick={onClose} aria-label="Rechercher"><SearchGlyph />Rechercher</button>}
+            </div>
+          )}
           {!th.group && contact && (
             <div className="sheet-group">
-              <div className="sheet-row"><span className="k">{wa ? "Infos" : contact?.phones[0]?.label ?? "mobile"}</span><span className="v">{wa ? infoLine(th.id) : num}</span></div>
-              {!wa && <div className="sheet-row"><span className="k">note</span><span className="v">{contact.subtitle}</span></div>}
+              <div className="sheet-row"><span className="k">{wa ? "Infos" : contact.phones[0]?.label ?? "mobile"}</span><span className="v num">{wa ? num : num}</span></div>
+              {contact.subtitle && <div className="sheet-row"><span className="k">{wa ? "Note" : "note"}</span><span className="v">{typo(contact.subtitle)}</span></div>}
             </div>
           )}
           <div className="sheet-group">
-            <div className="sheet-row"><span className="v">{wa ? "Médias, liens et docs" : "Photos et pièces jointes"}</span><span className="k num">{mediaCount}</span></div>
-            <div className="sheet-row"><span className="v">{wa ? "Messages éphémères" : "Masquer les alertes"}</span><span className="k">{wa ? "Désactivés" : "Non"}</span></div>
+            <div className="sheet-row"><span className="v">{wa ? "Médias, liens et docs" : "Photos"}</span><span className="k num">{photos.length + (wa ? links : 0)}</span></div>
+            {photos.length > 0 && (
+              <div className="sheet-grid">
+                {photos.slice(-6).reverse().map((p, i) => <MsgPhoto key={p + i} media={p} wa={wa} />)}
+              </div>
+            )}
+            <div className="sheet-row"><span className="v">{wa ? "Notifications" : "Masquer les alertes"}</span><span className="k">{wa ? (th.muted ? "Silencieux" : "Activées") : th.muted ? "Oui" : "Non"}</span></div>
+            {wa && <div className="sheet-row"><span className="v">Messages éphémères</span><span className="k">Désactivés</span></div>}
             {wa && <div className="sheet-row"><span className="v">Chiffrement</span><span className="k">De bout en bout</span></div>}
           </div>
+          {wa && common.length > 0 && (
+            <div className="sheet-group">
+              <div className="sheet-row head"><span className="k">{common.length} groupe{common.length > 1 ? "s" : ""} en commun</span></div>
+              {common.map((g) => (
+                <button key={g.id} className="sheet-row member" onClick={() => { onClose(); go(`#/whatsup/${g.id}`); }}>
+                  <Contact initials={g.initials} color={g.color} size={36} />
+                  <span className="v">{g.title}<small className="sheet-sub">{g.members}</small></span>
+                </button>
+              ))}
+            </div>
+          )}
           {th.group && (
             <div className="sheet-group">
-              <div className="sheet-row head"><span className="k">{members.length > 3 ? "87 membres" : `${members.length} membres`}</span></div>
-              {members.map((n, i) => {
-                const name = n.trim();
+              <div className="sheet-row head"><span className="k">{n} membres</span></div>
+              {parts.map((name, i) => {
                 const me = name === "vous";
+                const more = /^\d+ autres?$/.test(name);
                 return (
                   <div key={name + i} className="sheet-row member">
-                    <Contact initials={me ? "M" : name.replace(/^\d+ autres?$/, "+").charAt(0)} color={me ? "#56b4e9" : waColor(name)} size={36} />
-                    <span className="v" style={{ color: wa && !me ? waColor(name) : undefined }}>{me ? "Vous" : name}</span>
+                    <Contact initials={me ? "M" : more ? "+" : name.charAt(0)} color={me ? "#56b4e9" : more ? "#3a3a3c" : waColor(name)} size={36} />
+                    <span className="v" style={{ color: wa && !me && !more ? waColor(name) : undefined }}>{me ? "Vous" : more ? `Voir les ${name}` : name}</span>
                     {i === 0 && <span className="k">Admin</span>}
                   </div>
                 );
@@ -531,7 +722,7 @@ function InfoSheet({ th, wa, onClose }: { th: Thread; wa: boolean; onClose: () =
             </div>
           )}
           <div className="sheet-group">
-            <button className="sheet-row danger" onClick={() => toast({ text: "Bloquer ? Pas maintenant : tu as besoin de tout le monde.", tone: "info" })}>{th.group ? "Quitter le groupe" : `Bloquer ${th.title}`}</button>
+            <button className="sheet-row danger" onClick={block}>{th.group ? "Quitter le groupe" : th.noReply ? "Signaler comme indésirable" : `Bloquer ${th.title}`}</button>
           </div>
         </div>
       </div>
@@ -539,60 +730,167 @@ function InfoSheet({ th, wa, onClose }: { th: Thread; wa: boolean; onClose: () =
   );
 }
 
-function infoLine(threadId: string) {
-  return (
-    {
-      "w-camille": "De garde 🏥 Ne pas déranger sauf chat",
-      "w-jojo": "Je pirate tout sauf les cœurs 💻🕺",
-      "w-gaetan": "Écartement HO, 1/87e. 🚂",
-      "w-nadege": "Les badges ne poussent pas sur les arbres.",
-    } as Record<string, string>
-  )[threadId] ?? "Disponible";
-}
-
 // ————————————————————————————————— MESSAGES (iMessage)
 
-const IM_PINNED = ["t-maman", "t-josette"];
+type ImFilter = "tous" | "connus" | "inconnus" | "nonlus" | "transactions" | "promotions" | "indesirables" | "supprimes";
+const IM_FILTERS: [ImFilter, string][] = [
+  ["tous", "Tous les messages"],
+  ["connus", "Expéditeurs connus"],
+  ["inconnus", "Expéditeurs inconnus"],
+  ["nonlus", "Messages non lus"],
+  ["transactions", "Transactions"],
+  ["promotions", "Promotions"],
+  ["indesirables", "Indésirables"],
+  ["supprimes", "Supprimés récemment"],
+];
+let imFilterMemo: ImFilter = "tous";
+
+function PersonGlyphAv({ size }: { size: number }) {
+  return (
+    <span className="av im-anon" style={{ width: size, height: size }} aria-hidden>
+      <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4.2" fill="currentColor" /><path d="M3.8 21c.9-4.6 4.3-7 8.2-7s7.3 2.4 8.2 7z" fill="currentColor" /></svg>
+    </span>
+  );
+}
+
+function ThreadAvatar({ t, size }: { t: Thread; size: number }) {
+  if (!t.contact && !t.group && (t.noReply || t.unknown)) return <PersonGlyphAv size={size} />;
+  return <Contact initials={t.initials} color={t.color} size={size} />;
+}
+
+function BellSlash() {
+  return <svg className="mute-ico" width="13" height="13" viewBox="0 0 24 24" aria-label="Alertes masquées"><path d="M6 17h12l-1.6-2.2V10a4.4 4.4 0 00-8.8 0v4.8zM10 19.5a2 2 0 004 0M4 4l16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
+/** Ligne de liste qu’on balaie vers la gauche pour révéler des actions (iOS). */
+function SwipeActions({ children, actions }: { children: ReactNode; actions: { label: string; cls: string; onClick: () => void }[] }) {
+  const [dx, setDx] = useState(0);
+  const [open, setOpen] = useState(false);
+  const start = useRef<{ x: number; y: number; base: number; locked: boolean | null } | null>(null);
+  const moved = useRef(false);
+  const W = actions.length * 76;
+  return (
+    <div className="sw">
+      <div className="sw-acts" style={{ width: W }} aria-hidden={!open}>
+        {actions.map((a) => (
+          <button key={a.label} className={a.cls} tabIndex={open ? 0 : -1} onClick={() => { setOpen(false); setDx(0); a.onClick(); }}>{a.label}</button>
+        ))}
+      </div>
+      <div
+        className="sw-over"
+        style={{ transform: dx ? `translateX(${dx}px)` : undefined, transition: start.current?.locked ? "none" : undefined }}
+        onPointerDown={(e) => { start.current = { x: e.clientX, y: e.clientY, base: open ? -W : 0, locked: null }; moved.current = false; }}
+        onPointerMove={(e) => {
+          const s = start.current;
+          if (!s) return;
+          const ddx = e.clientX - s.x;
+          if (s.locked === null && Math.hypot(ddx, e.clientY - s.y) > 8) s.locked = Math.abs(ddx) > Math.abs(e.clientY - s.y);
+          if (s.locked) { moved.current = true; setDx(Math.min(0, Math.max(-W - 30, s.base + ddx))); }
+        }}
+        onPointerUp={() => {
+          const s = start.current;
+          start.current = null;
+          if (!s?.locked) return;
+          const o = dx < -W / 2;
+          setOpen(o);
+          setDx(o ? -W : 0);
+        }}
+        onPointerCancel={() => { start.current = null; setDx(open ? -W : 0); }}
+        onClickCapture={(e) => {
+          if (moved.current || open) {
+            e.stopPropagation();
+            e.preventDefault();
+            moved.current = false;
+            if (open) { setOpen(false); setDx(0); }
+          }
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 function ImList() {
   const { state, seen } = useGame();
   const [q, setQ] = useState("");
   const [small, setSmall] = useState(false);
   const [compose, setCompose] = useState(false);
+  const [filter, setFilterState] = useState<ImFilter>(imFilterMemo);
+  const setFilter = (f: ImFilter) => {
+    imFilterMemo = f;
+    setFilterState(f);
+  };
+  const [prefs, setPrefs] = useListPrefs("messages");
   const base = (state.unlockedAt ?? 0) + 1500;
   const needle = q.trim().toLowerCase();
   const rows = state.threads
     .filter((t) => t.app === "messages")
     .map((t) => {
       const list = threadItems(state.items, t.id);
-      return { t, list, last: list[list.length - 1], unread: unreadIn(state.items, t.id, seen[t.id] ?? 0, base) };
+      return { t, list, last: lastShown(list), unread: unreadIn(state.items, t.id, seen[t.id] ?? 0, base), muted: !!(t.muted || prefs.muted[t.id]) };
     })
     .sort((a, b) => atKey(b.last?.at ?? "") - atKey(a.last?.at ?? "") || (b.last?.t ?? 0) - (a.last?.t ?? 0));
-  const matches = needle ? rows.filter(({ t, list }) => t.title.toLowerCase().includes(needle) || list.some((m) => previewText(m).toLowerCase().includes(needle))) : rows;
-  const pinned = needle ? [] : rows.filter((r) => IM_PINNED.includes(r.t.id));
-  const others = matches.filter((r) => needle || !IM_PINNED.includes(r.t.id));
+  const inFilter = (r: (typeof rows)[number]) => {
+    if (filter === "supprimes") return !!prefs.deleted[r.t.id];
+    if (prefs.deleted[r.t.id]) return false;
+    switch (filter) {
+      case "connus": return !!r.t.contact;
+      case "inconnus": return !r.t.contact && r.t.filter !== "indesirables";
+      case "nonlus": return r.unread > 0;
+      case "transactions": return r.t.filter === "transactions";
+      case "promotions": return r.t.filter === "promotions";
+      case "indesirables": return r.t.filter === "indesirables";
+      default: return r.t.filter !== "indesirables";
+    }
+  };
+  const shown = rows.filter(inFilter);
+  const matches = needle ? rows.filter((r) => !prefs.deleted[r.t.id] && (r.t.title.toLowerCase().includes(needle) || r.list.some((m) => previewText(m).toLowerCase().includes(needle)))) : shown;
+  const withPins = !needle && (filter === "tous" || filter === "connus");
+  const pinned = withPins ? shown.filter((r) => r.t.pinned) : [];
+  const others = matches.filter((r) => !withPins || !r.t.pinned);
+  const title = filter === "tous" ? "Messages" : IM_FILTERS.find(([f]) => f === filter)?.[1] ?? "Messages";
+  const pickFilter = async () => {
+    const r = await actionSheet({
+      title: "Filtres",
+      actions: IM_FILTERS.map(([id, label]) => ({ id, label: id === filter ? `${label} ✓` : label, bold: id === filter })),
+    });
+    if (r) setFilter(r as ImFilter);
+  };
+  const remove = async (t: Thread) => {
+    const r = await actionSheet({
+      message: "Cette conversation sera supprimée de tous vos appareils. Vous pourrez la récupérer pendant 30 jours.",
+      actions: [{ id: "del", label: "Supprimer", style: "destructive" }],
+    });
+    if (r) setPrefs((p) => ({ ...p, deleted: { ...p.deleted, [t.id]: true } }));
+  };
+  const restore = async (t: Thread) => {
+    const r = await actionSheet({ title: t.title, actions: [{ id: "back", label: "Récupérer" }] });
+    if (r) setPrefs((p) => ({ ...p, deleted: { ...p.deleted, [t.id]: false } }));
+  };
   return (
     <div className="screen im">
       <StatusBar />
       <header className={`im-top${small ? " small" : ""}`}>
-        <ModifyBtn cls="im-backhome" />
-        <h2 aria-hidden={!small}>Messages</h2>
+        <button className="im-backhome" onClick={pickFilter} aria-label={`Filtres : ${title}`}>Filtres</button>
+        <h2 aria-hidden={!small}>{title}</h2>
         <button className="im-icon" onClick={() => setCompose(true)} aria-label="Nouveau message"><ComposeGlyph /></button>
       </header>
       <div className="scroll" onScroll={(e) => setSmall((e.target as HTMLElement).scrollTop > 34)} style={{ paddingBottom: 110 }}>
-        <h1 className="im-large">Messages</h1>
+        <h1 className="im-large">{title}</h1>
         <form className="im-search" role="search" onSubmit={(e) => e.preventDefault()}>
           <SearchGlyph />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher" aria-label="Rechercher dans Messages" />
           {q ? <button type="button" onClick={() => setQ("")} aria-label="Effacer la recherche">✕</button> : <MicGlyph />}
         </form>
+        {filter === "supprimes" && <p className="im-note">Les conversations restent ici 30 jours avant d’être supprimées définitivement.</p>}
         {pinned.length > 0 && (
           <div className="im-pins">
             {pinned.map(({ t, last, unread }) => (
               <button key={t.id} className="im-pin" onClick={() => go(`#/messages/${t.id}`)} aria-label={`${t.title}, épinglée${unread ? `, ${unread} non lus` : ""}`}>
-                {unread > 0 && last && <span className="im-pin-peek">{previewText(last)}</span>}
+                {unread > 0 && last && <span className="im-pin-peek">{typo(previewText(last))}</span>}
                 <span className="im-pin-av">
-                  <Contact initials={t.initials} color={t.color} size={74} />
+                  <ThreadAvatar t={t} size={74} />
                   {unread > 0 && <i className="im-dot" aria-hidden />}
                 </span>
                 <span className="im-pin-name">{t.title}</span>
@@ -601,20 +899,33 @@ function ImList() {
           </div>
         )}
         <div className="im-rows">
-          {others.map(({ t, last, unread }) => (
-            <button key={t.id} className="im-row" onClick={() => go(`#/messages/${t.id}`)} aria-label={`${t.title}${unread ? `, ${unread} non lus` : ""}`}>
-              <span className="im-unread">{unread > 0 && <i className="im-dot" aria-hidden />}</span>
-              <Contact initials={t.initials} color={t.color} size={46} />
-              <span className="im-row-main">
-                <span className="im-row-top">
-                  <b>{t.title}</b>
-                  <span className="im-row-time num">{listTime(last?.at)} <Chevron dir="right" /></span>
+          {others.map(({ t, last, unread, muted }) => (
+            <SwipeActions
+              key={t.id}
+              actions={
+                filter === "supprimes"
+                  ? [{ label: "Récupérer", cls: "sw-blue", onClick: () => void restore(t) }]
+                  : [
+                      { label: muted ? "Alertes" : "Masquer", cls: "sw-purple", onClick: () => setPrefs((p) => ({ ...p, muted: { ...p.muted, [t.id]: !muted } })) },
+                      { label: "Supprimer", cls: "sw-red", onClick: () => void remove(t) },
+                    ]
+              }
+            >
+              <button className="im-row" onClick={() => (filter === "supprimes" ? void restore(t) : go(`#/messages/${t.id}`))} aria-label={`${t.title}${unread ? `, ${unread} non lus` : ""}`}>
+                <span className="im-unread">{unread > 0 && <i className={`im-dot${muted ? " muted" : ""}`} aria-hidden />}</span>
+                <ThreadAvatar t={t} size={46} />
+                <span className="im-row-main">
+                  <span className="im-row-top">
+                    <b>{t.title}</b>
+                    {muted && <BellSlash />}
+                    <span className="im-row-time num">{listTime(last?.at)} <Chevron dir="right" /></span>
+                  </span>
+                  <span className="im-row-prev">{typo(previewText(last))}</span>
                 </span>
-                <span className="im-row-prev">{previewText(last)}</span>
-              </span>
-            </button>
+              </button>
+            </SwipeActions>
           ))}
-          {!others.length && <p className="empty">{needle ? "Aucun résultat." : "Aucune conversation."}</p>}
+          {!others.length && !pinned.length && <p className="empty">{needle ? "Aucun résultat." : "Aucune conversation."}</p>}
         </div>
       </div>
       {compose && <NewMessageSheet app="messages" onClose={() => setCompose(false)} />}
@@ -623,9 +934,25 @@ function ImList() {
 }
 
 function ModifyBtn({ cls, wa }: { cls: string; wa?: boolean }) {
-  const { toast } = useGame();
+  const { state, markSeen } = useGame();
+  const more = async () => {
+    const r = await actionSheet({
+      actions: [
+        { id: "read", label: "Tout marquer comme lu" },
+        { id: "settings", label: "Réglages" },
+      ],
+    });
+    if (r === "read") {
+      for (const t of state.threads.filter((x) => x.app === (wa ? "whatsup" : "messages"))) {
+        const list = threadItems(state.items, t.id);
+        markSeen(t.id, (list[list.length - 1]?.t ?? 0) + 1);
+      }
+      hud({ icon: "check", text: "Tout est lu" });
+    }
+    if (r === "settings") go("#/reglages");
+  };
   return (
-    <button className={cls} onClick={() => toast({ text: "Rien à modifier : chaque message est une pièce à conviction.", tone: "info" })} aria-label={wa ? "Plus d’options" : "Modifier"}>
+    <button className={cls} onClick={more} aria-label={wa ? "Plus d’options" : "Modifier"}>
       {wa ? <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden><circle cx="5" cy="12" r="2" fill="currentColor" /><circle cx="12" cy="12" r="2" fill="currentColor" /><circle cx="19" cy="12" r="2" fill="currentColor" /></svg> : "Modifier"}
     </button>
   );
@@ -634,7 +961,17 @@ function ModifyBtn({ cls, wa }: { cls: string; wa?: boolean }) {
 function NewMessageSheet({ app, onClose }: { app: "messages" | "whatsup"; onClose: () => void }) {
   const { state } = useGame();
   const [q, setQ] = useState("");
-  const list = state.threads.filter((t) => t.app === app && !t.group && t.title.toLowerCase().includes(q.toLowerCase()));
+  const needle = q.trim().toLowerCase();
+  // Tout le répertoire (iOS propose les contacts, pas seulement les fils existants).
+  const people = state.contacts
+    .filter((c) => (app === "whatsup" ? c.whatsup : true) && c.name.toLowerCase().includes(needle))
+    .sort((a, b) => a.name.replace(/[^\p{L}]/gu, "").localeCompare(b.name.replace(/[^\p{L}]/gu, ""), "fr"));
+  const open = (cid: string) => {
+    const th = state.threads.find((t) => t.app === app && t.contact === cid);
+    onClose();
+    if (th) go(`#/${app}/${th.id}`);
+    else void sysAlert({ title: "Nouvelle conversation", message: "Impossible de démarrer une nouvelle conversation pour le moment. Réessayez plus tard." });
+  };
   return (
     <div className={`sheet-veil${app === "whatsup" ? " wa" : ""}`} onClick={onClose}>
       <div className={`sheet ${app === "whatsup" ? "wa-sheet" : "im-sheet"}`} role="dialog" aria-label="Nouveau message" onClick={(e) => e.stopPropagation()}>
@@ -649,13 +986,13 @@ function NewMessageSheet({ app, onClose }: { app: "messages" | "whatsup"; onClos
         </label>
         <div className="sheet-body">
           <div className="sheet-group">
-            {list.map((t) => (
-              <button key={t.id} className="sheet-row member" onClick={() => { onClose(); go(`#/${app}/${t.id}`); }}>
-                <Contact initials={t.initials} color={t.color} size={36} />
-                <span className="v">{t.title}</span>
+            {people.map((c) => (
+              <button key={c.id} className="sheet-row member" onClick={() => open(c.id)}>
+                <Contact initials={c.initials} color={c.color} size={36} />
+                <span className="v">{c.name}<small className="sheet-sub num">{c.phones[0]?.label} {c.phones[0]?.number}</small></span>
               </button>
             ))}
-            {!list.length && <p className="empty">Personne de ce nom dans le répertoire. Max ne connaît pas grand monde.</p>}
+            {!people.length && <p className="empty">Aucun contact.</p>}
           </div>
         </div>
       </div>
@@ -687,11 +1024,11 @@ function ImConversation({ threadId }: { threadId: string }) {
 
   if (!th) return <Missing app="messages" />;
   const rows = buildRows(list, th, 60);
-  const lastMine = last && last.kind === "msg" && last.from === "me" ? last : null;
+  const lastMine = last && last.kind === "msg" && last.from === "me" && !last.system ? last : null;
   const readT = lastMine && readsFast(threadId) && (typing || now() - lastMine.t > 3500);
 
   return (
-    <div className="screen im">
+    <div className={`screen im${th.sms ? " sms" : ""}`}>
       <StatusBar />
       <header className="im-chead">
         <button className="im-back" onClick={() => back("#/messages")} aria-label={`Retour aux conversations${unreadElse ? `, ${unreadElse} non lues` : ""}`}>
@@ -699,10 +1036,10 @@ function ImConversation({ threadId }: { threadId: string }) {
           {unreadElse > 0 && <span className="im-backcount num">{unreadElse}</span>}
         </button>
         <button className="im-who" onClick={() => setInfo(true)} aria-label={`Fiche de ${th.title}`}>
-          <Contact initials={th.initials} color={th.color} size={50} />
+          <ThreadAvatar t={th} size={50} />
           <span>{th.title} <Chevron dir="right" /></span>
         </button>
-        <button className="im-icon" onClick={() => setInfo(true)} aria-label="Vidéo"><VideoGlyph size={26} /></button>
+        {th.noReply ? <span /> : <button className="im-icon" onClick={() => void sysAlert({ title: "Appel vidéo impossible", message: "La connexion est trop faible pour passer un appel vidéo." })} aria-label="Appel vidéo"><VideoGlyph size={26} /></button>}
       </header>
       <div
         className="scroll im-scroll"
@@ -716,62 +1053,116 @@ function ImConversation({ threadId }: { threadId: string }) {
         onPointerLeave={() => { dragStart.current = null; setDrag(0); }}
       >
         <div className="im-conv" aria-live="polite" style={{ transform: drag ? `translateX(${drag}px)` : undefined }}>
+          <p className="im-kind">{th.sms ? "Message texte · SMS" : "iMessage"}</p>
           {rows.map((r) => (
-            <ImRow key={r.m.id} r={r} th={th} react={taps[r.m.id]} onMenu={() => setMenu(r.m)} />
+            <ImRow key={r.m.id} r={r} th={th} list={list} react={taps[r.m.id]} onMenu={() => setMenu(r.m)} />
           ))}
-          {lastMine && (
-            <p className="im-receipt">{readT ? <><b>Lu</b> à {lastMine.at}</> : "Distribué"}</p>
+          {lastMine && !th.sms && (
+            <p className="im-receipt">{readT ? <><b>Lu</b> {readLabel(lastMine.at)}</> : "Distribué"}</p>
           )}
           {typing && (
             <div className="im-line in">
               <div className="im-typing" aria-label={`${th.title} est en train d’écrire`}><i /><i /><i /></div>
             </div>
           )}
+          {!th.contact && !th.group && !th.noReply && (
+            <p className="im-unknown">
+              Cet expéditeur ne figure pas dans votre liste de contacts.
+              <button onClick={() => void actionSheet({ message: "Les informations de l’expéditeur et ce message seront envoyés à votre opérateur.", actions: [{ id: "junk", label: "Signaler comme indésirable", style: "destructive" }] })}>Signaler comme indésirable</button>
+            </p>
+          )}
           <div ref={endRef} />
         </div>
       </div>
-      <ImComposer threadId={threadId} placeholder={threadId === "t-avocat" || threadId === "t-spam" ? "SMS" : "Message"} />
+      {th.noReply ? (
+        <p className="im-noreply">L’expéditeur ne prend pas en charge les réponses.</p>
+      ) : (
+        <ImComposer threadId={threadId} placeholder={th.sms ? "Message texte · SMS" : "iMessage"} />
+      )}
       {menu && <ReactOverlay m={menu} wa={false} out={menu.from === "me"} current={taps[menu.id]} onPick={(e) => setTap(menu.id, e)} onClose={() => setMenu(null)} />}
       {info && <InfoSheet th={th} wa={false} onClose={() => setInfo(false)} />}
     </div>
   );
 }
 
-function ImRow({ r, th, react, onMenu }: { r: Row; th: Thread; react?: string; onMenu: () => void }) {
+/** Réactions à afficher sur une bulle : celles d’autrui (contenu) et la mienne (appui long). */
+function allReactions(m: MsgItem, mine?: string) {
+  const r = (m.reactions ?? []).map((x) => x.emoji);
+  if (mine) r.push(mine);
+  return r;
+}
+
+function ImRow({ r, th, list, react, onMenu }: { r: Row; th: Thread; list: ConvItem[]; react?: string; onMenu: () => void }) {
   const lp = useLongPress(onMenu);
   const { m, out, pos } = r;
   const tail = pos === "single" || pos === "last";
-  const hasText = !!m.text && !m.voice;
-  const atts = m.att ?? [];
   const w = parseAt(m.at);
+  const sep = r.sep && <p className="im-sep"><b>{cap(r.sep.split("|")[0])}</b> {r.sep.split("|")[1]}</p>;
+  if (m.system) {
+    return <>{sep}<p className="im-system">{typo(m.system)}</p></>;
+  }
+  const reacts = allReactions(m, react);
+  const hasText = !!m.text && !m.voice;
+  const big = m.big && hasText;
+  const bubbleCls = `im-b ${out ? "out" : "in"} ${pos}${tail ? " tail" : ""}${m.voice ? " voice" : ""}${th.sms && out ? " sms" : ""}${big ? " big" : ""}`;
   return (
     <>
-      {r.sep && <p className="im-sep"><b>{cap(r.sep.split("|")[0])}</b> {r.sep.split("|")[1]}</p>}
+      {sep}
       {out && m.by && (pos === "single" || pos === "first") && <SentBy id={m.by} />}
       {th.group && !out && (pos === "single" || pos === "first") && <span className="im-name">{m.from}</span>}
-      <div className={`im-line ${out ? "out" : "in"} ${pos}`} {...lp}>
-        {atts.length > 0 && (
-          <div className="im-atts">
-            {atts.map((a, i) => <AttachmentView key={i} a={a} />)}
-          </div>
+      <div className={`im-line ${out ? "out" : "in"} ${pos}${reacts.length ? " reacted" : ""}`} {...lp}>
+        {m.replyTo && <Quote id={m.replyTo} list={list} />}
+        {m.deleted ? (
+          <div className={`im-b ${out ? "out" : "in"} single deleted`}>{m.deleted === "me" ? "Vous avez annulé l’envoi d’un message" : "Ce message a été supprimé"}</div>
+        ) : (
+          <>
+            {(m.att?.length ?? 0) > 0 && (
+              <div className="im-atts">
+                <Attachments m={m} />
+              </div>
+            )}
+            {m.link && <div className={`im-link ${out ? "out" : "in"}`}><LinkCard l={m.link} /></div>}
+            {(hasText || m.voice) && (
+              <div className={bubbleCls}>
+                {m.voice ? <VoiceBubble m={m} wa={false} out={out} th={th} /> : typo(m.text)}
+                {reacts.length > 0 && <span className={`im-tap ${out ? "out" : "in"}`} aria-label={`Réactions ${reacts.join(" ")}`}>{reacts.slice(-2).join("")}</span>}
+              </div>
+            )}
+            {!hasText && !m.voice && reacts.length > 0 && <span className={`im-tap ${out ? "out" : "in"} solo`}>{reacts.join("")}</span>}
+            {m.edited && <span className="im-edited">Modifié</span>}
+            {m.failed && <span className="im-failed">Non distribué</span>}
+          </>
         )}
-        {(hasText || m.voice) && (
-          <div className={`im-b ${out ? "out" : "in"} ${pos}${tail ? " tail" : ""}${m.voice ? " voice" : ""}`}>
-            {m.voice ? <VoiceBubble m={m} wa={false} out={out} th={th} /> : m.text}
-            {react && <span className={`im-tap ${out ? "out" : "in"}`} aria-label={`Réaction ${react}`}>{react}</span>}
-          </div>
-        )}
-        {!hasText && !m.voice && react && <span className={`im-tap ${out ? "out" : "in"} solo`}>{react}</span>}
         <span className="im-swipetime num" aria-hidden>{w.hm}</span>
       </div>
     </>
   );
 }
 
+function useComposeFocus() {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const h = () => ref.current?.focus();
+    window.addEventListener("afw:compose-focus", h);
+    return () => window.removeEventListener("afw:compose-focus", h);
+  }, []);
+  return ref;
+}
+
+const noAttachment = async (wa?: boolean) => {
+  const r = await actionSheet({
+    actions: wa
+      ? [{ id: "doc", label: "Document" }, { id: "photo", label: "Photos et vidéos" }, { id: "cam", label: "Appareil photo" }, { id: "pos", label: "Position" }, { id: "contact", label: "Contact" }, { id: "poll", label: "Sondage" }]
+      : [{ id: "cam", label: "Appareil photo" }, { id: "photo", label: "Photos" }, { id: "sticker", label: "Autocollants" }, { id: "audio", label: "Audio" }, { id: "pos", label: "Position" }],
+  });
+  if (r) void sysAlert({ title: "Envoi impossible", message: "Il n’y a pas assez d’espace de stockage sur ce jPhone pour joindre un fichier." });
+};
+
 function ImComposer({ threadId, placeholder }: { threadId: string; placeholder: string }) {
   const { state, act, toast } = useGame();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const input = useComposeFocus();
   const sugg = state.suggestions[threadId] ?? [];
   const send = async (t: string, choice?: string) => {
     if ((!t.trim() && !choice) || busy) return;
@@ -784,11 +1175,11 @@ function ImComposer({ threadId, placeholder }: { threadId: string; placeholder: 
   return (
     <div className="im-cwrap">
       <form className="im-compose" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
-        <button type="button" className="im-plus" aria-label="Apps et pièces jointes" onClick={() => toast({ text: "Photos, autocollants, le nuage… rien de tout ça en cellule.", tone: "info" })}>
+        <button type="button" className="im-plus" aria-label="Apps et pièces jointes" onClick={() => void noAttachment()}>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
         </button>
         <div className="im-field">
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label={`Message (${placeholder})`} maxLength={200} autoComplete="off" autoCorrect="off" enterKeyHint="send" />
+          <input ref={input} value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label={`Message (${placeholder})`} maxLength={200} autoComplete="off" autoCorrect="off" enterKeyHint="send" />
           {text.trim() ? (
             <button className="im-send" type="submit" disabled={busy} aria-label="Envoyer">
               <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden><path d="M12 20V5M5.5 11.5L12 5l6.5 6.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -831,24 +1222,25 @@ function Missing({ app }: { app: "messages" | "whatsup" }) {
 
 // ————————————————————————————————— WHATSUP (WhatsApp)
 
-const WA_PINNED = ["w-camille", "w-jojo"];
-const WA_ARCHIVED = ["w-voisins", "w-nadege"];
+// Épinglées, archivées et en sourdine : données du fil (server/scenario/world.ts), plus les
+// réglages locaux du joueur (masquer les alertes).
 let waTabMemo: "actus" | "appels" | "communautes" | "discussions" = "discussions";
 let waArchMemo = false;
 
 function useWaThreads() {
   const { state, seen } = useGame();
+  const [prefs] = useListPrefs("whatsup");
   const base = (state.unlockedAt ?? 0) + 1500;
   return state.threads
     .filter((t) => t.app === "whatsup")
     .map((t) => {
       const list = threadItems(state.items, t.id);
-      return { t, list, last: list[list.length - 1], unread: unreadIn(state.items, t.id, seen[t.id] ?? 0, base) };
+      return { t, list, last: lastShown(list), unread: unreadIn(state.items, t.id, seen[t.id] ?? 0, base), muted: !!(t.muted || prefs.muted[t.id]) };
     })
     .sort((a, b) => {
-      const pa = WA_PINNED.indexOf(a.t.id);
-      const pb = WA_PINNED.indexOf(b.t.id);
-      if (pa !== pb) return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb);
+      const pa = a.t.pinned ? 0 : 1;
+      const pb = b.t.pinned ? 0 : 1;
+      if (pa !== pb) return pa - pb;
       return atKey(b.last?.at ?? "") - atKey(a.last?.at ?? "") || (b.last?.t ?? 0) - (a.last?.t ?? 0);
     });
 }
@@ -860,7 +1252,9 @@ function WaHome() {
     setTabState(t);
   };
   const rows = useWaThreads();
-  const unreadChats = rows.filter((r) => r.unread > 0 && !WA_ARCHIVED.includes(r.t.id)).length;
+  const unreadChats = rows.filter((r) => r.unread > 0 && !r.t.archived).length;
+  const { state } = useGame();
+  const missedCalls = state.callLog.filter((l) => l.app === "whatsup" && l.missed && dayOf(parseFictionDate(l.at ?? "") ?? { m: -1e9, timed: false }) >= -1).length;
   return (
     <div className="screen wa">
       <StatusBar />
@@ -878,6 +1272,7 @@ function WaHome() {
             <span className="wa-tabico">
               {icon}
               {id === "discussions" && unreadChats > 0 && <b className="wa-badge num">{unreadChats}</b>}
+              {id === "appels" && missedCalls > 0 && <b className="wa-badge red num">{missedCalls}</b>}
               {id === "actus" && <i className="wa-tabdot" aria-hidden />}
             </span>
             {label}
@@ -931,15 +1326,17 @@ function WaChats({ rows }: { rows: ReturnType<typeof useWaThreads> }) {
   const [arch, setArchState] = useState(waArchMemo);
   const [small, setSmall] = useState(false);
   const [compose, setCompose] = useState(false);
+  const [, setPrefs] = useListPrefs("whatsup");
   const setArch = (v: boolean) => {
     waArchMemo = v;
     setArchState(v);
   };
   const needle = q.trim().toLowerCase();
-  const archived = rows.filter((r) => WA_ARCHIVED.includes(r.t.id));
-  const unreadCount = rows.filter((r) => r.unread > 0 && !WA_ARCHIVED.includes(r.t.id)).length;
-  const shown = (arch ? archived : rows.filter((r) => !WA_ARCHIVED.includes(r.t.id)))
-    .filter((r) => (filter === "unread" ? r.unread > 0 : filter === "groups" ? r.t.group : filter === "fav" ? WA_PINNED.includes(r.t.id) : true))
+  const fav = (th: Thread) => !!th.pinned || !!state.contacts.find((c) => c.id === th.contact)?.favorite;
+  const archived = rows.filter((r) => r.t.archived);
+  const unreadCount = rows.filter((r) => r.unread > 0 && !r.t.archived).length;
+  const shown = (arch ? archived : rows.filter((r) => !r.t.archived))
+    .filter((r) => (filter === "unread" ? r.unread > 0 : filter === "groups" ? r.t.group : filter === "fav" ? fav(r.t) : true))
     .filter((r) => !needle || r.t.title.toLowerCase().includes(needle) || r.list.some((m) => previewText(m).toLowerCase().includes(needle)));
   const t = now();
   return (
@@ -953,7 +1350,7 @@ function WaChats({ rows }: { rows: ReturnType<typeof useWaThreads> }) {
         <h2 aria-hidden={!small && !arch}>{arch ? "Archivées" : "Discussions"}</h2>
         {!arch ? (
           <span className="wa-topr">
-            <button className="wa-round" aria-label="Appareil photo" onClick={() => setCompose(true)}><CameraGlyph /></button>
+            <button className="wa-round" aria-label="Appareil photo" onClick={() => void sysAlert({ title: "Appareil photo indisponible", message: "Il n’y a pas assez d’espace de stockage sur ce jPhone pour prendre une photo." })}><CameraGlyph /></button>
             <button className="wa-round green" aria-label="Nouvelle discussion" onClick={() => setCompose(true)}>
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" /></svg>
             </button>
@@ -965,7 +1362,7 @@ function WaChats({ rows }: { rows: ReturnType<typeof useWaThreads> }) {
         {!arch && (
           <form className="wa-search" role="search" onSubmit={(e) => e.preventDefault()}>
             <SearchGlyph />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher" aria-label="Rechercher dans WhatsUp" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Demander à l’IA ou rechercher" aria-label="Rechercher dans WhatsUp" />
           </form>
         )}
         {!arch && (
@@ -991,34 +1388,43 @@ function WaChats({ rows }: { rows: ReturnType<typeof useWaThreads> }) {
         )}
         {arch && <p className="wa-archnote">Ces discussions restent archivées même quand de nouveaux messages arrivent.</p>}
         <div className="wa-rows">
-          {shown.map(({ t: th, last, unread }) => {
-            const mine = last?.kind === "msg" && last.from === "me";
+          {shown.map(({ t: th, last, unread, muted }) => {
+            const mine = last?.kind === "msg" && last.from === "me" && !last.call;
             return (
-              <button key={th.id} className="wa-row" onClick={() => go(`#/whatsup/${th.id}`)} aria-label={`${th.title}${unread ? `, ${unread} non lus` : ""}`}>
-                <Contact initials={th.initials} color={th.color} size={52} />
-                <span className="wa-row-main">
-                  <span className="wa-row-top">
-                    <b>{th.title}</b>
-                    <span className={`num wa-row-time${unread ? " new" : ""}`}>{listTime(last?.at)}</span>
-                  </span>
-                  <span className="wa-row-bot">
-                    <span className="wa-row-prev">
-                      {state.typing.includes(th.id) ? (
-                        <em className="wa-typingtxt">écrit…</em>
-                      ) : (
-                        <>
-                          {mine && last?.kind === "msg" && <Ticks state={tickState(last, th.id, t, false)} />}
-                          {previewText(last, th.group)}
-                        </>
-                      )}
+              <SwipeActions
+                key={th.id}
+                actions={[
+                  { label: muted ? "Son" : "Silence", cls: "sw-gray", onClick: () => setPrefs((p) => ({ ...p, muted: { ...p.muted, [th.id]: !muted } })) },
+                  { label: arch ? "Désarchiver" : "Archiver", cls: "sw-blue", onClick: () => void sysAlert({ title: "Archivage indisponible", message: "Réessayez quand la connexion sera meilleure." }) },
+                ]}
+              >
+                <button className="wa-row" onClick={() => go(`#/whatsup/${th.id}`)} aria-label={`${th.title}${unread ? `, ${unread} non lus` : ""}`}>
+                  <Contact initials={th.initials} color={th.color} size={52} />
+                  <span className="wa-row-main">
+                    <span className="wa-row-top">
+                      <b>{th.title}</b>
+                      <span className={`num wa-row-time${unread && !muted ? " new" : ""}`}>{listTime(last?.at)}</span>
                     </span>
-                    {unread > 0 ? <b className="wa-count num">{unread}</b> : WA_PINNED.includes(th.id) && !arch ? <span className="wa-pin" aria-label="Épinglée"><PinGlyph /></span> : null}
+                    <span className="wa-row-bot">
+                      <span className="wa-row-prev">
+                        {state.typing.includes(th.id) ? (
+                          <em className="wa-typingtxt">écrit…</em>
+                        ) : (
+                          <>
+                            {mine && last?.kind === "msg" && <Ticks state={tickState(last, th.id, t, false)} />}
+                            {typo(previewText(last, th.group))}
+                          </>
+                        )}
+                      </span>
+                      {muted && <BellSlash />}
+                      {unread > 0 ? <b className={`wa-count num${muted ? " muted" : ""}`}>{unread}</b> : th.pinned && !arch ? <span className="wa-pin" aria-label="Épinglée"><PinGlyph /></span> : null}
+                    </span>
                   </span>
-                </span>
-              </button>
+                </button>
+              </SwipeActions>
             );
           })}
-          {!shown.length && <p className="empty">{filter === "unread" ? "Aucune discussion non lue. Tout est lu, comme le dossier de l’avocat." : "Aucun résultat."}</p>}
+          {!shown.length && <p className="empty">{filter === "unread" ? "Aucune discussion non lue." : "Aucun résultat."}</p>}
         </div>
         {!arch && <p className="wa-e2e">🔒 Vos messages personnels sont chiffrés de bout en bout.</p>}
       </div>
@@ -1027,14 +1433,23 @@ function WaChats({ rows }: { rows: ReturnType<typeof useWaThreads> }) {
   );
 }
 
-const WA_STATUS = [
-  { who: "Kelly", color: "#ff9f0a", bg: "#c2185b", text: "Afterwork de l’année 😂😂 Je dis rien mais je dis tout", at: "Hier 23:58" },
-  { who: "Steven", color: "#30d158", bg: "#1565c0", text: "Quand la synergie s’arrête, le networking continue 🚀 #mindset", at: "Hier 22:10" },
-  { who: "Maman 🙏", color: "#cc79a7", bg: "#6a1b9a", text: "Bon samedi à tous 🌹🙏 Partagez si vous aimez votre fils", at: "6:30" },
+// Statuts du jour : texte ou photo (médias déjà livrés au déverrouillage), sans indice.
+const WA_STATUS: { who: string; color: string; bg: string; text: string; at: string; media?: string }[] = [
+  { who: "Kelly Compta 😂", color: "#ff9f0a", bg: "#c2185b", text: "Afterwork de l’année 😂😂 Je dis rien mais je dis tout", at: "Hier 23:58", media: "dance-1" },
+  { who: "Steven (stagiaire)", color: "#30d158", bg: "#1565c0", text: "Networking & lasagnes 🤌 #mindset", at: "Hier 22:10", media: "buffet" },
+  { who: "Maman 🙏", color: "#cc79a7", bg: "#6a1b9a", text: "Bon samedi 🌹🙏 Il pleut à Valmont mais pas dans nos cœurs", at: "6:30" },
   { who: "Jojo le Boss", color: "#ffb340", bg: "#00796b", text: "AMOUREUX 😍 (ne pas me déranger sauf urgence ou lasagnes)", at: "6:41" },
 ];
 
+function StatusThumb({ s }: { s: (typeof WA_STATUS)[number] }) {
+  const { media } = useGame();
+  const [broken, setBroken] = useState(false);
+  if (s.media && !broken) return <img className="wa-status-thumb img" src={media(s.media)} alt="" onError={() => setBroken(true)} />;
+  return <span className="wa-status-thumb" style={{ background: s.bg }} aria-hidden>{s.text.split(" ").slice(0, 3).join(" ")}</span>;
+}
+
 function WaUpdates() {
+  const { media } = useGame();
   const [open, setOpen] = useState<number | null>(null);
   const s = open !== null ? WA_STATUS[open] : null;
   return (
@@ -1053,33 +1468,38 @@ function WaUpdates() {
           </div>
           {WA_STATUS.map((x, i) => (
             <button key={x.who} className="wa-status" onClick={() => setOpen(i)} aria-label={`Statut de ${x.who}`}>
-              <span className="wa-ring"><span className="wa-status-thumb" style={{ background: x.bg }}>{x.text.slice(0, 18)}…</span></span>
-              <span>{x.who}</span>
+              <span className="wa-ring"><StatusThumb s={x} /></span>
+              <span>{x.who.replace(/ [^\p{L}]+$/u, "")}</span>
             </button>
           ))}
         </div>
         <h3 className="wa-h3">Chaînes</h3>
         <div className="wa-rows">
           {[
-            ["Synergex Officiel", "#0a6cff", "S", "« Être mieux » : le replay du séminaire est disponible (3 h 40)."],
-            ["La Voix de Valmont", "#d70015", "V", "Pluie toute la journée. Et un rodéo, apparemment."],
-            ["Recettes de Nonna", "#ff6b35", "N", "La lasagne du samedi : 14 couches. Pas une de moins."],
-          ].map(([n, c, i, p]) => (
+            ["Synergex Officiel", "#0a6cff", "S", "« Être mieux » : le replay du séminaire est disponible (3 h 40).", "Hier"],
+            ["La Voix de Valmont", "#d70015", "V", "Pluie toute la journée sur la métropole. Vigilance jaune.", "6:00"],
+            ["Recettes de Nonna", "#ff6b35", "N", "La lasagne du samedi : 14 couches. Pas une de moins.", "Hier"],
+            ["Chats Qui Jugent", "#8e8e93", "C", "Ce chat a vu ce que vous avez fait. Il ne dira rien. Pour l’instant.", "Jeu."],
+          ].map(([n, c, i, p, at]) => (
             <div key={n} className="wa-row static">
               <Contact initials={i} color={c} size={52} />
               <span className="wa-row-main">
-                <span className="wa-row-top"><b>{n}</b><span className="num wa-row-time">Hier</span></span>
-                <span className="wa-row-bot"><span className="wa-row-prev">{p}</span></span>
+                <span className="wa-row-top"><b>{n}</b><span className="num wa-row-time">{at}</span></span>
+                <span className="wa-row-bot"><span className="wa-row-prev">{typo(p)}</span></span>
               </span>
             </div>
           ))}
         </div>
       </div>
       {s && (
-        <button className="wa-status-full" style={{ background: s.bg }} onClick={() => setOpen(null)} aria-label="Fermer le statut">
+        <button className="wa-status-full" style={{ background: s.media ? "#000" : s.bg }} onClick={() => setOpen(null)} aria-label="Fermer le statut">
           <span className="wa-status-bar"><i /></span>
           <span className="wa-status-head">{s.who} · {listTime(s.at)}</span>
-          <span className="wa-status-text">{s.text}</span>
+          {s.media ? (
+            <span className="wa-status-media"><img src={media(s.media)} alt="" /><span>{typo(s.text)}</span></span>
+          ) : (
+            <span className="wa-status-text">{typo(s.text)}</span>
+          )}
         </button>
       )}
     </>
@@ -1088,13 +1508,10 @@ function WaUpdates() {
 
 function WaCalls() {
   const { state, act, toast } = useGame();
-  // Noms tirés de l’annuaire (state.contacts) ; l’historique lui-même reste à passer côté serveur.
-  const list = [
-    { c: "camille", missed: true, video: false, at: "2:13", dir: "in" },
-    { c: "jojo", missed: false, video: true, at: "Hier 19:14", dir: "out" },
-    { c: "maman", missed: true, video: true, at: "Hier 21:02", dir: "in" },
-    { c: "gaetan", missed: false, video: false, at: "Mar. 20:30", dir: "in" },
-  ].map((l) => ({ ...l, n: state.contacts.find((x) => x.id === l.c)?.name ?? l.c }));
+  // Historique servi par le serveur (server/scenario/calls.ts) : appels passés par WhatsUp.
+  const list = state.callLog
+    .filter((l) => l.app === "whatsup")
+    .sort((a, b) => dateKey(b.at ?? "") - dateKey(a.at ?? "") || b.t - a.t);
   const call = async (id: string) => {
     const r = await act({ type: "call", contact: id });
     if (!r.ok) toast({ text: r.message, tone: "info" });
@@ -1108,20 +1525,28 @@ function WaCalls() {
         <span />
       </header>
       <div className="scroll" style={{ paddingBottom: 150 }}>
+        <h1 className="wa-large">Appels</h1>
         <h3 className="wa-h3">Récents</h3>
         <div className="wa-rows">
           {list.map((l) => {
-            const ct = state.contacts.find((x) => x.id === l.c);
+            const ct = state.contacts.find((x) => x.id === l.contact);
             return (
-              <button key={l.n + l.at} className="wa-row" onClick={() => call(l.c)} disabled={!!state.call} aria-label={`Rappeler ${l.n}`}>
-                <Contact initials={ct?.initials ?? l.n.charAt(0)} color={ct?.color ?? "#555"} size={46} />
+              <button key={l.id} className="wa-row" onClick={() => call(l.contact)} disabled={!!state.call && state.call.state !== "ended"} aria-label={`Rappeler ${l.contactName}`}>
+                <Contact initials={ct?.initials ?? l.contactName.charAt(0)} color={ct?.color ?? "#555"} size={46} />
                 <span className="wa-row-main">
-                  <span className="wa-row-top"><b style={{ color: l.missed ? "#ff453a" : undefined }}>{l.n}</b><span className="num wa-row-time">{listTime(l.at)}</span></span>
-                  <span className="wa-row-bot"><span className="wa-row-prev">{l.dir === "out" ? "↗" : "↙"} {l.missed ? "Manqué" : l.dir === "out" ? "Sortant" : "Entrant"} · {l.video ? "vidéo" : "vocal"}</span></span>
+                  <span className="wa-row-top"><b style={{ color: l.missed ? "#ff453a" : undefined }}>{l.contactName}</b><span className="num wa-row-time">{listTime(l.at)}</span></span>
+                  <span className="wa-row-bot">
+                    <span className="wa-row-prev">
+                      <span className={`wa-calldir${l.missed ? " missed" : ""}`} aria-hidden>{l.direction === "out" ? "↗" : "↙"}</span>
+                      {l.missed ? "Manqué" : l.direction === "out" ? "Sortant" : "Entrant"}{l.dur ? ` · ${l.dur}` : ""}
+                    </span>
+                    <span className="wa-callico" aria-label={l.video ? "Appel vidéo" : "Appel vocal"}>{l.video ? <VideoGlyph size={20} /> : <PhoneGlyph size={18} />}</span>
+                  </span>
                 </span>
               </button>
             );
           })}
+          {!list.length && <p className="empty">Aucun appel récent.</p>}
         </div>
         <p className="wa-e2e">🔒 Vos appels personnels sont chiffrés de bout en bout.</p>
       </div>
@@ -1140,8 +1565,8 @@ function WaCommunities() {
       <div className="scroll wa-comm" style={{ paddingBottom: 150 }}>
         <div className="wa-comm-art" aria-hidden><CommGlyph /></div>
         <h3>Restez connecté avec une communauté</h3>
-        <p>Les communautés rassemblent les membres dans des groupes thématiques. Max en avait créé une, « Anciens de l’école de commerce ». Il était le seul membre.</p>
-        <button className="wa-commbtn" onClick={() => go("#/whatsup")}>Créer une communauté</button>
+        <p>Les communautés rassemblent les membres dans des groupes thématiques et facilitent la réception des annonces des administrateurs. Toutes les communautés auxquelles vous êtes ajouté s’afficheront ici.</p>
+        <button className="wa-commbtn" onClick={() => void sysAlert({ title: "Nouvelle communauté", message: "Impossible de créer une communauté pour le moment. Réessayez plus tard." })}>Nouvelle communauté</button>
       </div>
     </>
   );
@@ -1150,13 +1575,15 @@ function WaCommunities() {
 function lastSeen(list: ConvItem[], th: Thread, typing: boolean, now: number) {
   if (typing) return "écrit…";
   if (th.group) return th.members ?? "";
-  const inc = [...list].reverse().find((m) => m.kind === "msg" && m.from !== "me") as MsgItem | undefined;
-  if (inc && now - inc.t < 60_000 && inc.t > 0) return "en ligne";
-  if (!inc) return "vu récemment";
+  const inc = [...list].reverse().find((m) => m.kind === "msg" && m.from !== "me" && !m.system) as MsgItem | undefined;
+  if (inc && now - inc.t < 60_000 && inc.t > 0 && inc.t > (list[0]?.t ?? 0)) return "en ligne";
+  if (!inc) return "";
   const w = parseAt(inc.at);
+  if (!w.hm) return `vu ${w.dayLabel}`;
   if (w.day === 0) return `vu aujourd’hui à ${w.hm}`;
   if (w.day === -1) return `vu hier à ${w.hm}`;
-  return `vu ${w.dayLabel} à ${w.hm}`;
+  if (w.day >= -6) return `vu ${w.dayLabel} à ${w.hm}`;
+  return `vu le ${fmtList(inc.at)}`;
 }
 
 function WaConversation({ threadId }: { threadId: string }) {
@@ -1183,8 +1610,9 @@ function WaConversation({ threadId }: { threadId: string }) {
   const t = now();
   const contact = th?.contact ? state.contacts.find((c) => c.id === th.contact) : undefined;
   const call = async () => {
-    if (!contact?.callable) {
-      toast({ text: th.group ? "Un appel de groupe avec 87 personnes ? Même Steven n’ose pas." : `${th.title} ne peut pas être appelé pour l’instant.`, tone: "info" });
+    if (!contact) {
+      const { n } = groupCount(th.members);
+      void sysAlert({ title: "Appel de groupe", message: n > 32 ? `Les appels de groupe sont limités à 32 participants. Ce groupe compte ${n} membres.` : "La connexion est trop faible pour un appel de groupe." });
       return;
     }
     const r = await act({ type: "call", contact: contact.id });
@@ -1208,15 +1636,15 @@ function WaConversation({ threadId }: { threadId: string }) {
           </span>
         </button>
         <span className="wa-cicons">
-          <button onClick={() => toast({ text: "Appel vidéo : la cellule n’est pas photogénique.", tone: "info" })} aria-label="Appel vidéo"><VideoGlyph /></button>
+          <button onClick={() => void sysAlert({ title: "Appel vidéo impossible", message: "La connexion est trop faible pour passer un appel vidéo." })} aria-label="Appel vidéo"><VideoGlyph /></button>
           <button onClick={call} aria-label="Appel vocal"><PhoneGlyph /></button>
         </span>
       </header>
       <div className="scroll wa-wall">
         <div className="wa-conv" aria-live="polite">
-          <p className="wa-sys">🔒 Les messages et les appels sont chiffrés de bout en bout. Personne en dehors de cette discussion ne peut les lire, pas même Steven pour son LinkedIn.</p>
+          <p className="wa-sys">🔒 Les messages et les appels sont chiffrés de bout en bout. Personne en dehors de cette discussion, pas même WhatsUp, ne peut les lire ou les écouter.</p>
           {rows.map((r) => (
-            <WaRow key={r.m.id} r={r} th={th} react={taps[r.m.id]} onMenu={() => setMenu(r.m)} ticks={r.out ? tickState(r.m, threadId, t, typing) : undefined} />
+            <WaRow key={r.m.id} r={r} th={th} list={list} react={taps[r.m.id]} onMenu={() => setMenu(r.m)} ticks={r.out ? tickState(r.m, threadId, t, typing) : undefined} />
           ))}
           {typing && (
             <div className="wa-line in">
@@ -1233,25 +1661,61 @@ function WaConversation({ threadId }: { threadId: string }) {
   );
 }
 
-function WaRow({ r, th, react, onMenu, ticks }: { r: Row; th: Thread; react?: string; onMenu: () => void; ticks?: "sent" | "delivered" | "read" }) {
+function WaRow({ r, th, list, react, onMenu, ticks }: { r: Row; th: Thread; list: ConvItem[]; react?: string; onMenu: () => void; ticks?: "sent" | "delivered" | "read" }) {
   const lp = useLongPress(onMenu);
   const { m, out, pos } = r;
   const firstOfRun = pos === "single" || pos === "first";
   const w = parseAt(m.at);
+  const day = r.day && <p className="wa-day"><span>{r.day === "Aujourd’hui" || r.day === "Hier" ? r.day : r.day.charAt(0).toUpperCase() + r.day.slice(1)}</span></p>;
+  if (m.system) {
+    return <>{day}<p className="wa-day sys"><span>{typo(m.system)}</span></p></>;
+  }
+  const reacts = allReactions(m, react);
+  if (m.call) {
+    const c = m.call;
+    const missed = !!c.missed;
+    return (
+      <>
+        {day}
+        <div className={`wa-line ${out ? "out" : "in"} single`} {...lp}>
+          <div className={`wa-b ${out ? "out" : "in"} single first-tail wa-callb`}>
+            <span className={`wa-callic${missed ? " missed" : ""}`} aria-hidden>{c.video ? <VideoGlyph size={20} /> : <PhoneGlyph size={18} />}</span>
+            <span className="wa-calltxt">
+              <b>{missed ? (c.video ? "Appel vidéo manqué" : "Appel vocal manqué") : c.video ? "Appel vidéo" : "Appel vocal"}</b>
+              <small>{missed ? "Touchez pour rappeler" : c.dur ?? ""}</small>
+            </span>
+            <span className="wa-meta num">{w.hm}</span>
+          </div>
+        </div>
+      </>
+    );
+  }
+  const big = m.big && !!m.text;
   return (
     <>
-      {r.day && <p className="wa-day"><span>{r.day === "Aujourd’hui" || r.day === "Hier" ? r.day : r.day.charAt(0).toUpperCase() + r.day.slice(1)}</span></p>}
-      <div className={`wa-line ${out ? "out" : "in"} ${pos}${react ? " reacted" : ""}`} {...lp}>
-        <div className={`wa-b ${out ? "out" : "in"} ${pos}${firstOfRun ? " first-tail" : ""}${m.voice ? " voice" : ""}`}>
+      {day}
+      <div className={`wa-line ${out ? "out" : "in"} ${pos}${reacts.length ? " reacted" : ""}`} {...lp}>
+        <div className={`wa-b ${out ? "out" : "in"} ${pos}${firstOfRun ? " first-tail" : ""}${m.voice ? " voice" : ""}${big ? " big" : ""}${m.deleted ? " deleted" : ""}`}>
           {out && m.by && firstOfRun && <SentBy id={m.by} wa />}
           {th.group && !out && firstOfRun && <span className="wa-name" style={{ color: waColor(m.from) }}>{m.from}</span>}
-          {m.att?.map((a, i) => <div key={i} className="wa-att"><AttachmentView a={a} /></div>)}
-          {m.voice ? <VoiceBubble m={m} wa out={out} th={th} /> : m.text && <span className="wa-text">{m.text}</span>}
+          {m.deleted ? (
+            <span className="wa-text del">🚫 {m.deleted === "me" ? "Vous avez supprimé ce message." : "Ce message a été supprimé."}</span>
+          ) : (
+            <>
+              {m.forwarded && <span className="wa-fwd">↪︎ {m.forwarded === 5 ? "Transféré plusieurs fois" : "Transféré"}</span>}
+              {m.replyTo && <Quote id={m.replyTo} list={list} wa />}
+              {(m.att?.length ?? 0) > 0 && <div className="wa-att"><Attachments m={m} wa /></div>}
+              {m.link && <LinkCard l={m.link} wa />}
+              {m.poll && <PollCard p={m.poll} wa />}
+              {m.voice ? <VoiceBubble m={m} wa out={out} th={th} /> : m.text && <span className="wa-text">{typo(m.text)}</span>}
+            </>
+          )}
           <span className="wa-meta num">
+            {m.edited && <span className="wa-edited">Modifié</span>}
             {w.hm || m.at}
-            {ticks && <Ticks state={ticks} />}
+            {ticks && !m.deleted && <Ticks state={ticks} />}
           </span>
-          {react && <span className="wa-react" aria-label={`Réaction ${react}`}>{react}</span>}
+          {reacts.length > 0 && <span className="wa-react" aria-label={`Réactions ${reacts.join(" ")}`}>{[...new Set(reacts)].join("")}{reacts.length > 1 ? <small className="num"> {reacts.length}</small> : null}</span>}
         </div>
       </div>
     </>
@@ -1262,6 +1726,7 @@ function WaComposer({ threadId }: { threadId: string }) {
   const { state, act, toast } = useGame();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const input = useComposeFocus();
   const sugg = state.suggestions[threadId] ?? [];
   const send = async (t: string, choice?: string) => {
     if ((!t.trim() && !choice) || busy) return;
@@ -1275,11 +1740,11 @@ function WaComposer({ threadId }: { threadId: string }) {
     <div className="wa-cwrap">
       {sugg.length > 0 && <QuickType wa options={sugg} busy={busy} onPick={(o) => send(o.label, o.id)} />}
       <form className="wa-compose" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
-        <button type="button" className="wa-cbtn" aria-label="Joindre" onClick={() => toast({ text: "Pièce jointe : la galerie de Max suffit largement comme ça.", tone: "info" })}>
+        <button type="button" className="wa-cbtn" aria-label="Joindre" onClick={() => void noAttachment(true)}>
           <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
         </button>
         <div className="wa-field">
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Message" aria-label="Message" maxLength={200} autoComplete="off" autoCorrect="off" enterKeyHint="send" />
+          <input ref={input} value={text} onChange={(e) => setText(e.target.value)} placeholder="Message" aria-label="Message" maxLength={200} autoComplete="off" autoCorrect="off" enterKeyHint="send" />
           <span className="wa-sticker" aria-hidden>
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0113.7-5.6A8 8 0 0120 12c0 .7-.1 1.4-.3 2L14 19.7c-.6.2-1.3.3-2 .3a8 8 0 01-8-8z" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M20 13.5c-3.5 0-6.5 2.5-6.5 6.3" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
           </span>
@@ -1290,8 +1755,8 @@ function WaComposer({ threadId }: { threadId: string }) {
           </button>
         ) : (
           <>
-            <button type="button" className="wa-cbtn" aria-label="Appareil photo" onClick={() => toast({ text: "Pas de selfie en garde à vue. Conseil de l’avocat.", tone: "info" })}><CameraGlyph /></button>
-            <button type="button" className="wa-cbtn" aria-label="Message vocal" onClick={() => toast({ text: "Maintiens… non, en fait : écris. Les murs ont des oreilles.", tone: "info" })}><MicGlyph /></button>
+            <button type="button" className="wa-cbtn" aria-label="Appareil photo" onClick={() => void sysAlert({ title: "Appareil photo indisponible", message: "Il n’y a pas assez d’espace de stockage sur ce jPhone pour prendre une photo." })}><CameraGlyph /></button>
+            <button type="button" className="wa-cbtn" aria-label="Message vocal" onClick={() => hud({ icon: "🎤", text: "Maintenez pour enregistrer, relâchez pour envoyer" })}><MicGlyph /></button>
           </>
         )}
       </form>
