@@ -144,7 +144,7 @@ function CardPage({ card, w }: { card: WalletCard; w: WalletItem }) {
       {card.code && !card.expired && (
         <div className={`wl-code${card.status ? " off" : ""}`}>
           {card.code === "qr" ? <Qr seed={card.id + card.name} /> : <Barcode seed={card.id + card.name} />}
-          <small>{card.status ? "Ce badge n’ouvre plus aucune porte." : "Présentez ce code à la borne."}</small>
+          <small>{card.status ? "Carte désactivée par l’émetteur." : "Présentez ce code à la borne."}</small>
         </div>
       )}
       {card.expired && <p className="wl-f wl-intro">Cette carte a expiré.</p>}

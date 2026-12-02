@@ -61,7 +61,7 @@ export function AppareilApp({ args = [] }: { args?: string[] }) {
           <img src={SHOT_SRC} alt="" draggable={false} onError={() => setBroken(true)} style={{ transform: `scale(${zoom === 0.5 ? 1 : zoom})` }} />
         )}
         <span className="ap-grid" aria-hidden />
-        {mode === "PORTRAIT" && <span className="ap-hint">Éloignez-vous. Aucun sujet détecté.</span>}
+        {mode === "PORTRAIT" && <span className="ap-hint">Placez le sujet à moins de 2,5 m.</span>}
         <div className="ap-zoom" role="radiogroup" aria-label="Zoom">
           {ZOOMS.map((z) => (
             <button key={z.k} role="radio" aria-checked={zoom === z.k} className={zoom === z.k ? "on" : ""} onClick={() => setZoom(z.k)}>{z.label}</button>

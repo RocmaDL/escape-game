@@ -229,8 +229,8 @@ function Rows({ rows, pageId }: { rows: SettingsRow[]; pageId: string }) {
 /** Réponse d’une ligne d’action (« Éteindre », « Déconnexion »…) : refus sobre façon iOS. */
 function actionAlert(label: string) {
   if (/nuage\+ 50/i.test(label)) return { title: "Impossible de finaliser l’achat", message: "Vérifiez votre connexion au réseau et réessayez." };
-  if (/déconnexion|désactiver|réinitialiser|modifier le code/i.test(label)) return { title: "Code requis", message: "Cette action n’est pas disponible tant que le jPhone est en mode économie d’énergie." };
-  if (/éteindre/i.test(label)) return { title: "Glisser pour éteindre", message: "Le jPhone est en charge. Gardez-le allumé : des messages arrivent encore." };
+  if (/déconnexion|désactiver|réinitialiser|modifier le code/i.test(label)) return { title: "Connexion impossible", message: "Impossible de joindre Nuage+. Vérifiez votre connexion Internet." };
+  if (/éteindre/i.test(label)) return { title: "Éteindre", message: "Maintenez le bouton latéral et l’un des boutons de volume pour éteindre le jPhone." };
   return { title: label, message: "Cette option n’est pas disponible pour le moment." };
 }
 
@@ -448,7 +448,6 @@ function ScreenTime({ data, page, backTo, backLabel }: { data: SettingsItem; pag
         <div className="cell"><span className="grow t">Temps d’arrêt</span><span className="muted">Désactivé</span></div>
         <div className="cell"><span className="grow t">Limites d’app</span><span className="muted">Instagrim : 1 h</span></div>
       </div>
-      <p className="rg-f">La limite d’Instagrim a été ignorée 46 fois cette semaine.</p>
     </IosPage>
   );
 }
