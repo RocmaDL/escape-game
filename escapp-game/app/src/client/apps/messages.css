@@ -23,7 +23,7 @@
 .im-rows { padding: 0 0 0 0; }
 .im-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 9px 16px 9px 4px; position: relative; min-height: 76px; }
 .im-row:active { background: #1c1c1e; }
-.im-row + .im-row::before { content: ""; position: absolute; top: 0; left: 76px; right: 0; height: .5px; background: #38383a; }
+.im-row + .im-row::before, .sw + .sw .im-row::before { content: ""; position: absolute; top: 0; left: 76px; right: 0; height: .5px; background: #38383a; }
 .im-unread { width: 16px; display: grid; place-items: center; flex: none; }
 .im-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--action); display: block; }
 .im-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -40,7 +40,8 @@
 .im-who > span:last-child { font-size: 12px; color: #fff; display: inline-flex; align-items: center; gap: 4px; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .im-who > span:last-child svg { color: #8e8e93; width: 7px; }
 .im-chead .im-icon { margin-top: 12px; }
-.im-scroll { touch-action: pan-y; }
+/* P0-5 : les heures révélées au glissement restent hors champ, sans déborder à droite. */
+.im-scroll { touch-action: pan-y; overflow-x: hidden; }
 .im-conv { display: flex; flex-direction: column; padding: 10px 14px 10px; transition: transform .25s var(--ease); }
 .im-sep { text-align: center; font-size: 12px; color: #8e8e93; margin: 14px 0 8px; }
 .im-sep b { font-weight: 600; }
@@ -297,8 +298,121 @@
 .wa-sticker { color: #8696a0; display: grid; }
 .wa-send { width: 44px; height: 44px; border-radius: 50%; background: #21c063; color: #0b141a; display: grid; place-items: center; flex: none; animation: pop .18s var(--ease); }
 
+/* ———————————————————————————————— Phase 2 (communication) : listes et bulles enrichies */
+
+/* Balayage d’une ligne de liste (Masquer, Supprimer, Archiver…) */
+.sw { position: relative; overflow: hidden; }
+.sw-acts { position: absolute; top: 0; right: 0; bottom: 0; display: flex; }
+.sw-acts button { flex: 1; color: #fff; font-size: 15px; font-weight: 500; min-height: 44px; }
+.sw-purple { background: #5e5ce6; }
+.sw-red { background: #ff3b30; }
+.sw-blue { background: #0a84ff; }
+.sw-gray { background: #3b4a54; }
+.sw-over { position: relative; z-index: 1; background: #000; transition: transform .25s var(--ease); touch-action: pan-y; }
+.screen.wa .sw-over { background: #0b141a; }
+
+/* Liste Messages : sourdine, expéditeurs sans fiche, notes de filtre */
+.mute-ico { color: #8e8e93; flex: none; align-self: center; }
+.im-dot.muted { background: #636366; }
+.av.im-anon { background: linear-gradient(#a7abb5, #868a94); color: #fff; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.im-note { color: #8e8e93; font-size: 13px; line-height: 1.35; margin: 0 16px 10px; }
+
+/* Conversation iMessage */
+.im-kind { text-align: center; font-size: 12px; color: #8e8e93; margin: 2px 0 4px; }
+.im-system { text-align: center; font-size: 12px; color: #8e8e93; margin: 10px 24px 4px; line-height: 1.35; }
+.im-b.out.sms, .im-b.out.sms.tail::before { background: #1e7e34; }
+.screen.im.sms .im-send { background: #1e7e34; }
+.im-b.big { background: none !important; font-size: 52px; line-height: 1.05; padding: 0 2px; animation: none; }
+.im-b.big::before, .im-b.big::after { display: none; }
+.im-b.deleted { background: none; border: 1px solid #3a3a3c; color: #8e8e93; font-size: 15px; font-style: italic; }
+.im-edited { font-size: 11.5px; color: #8e8e93; margin: 2px 8px 0; }
+.im-failed { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #ff453a; margin: 3px 4px 0; }
+.im-failed::before { content: "!"; width: 16px; height: 16px; border-radius: 50%; background: #ff453a; color: #fff; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; }
+.im-unknown { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; color: #8e8e93; font-size: 13px; line-height: 1.35; margin: 18px 24px 6px; }
+.im-unknown button { color: var(--action); font-size: 15px; min-height: 44px; }
+.im-noreply { flex: none; margin: 0; padding: 12px 24px 16px; text-align: center; font-size: 13px; color: #8e8e93; background: rgba(10,10,12,.96); border-top: .5px solid #2c2c2e; }
+.im-link { max-width: 76%; margin-bottom: 2px; display: flex; }
+
+/* Aperçu de lien (iMessage et WhatsUp) */
+.lk { display: flex; flex-direction: column; width: 250px; max-width: 100%; border-radius: 18px; overflow: hidden; background: #26262a; color: #fff; text-align: left; }
+.lk > img { display: block; width: 100%; aspect-ratio: 1.91; object-fit: cover; background: #3a3a3c; }
+.lk-art { display: grid; place-items: center; aspect-ratio: 2.4; background: linear-gradient(135deg, #3a3a3c, #1c1c1e); font-size: 44px; font-weight: 700; color: rgba(255,255,255,.5); }
+.lk-txt { display: flex; flex-direction: column; gap: 2px; padding: 9px 13px 10px; font-size: 14px; line-height: 1.25; white-space: normal; }
+.lk-txt b { font-size: 15px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lk-txt span { color: #aeaeb2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lk-txt small { color: #8e8e93; font-size: 13px; }
+.lk.wa { width: auto; border-radius: 6px; background: rgba(0,0,0,.24); margin: 0 -4px 5px -5px; }
+.lk.wa .lk-art { aspect-ratio: 3.2; font-size: 30px; }
+.lk.wa .lk-txt { padding: 7px 9px 8px; }
+.lk.wa .lk-txt span, .lk.wa .lk-txt small { color: #8696a0; }
+
+/* Réponse citée */
+.qt-quote { display: flex; flex-direction: column; max-width: 70%; margin: 6px 0 3px; padding: 5px 11px 6px; border: 1px solid #3a3a3c; border-radius: 15px; font-size: 13px; line-height: 1.3; color: #aeaeb2; white-space: normal; }
+.qt-quote b { font-size: 12px; font-weight: 600; color: #8e8e93; }
+.qt-quote span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.qt-quote.wa { max-width: none; margin: 0 -4px 4px -5px; padding: 5px 9px 6px; border: 0; border-left: 4px solid; border-radius: 6px; background: rgba(0,0,0,.24); color: #aebac1; font-size: 13.5px; }
+.qt-quote.wa b { font-size: 13px; }
+
+/* Sondage WhatsUp */
+.poll { display: flex; flex-direction: column; gap: 7px; min-width: 230px; padding: 2px 2px 4px; white-space: normal; }
+.poll > b { font-size: 16px; font-weight: 600; }
+.poll > small { color: #8696a0; font-size: 12.5px; margin-top: -4px; }
+.poll-o { display: grid; grid-template-columns: 20px 1fr auto; grid-template-rows: auto 5px; gap: 4px 8px; align-items: center; }
+.poll-o i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #8696a0; display: grid; place-items: center; font-size: 11px; font-style: normal; font-weight: 700; }
+.poll-o.mine i { background: #21c063; border-color: #21c063; color: #0b141a; }
+.poll-l { font-size: 15px; }
+.poll-n { font-size: 13px; color: #aebac1; }
+.poll-bar { grid-column: 2 / 4; height: 5px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+.poll-bar span { display: block; height: 100%; border-radius: 3px; background: #21c063; }
+.poll-see { text-align: center; color: #21c063; font-size: 14px; padding-top: 7px; margin-top: 2px; border-top: .5px solid rgba(255,255,255,.12); }
+
+/* Photo pas encore téléchargée (le fichier peut manquer) */
+.msg-ph-missing { width: 200px; max-width: 100%; aspect-ratio: 4 / 3; border-radius: 18px; background: #1c1c1e; color: #8e8e93; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; }
+.msg-ph-missing.wa { width: 240px; border-radius: 6px; background: #111b21; color: #8696a0; }
+
+/* Fiche : grille de médias, sous-titres */
+.sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 0 2px 2px; }
+.sheet-grid .att, .sheet-grid .msg-ph-missing { width: 100%; aspect-ratio: 1; margin: 0; border-radius: 0; }
+.sheet-grid .att img { width: 100%; height: 100%; max-height: none; object-fit: cover; }
+.sheet-grid .msg-ph-missing svg { width: 18px; height: 18px; }
+.sheet-sub { display: block; color: #8e8e93; font-size: 13px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* WhatsUp : sourdine, transféré, modifié, supprimé, emoji seul */
+.wa-count.muted { background: #8696a0; }
+.wa-row-bot .mute-ico { color: #8696a0; }
+.wa-fwd { display: block; font-size: 12.5px; font-style: italic; color: #8696a0; margin-bottom: 2px; }
+.wa-edited { margin-right: 2px; }
+.wa-b.deleted .wa-text { font-style: italic; color: #8696a0; }
+.wa-b.big { background: none !important; box-shadow: none; font-size: 50px; line-height: 1.05; padding: 0 2px; }
+.wa-b.big::before { display: none; }
+.wa-b.big .wa-meta { float: none; display: flex; justify-content: flex-end; margin: 2px 0 0; font-size: 11px; }
+
+/* P0-6 : vocal WhatsUp, l’heure se range en bas à droite, la durée reste sous l’onde. */
+.wa-b.voice .wa-meta { position: absolute; right: 9px; bottom: 7px; top: auto; float: none; margin: 0; }
+.wa-b.voice .wa-vtr { padding-right: 70px; }
+.wa-b.voice .wa-vtext { margin-bottom: 18px; }
+.wa-vplay.dl { color: #8696a0; }
+
+/* Bulle d’appel WhatsUp et onglet Appels */
+.wa-callb { display: flex; align-items: center; gap: 10px; min-width: 215px; padding: 8px 10px 8px 8px; }
+.wa-callic { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.1); display: grid; place-items: center; color: #e9edef; flex: none; }
+.wa-callic.missed { color: #ff453a; }
+.wa-calltxt { flex: 1; min-width: 0; display: flex; flex-direction: column; white-space: normal; }
+.wa-calltxt b { font-size: 15px; font-weight: 600; }
+.wa-calltxt small { font-size: 13px; color: #8696a0; }
+.wa-callb .wa-meta { float: none; align-self: flex-end; margin: 0; top: 0; }
+.wa-calldir { color: #21c063; font-weight: 700; margin-right: 4px; }
+.wa-calldir.missed { color: #ff453a; }
+.wa-callico { color: #e9edef; display: grid; flex: none; }
+
+/* Statuts avec photo */
+.wa-status-thumb.img { padding: 0; object-fit: cover; }
+.wa-status-media { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.wa-status-media img { width: 100%; max-height: 70%; object-fit: contain; border-radius: 4px; }
+.wa-status-media span { text-align: center; font-size: 17px; line-height: 1.35; }
+
 @media (prefers-reduced-motion: reduce) {
   .im-b, .wa-b, .tb-bar, .sheet-veil > .sheet, .im-send, .wa-send { animation: none !important; }
-  .im-conv { transition: none; }
+  .im-conv, .sw-over { transition: none; }
   .wa-status-bar i { animation: none; width: 100%; }
 }

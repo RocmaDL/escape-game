@@ -52,14 +52,14 @@ export const ITEMS: ItemDef[] = [
   // ——— Messages vocaux WhatsUp (fichier audio:<id> produit par B3 ; sinon forme d’onde décorative + transcription)
   {
     kind: "msg", id: "a-cam-v1", thread: "w-camille", from: "Camille", at: "Lun. 23:41", notify: false,
-    voice: { duration: "4:12", transcript: "Alors écoute, je te fais un vocal rapide parce que je suis en pause. Donc là, on a un monsieur qui arrive avec une télécommande… je te passe les détails, mais elle marchait encore. Elle a changé de chaîne pendant la radio, je te jure. Et l’interne me regarde, il me dit « Camille, on fait quoi ? », et moi je dis… attends, Biscotte, descends de là… donc je dis… [Transcription interrompue : message trop long]" },
+    voice: { duration: "0:20", transcript: "Alors écoute, je te fais un vocal rapide parce que je suis en pause. Donc là, on a un monsieur qui arrive avec une télécommande… je te passe les détails, mais elle marchait encore. Elle a changé de chaîne pendant la radio, je te jure." },
   },
-  { kind: "msg", id: "a-cam-v1b", thread: "w-camille", from: "me", at: "Lun. 23:52", notify: false, text: "J’ai écouté les 4 minutes. Je veux savoir ce que tu as dit à l’interne." },
+  { kind: "msg", id: "a-cam-v1b", thread: "w-camille", from: "me", at: "Lun. 23:52", notify: false, text: "Et la télécommande, elle est où maintenant ?" },
   { kind: "msg", id: "a-cam-v1c", thread: "w-camille", from: "Camille", at: "Lun. 23:53", notify: false, text: "Je te raconte dans un vocal 😘" },
   { kind: "msg", id: "a-cam-v1d", thread: "w-camille", from: "me", at: "Lun. 23:53", notify: false, text: "Non." },
   {
     kind: "msg", id: "a-cam-v2", thread: "w-camille", from: "Camille", at: "Hier 7:58", notify: false,
-    voice: { duration: "3:47", transcript: "Coucou c’est moi, je sors de garde, je suis morte, donc je fais court. Ce soir je suis de nuit encore, donc tu manges sans moi, il reste des pâtes. Pas celles du haut, celles du haut c’est pour Biscotte… non, Biscotte ne mange pas de pâtes, je veux dire le paquet à côté des croquettes. Et pense à l’anniversaire de ta mamie dimanche. Et aussi… [Transcription interrompue : message trop long]" },
+    voice: { duration: "0:20", transcript: "Coucou c’est moi, je sors de garde, je suis morte, donc je fais court. Ce soir je suis de nuit encore, donc tu manges sans moi, il reste des pâtes. Pas celles du haut, celles du haut c’est pour Biscotte…" },
   },
   {
     kind: "msg", id: "a-jo-v1", thread: "w-jojo", from: "Jojo", at: "Hier 19:15", notify: false,
@@ -67,60 +67,78 @@ export const ITEMS: ItemDef[] = [
   },
   {
     kind: "msg", id: "a-disco-v1", thread: "w-disco", from: "Kelly", at: "Hier 23:30", notify: false,
-    voice: { duration: "0:07", transcript: "(musique très forte) ON EST LÀÀÀ ! Steven arrête de filmer ! (rires) Je dis rien mais je dis tout 😂" },
+    voice: { duration: "0:04", transcript: "(musique très forte) ON EST LÀÀÀ ! Steven, arrête de filmer ! (rires)" },
   },
 
   // ——— Messagerie vocale du Téléphone (fil « voicemail », hors Messages)
   {
     kind: "msg", id: "vm-maman-1", thread: "voicemail", from: "Maman 🙏", at: "6:44", notify: false,
-    voice: { duration: "0:38", transcript: "Mon loulou, c’est maman. Il est 6 h 44, je sais que tu ne dors pas, une mère sait. Ta Camille dit que tu n’es pas rentré. Rappelle-moi. Ou envoie un pouce. Le pouce bleu, pas l’autre. J’ai allumé un cierge. Bisous. … Comment on raccroche ce truc ? Gérard ? Ah non, c’est pas Gérard, c’est le répondeur…" },
+    // Fichier identique à media/out/audio/vm-maman.m4a (transcription : media/src/audio/durations.json).
+    voice: { duration: "0:16", transcript: "Oui, bonjour, c’est la maman de Max. Brigitte. Duroc. Mon loulou, si tu entends ce message, c’est que tu ne réponds pas. Rappelle ta mère. Je fais un gratin. Je le fais quand même, au cas où. Comment on raccroche, ce truc ?" },
   },
   {
-    kind: "msg", id: "vm-maman-2", thread: "voicemail", from: "Maman 🙏", at: "6:57", notify: false,
-    voice: { duration: "0:11", transcript: "C’est encore maman. C’est mon quatorzième appel, je compte. Bon. Quinze avec celui-là." },
+    // L’ancien fichier vm-maman-2.m4a disait « quinze » : ce message n’a plus de fichier (14 appels, bible §10.3).
+    kind: "msg", id: "vm-maman-657", thread: "voicemail", from: "Maman 🙏", at: "6:57", notify: false,
+    voice: { duration: "0:06", transcript: "C’est encore maman. Quatorze appels, je compte. Rappelle ta mère.", offline: true },
   },
   {
     kind: "msg", id: "vm-jojo", thread: "voicemail", from: "Jojo le Boss", at: "6:12", notify: false,
-    voice: { duration: "0:24", transcript: "Frérot ! T’es sur messagerie, t’es nul. Écoute, j’ai rencontré quelqu’un. Elle a des mains énormes, c’est rassurant. Rappelle-moi. Ou pas, je suis occupé. Rappelle quand même." },
+    voice: { duration: "0:11", transcript: "Frérot ! T’es sur messagerie, t’es nul. Écoute, j’ai rencontré quelqu’un. Elle a des mains énormes, c’est rassurant. Rappelle-moi. Ou pas, je suis occupé. Rappelle quand même." },
   },
   {
     kind: "msg", id: "vm-synergex", thread: "voicemail", from: "Synergex – Standard", at: "Hier 18:52", notify: false,
-    voice: { duration: "0:31", transcript: "Bonjour. Ceci est un message automatique de Synergex. Merci de restituer votre badge, votre plante verte et votre enthousiasme avant vendredi. Pour être mieux, tapez 1. Pour être bien, ce n’est plus possible." },
+    // Transcription du fichier réel (media/src/audio/durations.json).
+    voice: { duration: "0:17", transcript: "Bonjour Monsieur Duroc, Sandrine, service des Ressources humaines de Synergex. Je vous rappelle que votre badge sera désactivé lundi à neuf heures. Merci de restituer votre mug « Champion de la synergie », ainsi que la plante verte de l’accueil, que vous avez, je cite, adoptée. Bonne journée, et restez mieux." },
   },
   {
     kind: "msg", id: "vm-camille", thread: "voicemail", from: "❤️ Camille", at: "Hier 21:15", notify: false,
-    voice: { duration: "4:02", transcript: "Coucou, c’est moi, petite pause. Bois de l’eau. De l’EAU, Max. Et sois gentil avec mon frère, il ne sort jamais, il va être perdu sans ses trains. Bon, je t’explique ma garde : on a eu un monsieur qui… [Messagerie pleine : enregistrement interrompu]" },
+    voice: { duration: "0:09", transcript: "Coucou, c’est moi, petite pause. Bois de l’eau. De l’EAU, Max. Et sois gentil avec mon frère… [Messagerie pleine]" },
   },
   {
     kind: "msg", id: "vm-dentiste", thread: "voicemail", from: "Dr El Yazidi", at: "Mar. 10:05", notify: false,
-    voice: { duration: "0:19", transcript: "Bonjour, ici le cabinet du docteur El Yazidi. Petit rappel pour votre rendez-vous de jeudi. Merci d’arriver cinq minutes en avance, et avec vos dents." },
+    voice: { duration: "0:11", transcript: "Bonjour, ici le cabinet du docteur El Yazidi. Petit rappel pour votre rendez-vous de jeudi. Merci d’arriver cinq minutes en avance, et avec vos dents." },
   },
   {
     kind: "msg", id: "vm-josette", thread: "voicemail", from: "Mamie Josette", at: "Dim. 16:20", notify: false,
-    voice: { duration: "1:02", transcript: "Allô ? Allô, Maxime ? C’est mamie. … Je crois que c’est le répondeur. Bonjour, le répondeur. Dites à Maxime que mamie a appelé. Il pleut ici. J’ai fait un cake. Il penche. Voilà. Je raccroche. Où est le bouton… Josette, appuie sur le rouge… Ah, voilà." },
+    voice: { duration: "0:22", transcript: "Allô ? Allô, Maxime ? C’est mamie. … Je crois que c’est le répondeur. Bonjour, le répondeur. Dites à Maxime que mamie a appelé. Il pleut ici. J’ai fait un cake. Il penche. Voilà. Je raccroche. Où est le bouton… Josette, appuie sur le rouge… Ah, voilà." },
   },
   {
     kind: "msg", id: "vm-maman-3", thread: "voicemail", from: "Maman 🙏", at: "", notify: false,
-    voice: { duration: "0:27", transcript: "Mon loulou, j’ai oublié de te dire : le gratin, je le mets au congélateur. Il sera là quand tu sortiras. Il t’attendra. Comme moi. Et la voisine dit que tu es innocent, elle l’a lu sur Facebouc. Bisous 🙏" },
+    voice: { duration: "0:14", transcript: "Mon loulou, j’ai oublié de te dire : le gratin, je le mets au congélateur. Il sera là quand tu sortiras. Il t’attendra. Comme moi. Et la voisine dit que tu es innocent, elle l’a lu sur Facebouc. Bisous 🙏" },
   },
   {
     kind: "msg", id: "vm-jojo-2", thread: "voicemail", from: "Jojo le Boss", at: "", notify: false,
-    voice: { duration: "0:16", transcript: "Frérot, c’est encore moi. Bruno te passe le bonjour. Enfin Bruna. Bref : si t’as un truc à pirater, appelle. Mais pas pendant le brunch." },
+    voice: { duration: "0:09", transcript: "Frérot, c’est encore moi. Bruno te passe le bonjour. Enfin Bruna. Bref : si t’as un truc à pirater, appelle. Mais pas pendant le brunch." },
   },
 
   // ——— Gmaille : promotions, réseaux sociaux, vieux échanges (catégorie déduite de l’adresse)
   {
-    kind: "mail", id: "mail-disco-costumes", from: "Disco & Paillettes", fromAddr: "offres@disco-paillettes.fr", at: "Hier 11:02", notify: false,
-    subject: "Votre chemise à paillettes : retour prévu demain ✨",
+    // Bible §8.1 : les lunettes disco (la chemise à paillettes est celle de Jojo).
+    kind: "mail", id: "mail-disco-costumes", from: "Disco & Paillettes", fromAddr: "commandes@disco-paillettes.fr", at: "Hier 11:02", notify: false, read: true, layout: "receipt",
+    subject: "Retrait confirmé : vos lunettes « Boule à facettes » ✨",
     body: [
-      "Bonjour Maxime,",
-      "Merci d’avoir loué notre modèle « Nuit Fiévreuse » (taille L). Retour attendu demain avant midi.",
-      "Rappel : chaque paillette manquante est facturée 0,12 €. Notre modèle en compte 4 812. Nous comptons.",
+      "Bonjour Maxime, votre location est confirmée : lunettes « Boule à facettes », taille unique, 9,90 €.",
+      "Retour attendu lundi avant midi. Chaque facette manquante est facturée 0,12 €. Nous comptons.",
     ],
-    signature: "L’équipe Disco & Paillettes · Pour se désabonner, arrêtez de danser.",
+    brand: { name: "Disco & Paillettes", color: "#2a0a3d", fg: "#ffd60a", mark: "✨ DISCO & PAILLETTES" },
+    blocks: [
+      { k: "hero", title: "C’est prêt pour ce soir ✨", sub: "Location n° DP-26-1147 · retirée en boutique", bg: "linear-gradient(135deg,#2a0a3d,#7b2ff7)", fg: "#fff" },
+      { k: "items", items: [{ emoji: "🕶️", name: "Lunettes « Boule à facettes »", detail: "Taille unique · location 3 jours", price: "9,90 €" }], total: ["Total payé", "9,90 €"] },
+      { k: "kv", rows: [["Retrait", "Vendredi 27 novembre, 11 h 02"], ["Retour", "Lundi 30 novembre avant midi"], ["Caution", "Aucune (on vous fait confiance)"]] },
+      { k: "small", text: "Chaque facette manquante est facturée 0,12 €. Notre modèle en compte 412. Nous comptons." },
+      { k: "small", text: "Disco & Paillettes · 6 rue de la Fête, Valmont-sur-Deûle · Se désabonner" },
+    ],
   },
   {
-    kind: "mail", id: "mail-capsules", from: "Mousse & Moi", fromAddr: "no-reply@mousse-et-moi.fr", at: "Jeu. 7:30", notify: false,
+    kind: "mail", id: "mail-capsules", from: "Mousse & Moi", fromAddr: "no-reply@mousse-et-moi.fr", at: "Jeu. 7:30", notify: false, read: true, layout: "newsletter",
+    brand: { name: "Mousse & Moi", color: "#3b2416", fg: "#f3d9b1", mark: "MOUSSE & MOI" },
+    blocks: [
+      { k: "hero", title: "Vous êtes notre client n° 1 de la région ☕", sub: "47 capsules par jour. Personne ne vous arrive à la cheville.", bg: "linear-gradient(160deg,#3b2416,#8a5a2b)", fg: "#fff" },
+      { k: "p", text: "Pour vous remercier, voici un bon de réduction de 2 % sur votre prochaine palette." },
+      { k: "code", text: "FIDELE-CAFE" },
+      { k: "btn", label: "Commander une palette", color: "#8a5a2b" },
+      { k: "small", text: "Notre service médical vous salue chaleureusement. · Se désabonner" },
+    ],
     subject: "Félicitations : vous êtes notre client n° 1 de la région ☕",
     body: [
       "Avec 47 capsules par jour, vous êtes officiellement notre meilleur client du Nord.",
@@ -129,7 +147,14 @@ export const ITEMS: ItemDef[] = [
     ],
   },
   {
-    kind: "mail", id: "mail-facebouc", from: "Facebouc", fromAddr: "notification@facebouc.fr", at: "6:31", notify: false,
+    kind: "mail", id: "mail-facebouc", from: "Facebouc", fromAddr: "notification@facebouc.fr", at: "6:31", notify: false, layout: "notif",
+    brand: { name: "Facebouc", color: "#1877f2", fg: "#fff", mark: "facebouc" },
+    blocks: [
+      { k: "card", initials: "BD", color: "#cc79a7", title: "Brigitte Duroc vous a identifié dans une publication", text: "« Partagez si vous aussi vous aimez votre fils 🙏❤️ 1 partage = 1 prière »" },
+      { k: "btn", label: "Voir la publication", color: "#1877f2" },
+      { k: "small", text: "Vous avez 14 nouvelles notifications. 13 viennent de Brigitte Duroc." },
+      { k: "small", text: "Ce message a été envoyé à max.duroc@gmaille.fr. Facebouc, Valmont-sur-Deûle. Se désabonner" },
+    ],
     subject: "Brigitte Duroc vous a identifié dans une publication",
     body: [
       "Brigitte Duroc vous a identifié : « Partagez si vous aussi vous aimez votre fils 🙏❤️ 1 partage = 1 prière ».",
@@ -137,31 +162,45 @@ export const ITEMS: ItemDef[] = [
     ],
   },
   {
-    kind: "mail", id: "mail-linkedout", from: "LinkedOut", fromAddr: "messages@linkedout.pro", at: "Hier 23:47", notify: false,
+    kind: "mail", id: "mail-linkedout", from: "LinkedOut", fromAddr: "messages@linkedout.pro", at: "Hier 23:47", notify: false, layout: "notif",
     subject: "Steven a mentionné votre nom dans une publication",
+    brand: { name: "LinkedOut", color: "#0a66c2", fg: "#fff", mark: "Linked Out" },
+    blocks: [
+      { k: "card", initials: "S", color: "#30d158", title: "Steven (Stagiaire · Growth Mindset 🚀) a mentionné votre nom", text: "« Quand la synergie déraille : 5 leçons de leadership tirées de l’afterwork de ce soir. »" },
+      { k: "kv", rows: [["Vues de sa publication", "3 000"], ["Vues de votre profil", "41 (dont 38 par la DRH)"]] },
+      { k: "btn", label: "Voir la publication", color: "#0a66c2" },
+      { k: "small", text: "Statut suggéré : « Ouvert à de nouvelles opportunités ». · Se désabonner des mentions" },
+    ],
     body: [
-      "Steven (Stagiaire · Growth Mindset 🚀) a mentionné votre nom : « Quand la synergie déraille : 5 leçons de leadership tirées de l’afterwork d’hier ».",
+      "Steven (Stagiaire · Growth Mindset 🚀) a mentionné votre nom : « Quand la synergie déraille : 5 leçons de leadership tirées de l’afterwork de ce soir ».",
       "Sa publication a été vue 3 000 fois. Votre profil, 41 fois. Dont 38 fois par la DRH.",
       "Statut suggéré : « Ouvert à de nouvelles opportunités ».",
     ],
   },
   {
-    kind: "mail", id: "mail-instagrim", from: "Instagrim", fromAddr: "no-reply@instagrim.app", at: "0:31", notify: false,
+    kind: "mail", id: "mail-instagrim", from: "Instagrim", fromAddr: "no-reply@instagrim.app", at: "0:31", notify: false, layout: "notif",
+    brand: { name: "Instagrim", color: "#c13584", fg: "#fff", mark: "Instagrim" },
+    blocks: [
+      { k: "card", initials: "K", color: "#ff9f0a", title: "kelly.compta a publié 4 stories en 2 heures", text: "Ne les manquez pas : elles disparaissent dans 24 heures." },
+      { k: "btn", label: "Voir les stories", color: "#c13584" },
+      { k: "small", text: "Instagrim · Vous recevez ce message car vous suivez kelly.compta. Se désabonner" },
+    ],
     subject: "kelly.compta a publié 4 stories en 2 heures",
     body: ["kelly.compta a publié de nouvelles stories. Ne les manquez pas : elles disparaissent dans 24 heures. Contrairement aux preuves."],
   },
   {
-    kind: "mail", id: "mail-camille-planning", from: "Camille Delattre", fromAddr: "camille.delattre@chu-valmont.fr", at: "Mar. 13:12", notify: false,
+    kind: "mail", id: "mail-camille-planning", from: "Camille Delattre", fromAddr: "camille.delattre@chu-valmont.fr", at: "Mar. 13:12", notify: false, read: true,
+    files: [{ name: "Planning_nuits_novembre.pdf", size: "88 Ko" }],
     subject: "Fwd: Planning des nuits",
     body: [
       "Je te le transfère pour que tu arrêtes de me demander si je suis là ce week-end.",
-      "Nuits : mardi, vendredi, samedi. Oui, vendredi. Oui, celui de ton afterwork. Oui, encore.",
+      "Nuits : lundi, jeudi, vendredi, samedi. Oui, vendredi. Oui, celui de ton afterwork. Oui, encore.",
       "Biscotte mange à 19 h. Pas à 19 h 05. Elle a une montre, je te jure.",
     ],
     signature: "Camille · Infirmière, service des urgences · Envoyé depuis mon téléphone, entre deux patients",
   },
   {
-    kind: "mail", id: "mail-josette", from: "Josette Duroc", fromAddr: "josette.duroc1938@valmont-net.fr", at: "Dim. 10:02", notify: false,
+    kind: "mail", id: "mail-josette", from: "Josette Duroc", fromAddr: "josette.duroc1934@valmont-net.fr", at: "Dim. 10:02", notify: false, read: true,
     subject: "(sans objet)",
     body: [
       "MAXIME C’EST MAMIE JE T’ÉCRIS AVEC LA TABLETTE QUE TA MÈRE M’A OFFERTE.",
@@ -170,12 +209,18 @@ export const ITEMS: ItemDef[] = [
     ],
   },
   {
-    kind: "mail", id: "mail-mutuelle-flandres", from: "Jojo (boulot)", fromAddr: "j.vasseur@mutuelle-des-flandres.fr", at: "Mer. 15:44", notify: false,
+    // Bible §10.2 : l’idée de s’incruster naît vendredi à 19:12 ; ici, Jojo ne parle pas de la soirée.
+    kind: "mail", id: "mail-mutuelle-flandres", from: "Jojo (boulot)", fromAddr: "j.vasseur@mutuelle-des-flandres.fr", at: "Mer. 15:44", notify: false, read: true,
     subject: "RE: RE: RE: Ton imprimante",
+    thread: [
+      { from: "Max Duroc", fromAddr: "max.duroc@gmaille.fr", at: "Lun. 20:31", body: ["Jojo, mon imprimante fait un bruit de fax."] },
+      { from: "Jojo (boulot)", fromAddr: "j.vasseur@mutuelle-des-flandres.fr", at: "Mar. 9:12", body: ["T’as un fax ?"] },
+      { from: "Max Duroc", fromAddr: "max.duroc@gmaille.fr", at: "Mar. 12:40", body: ["Non. C’est bien le problème."] },
+    ],
     body: [
       "Frérot, je t’écris depuis le boulot parce que mon tél n’a plus de batterie.",
       "Pour ton imprimante : as-tu essayé de l’éteindre et de la rallumer ? Et de la brancher ? Je demande, c’est la procédure.",
-      "Ce soir c’est l’afterwork. Je sors la chemise. Prépare-toi.",
+      "Si ça marche pas, je passe ce week-end avec mon tournevis. Le petit. Le grand, c’est pour les cas désespérés.",
     ],
     signature: "Jordan Vasseur · Technicien support niveau 1 (niveau 12 dans la vraie vie)",
   },
@@ -193,7 +238,7 @@ export const BASE: string[] = [
   "nad-1", "nad-2", "nad-3",
   "voi-1", "voi-2", "voi-3", "voi-4",
   "a-cam-v1", "a-cam-v1b", "a-cam-v1c", "a-cam-v1d", "a-cam-v2", "a-jo-v1", "a-disco-v1",
-  "vm-maman-1", "vm-maman-2", "vm-jojo", "vm-synergex", "vm-camille", "vm-dentiste", "vm-josette",
+  "vm-maman-1", "vm-maman-657", "vm-jojo", "vm-synergex", "vm-camille", "vm-dentiste", "vm-josette",
   "mail-disco-costumes", "mail-capsules", "mail-facebouc", "mail-linkedout", "mail-instagrim", "mail-camille-planning", "mail-josette", "mail-mutuelle-flandres",
 ];
 
@@ -208,9 +253,9 @@ export const STEPS: Record<string, Step[]> = {
     { delay: 80, effects: [{ deliver: ["jos-live"], silent: true }] },
   ],
   "env:3": [
-    { delay: 50, effects: [{ deliver: ["vm-maman-3"], silent: true }, VOICEMAIL_NOTIF("Maman 🙏 · 0:27")] },
+    { delay: 50, effects: [{ deliver: ["vm-maman-3"], silent: true }, VOICEMAIL_NOTIF("Maman 🙏 · 0:14")] },
   ],
   "env:4": [
-    { delay: 100, effects: [{ deliver: ["vm-jojo-2"], silent: true }, VOICEMAIL_NOTIF("Jojo le Boss · 0:16")] },
+    { delay: 100, effects: [{ deliver: ["vm-jojo-2"], silent: true }, VOICEMAIL_NOTIF("Jojo le Boss · 0:09")] },
   ],
 };

@@ -112,6 +112,72 @@
 .gm-snack span { flex: 1; }
 .gm-snack button { color: #0b57d0; font-weight: 700; min-height: 36px; padding: 0 6px; }
 
+/* ——— Phase 2 (communication) : boîtes, fils, mails HTML */
+.gm-n { font-size: 12.5px; color: #c4c7c5; flex: none; }
+.gm-boxnote { margin: 0 16px 10px; padding: 12px 14px; border-radius: 12px; background: #1e1f20; color: #c4c7c5; font-size: 13.5px; line-height: 1.4; }
+.gm-quotabar { height: 4px; border-radius: 2px; background: #444746; margin: 12px 16px 0; overflow: hidden; }
+.gm-quotabar i { display: block; height: 100%; background: #f2b8b5; }
+.gm-warn { margin: 4px 16px 6px; padding: 12px 14px; border-radius: 12px; background: #3c2a00; color: #fde293; font-size: 13.5px; line-height: 1.4; }
+.gm-thread { border-bottom: 1px solid #333537; margin: 0 0 2px; }
+.gm-oldn { display: block; width: calc(100% - 36px); margin: 6px 18px; min-height: 44px; border-top: 1px solid #333537; border-bottom: 1px solid #333537; color: #a8c7fa; font-size: 14px; font-weight: 500; }
+.gm-old { display: flex; gap: 12px; width: 100%; text-align: left; padding: 10px 14px 10px 18px; border-top: 1px solid #333537; min-height: 56px; }
+.gm-old .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.gm-old .gm-fromtop b { font-size: 14.5px; }
+.gm-old .gm-snip { font-size: 13.5px; }
+.gm-oldp { display: block; font-size: 15px; line-height: 1.5; color: #e3e3e3; margin-top: 6px; user-select: text; }
+.gm-av.sm { width: 32px; height: 32px; font-size: 14px; }
+.gm-attname small { margin-left: auto; color: #8e918f; font-size: 12px; flex: none; }
+.gm-fileico { font-size: 34px; }
+
+/* Mail mis en page : carte claire, comme un mail HTML affiché par l’appli. */
+.gm-html { margin: 6px 12px 10px; border-radius: 12px; overflow: hidden; background: #fff; color: #202124; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; user-select: text; }
+.gm-hbrand { padding: 14px 18px; font-weight: 800; letter-spacing: 1.4px; font-size: 14px; }
+.gm-hbody { padding: 0 0 6px; }
+.gm-hbody > * { margin-left: 18px; margin-right: 18px; }
+.gm-hhero { margin: 0 0 14px !important; padding: 26px 20px; text-align: center; position: relative; overflow: hidden; }
+.gm-hhero img { display: block; width: calc(100% + 40px); margin: -26px -20px 16px; max-height: 190px; object-fit: cover; }
+.gm-hhero h2 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 800; }
+.gm-hhero p { margin: 8px 0 0; font-size: 14.5px; opacity: .9; }
+.gm-hemoji { display: block; font-size: 40px; margin-bottom: 8px; }
+.gm-hh { font-size: 17px; font-weight: 700; margin-top: 16px; margin-bottom: 6px; }
+.gm-hp { font-size: 15px; line-height: 1.55; margin-top: 0; margin-bottom: 12px; }
+.gm-hsmall { font-size: 12px; line-height: 1.45; color: #5f6368; margin-top: 14px; margin-bottom: 12px; }
+.gm-hbtn { display: block; margin-top: 6px; margin-bottom: 16px; min-height: 44px; padding: 0 22px; border-radius: 22px; color: #fff; font-weight: 700; font-size: 15px; }
+.gm-hkv { border-collapse: collapse; width: calc(100% - 36px); font-size: 14px; margin-bottom: 14px; }
+.gm-hkv th { text-align: left; color: #5f6368; font-weight: 400; padding: 6px 10px 6px 0; vertical-align: top; white-space: nowrap; }
+.gm-hkv td { padding: 6px 0; text-align: right; font-weight: 600; }
+.gm-hkv tr + tr { border-top: 1px solid #e8eaed; }
+.gm-hitems { margin-bottom: 14px; border: 1px solid #e8eaed; border-radius: 10px; overflow: hidden; }
+.gm-hitem { display: flex; align-items: center; gap: 12px; padding: 10px 12px; font-size: 14px; }
+.gm-hitem + .gm-hitem { border-top: 1px solid #e8eaed; }
+.gm-hitem .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.gm-hitem b { font-weight: 600; }
+.gm-hitem small { color: #5f6368; font-size: 12.5px; }
+.gm-hitemico { width: 40px; height: 40px; border-radius: 8px; background: #f1f3f4; display: grid; place-items: center; font-size: 20px; flex: none; }
+.gm-htotal { display: flex; justify-content: space-between; padding: 12px; background: #f8f9fa; border-top: 1px solid #e8eaed; font-size: 15px; }
+.gm-hevent { display: flex; gap: 14px; margin-bottom: 14px; padding: 14px; border: 1px solid #e8eaed; border-radius: 12px; }
+.gm-hevent .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: #3c4043; }
+.gm-hevent .grow b { font-size: 16px; color: #202124; }
+.gm-hcal { width: 52px; height: 58px; border-radius: 10px; overflow: hidden; border: 1px solid #dadce0; display: flex; flex-direction: column; text-align: center; flex: none; }
+.gm-hcal small { background: #d93025; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 0; }
+.gm-hcal b { flex: 1; display: grid; place-items: center; font-size: 22px; }
+.gm-hrsvp { display: flex; gap: 6px; margin-top: 8px; }
+.gm-hrsvp span { padding: 6px 12px; border-radius: 16px; border: 1px solid #dadce0; font-size: 13px; color: #3c4043; }
+.gm-hrsvp span.on { background: #e8f0fe; border-color: #1a73e8; color: #174ea6; font-weight: 700; }
+.gm-hcard { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 12px; border-radius: 12px; background: #f8f9fa; border: 1px solid #e8eaed; }
+.gm-hcard .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: #3c4043; }
+.gm-hcard .grow b { color: #202124; font-size: 15px; }
+.gm-hcard img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; flex: none; }
+.gm-hcardav { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 16px; flex: none; }
+.gm-hcode { font: 700 30px/1 ui-monospace, Menlo, monospace; letter-spacing: 8px; text-align: center; padding: 16px 0; margin-bottom: 14px; background: #f1f3f4; border-radius: 10px; }
+.gm-hquote { margin-top: 0; margin-bottom: 14px; padding: 4px 0 4px 14px; border-left: 3px solid #dadce0; font-style: italic; font-size: 15px; line-height: 1.5; color: #3c4043; }
+.gm-hquote cite { display: block; margin-top: 6px; font-style: normal; font-size: 13px; color: #5f6368; }
+.gm-hlist { padding-left: 20px; margin-top: 0; margin-bottom: 14px; font-size: 15px; line-height: 1.55; }
+.gm-hlist li + li { margin-top: 4px; }
+.gm-hhr { border: 0; border-top: 1px solid #e8eaed; margin-top: 6px; margin-bottom: 6px; }
+.gm-html.notif .gm-hhero { padding: 20px; }
+.gm-html.notif .gm-hhero h2 { font-size: 18px; }
+
 @media (prefers-reduced-motion: reduce) {
   .gm-drawer, .gm-compose, .gm-snack, .gm-ib.shake { animation: none !important; }
   .gm-over, .gm-fab { transition: none; }

@@ -5,13 +5,15 @@ import type { AppId, Item } from "@/shared/types";
 // Chaque élément n’est envoyé à un appareil qu’une fois « livré » par le moteur d’événements.
 // Les ajouts qui ne viennent pas du document sont marqués « [Proposition] » en commentaire.
 
-type DistributiveOmit<T, K extends keyof never> = T extends unknown ? Omit<T, K> : never;
-export type ItemDef = DistributiveOmit<Item, "t"> & {
-  /** Bannière dans la fiction à la livraison. false = livraison silencieuse. */
-  notify?: { app: AppId; title: string; body: string } | false;
-  /** Lien ouvert en touchant la bannière. */
-  link?: string;
-};
+// `link` (lien de bannière) n’est ajouté qu’aux genres qui n’ont pas déjà un champ `link`
+// (MsgItem.link est l’aperçu de lien d’un message, phase 2) : l’intersection serait impossible.
+type Def<T> = T extends unknown
+  ? Omit<T, "t"> & {
+      /** Bannière dans la fiction à la livraison. false = livraison silencieuse. */
+      notify?: { app: AppId; title: string; body: string } | false;
+    } & ("link" extends keyof T ? unknown : { /** Lien ouvert en touchant la bannière. */ link?: string })
+  : never;
+export type ItemDef = Def<Item>;
 
 const AV = "Maître Lacombe-Fontaine";
 
@@ -80,9 +82,9 @@ export const ITEMS: ItemDef[] = [
 
   // Maman
   { kind: "msg", id: "mam-0", thread: "t-maman", from: "Maman", at: "Hier 22:14", text: "Mon loulou tu as bien mangé ? 🙏" },
-  { kind: "msg", id: "mam-1", thread: "t-maman", from: "Maman", at: "6:51", text: "Mon loulou t’es où 😱🙏", voice: { duration: "0:04", transcript: "Mon loulou, t’es où ? Réponds à ta mère." } },
-  { kind: "msg", id: "mam-2", thread: "t-maman", from: "Maman", at: "6:52", text: "Je t’ai appelé 14 fois" },
-  { kind: "msg", id: "mam-3", thread: "t-maman", from: "Maman", at: "6:58", text: "Ta copine dit que tu es pas rentré !!! 😱😱 Réponds à ta mère" },
+  { kind: "msg", id: "mam-1", thread: "t-maman", from: "Maman", at: "6:51", unread: true, text: "Mon loulou t’es où 😱🙏", voice: { duration: "0:04", transcript: "Mon loulou, t’es où ? Réponds à ta mère." } },
+  { kind: "msg", id: "mam-2", thread: "t-maman", from: "Maman", at: "6:52", unread: true, text: "Je t’ai appelé 11 fois" },
+  { kind: "msg", id: "mam-3", thread: "t-maman", from: "Maman", at: "6:58", unread: true, text: "Ta copine dit que tu es pas rentré !!! 😱😱 Réponds à ta mère" },
   { kind: "msg", id: "mam-env2-a", thread: "t-maman", from: "Maman", at: "", text: "J’ai allumé un cierge 🙏" },
   { kind: "msg", id: "mam-env2-b", thread: "t-maman", from: "Maman", at: "", text: "J’ai allumé un deuxième cierge au cas où 🙏🙏" },
   {
@@ -102,7 +104,7 @@ export const ITEMS: ItemDef[] = [
   { kind: "msg", id: "cam-2", thread: "w-camille", from: "Camille", at: "Hier 19:21", text: "Emmène Gaëtan, il s’ennuie, Julie est en soirée. Moi je suis de garde jusqu’à 8 h 😴" },
   { kind: "msg", id: "cam-3", thread: "w-camille", from: "me", at: "Hier 19:23", text: "Ok. Il va boire sa tisane dans un coin, ça va être sauvage." },
   { kind: "msg", id: "cam-4", thread: "w-camille", from: "Camille", at: "Hier 19:24", text: "Sois gentil avec lui 😘 Et donne pas à manger à Biscotte, je l’ai déjà fait" },
-  { kind: "msg", id: "cam-5", thread: "w-camille", from: "Camille", at: "2:14", text: "T’es rentré ? Réponds stp", voice: { duration: "0:05", transcript: "T’es rentré ? Réponds, s’il te plaît. Je suis en pause." } },
+  { kind: "msg", id: "cam-5", thread: "w-camille", from: "Camille", at: "2:14", unread: true, text: "T’es rentré ? Réponds stp", voice: { duration: "0:05", transcript: "T’es rentré ? Réponds, s’il te plaît. Je suis en pause." } },
   { kind: "msg", id: "cam-env1", thread: "w-camille", from: "Camille", at: "", text: "Gaëtan répond pas non plus. Vous êtes où ??" },
   { kind: "msg", id: "cam-env2", thread: "w-camille", from: "Camille", at: "", text: "La police m’a appelée. Ils disent que t’es en garde à vue ?! Pour MEURTRE ???" },
   { kind: "msg", id: "cam-env3", thread: "w-camille", from: "Camille", at: "", text: "Gaëtan est rentré, Julie me dit. Il a mangé un truc pas frais apparemment, il est malade." },
@@ -119,7 +121,7 @@ export const ITEMS: ItemDef[] = [
     kind: "msg", id: "jo-4", thread: "w-jojo", from: "Jojo", at: "Hier 23:04", text: "J’ai rencontré la femme de ma vie 😍",
     att: [{ type: "image", media: "bruno-flou", item: "ph-bruno" }],
   },
-  { kind: "msg", id: "jo-5", thread: "w-jojo", from: "Jojo", at: "6:40", text: "Frérot j’ai trouvé l’amour 😍😍😍", voice: { duration: "0:06", transcript: "Frérot. J’ai trouvé l’amour. Elle s’appelle Bruno. Ou Bruna. Bref, c’est sérieux." } },
+  { kind: "msg", id: "jo-5", thread: "w-jojo", from: "Jojo", at: "6:40", unread: true, text: "Frérot j’ai trouvé l’amour 😍😍😍", voice: { duration: "0:06", transcript: "Frérot. J’ai trouvé l’amour. Elle s’appelle Bruno. Ou Bruna. Bref, c’est sérieux." } },
   { kind: "msg", id: "jo-env1", thread: "w-jojo", from: "Jojo", at: "", text: "Elle s’appelle Bruna je crois. Ou Bruno. Elle a une voix grave c’est trop sexy 😍" },
   { kind: "msg", id: "jo-env3", thread: "w-jojo", from: "Jojo", at: "", text: "Bruno m’a fait des lasagnes au petit-déj. C’est ça l’amour frérot." },
   {
@@ -158,7 +160,7 @@ export const ITEMS: ItemDef[] = [
 
   // ————————————————————————————————— GMAILLE
   {
-    kind: "mail", id: "mail-licenciement", from: "Synergex – Ressources Humaines", fromAddr: "rh@synergex.biz", at: "Hier 18:47",
+    kind: "mail", id: "mail-licenciement", from: "Synergex – Ressources Humaines", fromAddr: "rh@synergex.biz", at: "Hier 18:47", read: true,
     subject: "Fin de notre collaboration (synergique)",
     body: [
       "Monsieur Duroc,",
@@ -169,7 +171,7 @@ export const ITEMS: ItemDef[] = [
     signature: "Philippe-Henri Vanderbeck, Président-directeur général, Synergex",
   },
   {
-    kind: "mail", id: "mail-newsletter", from: "Synergex Inside", fromAddr: "inside@synergex.biz", at: "Hier 9:00",
+    kind: "mail", id: "mail-newsletter", from: "Synergex Inside", fromAddr: "inside@synergex.biz", at: "Hier 9:00", read: true,
     subject: "10 conseils pour être mieux 🚀",
     body: [
       "1. Arrivez avant votre manager. 2. Partez après lui. 3. Souriez en réunion, même seul. 4. Dites « synergie » au moins trois fois par jour. 5. Le café est un privilège, pas un droit. 6. Remplacez « problème » par « opportunité ». 7. Ne soyez pas bien. 8. Soyez mieux. 9. Rien. 10. Relisez le conseil 7.",
@@ -178,7 +180,7 @@ export const ITEMS: ItemDef[] = [
     signature: "La Direction de la Transformation Transverse",
   },
   {
-    kind: "mail", id: "mail-wish", from: "Wizh", fromAddr: "no-reply@wizh.shop", at: "Avant-hier",
+    kind: "mail", id: "mail-wish", from: "Wizh", fromAddr: "no-reply@wizh.shop", at: "Avant-hier", read: true,
     subject: "Votre commande est en route (jour 47)",
     body: ["Bonne nouvelle ! Votre lampe en forme de chat est en route.", "Livraison estimée : entre demain et jamais.", "Suivi : le colis a quitté un entrepôt. Lequel ? Mystère."],
   },

@@ -1,5 +1,6 @@
 import "server-only";
 import { normalizeCode } from "@/shared/normalize";
+import type { CallLogEntry } from "@/shared/types";
 import type { Effect } from "./events";
 import { contactDef, CONTACT_NAMES } from "./contacts";
 import { PUZZLES } from "./world";
@@ -57,13 +58,13 @@ function jojoInputCtx(ctx: CallCtx): "radar" | "camera" | "generic" {
 
 const SIMPLE: Record<string, (ctx: CallCtx) => DialogueResult> = {
   camille: () => ({
-    lines: [{ who: "sys", text: "Messagerie" }, { who: "them", text: "Salut c’est Camille ! Je suis au boulot, laisse un vocal. Mais court, stp. Pas comme les miens. Biiip." }],
+    lines: [{ who: "sys", text: "Messagerie" }, { who: "them", text: "Salut c’est Camille ! Je suis au boulot, laisse un vocal. Mais court, s’il te plaît. Pas comme les miens." }],
     end: true,
   }),
   gaetan: (ctx) => ({
     lines: ctx.isOpen(6)
-      ? [{ who: "sys", text: "Gaëtan ne répond pas." }]
-      : [{ who: "sys", text: "Messagerie" }, { who: "them", text: "Vous êtes bien sur la messagerie de Gaëtan. Je suis sûrement en train de faire du train miniature. Tchou tchou. Biiip." }],
+      ? [{ who: "sys", text: "Pas de réponse" }]
+      : [{ who: "sys", text: "Messagerie" }, { who: "them", text: "Vous êtes bien sur la messagerie de Gaëtan. Je suis sûrement en train de faire du train miniature. Tchou tchou." }],
     end: true,
   }),
   synergex: () => ({
@@ -74,38 +75,90 @@ const SIMPLE: Record<string, (ctx: CallCtx) => DialogueResult> = {
     end: true,
   }),
   avocat: () => ({
-    lines: [{ who: "sys", text: "Maître Lacombe-Fontaine a refusé l’appel." }],
+    lines: [{ who: "sys", text: "Appel refusé" }],
     end: true,
     effects: [{ deliver: ["av-refus-appel"] }],
   }),
   yannick: () => ({
     lines: [
       { who: "sys", text: "Messagerie" },
-      { who: "them", text: "Yannick, Proxi d’en bas. Je suis en caisse ou en livraison de gratin, c’est selon. Laissez un message court. Les longs, je les écoute en rangeant les conserves. Biiip." },
+      { who: "them", text: "Yannick, Proxi d’en bas. Je suis en caisse ou en livraison de gratin, c’est selon. Laissez un message court. Les longs, je les écoute en rangeant les conserves." },
     ],
     end: true,
   }),
   josette: () => ({
     lines: [
-      { who: "sys", text: "Le fixe sonne dans le vide." },
-      { who: "them", text: "Allô ? Allô ? Si c’est Maxime, le cake est sur la table. Si c’est quelqu’un d’autre, le cake aussi, mais je ne vous connais pas." },
+      { who: "sys", text: "Répondeur" },
+      { who: "them", text: "Bonjour, vous êtes bien chez Josette Duroc. Je ne suis pas là, ou je n’entends pas. Parlez fort après le bip. Si c’est Maxime : le cake est sur la table." },
     ],
     end: true,
   }),
   nadege: () => ({
     lines: [
-      { who: "them", text: "Nadège, ressources humaines. Je suis en entretien « d’alignement ». Rappelle après, ou passe. Le tourniquet, lui, ne négocie pas." },
+      { who: "sys", text: "Messagerie" },
+      { who: "them", text: "Nadège, ressources humaines de Synergex. Je suis en entretien. Laissez un message, je vous rappelle selon le motif." },
     ],
     end: true,
   }),
   dentiste: () => ({
     lines: [
-      { who: "sys", text: "Cabinet fermé." },
-      { who: "them", text: "Cabinet du docteur El Yazidi. Horaires le matin. Pour jeudi, un message suffit. Pensez à la mutuelle. Biiip." },
+      { who: "sys", text: "Répondeur" },
+      { who: "them", text: "Cabinet du docteur El Yazidi, bonjour. Le cabinet est fermé le samedi. Pour un rendez-vous, rappelez lundi à partir de 8 h 30. En cas d’urgence dentaire, composez le 15." },
     ],
     end: true,
   }),
 };
+
+/**
+ * Durée de sonnerie d’un appel sortant (ms), avant que le correspondant décroche ou que la
+ * messagerie réponde (SYS-80). Tonalité française : 1,5 s de sonnerie, 3,5 s de silence.
+ */
+export function ringMs(contact: string, ctx: CallCtx): number {
+  if (contact === "maman") return 2600; // elle décroche à la première sonnerie
+  if (contact === "synergex") return 3000; // serveur vocal
+  if (contact === "avocat") return 4500;
+  if (contact === "jojo") return 5200;
+  if (contact === "gaetan" && ctx.isOpen(6)) return 16000;
+  const num = contactDef(contact)?.phones[0]?.number ?? "";
+  return num.startsWith("03") ? 10500 : 8000;
+}
+
+// ——— Journal d’appels d’avant la partie (Téléphone › Récents et WhatsUp › Appels).
+// Une seule liste, cohérente avec la messagerie (chaque message vocal a son appel manqué),
+// les fils (bulles d’appel WhatsUp) et la bible (§8.2 : 14 appels de Maman entre 6:31 et
+// 6:58, dont 11 avant son SMS de 6:52). iOS regroupe les appels consécutifs d’un même
+// contact : Maman (6) jusqu’à 6:40, l’appel de Jojo à 6:41, puis Maman (8) jusqu’à 6:58.
+type H = Omit<CallLogEntry, "contactName" | "t">;
+const H: H[] = [
+  { id: "ch-maman-b", contact: "maman", direction: "in", missed: true, at: "6:58", count: 8 },
+  { id: "ch-jojo-b", contact: "jojo", direction: "in", missed: true, at: "6:41" },
+  { id: "ch-maman-a", contact: "maman", direction: "in", missed: true, at: "6:40", count: 6 },
+  { id: "ch-jojo-a", contact: "jojo", direction: "in", missed: true, at: "6:12" },
+  { id: "ch-cam-n", contact: "camille", direction: "in", missed: true, at: "2:14" },
+  { id: "ch-cam-h", contact: "camille", direction: "in", missed: true, at: "Hier 21:15" },
+  { id: "ch-jojo-h", contact: "jojo", direction: "out", missed: false, at: "Hier 19:14", dur: "2 min" },
+  { id: "ch-syn", contact: "synergex", direction: "in", missed: true, at: "Hier 18:52" },
+  { id: "ch-yan", contact: "yannick", direction: "in", missed: false, at: "Hier 18:12", dur: "1 min" },
+  { id: "ch-cam-j", contact: "camille", direction: "out", missed: false, at: "Jeu. 19:41", dur: "4 min", app: "whatsup" },
+  { id: "ch-mam-m", contact: "maman", direction: "in", missed: false, at: "Mer. 19:32", dur: "23 min" },
+  { id: "ch-jojo-m", contact: "jojo", direction: "out", missed: false, at: "Mar. 19:10", dur: "3 min", app: "whatsup" },
+  { id: "ch-dent-2", contact: "dentiste", direction: "in", missed: true, at: "Mar. 10:05" },
+  { id: "ch-dent-1", contact: "dentiste", direction: "in", missed: true, at: "Mar. 9:04" },
+  { id: "ch-cam-l", contact: "camille", direction: "in", missed: false, at: "Lun. 21:12", dur: "2 min", app: "whatsup" },
+  { id: "ch-gard", contact: "gardien", direction: "out", missed: false, at: "Lun. 12:40", dur: "4 min" },
+  { id: "ch-jos-3", contact: "josette", direction: "in", missed: true, at: "Dim. 16:20" },
+  { id: "ch-jos-2", contact: "josette", direction: "out", missed: false, at: "Dim. 14:05", dur: "38 min" },
+  { id: "ch-jos-1", contact: "josette", direction: "in", missed: true, at: "Dim. 11:20" },
+  { id: "ch-seb", contact: "seb", direction: "in", missed: true, at: "2026-11-19 19:58" },
+  { id: "ch-hugo", contact: "hugo", direction: "in", missed: true, at: "2026-11-08 16:30", app: "whatsup", video: true },
+  { id: "ch-veto", contact: "veto", direction: "in", missed: false, at: "2026-10-12 9:40", dur: "2 min" },
+  { id: "ch-kev", contact: "kev", direction: "out", missed: false, at: "2026-10-03 9:12", dur: "1 min" },
+  { id: "ch-mam-s", contact: "maman", direction: "in", missed: false, at: "2026-09-07 18:52", dur: "31 min" },
+  { id: "ch-gar", contact: "garage", direction: "out", missed: false, at: "2026-02-10 10:05", dur: "3 min" },
+  { id: "ch-jos-25", contact: "josette", direction: "in", missed: false, at: "2025-03-14 11:30", dur: "4 min" },
+  { id: "ch-jos-24", contact: "josette", direction: "out", missed: false, at: "2024-12-01 11:02", dur: "47 min" },
+];
+export const CALL_HISTORY: CallLogEntry[] = H.map((h) => ({ ...h, contactName: CONTACT_NAMES[h.contact] ?? h.contact, t: 0 }));
 
 /**
  * Messagerie d’un contact de l’annuaire sans dialogue écrit : son annonce enregistrée
@@ -119,8 +172,8 @@ function voicemail(contact: string): DialogueResult | null {
     c.greeting ??
     (num.startsWith("03")
       ? `Bonjour, vous êtes bien chez ${c.name.replace(/[^\p{L}\p{N}\s’'·–-]/gu, "").trim()}. Nous ne pouvons pas vous répondre pour le moment. Merci de rappeler aux heures d’ouverture.`
-      : `Bonjour, vous êtes bien sur la messagerie du ${num}. Votre correspondant n’est pas disponible. Laissez un message après le bip.`);
-  return { lines: [{ who: "sys", text: "Messagerie" }, { who: "them", text }], end: true };
+      : `Bonjour, vous êtes bien sur la messagerie du ${num}. Votre correspondant n’est pas disponible pour le moment. Laissez-lui un message après le bip sonore.`);
+  return { lines: [{ who: "sys", text: num.startsWith("03") ? "Répondeur" : "Messagerie" }, { who: "them", text }], end: true };
 }
 
 export function onConnect(contact: string, ctx: CallCtx): DialogueResult {
