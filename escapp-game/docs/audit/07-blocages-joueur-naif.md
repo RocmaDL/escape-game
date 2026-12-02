@@ -36,3 +36,13 @@ Autres retours de cette partie :
 - Retour à l’accueil : le glissement vers le haut depuis la barre n’a pas toujours marché, seul le toucher a marché (à confirmer sur un vrai écran tactile, le pilotage était synthétique).
 - Densité des notifications au début jugée trop forte, avec un temps accéléré ×4.
 - Bulles du tutoriel : elles masquent une partie du fil et du champ tant qu’on ne touche pas « Passer ».
+
+Suite et fin de cette partie (second joueur Sonnet, même partie) : **partie finie, Max libéré**, 33 minutes de jeu, 10 codes tentés, 7 aides.
+- Énigmes 2, 3 et 4 (plaque, Wi-Fi de la caméra, Enzo) et 5 (212 boulevard Foch) trouvées **sans aide du coordinateur**.
+- Énigme 6 (Gaëtan) : trouvée après les 3 aides. La recherche WhatsUp « Julie » ne mène qu’à la conversation de Camille, sans surligner le message de 19:20. Piste : surligner le résultat dans la conversation.
+- Deux aides de l’énigme 5 dépensées par erreur : le bouton « 💡 Un indice, Maître ? » est collé sous le champ de saisie (45 px d’écart).
+- Barre d’accueil : un toucher ramène parfois à la page 2 de la bibliothèque d’apps.
+- Messages et Gmaille rouvrent sur leur dernier écran (iOS fait pareil, mais c’est désorientant en pleine enquête).
+- Appel : le sous-titre précédent est tronqué par le fondu du haut ; un instant, la bannière « Appel entrant » est réapparue pendant l’appel avec Jojo.
+- Épilogue : le balayage ouvre bien « La vérité ». Le joueur n’a pas vu de bouton « Déverrouiller » : seule la consigne « Balayez vers le haut pour ouvrir » est visible.
+- Notifications : « nombreuses mais lisibles, sans surcharge gênante » (avant le correctif d’espacement des bannières).
