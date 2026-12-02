@@ -1,13 +1,84 @@
-<!doctype html><meta charset="utf-8"><title>enzo-nft</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<!doctype html><meta charset="utf-8"><title>enzo-nft</title>
+<!-- Post d’Enzo (profil enzo.vanderbeck) : capture d’écran de son jPhone sur une place de marché de NFT parodique.
+     INDICE : prix dérisoire lisible (0,003 €). Une capture est un écran : rendu tel quel, puis recompression Instagrim.
+     Le dessin du chat est légitime ici : un NFT est un dessin. -->
+<link rel="stylesheet" href="kit/fonts/fonts.css">
+<script src="kit/photo.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #s { position: relative; width: 1080px; height: 1350px; background: #0f1014; color: #f4f4f6; font-family: "Inter", sans-serif; overflow: hidden; }
+  .sb { height: 120px; display: flex; align-items: center; justify-content: space-between; padding: 26px 72px 0; box-sizing: border-box; font: 600 44px/1 "Inter"; letter-spacing: -.5px; }
+  .sb .r { display: flex; gap: 18px; align-items: center; }
+  .bars { display: flex; gap: 5px; align-items: flex-end; height: 30px; } .bars i { width: 8px; background: #f4f4f6; border-radius: 2px; }
+  .bat { width: 66px; height: 31px; border: 3px solid rgba(244,244,246,.5); border-radius: 10px; position: relative; box-sizing: border-box; padding: 3px; }
+  .bat:after { content: ""; position: absolute; right: -8px; top: 9px; width: 4px; height: 10px; background: rgba(244,244,246,.5); border-radius: 0 3px 3px 0; }
+  .bat b { display: block; height: 100%; width: 22%; background: #ff453a; border-radius: 5px; }
+  .url { margin: 18px 40px 0; height: 92px; border-radius: 26px; background: #1f2027; display: flex; align-items: center; justify-content: center; gap: 14px; font: 500 38px "Inter"; color: #c9c9d1; }
+  .url svg { opacity: .7; }
+  .nav { display: flex; align-items: center; gap: 22px; padding: 34px 48px 26px; border-bottom: 2px solid #22232b; }
+  .logo { width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #57c7ff, #1b6ef5 70%); display: grid; place-items: center; }
+  .nav h1 { margin: 0; font: 800 44px "Inter"; letter-spacing: -1px; }
+  .nav .sp { margin-left: auto; width: 60px; height: 60px; border-radius: 16px; background: #1f2027; }
+  .card { margin: 34px 48px 0; border-radius: 28px; overflow: hidden; background: #17181e; border: 2px solid #24252d; }
+  .art { height: 450px; display: grid; place-items: center; background: #7d3cf0; image-rendering: pixelated; }
+  .meta { padding: 26px 32px 30px; }
+  .coll { font: 600 30px "Inter"; color: #3d9bff; display: flex; align-items: center; gap: 10px; }
+  .title { font: 800 54px "Inter"; letter-spacing: -1.2px; margin: 10px 0 4px; }
+  .own { font: 500 30px "Inter"; color: #9a9ba6; }
+  .own b { color: #3d9bff; font-weight: 600; }
+  .price { margin: 24px 48px 0; padding: 26px 32px; border-radius: 24px; background: #17181e; border: 2px solid #24252d; }
+  .price small { font: 500 28px "Inter"; color: #9a9ba6; }
+  .price .v { display: flex; align-items: baseline; gap: 18px; margin-top: 8px; }
+  .price .v b { font: 800 60px "Inter"; letter-spacing: -1.5px; }
+  .price .v span { font: 700 44px "Inter"; color: #f4f4f6; }
+  .price .last { margin-top: 12px; font: 500 28px "Inter"; color: #9a9ba6; }
+  .price .last em { font-style: normal; color: #ff6b6b; font-weight: 700; }
+</style>
+<div id="s">
+  <div class="sb"><span>16:24</span><span class="r"><span class="bars"><i style="height:10px"></i><i style="height:16px"></i><i style="height:22px;opacity:.35"></i><i style="height:28px;opacity:.35"></i></span><span style="font:600 34px Inter">4G</span><span class="bat"><b></b></span></span></div>
+  <div class="url"><svg width="26" height="32" viewBox="0 0 13 16"><rect x="1" y="7" width="11" height="8" rx="2" fill="#c9c9d1"/><path d="M3.5 7V5a3 3 0 0 1 6 0v2" stroke="#c9c9d1" stroke-width="1.6" fill="none"/></svg>hautemer.io</div>
+  <div class="nav"><div class="logo"><svg width="40" height="26" viewBox="0 0 40 26"><path d="M2 18 Q10 4 18 14 Q24 22 30 10 Q34 3 38 8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div><h1>HauteMer</h1><div class="sp"></div></div>
+  <div class="card">
+    <div class="art"><canvas id="cat" width="32" height="32" style="width:420px;height:420px;image-rendering:pixelated"></canvas></div>
+    <div class="meta">
+      <div class="coll">Chats Cosmiques Club <svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="#3d9bff"/><path d="M9 15.5 l4 4 l8 -9" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg></div>
+      <div class="title">Chat Cosmique #4471</div>
+      <div class="own">Propriétaire : <b>enzo.v</b> · 1 sur 10 000</div>
+    </div>
+  </div>
+  <div class="price">
+    <small>Prix actuel</small>
+    <div class="v"><b>0,0000012 ÉTHR</b><span>0,003 €</span></div>
+    <div class="last">Dernier achat : 1 850 € · <em>−99,99 %</em></div>
+  </div>
+</div>
 <script>
-// Le NFT de chat. Le prix dérisoire doit rester lisible.
-const W = 720, H = 720;
-let s = `<rect width="${W}" height="${H}" fill="#14f195"/>`;
-s += K.at(360, 520, 0.85, K.cat({ color: "#ff4fb3" }));
-K.photo({ w: W, h: H, scene: s, overlay: `<div style="position:absolute;left:0;right:0;bottom:36px;text-align:center;color:#111;font:800 32px/1.3 Helvetica Neue,Arial">CHAT #4471<br>0,003 €</div>`, fx: [
-  ["tone", { exposure: 1.04, contrast: 1.05, saturation: 1.15 }],
-  ["vignette", { amount: 0.12 }],
-  ["grain", { amount: 0.02, chroma: 0.2 }],
-]});
+(async () => {
+  await FONTS.need(["800 54px Inter", "600 44px Inter", "500 30px Inter"]);
+  // Le NFT : chat en pixel art (lunettes de soleil, chaîne en or) sur fond violet
+  const c = document.getElementById("cat").getContext("2d");
+  const px = (x, y, col) => { c.fillStyle = col; c.fillRect(x, y, 1, 1); };
+  c.fillStyle = "#7d3cf0"; c.fillRect(0, 0, 32, 32);
+  const O = "#e89a3a", D = "#b8661c", K = "#1a1220", W = "#fff3e2", G = "#ffd21f", P = "#ff8fb3";
+  const shape = [
+    "..........................", "....K.............K.......", "...KOK...........KOK......", "...KOOK.........KOOK......", "...KOPOK.......KOPOK......",
+    "...KOOOKKKKKKKKKOOOK......", "..KOOOOOOOOOOOOOOOOOK.....", "..KOODOOOOOOOOOODOOOK.....", "..KOOOOOOOOOOOOOOOOOK.....", "..KKKKKKKKKKKKKKKKKKKK....",
+    "..KKKKKKKKKOOKKKKKKKKK....", "..KOKKKKKKOOOOKKKKKKOK....", "..KOOOOOOOOOOOOOOOOOOK....", "..KOOOOOOOOPPOOOOOOOOK....", "..KWOOOOOOOKKOOOOOOOWK....",
+    "...KWWOOOOOOOOOOOOWWK.....", "....KWWWOOOOOOOOWWWK......", ".....KKWWWWWWWWWWKK.......", "......GKKKKKKKKKKG........", ".......GGGGGGGGGG.........",
+    "......KOOOOOOOOOOK........", ".....KOOODOOOODOOOK.......", ".....KOOOOOOOOOOOOK.......", ".....KOOODOOOODOOOK.......",
+  ];
+  shape.forEach((row, y) => [...row].forEach((ch, x) => { const m = { K, O, D, W, G, P }[ch]; if (m) px(x + 3, y + 4, m); }));
+  px(9, 13, "#57c7ff"); px(17, 13, "#57c7ff");
+  const p = document.querySelector(".price .v").getBoundingClientRect();
+  window.__clues = { text: "Prix dérisoire lisible : 0,003 € (0,0000012 ÉTHR)", zones: [{ label: "Prix", x: Math.round(p.left - 20), y: Math.round(p.top - 20), w: Math.round(p.width + 40), h: Math.round(p.height + 40) }] };
+  window.__size = { w: 1080, h: 1350, ss: 1, twoPass: true };
+  requestAnimationFrame(() => (window.__ready = true));
+  window.__develop = async (src) => {
+    const im = new Image(); im.src = src; await im.decode();
+    const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350;
+    cv.getContext("2d").drawImage(im, 0, 0);
+    await PH.jpeg(cv, 0.8); // recompression Instagrim d’une capture d’écran
+    DEV.show(cv, { developed: true });
+  };
+})();
 </script>

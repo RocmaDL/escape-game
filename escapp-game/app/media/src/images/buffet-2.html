@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>buffet-2</title>
+<!-- Photo de la maison La Famiglia Corleoni : le buffet monté avant l’arrivée des invités, sans personne,
+     cadrage droit, lumière propre (posts officiels de La Famiglia). Même décor que `buffet`.
+     INDICE : l’enseigne « La Famiglia Corleoni · dal 1987 » ; le bol de « bonbons » est là aussi. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, shadowed } from "./kit/gl3d.js";
+import { buffetSet } from "./kit/food.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["800 40px Inter", "italic 800 40px Playfair Display", "700 40px Playfair Display", "600 40px Inter"]);
+const W = 1080, H = 1350;
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 46 });
+const { scene, camera } = st;
+const set = buffetSet(st, { luca: false, party: false });
+// Éclairage « traiteur » : grande source douce en face, contre-jour chaud, plafonnier
+scene.add(new THREE.HemisphereLight("#fff1e0", "#3a2418", 1.4));
+const key = shadowed(new THREE.DirectionalLight("#fff4e6", 2.6), { area: 3, radius: 8 }); key.position.set(1.5, 3.5, 3); scene.add(key);
+const rim = new THREE.SpotLight("#ffc890", 30, 8, 0.7, 0.9, 2); rim.position.set(-1.5, 2.8, -1.8); rim.target.position.set(0, 0.8, 0); scene.add(rim, rim.target);
+camera.position.set(0.25, 1.5, 2.1);
+camera.lookAt(0.3, 1.05, -0.4);
+camera.updateMatrixWorld();
+window.__clues = { text: "Enseigne « La Famiglia Corleoni · dal 1987 » ; buffet sans personne", zones: [clueBox(st, set.banner, "Enseigne", 1.05), clueBox(st, set.bowl, "Bol de bonbons", 1.6)] };
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "presse", { depth, dof: { focus: 2.4, aperture: 1.2, max: 6 }, exposure: 0.9, wb: [1.02, 1.0, 0.96], sat: 1.06, jpeg: 0.88, iso: 200, nr: { chroma: 1.5, luma: 0.7 } });
+await DEV.recompress(cv, 0.8);
+DEV.show(cv);
+</script>

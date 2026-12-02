@@ -1,22 +1,122 @@
-<!doctype html><meta charset="utf-8"><title>couloir</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<script>
-// Couloir de l’hôtel, 21 h 31. Le foulard léopard est par terre, bien visible.
+<!doctype html><meta charset="utf-8"><title>couloir</title>
+<!-- Story de Steven, 21 h 31, couloir du Domaine de la Colombière (pièce jointe de l’avocat, enveloppe 3).
+     La femme du PDG (Marie-Christine : carré gris, perles, robe de soirée sombre), DE DOS, tape du poing contre
+     la porte du bureau « NE PAS DÉRANGER — réflexion stratégique ». On ne voit pas avec qui il est.
+     INDICE : le foulard léopard coincé sous la porte, bien visible. Ce n’est PAS Camille (de garde au CHU).
+     « TU ME TROMPES ! » est le texte de story tapé par Steven (outil texte d’Instagrim), dans la zone sûre centrale.
+     Appareil : jPhone de Steven, sans flash, lumière des appliques. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, M, tex, drawCanvas, shadowed, glowSprite, RoundedBoxGeometry } from "./kit/gl3d.js";
+import { figure, LOOKS } from "./kit/people3d.js";
+import { clueBox, zone } from "./kit/clues.js";
+await FONTS.need(["800 40px Inter", "600 20px Inter", "700 20px Playfair Display"]);
 const W = 720, H = 1280;
-let s = `<linearGradient id="hall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4a38"/><stop offset="1" stop-color="#3a261c"/></linearGradient>`;
-s += `<rect width="${W}" height="${H}" fill="url(#hall)"/>`;
-s += `<rect y="980" width="${W}" height="300" fill="#7a1c28"/>`;
-s += `<rect x="430" y="280" width="250" height="700" fill="#5c2a22"/>`;
-for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) s += `<circle cx="${470 + c * 52}" cy="${340 + r * 78}" r="6" fill="#2a100e"/>`;
-s += `<rect x="470" y="360" width="180" height="46" rx="3" fill="#f4efe6"/><text x="560" y="380" font-size="13" text-anchor="middle" fill="#333">NE PAS DÉRANGER</text><text x="560" y="396" font-size="11" text-anchor="middle" fill="#555">réflexion stratégique</text>`;
-s += `<rect x="80" y="160" width="220" height="16" fill="#e8d7a8" opacity=".35"/>`;
-s += K.at(230, 620, 0.7, K.person("camille", { mood: "shout", left: "up", right: "up", turn: 0.15 }));
-s += K.at(500, 1040, 2.4, `<g transform="rotate(78)">${K.scarf(90)}</g>`);
-s += `<text x="70" y="150" font-size="34" font-weight="800" fill="#fff" transform="rotate(-5 70 150)">« TU ME TROMPES ! »</text>`;
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["tone", { exposure: 0.96, contrast: 1.08, saturation: 0.9, tint: [1.06, 0.98, 0.92] }],
-  ["flash", { cx: 0.35, cy: 0.55, r: 0.4, amount: 0.18 }],
-  ["vignette", { amount: 0.5 }],
-  ["grain", { amount: 0.05, chroma: 0.4 }],
-]});
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 60 });
+const { scene, camera } = st;
+scene.background = new THREE.Color("#000");
+const CW = 2.3, CL = 9, CH = 2.9; // couloir : largeur, longueur, hauteur ; porte du bureau au bout (z = -CL)
+
+// Papier peint à motif (damas discret), lambris en chêne, moquette rouge à motif, plafond à moulure
+const wp = drawCanvas(512, 512, (x, w, h) => {
+  x.fillStyle = "#6d5a44"; x.fillRect(0, 0, w, h);
+  x.fillStyle = "rgba(255,240,210,.10)";
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+    const cx = i * 128 + (j % 2) * 64, cy = j * 128;
+    x.save(); x.translate(cx, cy);
+    for (let k = 0; k < 8; k++) { x.rotate(Math.PI / 4); x.beginPath(); x.ellipse(0, 26, 9, 22, 0, 0, 7); x.fill(); }
+    x.beginPath(); x.arc(0, 0, 8, 0, 7); x.fill(); x.restore();
+  }
+});
+const wpT = tex(TX.map(wp, (p, x, y) => { const n = (Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1; return [p[0] + n * 6, p[1] + n * 6, p[2] + n * 5]; }), { repeat: [CL / 1.2, CH / 1.2] });
+const wallM = new THREE.MeshStandardMaterial({ map: wpT, roughness: 0.9 });
+const oak = TX.wood({ w: 512, h: 512, seed: 21, planks: 512, base: [120, 82, 50], dark: [70, 44, 26] });
+const oakM = new THREE.MeshStandardMaterial({ map: tex(oak, { repeat: [3, 1] }), roughness: 0.55 });
+const carpet = TX.carpet({ w: 512, h: 512, seed: 5, color: [118, 26, 34] });
+for (const sx of [-1, 1]) {
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(CL, CH), wallM);
+  wall.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; wall.position.set(sx * CW / 2, CH / 2, -CL / 2); wall.receiveShadow = true; scene.add(wall);
+  const wain = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.95, CL), oakM);
+  wain.position.set(sx * (CW / 2 - 0.02), 0.475, -CL / 2); wain.receiveShadow = true; scene.add(wain);
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.05, CL), oakM); rail.position.set(sx * (CW / 2 - 0.035), 0.96, -CL / 2); scene.add(rail);
+  for (let k = 0; k < 7; k++) { const pan = new THREE.Mesh(new RoundedBoxGeometry(0.02, 0.62, 1.0, 2, 0.008), oakM); pan.position.set(sx * (CW / 2 - 0.045), 0.48, -0.7 - k * 1.25); scene.add(pan); }
+}
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(CW, CL), new THREE.MeshStandardMaterial({ map: tex(carpet, { repeat: [2, 8] }), roughness: 1 }));
+floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -CL / 2); floor.receiveShadow = true; scene.add(floor);
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(CW, CL), M.matte("#e9e2d4", 0.95));
+ceil.rotation.x = Math.PI / 2; ceil.position.set(0, CH, -CL / 2); scene.add(ceil);
+// Mur du fond et porte du bureau (chêne à panneaux, poignée laiton), entrebâillement de 2 cm sous la porte
+const back = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), wallM); back.position.set(0, CH / 2, -CL); scene.add(back);
+const door = new THREE.Group(); door.position.set(0, 0, -CL + 0.03); scene.add(door);
+const leaf = new THREE.Mesh(new RoundedBoxGeometry(1.0, 2.15, 0.05, 2, 0.01), oakM); leaf.position.set(0, 0.02 + 1.075, 0); door.add(leaf);
+for (const [y, h] of [[0.55, 0.7], [1.55, 0.9]]) for (const x of [-0.22, 0.22]) { const p = new THREE.Mesh(new RoundedBoxGeometry(0.34, h, 0.02, 2, 0.01), oakM); p.position.set(x, y, 0.03); door.add(p); }
+const frame = new THREE.Mesh(new THREE.BoxGeometry(1.22, 2.3, 0.06), M.matte("#efe9de", 0.6)); frame.position.set(0, 1.15, -0.02); door.add(frame);
+const brass = new THREE.MeshStandardMaterial({ color: "#c9a04a", metalness: 1, roughness: 0.3 });
+const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.14, 12), brass); knob.rotation.z = Math.PI / 2; knob.position.set(0.36, 1.02, 0.07); door.add(knob);
+const rose = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.01, 20), brass); rose.rotation.x = Math.PI / 2; rose.position.set(0.42, 1.02, 0.03); door.add(rose);
+// Affichette accrochée à la poignée
+const sign = drawCanvas(512, 300, (x, w, h) => {
+  x.fillStyle = "#f6f3ec"; x.fillRect(0, 0, w, h);
+  x.fillStyle = "#1d2a4a"; x.font = "800 62px Inter"; x.textAlign = "center"; x.fillText("NE PAS", w / 2, 92); x.fillText("DÉRANGER", w / 2, 160);
+  x.fillStyle = "#6d2c91"; x.font = "italic 700 38px Playfair Display"; x.fillText("réflexion stratégique", w / 2, 230);
+  x.strokeStyle = "#1d2a4a"; x.lineWidth = 6; x.strokeRect(14, 14, w - 28, h - 28);
+  x.fillStyle = "#fff"; x.beginPath(); x.arc(w / 2, 30, 10, 0, 7); x.fill();
+});
+const card = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.117), new THREE.MeshStandardMaterial({ map: tex(sign, { wrap: false }), roughness: 0.8, side: THREE.DoubleSide }));
+card.position.set(0.36, 0.93, 0.085); card.rotation.z = 0.06; door.add(card);
+// INDICE : le foulard léopard, coincé dans la porte fermée côté serrure : il pend devant le chambranle
+// et son extrémité traîne sur la moquette, sous la porte.
+const leo = TX.leopard({ w: 256, h: 1024, seed: 7, size: 70, base: [214, 158, 86] });
+const scarfG = new THREE.PlaneGeometry(0.22, 1.05, 10, 60);
+const sp = scarfG.attributes.position;
+for (let i = 0; i < sp.count; i++) { const x = sp.getX(i), y = sp.getY(i), t = (0.525 - y) / 1.05; sp.setZ(i, Math.sin(y * 9) * 0.015 + t * t * 0.05 + Math.sin(x * 40 + y * 5) * 0.004); sp.setX(i, x * (1 - t * 0.35) + Math.sin(y * 6) * 0.02); }
+scarfG.computeVertexNormals();
+const scarf = new THREE.Mesh(scarfG, new THREE.MeshStandardMaterial({ map: tex(leo, { wrap: false }), roughness: 0.5, side: THREE.DoubleSide }));
+scarf.position.set(0.53, 0.56, -CL + 0.075); scarf.rotation.z = 0.05;
+scarf.name = "scarf"; scarf.castShadow = true; scene.add(scarf);
+const tail = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.34, 8, 16), scarf.material);
+tail.rotation.x = -Math.PI / 2; tail.rotation.z = -0.5; tail.position.set(0.5, 0.01, -CL + 0.2); scene.add(tail);
+// Appliques murales (lumière chaude) et un tableau
+for (const z of [-3.2, -7.2]) for (const sx of [-1, 1]) {
+  const l = new THREE.PointLight("#ffb46a", 9, 9, 2); l.position.set(sx * (CW / 2 - 0.25), 1.95, z); scene.add(l);
+  if (sx < 0 && z < -6) shadowed(l, { size: 1024, radius: 5, near: 0.1, far: 10 });
+  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 0.16, 20, 1, true), M.glow("#ffcf96", 2.2)); shade.position.copy(l.position); scene.add(shade);
+  const sp2 = glowSprite("#ffb46a", 0.5, 3); sp2.position.copy(l.position); scene.add(sp2);
+}
+const paint = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.65), new THREE.MeshStandardMaterial({ map: tex(TX.canvas(256, 192, (x, y) => { const n = PH.noise(3); const v = PH.fbm(n, x * 0.02, y * 0.02, 4); return [60 + v * 60 + (y > 120 ? 30 : 0), 80 + v * 50, 50 + v * 30 + (y < 80 ? 50 : 0)]; }), { wrap: false }), roughness: 0.4 }));
+paint.rotation.y = Math.PI / 2; paint.position.set(-CW / 2 + 0.02, 1.7, -5.4); scene.add(paint);
+const pframe = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.75, 1.0), brass); pframe.position.set(-CW / 2 + 0.01, 1.7, -5.4); scene.add(pframe);
+scene.add(new THREE.HemisphereLight("#ffe2c0", "#3a1a14", 0.6));
+
+// Marie-Christine, de dos, poing levé contre la porte
+const mc = figure({ ...LOOKS.mc, hair: "#9c978d" }, { armR: [2.2, 0.2, 0.55], armL: [0.2, 0.15, 0.35], head: [0.15, -0.12], lean: -0.04, legL: [0.05, 0.03, 0], legR: [-0.1, 0.03, 0.12] });
+mc.position.set(-0.22, 0, -CL + 0.85); mc.rotation.y = Math.PI + 0.08;
+scene.add(mc);
+
+// Caméra : Steven, à quelques mètres, téléphone à hauteur de poitrine
+camera.position.set(-0.25, 1.4, -5.1);
+camera.lookAt(0.05, 0.85, -CL);
+camera.rotateZ(0.035);
+camera.updateMatrixWorld();
+
+const scZone = clueBox(st, scarf, "Foulard léopard sous la porte", 2.4);
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "jphone-nuit", {
+  depth, dof: { focus: 3.5, aperture: 1.2, max: 8 },
+  exposure: 0.55, wb: [0.88, 0.96, 1.18], iso: 1600, read: 0.004, shake: { dx: 3, dy: 2, steps: 5 }, jpeg: 0.84,
+  nr: { chroma: 3, luma: 0.8 },
+});
+// Texte de story tapé par Steven (outil texte d’Instagrim, style « fond »), dans la zone sûre centrale
+const x = cv.getContext("2d");
+x.save(); x.translate(W / 2, H * 0.27); x.rotate(-0.07);
+x.font = "800 50px Inter"; x.textAlign = "center"; x.textBaseline = "middle";
+const t = "« TU ME TROMPES ! »", tw = x.measureText(t).width;
+x.fillStyle = "#e0245e"; x.beginPath(); x.roundRect(-tw / 2 - 22, -40, tw + 44, 80, 16); x.fill();
+x.fillStyle = "#fff"; x.fillText(t, 0, 3);
+x.restore();
+await DEV.recompress(cv, 0.76);
+window.__clues = { text: "Foulard léopard coincé sous la porte ; femme du PDG de dos (carré gris, perles) ; « TU ME TROMPES ! » en texte de story", zones: [scZone, zone("Texte de story", W / 2 - 280, H * 0.27 - 70, 560, 140, 1, W, H)] };
+DEV.show(cv);
 </script>

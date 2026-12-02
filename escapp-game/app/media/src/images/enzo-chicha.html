@@ -1,22 +1,69 @@
-<!doctype html><meta charset="utf-8"><title>enzo-chicha</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<script>
-// L’enseigne du Chicha Royale. Le nom doit rester lisible.
+<!doctype html><meta charset="utf-8"><title>enzo-chicha</title>
+<!-- Profil d’Enzo (« Ouverture du Chicha Royale 💨 », il y a 6 mois) : l’enseigne néon « Chicha Royale » au-dessus de la
+     devanture, la nuit, fumée qui s’échappe de la porte. INDICE : le nom lisible (cf. la carte grise « Chicha Royale SARL »). -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, envMap, tex, drawCanvas, M, glowSprite, ground } from "./kit/gl3d.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["400 120px Pacifico", "800 40px Inter"]);
 const W = 720, H = 720;
-let s = `<rect width="${W}" height="${H}" fill="#140818"/>`;
-s += `<rect y="520" width="${W}" height="${H - 520}" fill="#1c1024"/>`;
-s += `<text x="360" y="150" font-size="64" font-weight="900" text-anchor="middle" fill="#ffd60a" letter-spacing="2">CHICHA</text>`;
-s += `<text x="360" y="220" font-size="54" font-weight="900" text-anchor="middle" fill="#ffd60a" letter-spacing="6">ROYALE</text>`;
-s += `<g transform="translate(360 430)">`;
-s += `<path d="M-30 80 h60 l-8 -150 h-44z" fill="#bf5af2"/>`;
-s += `<ellipse cx="0" cy="-80" rx="46" ry="18" fill="#ffd60a"/>`;
-s += `<path d="M40 20 q90 30 120 120" stroke="#888" stroke-width="8" fill="none"/>`;
-s += `</g>`;
-for (let i = 0; i < 5; i++) s += `<circle cx="${250 + i * 28}" cy="${300 - i * 36}" r="${16 + i * 6}" fill="#fff" opacity=".18"/>`;
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["tone", { exposure: 1.02, contrast: 1.08, saturation: 1.1, tint: [1.05, 0.95, 1.08] }],
-  ["bloom", { threshold: 180, radius: 16, strength: 0.45 }],
-  ["vignette", { amount: 0.4 }],
-  ["grain", { amount: 0.04, chroma: 0.35 }],
-]});
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 46 });
+const { scene, camera } = st;
+scene.background = new THREE.Color("#020205");
+scene.environment = envMap(st.renderer, { top: "#06050a", horizon: "#120a14", ground: "#050405", intensity: 1, lights: [{ dir: [0, 0.2, -1], color: "#ff3fa4", intensity: 4, w: 0.6, h: 0.2 }] });
+// Façade en briques peintes en noir, trottoir mouillé
+const brick = TX.canvas(512, 512, (x, y) => { const row = Math.floor(y / 32), off = row % 2 ? 32 : 0, mortar = y % 32 < 3 || (x + off) % 64 < 3; const n = PH.noise(3), v = PH.fbm(n, x * 0.05, y * 0.05, 3) * 10; return mortar ? [92 + v, 88 + v, 90 + v] : [58 + v, 52 + v, 56 + v]; });
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), new THREE.MeshStandardMaterial({ map: tex(brick, { repeat: [6, 4] }), roughness: 0.85 }));
+wall.position.set(0, 3, -0.02); scene.add(wall);
+const side = ground(40, { map: tex(TX.asphalt({ seed: 30, wet: 0.7, tone: 0.8 })), rough: 0.25, tile: 3 }); scene.add(side);
+// Enseigne : tubes néon (cœur clair + teinte), fixés sur un châssis grillagé, câbles
+const NW = 2048, NH = 900;
+const neon = drawCanvas(NW, NH, (x, w, h) => {
+  x.fillStyle = "#000"; x.fillRect(0, 0, w, h);
+  x.lineJoin = x.lineCap = "round";
+  const draw = (fn) => { x.save(); fn(); x.restore(); };
+  // Couronne
+  draw(() => { x.translate(w / 2, 150); x.strokeStyle = "#ffc23a"; x.lineWidth = 18; x.beginPath(); x.moveTo(-120, 70); x.lineTo(-140, -40); x.lineTo(-60, 20); x.lineTo(0, -70); x.lineTo(60, 20); x.lineTo(140, -40); x.lineTo(120, 70); x.closePath(); x.stroke(); x.strokeStyle = "#fff3d0"; x.lineWidth = 6; x.stroke(); });
+  x.font = "400 300px Pacifico"; x.textAlign = "center"; x.textBaseline = "middle";
+  for (const [t, y] of [["Chicha", 420], ["Royale", 700]]) {
+    x.strokeStyle = "#ff2f9a"; x.lineWidth = 22; x.strokeText(t, w / 2, y);
+    x.strokeStyle = "#ffd6ee"; x.lineWidth = 7; x.strokeText(t, w / 2, y);
+  }
+});
+const signG = new THREE.Group(); signG.position.set(0, 3.25, 0.12); scene.add(signG);
+const tubes = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.4), new THREE.MeshBasicMaterial({ map: tex(neon, { wrap: false }), color: new THREE.Color(1, 1, 1).multiplyScalar(9), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
+tubes.position.z = 0.06; tubes.name = "enseigne"; signG.add(tubes);
+const grid = TX.canvas(256, 128, (x, y) => (x % 16 < 1 || y % 16 < 1 ? [60, 60, 64, 255] : [0, 0, 0, 0]));
+const frame = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 1.5), new THREE.MeshStandardMaterial({ map: tex(grid, { repeat: [3, 2] }), transparent: true, alphaTest: 0.2, metalness: 0.7, roughness: 0.5 }));
+frame.position.z = 0.02; signG.add(frame);
+for (const [x0, y0] of [[-1.5, 0.7], [1.5, 0.7], [-1.5, -0.7], [1.5, -0.7]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.12, 8), M.chrome(0.4)); b.rotation.x = Math.PI / 2; b.position.set(x0, y0, 0.0); signG.add(b); }
+const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(1.55, -0.2, 0.03), new THREE.Vector3(1.75, -0.6, 0.02), new THREE.Vector3(1.7, -1.2, 0.01)]), 20, 0.008, 6), M.plastic("#111")); signG.add(cable);
+// Lumière rose du néon sur le mur et le trottoir
+for (const [x, y] of [[-0.9, 3.4], [0.9, 3.4], [0, 2.9]]) { const l = new THREE.PointLight("#ff3fa4", 5, 7, 2); l.position.set(x, y, 0.5); scene.add(l); }
+const crownL = new THREE.PointLight("#ffc23a", 1.2, 4, 2); crownL.position.set(0, 3.95, 0.4); scene.add(crownL);
+// Devanture : vitrine teintée, porte entrouverte, lueur rouge de l’intérieur
+const shopT = drawCanvas(512, 448, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#3a0608"); g.addColorStop(0.6, "#8a1a18"); g.addColorStop(1, "#2a0606"); x.fillStyle = g; x.fillRect(0, 0, w, h); for (const [cx, cy] of [[120, 90], [260, 70], [400, 95]]) { const r = x.createRadialGradient(cx, cy, 0, cx, cy, 60); r.addColorStop(0, "rgba(255,190,120,.9)"); r.addColorStop(1, "rgba(255,120,60,0)"); x.fillStyle = r; x.fillRect(cx - 60, cy - 60, 120, 120); x.fillStyle = "#100404"; x.fillRect(cx - 2, 0, 4, cy - 14); } x.fillStyle = "#140404"; for (const [cx, cw] of [[80, 120], [300, 150]]) { x.fillRect(cx, 300, cw, 18); x.fillRect(cx + cw / 2 - 6, 318, 12, 130); } x.fillRect(220, 220, 18, 120); x.beginPath(); x.ellipse(229, 345, 30, 22, 0, 0, 7); x.fill(); });
+const shop = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.1), new THREE.MeshBasicMaterial({ map: tex(shopT, { wrap: false }), color: new THREE.Color(1, 1, 1).multiplyScalar(0.9) })); shop.position.set(-0.7, 1.15, 0.0); scene.add(shop);
+const glassF = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.1), new THREE.MeshPhysicalMaterial({ color: "#0a0608", roughness: 0.05, transparent: true, opacity: 0.55, clearcoat: 1 })); glassF.position.set(-0.7, 1.15, 0.03); scene.add(glassF);
+const doorL = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 2.2), new THREE.MeshBasicMaterial({ map: tex(shopT, { wrap: false }), color: new THREE.Color(1, 0.8, 0.7).multiplyScalar(1.2) })); doorL.position.set(1.25, 1.1, 0.0); scene.add(doorL);
+const door = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.15, 0.04), M.matte("#151316", 0.4)); door.position.set(1.62, 1.1, 0.38); door.rotation.y = -1.1; scene.add(door);
+for (const [x, w] of [[-1.95, 0.08], [0.55, 0.08], [0.75, 0.08], [1.78, 0.08]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.3, 0.08), M.matte("#0c0c0e", 0.5)); m.position.set(x, 1.15, 0.05); scene.add(m); }
+// Fumée de chicha qui sort par la porte et monte devant l’enseigne (plans additifs texturés)
+const smoke = TX.canvas(512, 512, (x, y) => { const n = PH.noise(8), cx = x / 512 - 0.5, cy = y / 512 - 0.5, r = Math.hypot(cx, cy * 0.8), v = Math.max(0, PH.fbm(n, x * 0.006, y * 0.01, 5) + 0.15) * Math.max(0, 1 - r * 2.1); const a = Math.min(255, v * 380); return [255, 255, 255, a]; });
+for (let i = 0; i < 5; i++) {
+  const sm = new THREE.Mesh(new THREE.PlaneGeometry(1.6 + i * 0.25, 1.6 + i * 0.25), new THREE.MeshBasicMaterial({ map: tex(smoke, { wrap: false }), color: new THREE.Color("#ffb0d8").multiplyScalar(0.05 + 0.015 * (i % 3)), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  sm.position.set(1.1 - i * 0.22 + Math.sin(i) * 0.2, 1.4 + i * 0.32, 0.7 + (i % 2) * 0.2); sm.rotation.z = i * 0.9; sm.userData.noDepth = true; scene.add(sm);
+}
+scene.add(new THREE.HemisphereLight("#1a1424", "#050405", 0.3));
+camera.position.set(-0.7, 1.6, 3.6);
+camera.lookAt(0.1, 2.55, 0);
+camera.rotateZ(0.03);
+camera.updateMatrixWorld();
+window.__clues = { text: "Enseigne « Chicha Royale » lisible", zones: [clueBox(st, tubes, "Enseigne néon", 1.0)] };
+const { im } = renderLinear(st);
+const cv = await DEV.develop(im, "jphone-nuit", { exposure: 0.9, iso: 2600, bloom: { threshold: 0.75, strength: 0.55, radii: [3, 12, 40] }, wb: [0.96, 0.96, 1.05], jpeg: 0.82 });
+await DEV.recompress(cv, 0.78);
+DEV.show(cv);
 </script>

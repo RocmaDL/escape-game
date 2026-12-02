@@ -1,0 +1,11 @@
+/* Polices libres embarquées (SIL Open Font License 1.1, licence dans chaque dossier).
+   Téléchargées telles quelles depuis le dépôt officiel google/fonts (dossier ofl/).
+   Une page qui en dépend appelle FONTS.need([...]) (kit/fonts/fonts.js) : rendu refusé si une police manque. */
+@font-face { font-family: "Inter"; src: url("inter/Inter_opsz-wght.ttf") format("truetype"); font-weight: 100 900; font-style: normal; }
+@font-face { font-family: "Inter"; src: url("inter/Inter-Italic_opsz-wght.ttf") format("truetype"); font-weight: 100 900; font-style: italic; }
+@font-face { font-family: "JetBrains Mono"; src: url("jetbrainsmono/JetBrainsMono_wght.ttf") format("truetype"); font-weight: 100 800; font-style: normal; }
+@font-face { font-family: "Caveat"; src: url("caveat/Caveat_wght.ttf") format("truetype"); font-weight: 400 700; font-style: normal; }
+@font-face { font-family: "Anton"; src: url("anton/Anton-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Playfair Display"; src: url("playfairdisplay/PlayfairDisplay_wght.ttf") format("truetype"); font-weight: 400 900; font-style: normal; }
+@font-face { font-family: "Playfair Display"; src: url("playfairdisplay/PlayfairDisplay-Italic_wght.ttf") format("truetype"); font-weight: 400 900; font-style: italic; }
+@font-face { font-family: "Pacifico"; src: url("pacifico/Pacifico-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; }

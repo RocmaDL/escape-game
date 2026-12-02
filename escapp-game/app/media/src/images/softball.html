@@ -1,15 +1,72 @@
-<!doctype html><meta charset="utf-8"><title>softball</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<script>
-// La batte et la balle. Le maillot rouge reste reconnaissable.
-const W = 720, H = 540;
-let s = `<rect width="${W}" height="${H}" fill="#e7d9b8"/>`;
-s += `<path d="M0 280 q180 -40 360 10 t360 0 V${H} H0Z" fill="#c4b48a"/>`;
-s += `<circle cx="560" cy="90" r="22" fill="#fff" stroke="#c33" stroke-width="3"/>`;
-s += K.at(280, 260, 0.34, K.person("julie", { noScarf: true, mood: "angry", right: "bat", holdR: "bat", outfit: { color: "#b0181e" } }));
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["tone", { exposure: 1.02, contrast: 1.04, saturation: 0.75, tint: [1.08, 0.98, 0.86] }],
-  ["vignette", { amount: 0.22 }],
-  ["grain", { amount: 0.04, chroma: 0.2 }],
-]});
+<!doctype html><meta charset="utf-8"><title>softball</title>
+<!-- Archives de La Voix de Valmont (article « art-batte », env. 3) : tirage couleur de 1989 numérisé.
+     Marie-Christine Hennequin, 21 ans, de loin (~10 m) : blouse rouge, SANS écharpe, la batte déjà levée.
+     Pellicule : couleurs virées, grain, halation, fuite de lumière ; tirage à bord blanc posé sur la vitre du scanner. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, envMap, shadowed, tex, ground, M, drawCanvas } from "./kit/gl3d.js";
+import { figure, LOOKS } from "./kit/people3d.js";
+import { sky } from "./kit/world3d.js";
+import { zone } from "./kit/clues.js";
+await FONTS.need(["800 40px Inter"]);
+const W = 1080, H = 720, PW = 980, PH2 = 646; // photo dans le tirage
+window.__size = { w: W, h: H };
+const st = stage({ w: PW, h: PH2, ss: 2, fov: 30 });
+const { scene, camera } = st;
+scene.background = sky({ top: "#6f8fb8", mid: "#a8bed4", low: "#d8dcd6", glowY: 0.8 });
+scene.backgroundIntensity = 3;
+scene.environment = envMap(st.renderer, { top: "#8aa6c8", horizon: "#d0d6d6", ground: "#6a5a40", intensity: 2 });
+// Pelouse, terre battue du losange, ligne de craie
+const grass = TX.canvas(512, 512, (x, y) => { const n = PH.noise(2), v = PH.fbm(n, x * 0.02, y * 0.02, 4) * 14; return [82 + v, 118 + v, 58 + v * 0.5]; });
+scene.add(ground(300, { map: tex(grass), rough: 0.95, tile: 6 }));
+const dirtT = TX.canvas(512, 512, (x, y) => { const n = PH.noise(4), v = PH.fbm(n, x * 0.03, y * 0.03, 4) * 18; return [176 + v, 128 + v * 0.8, 88 + v * 0.6]; });
+const dirt = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshStandardMaterial({ map: tex(dirtT, { repeat: [4, 4] }), roughness: 1 }));
+dirt.rotation.x = -Math.PI / 2; dirt.position.set(0, 0.01, 0); dirt.receiveShadow = true; scene.add(dirt);
+const plate = new THREE.Mesh(new THREE.CircleGeometry(0.3, 5), M.matte("#f2f0ea", 0.8)); plate.rotation.x = -Math.PI / 2; plate.position.set(0.3, 0.02, 0.2); scene.add(plate);
+for (const a of [-0.78, 0.78]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 14), M.matte("#f4f2ec", 0.8)); l.rotation.x = -Math.PI / 2; l.rotation.z = a; l.position.set(Math.sin(a) * 7, 0.015, -Math.cos(a) * 7 + 0.2); scene.add(l); }
+// Grillage du fond (backstop) : poteaux + maillage en texture
+const mesh = TX.canvas(256, 256, (x, y) => { const a = (x + y) % 32 < 2 || (x - y + 512) % 32 < 2; return a ? [180, 180, 175, 255] : [0, 0, 0, 0]; });
+const fenceM = new THREE.MeshStandardMaterial({ map: tex(mesh, { repeat: [20, 3] }), transparent: true, alphaTest: 0.3, metalness: 0.6, roughness: 0.5, side: THREE.DoubleSide });
+const fence = new THREE.Mesh(new THREE.PlaneGeometry(30, 4), fenceM); fence.position.set(0, 2, -12); scene.add(fence);
+for (let i = -3; i <= 3; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 4.2, 8), M.chrome(0.5, "#888")); p.position.set(i * 5, 2.1, -12); scene.add(p); }
+// Gradins et spectateurs flous
+const bench = new THREE.Mesh(new THREE.BoxGeometry(14, 0.5, 2), M.matte("#8a7a62", 0.9)); bench.position.set(-6, 0.25, -15); scene.add(bench);
+const cols = ["#2a4a8a", "#d8c8a0", "#6a2a2a", "#3a6a3a", "#e8e0d0", "#4a3a2a"];
+for (const [i, px, pz, ry] of [[0, -11, -15.4, 0.3], [2, -7.2, -15.6, -0.4], [4, -3.1, -16.4, 0.9], [1, 5.5, -18, -0.2]]) { const f = figure({ ...LOOKS.invite, top: cols[i], hair: i % 2 ? "#3a2a1a" : "#8a6a40" }, { armL: [0.3 + i * 0.2, 0.1, 1.0], armR: [0.1, 0.12, 0.4], head: [ry, 0] }); f.position.set(px, pz < -16 ? 0 : 0.5, pz); f.rotation.y = ry; scene.add(f); }
+const tl = drawCanvas(2048, 256, (x, w, h) => { const n = PH.noise(23); x.fillStyle = "#fff"; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= w; i += 2) { const v = PH.fbm(n, i * 0.007, 0.5, 5), bump = Math.abs(Math.sin(i * 0.05 + v * 3)) * 24; x.lineTo(i, h * 0.5 - v * 60 - bump * 0.6 - PH.fbm(n, i * 0.08, 3.3, 3) * 14); } x.lineTo(w, h); x.closePath(); x.fill(); });
+const tlm = new THREE.Mesh(new THREE.PlaneGeometry(260, 14), new THREE.MeshStandardMaterial({ color: "#3a4a2c", alphaMap: tex(tl, { wrap: false, srgb: false }), transparent: true, roughness: 1 }));
+tlm.position.set(0, 5, -85); scene.add(tlm);
+// Marie-Christine, 21 ans, blouse rouge, batte levée au-dessus de l’épaule (aucune écharpe)
+const mcLook = { ...LOOKS.mc, hair: "#5a3a22", top: "#c41e24", dress: null, pants: "#ece6d8", shoes: "#f2f2f2", pearls: false };
+const mc = figure(mcLook, { armR: [1.9, 0.55, 1.6], armL: [1.6, -0.15, 1.7], legL: [0.25, 0.2, 0.25], legR: [-0.15, 0.2, 0.3], head: [0.6, 0], lean: 0.1, twist: -0.3 });
+mc.position.set(-0.2, 0, 0.5); mc.rotation.y = 1.25; scene.add(mc);
+mc.updateMatrixWorld(true);
+const h1 = new THREE.Vector3(); mc.userData.parts.armR.hand.getWorldPosition(h1);
+const bat = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.015, 0.85, 12), new THREE.MeshStandardMaterial({ color: "#b8b4ae", metalness: 0.8, roughness: 0.35 }));
+bat.geometry.translate(0, 0.42, 0); bat.position.copy(h1); bat.rotation.set(0.5, 0, 0.75); bat.castShadow = true; scene.add(bat);
+scene.add(new THREE.HemisphereLight("#cfdcea", "#7a6a4a", 1.8));
+const sun = shadowed(new THREE.DirectionalLight("#fff0d0", 2.6), { area: 15, radius: 6, far: 120 }); sun.position.set(20, 25, 10); scene.add(sun);
+camera.position.set(3, 1.55, 10.5);
+camera.lookAt(-0.6, 1.1, -1);
+camera.rotateZ(-0.012);
+camera.updateMatrixWorld();
+const { im } = renderLinear(st);
+// Développement « pellicule couleur 1989 » : virage magenta-jaune, grain, halation, fuite de lumière
+const photo = await DEV.develop(im, "film", { exposure: 0.75, wb: [1.08, 0.98, 0.84], leak: { x: 1.02, y: 0.15, r: 0.55, amount: 0.45 }, noJpeg: true, fade: { lift: 26, tint: [1.06, 0.97, 0.84], contrast: 0.86 } });
+// Le tirage numérisé : bord blanc, légère rotation sur la vitre du scanner, poussières
+const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+const x = cv.getContext("2d");
+x.fillStyle = "#e9e8e3"; x.fillRect(0, 0, W, H);
+x.save(); x.translate(W / 2, H / 2); x.rotate(-0.006);
+x.shadowColor = "rgba(0,0,0,.25)"; x.shadowBlur = 8;
+x.fillStyle = "#f6f2e6"; x.fillRect(-PW / 2 - 18, -PH2 / 2 - 18, PW + 36, PH2 + 36);
+x.shadowBlur = 0;
+x.drawImage(photo, -PW / 2, -PH2 / 2);
+x.restore();
+DEV.dust(cv, { n: 70, seed: 8, color: "255,255,255", alpha: 0.5 });
+DEV.dust(cv, { n: 25, seed: 3, color: "30,20,10", alpha: 0.35 });
+await PH.jpeg(cv, 0.84);
+window.__clues = { text: "Marie-Christine Hennequin, 1989 : blouse rouge, sans écharpe, batte levée", zones: [zone("Joueuse", 380, 150, 260, 420, 1, W, H)] };
+DEV.show(cv);
 </script>

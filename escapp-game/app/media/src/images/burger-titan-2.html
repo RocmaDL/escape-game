@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>burger-titan-2</title>
+<!-- Photo de la marque Burger Titan Valmont : la statue de 6 m sur le toit, la nuit, éclairée par ses projecteurs,
+     enseigne allumée (posts « Menu XXL à 4 h du matin »). Jamais d’adresse dans l’image. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, envMap, shadowed, lightCone } from "./kit/gl3d.js";
+import { burgerSet } from "./kit/burger.js";
+import { clio } from "./kit/cars.js";
+import { castAll } from "./kit/gl3d.js";
+import { sky } from "./kit/world3d.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["400 80px Anton", "800 40px Inter"]);
+const W = 1080, H = 1080;
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 42 });
+const { scene, camera } = st;
+scene.background = sky({ top: "#04060e", mid: "#121a30", low: "#3a2a2c", glowY: 0.7 });
+scene.backgroundIntensity = 6;
+scene.environment = envMap(st.renderer, { top: "#05070c", horizon: "#2a2228", ground: "#080706", intensity: 2, lights: [{ dir: [0, 0.3, 1], color: "#ffcc1a", intensity: 10, w: 0.6, h: 0.1 }] });
+scene.fog = new THREE.FogExp2("#151318", 0.012);
+const b = burgerSet(st, { night: true });
+scene.add(new THREE.HemisphereLight("#2a3550", "#14100c", 0.8));
+// Projecteurs au bord du toit, braqués vers le haut sur la statue
+const rest = b.statue.parent;
+for (const [dx, c] of [[3.2, "#fff0d0"], [-3.4, "#ffe6c0"]]) {
+  const sp = shadowed(new THREE.SpotLight(c, 900, 30, 0.5, 0.5, 2), { size: 1024, near: 0.5, far: 30 });
+  sp.position.set(-3.6 + dx, 4.8, 4.6); sp.target.position.set(-3.6, 7.2, -0.5); rest.add(sp, sp.target);
+}
+const lamp = new THREE.PointLight("#ff9a3c", 120, 40, 2); lamp.position.set(-12, 7, 2); scene.add(lamp);
+camera.position.set(12, 1.5, 13);
+camera.lookAt(1.5, 4.2, -9);
+camera.rotateZ(-0.02);
+camera.updateMatrixWorld();
+window.__clues = { text: "Statue du Burger Titan la nuit ; aucune adresse", zones: [clueBox(st, b.statue, "Statue", 1.1)] };
+const { im } = renderLinear(st);
+const cv = await DEV.develop(im, "jphone-nuit", { exposure: 0.22, iso: 1600, wb: [0.95, 0.98, 1.08], jpeg: 0.84 });
+await DEV.recompress(cv, 0.78);
+DEV.show(cv);
+</script>

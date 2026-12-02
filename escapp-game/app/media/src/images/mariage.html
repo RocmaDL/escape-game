@@ -1,22 +1,88 @@
-<!doctype html><meta charset="utf-8"><title>mariage</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<script>
-// Photo de mariage, 12 juin. Julie porte le foulard léopard : c’est l’indice, il doit se lire.
-const W = 720, H = 960;
-let s = `<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6efe4"/><stop offset="1" stop-color="#e4d5c0"/></linearGradient>`;
-s += `<rect width="${W}" height="${H}" fill="url(#wall)"/>`;
-s += `<path d="M0 0 H${W} V210 Q360 280 0 190Z" fill="#efe2cc"/>`;
-s += `<rect x="40" y="70" width="180" height="240" fill="#d8e4dc"/><rect x="500" y="80" width="170" height="220" fill="#d5e0d4"/>`;
-s += `<rect y="620" width="${W}" height="340" fill="#cbb89a"/>`;
-s += `<g transform="translate(360 690)"><circle r="16" fill="#fff"/><circle cx="-18" cy="8" r="13" fill="#f4b4c6"/><circle cx="16" cy="6" r="13" fill="#e89aaf"/><circle cy="16" r="11" fill="#f7d0da"/><rect x="-3" y="22" width="6" height="36" fill="#3d6b3a"/></g>`;
-s += `<ellipse cx="250" cy="180" rx="90" ry="40" fill="#fff6e4" opacity=".7" filter="url(#bigglow)"/>`;
-s += K.at(250, 430, 0.72, K.person("gaetan", { mood: "smile", turn: 0.25, stance: 4 }));
-s += K.at(470, 420, 0.74, K.person("julie", { mood: "smile", turn: -0.2, stance: -4 }));
-s += `<text x="${W / 2}" y="78" font-size="28" text-anchor="middle" fill="#7a6244" font-family="Georgia,serif">Gaëtan &amp; Julie · 12 juin</text>`;
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["tone", { exposure: 1.04, contrast: 0.96, saturation: 0.55, tint: [1.08, 1.02, 0.9] }],
-  ["leak", { x: 0.1, y: 0.05, r: 0.7, color: "rgba(255,170,80,.28)" }],
-  ["vignette", { amount: 0.42 }],
-  ["grain", { amount: 0.06, chroma: 0.35 }],
-]});
+<!doctype html><meta charset="utf-8"><title>mariage</title>
+<!-- Galerie « Famille » de Max (ph-mariage, livrée à l’enveloppe 6) : le tirage papier du mariage de Gaëtan et Julie
+     (12 juin 2020), photographié posé sur une table : bord blanc, couleurs un peu passées, reflet de la fenêtre.
+     Plan d’ensemble devant la mairie, visages petits. INDICES : le foulard léopard sur les épaules de Julie
+     (robe blanche) ; Gaëtan reconnaissable à ses attributs (roux, lunettes rondes, costume). Aucun texte cuit. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, envMap, shadowed, tex, ground, M } from "./kit/gl3d.js";
+import { figure, LOOKS } from "./kit/people3d.js";
+import { sky, facade, foliage } from "./kit/world3d.js";
+import { zone } from "./kit/clues.js";
+await FONTS.need(["800 40px Inter"]);
+const W = 1080, H = 1440;
+window.__size = { w: W, h: H };
+
+// ——— 1. La photo de mariage (compact du photographe, juin 2020)
+const PW = 1200, PHh = 800;
+const s1 = stage({ w: PW, h: PHh, ss: 2, fov: 34 });
+const sc = s1.scene;
+sc.background = sky({ top: "#7ea2cc", mid: "#b2c8de", low: "#e2e6e4", glowY: 0.85 });
+sc.backgroundIntensity = 3;
+sc.environment = envMap(s1.renderer, { top: "#9ab8dc", horizon: "#e0e4e0", ground: "#6a6450", intensity: 2 });
+sc.add(ground(200, { map: tex(TX.concrete({ seed: 3, tone: 170 })), rough: 0.9, tile: 3 }));
+const mairie = facade({ w: 22, h: 11, map: tex(TX.stucco({ seed: 6, color: [226, 214, 190] }), { repeat: [4, 2] }), color: "#e6dcc8", windows: [0, 1, 2, 3, 4].flatMap((i) => [{ x: 1.6 + i * 4, y: 1.4, w: 1.6, h: 2.6 }, { x: 1.6 + i * 4, y: 6, w: 1.6, h: 2.4 }]), roof: "#3a3a40", roofH: 4, depth: 10 });
+mairie.position.set(-11, 0, -9); sc.add(mairie);
+for (let i = 0; i < 4; i++) { const st = new THREE.Mesh(new THREE.BoxGeometry(9 - i * 0.6, 0.16, 1.2), M.matte("#cfc8b8", 0.85)); st.position.set(0, 0.08 + i * 0.16, -7.2 - i * 0.4); st.receiveShadow = true; sc.add(st); }
+for (const x of [-7.5, 7.5]) { const bush = foliage({ r: 1.3, n: 14, color: "#3c5a2e", seed: x > 0 ? 3 : 7 }); bush.position.set(x, 1.0, -6.5); sc.add(bush); }
+const leo = TX.leopard({ w: 256, h: 256, seed: 7, size: 46, base: [222, 162, 84] });
+const leoM = new THREE.MeshStandardMaterial({ map: tex(leo, { repeat: [2, 1] }), roughness: 0.6 });
+const cols = ["#2a3a5a", "#d8c8a0", "#7a2a3a", "#3a5a3a", "#9ab0d0", "#4a3a2a", "#e0a8b8", "#202024", "#c8b080", "#5a6a8a"];
+const guests = [];
+// Les cheveux du mannequin couvrent le visage : on les recule pour dégager un ovale de peau (visage minuscule et flou).
+const showFace = (fig, hair) => { const c = new THREE.Color(hair); fig.traverse((o) => { if (o.isMesh && o.material.color && o.material.color.equals(c) && o.parent === fig.userData.parts.head) { o.position.z -= 0.04; o.position.y += 0.012; o.scale.z *= 0.82; } }); };
+for (let i = 0; i < 12; i++) {
+  const female = i % 2 === 1, row = i < 6 ? 0 : 1;
+  const L = female ? { ...LOOKS.invitee, dress: cols[i % 10], top: cols[i % 10], hair: ["#5a3a26", "#c8a060", "#2a1a14"][i % 3] } : { ...LOOKS.invite, top: cols[(i + 3) % 10], pants: cols[(i + 3) % 10], hair: ["#2a2020", "#6a5040", "#9a9a9a"][i % 3] };
+  const f = figure(L, { armL: [0.05, 0.08, 0.2 + (i % 3) * 0.3], armR: [0.05, 0.08, 0.2], head: [(i % 5 - 2) * 0.1, 0] });
+  const xi = (i % 6) - 2.5 + (i % 6 >= 3 ? 1.6 : 0) - 0.8;
+  f.position.set(xi * 0.62, row ? 0.48 : 0.16, -6.4 - row * 0.8); showFace(f, L.hair); sc.add(f); guests.push(f);
+}
+// Les mariés au centre : Julie (robe blanche, foulard léopard sur les épaules), Gaëtan (roux, lunettes rondes, costume)
+const julie = figure({ ...LOOKS.julie, dress: "#f8f6f0", top: "#f8f6f0" }, { armR: [0.35, 0.05, 0.9], armL: [0.1, 0.1, 0.2], head: [-0.15, 0] });
+julie.position.set(0.4, 0.16, -5.9); showFace(julie, LOOKS.julie.hair); sc.add(julie);
+const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.06, 10, 32), leoM); scarf.rotation.x = Math.PI / 2 + 0.25; scarf.scale.set(1.15, 1, 1); scarf.position.set(0, 1.42 * (1.66 / 1.8) + 0.02, 0.01); julie.add(scarf);
+for (const sx of [-1, 1]) { const tail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.42, 0.025), leoM); tail.position.set(sx * 0.07, 1.15, 0.12); tail.rotation.z = sx * 0.12; julie.add(tail); }
+const gaetan = figure({ ...LOOKS.gaetan, hair: "#d4682a", glasses: "#3a2412", top: "#3a3f4a", vest: null, pants: "#3a3f4a", shoes: "#1a1412" }, { armL: [0.35, 0.05, 0.9], armR: [0.1, 0.1, 0.2], head: [0.15, 0] });
+gaetan.position.set(-0.25, 0.16, -5.9); showFace(gaetan, "#d4682a"); sc.add(gaetan);
+const bouq = foliage({ r: 0.13, n: 8, color: "#f4f0f2", seed: 4, flowers: new THREE.MeshStandardMaterial({ color: "#f0b8c8", roughness: 0.7 }) }); julie.updateMatrixWorld(true);
+const hp = new THREE.Vector3(); julie.userData.parts.armR.hand.getWorldPosition(hp); bouq.position.copy(hp).add(new THREE.Vector3(-0.05, 0.05, 0.08)); sc.add(bouq);
+sc.add(new THREE.HemisphereLight("#dde8f4", "#7a7060", 2.0));
+const sun = shadowed(new THREE.DirectionalLight("#fff4e0", 2.6), { area: 10, radius: 5, far: 80 }); sun.position.set(-8, 14, 12); sc.add(sun);
+s1.camera.position.set(0.1, 1.5, -2.4);
+s1.camera.lookAt(0.08, 1.15, -6.3);
+s1.camera.updateMatrixWorld();
+const r1 = renderLinear(s1);
+// Tirage de 6 ans : couleurs un peu passées, contraste doux
+const photo = await DEV.develop(r1.im, "presse", { exposure: 0.62, sat: 0.85, noJpeg: true, soften: 2.4, sharp: { radius: 1.2, amount: 0.2 }, fade: { lift: 16, tint: [1.04, 1.0, 0.92], contrast: 0.92 } });
+s1.renderer.dispose();
+
+// ——— 2. Le tirage posé sur la table du salon, photographié au jPhone, reflet de la fenêtre
+const s2 = stage({ w: W, h: H, ss: 2, fov: 52 });
+const { scene, camera } = s2;
+scene.environment = envMap(s2.renderer, { top: "#cfd4d8", horizon: "#a8a49c", ground: "#3a3028", intensity: 1.4, lights: [{ dir: [-0.45, 0.75, -0.45], color: "#ffffff", intensity: 12, w: 0.22, h: 0.4 }] });
+const wood = TX.wood({ w: 1024, h: 1024, seed: 52, planks: 260, base: [140, 96, 60], dark: [84, 54, 30] });
+const table = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshStandardMaterial({ map: tex(wood, { repeat: [2, 2] }), roughness: 0.45 }));
+table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table);
+// Le tirage : bord blanc de 4 mm, papier brillant, très légèrement cintré
+const pc = document.createElement("canvas"); pc.width = 1290; pc.height = 890;
+const px = pc.getContext("2d"); px.fillStyle = "#f7f4ec"; px.fillRect(0, 0, 1290, 890); px.drawImage(photo, 45, 45);
+const pg = new THREE.PlaneGeometry(0.152, 0.105, 40, 20), pp = pg.attributes.position;
+for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.pow(pp.getX(i) / 0.076, 2) * 0.0025);
+pg.computeVertexNormals();
+const print = new THREE.Mesh(pg, new THREE.MeshPhysicalMaterial({ map: tex(pc, { wrap: false }), roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 }));
+print.rotation.x = -Math.PI / 2; print.rotation.z = 0.08; print.position.y = 0.0015; print.castShadow = true; scene.add(print);
+// Tasse et coin de magazine pour l’échelle
+const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.04, 0.095, 32), new THREE.MeshPhysicalMaterial({ color: "#2a4a6a", roughness: 0.2, clearcoat: 1 })); mug.position.set(0.12, 0.0475, -0.09); mug.castShadow = true; scene.add(mug);
+scene.add(new THREE.HemisphereLight("#eef0f2", "#5a4a3a", 1.0));
+const win = shadowed(new THREE.DirectionalLight("#f4f6fa", 1.4), { area: 0.5, radius: 14 }); win.position.set(0.6, 1.4, -1.2); scene.add(win);
+camera.position.set(0.02, 0.23, 0.13);
+camera.lookAt(0.0, 0.0, -0.005);
+camera.rotateZ(0.05);
+camera.updateMatrixWorld();
+const r2 = renderLinear(s2, { depth: true });
+const cv = await DEV.develop(r2.im, "jphone", { depth: r2.depth, dof: { focus: 0.22, aperture: 8, max: 10 }, exposure: 0.42, sat: 1.0, iso: 160, nr: { chroma: 2, luma: 0.9 }, jpeg: 0.82 });
+window.__clues = { text: "Foulard léopard de Julie (robe blanche) ; Gaëtan roux à lunettes rondes, en costume", zones: [zone("Les mariés", 380, 430, 340, 380, 1, W, H)] };
+DEV.show(cv);
 </script>

@@ -1,12 +1,14 @@
-<!doctype html><meta charset="utf-8"><title>radar-flou</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script><script src="kit/scenes.js"></script>
-<script>
-// Photo du radar feu rouge, version officielle : infrarouge, conducteur méconnaissable (quelque chose noué sur la tête).
-const W = 1440, H = 960;
-K.photo({ w: W, h: H, scene: K.radarScene(false), fx: [
-  ["motion", { dx: 10, dy: 0, steps: 8 }], ["blur", { px: 2.2 }],
-  ["bw", { tint: [1, 0.98, 0.92] }], ["tone", { contrast: 1.3, exposure: 1.25, lift: 0.04 }],
-  ["flash", { cx: 0.65, cy: 0.5, r: 0.5, amount: 0.18 }], ["vignette", { amount: 0.5 }], ["grain", { amount: 0.08, chroma: 0, size: 2 }],
-], overlay: `<div class="radarbar" style="top:0;height:56px;padding:0 24px;font-size:24px"><span>RADAR FEU ROUGE · N° 59-0412</span><span>LIMITE 50 · FEU ROUGE DEPUIS 4,1 s · VUE 2/2</span></div>
-<div class="radarbar" style="bottom:0;height:72px;padding:0 24px;font-size:30px;font-weight:700;color:#ffd60a"><span>28/11/2026 · 0 h 52 min 17 s – 212 bd Foch – 87 km/h</span><span style="color:#fff;font-size:22px">FEU ROUGE FRANCHI</span></div>` });
+<!doctype html><meta charset="utf-8"><title>radar-flou</title>
+<!-- Cliché du radar de feu rouge (SMS de l’avocat, enveloppe 5) : infrarouge noir et blanc, deux vues.
+     INDICE : bandeaux « 28/11/2026 · 0 h 52 min 17 s – 212 bd Foch – 87 km/h » et « FEU ROUGE DEPUIS 4,1 s » ;
+     conducteur méconnaissable avec quelque chose noué sur la tête ; un passager. Scène : kit/scene-radar.js. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { radarPage } from "./kit/scene-radar.js";
+await FONTS.need(["800 40px Inter", "600 24px JetBrains Mono", "700 30px JetBrains Mono"]);
+window.__size = { w: 1440, h: 960 };
+const { canvas, zones } = await radarPage({ net: false });
+window.__clues = { text: "« 28/11/2026 · 0 h 52 min 17 s – 212 bd Foch – 87 km/h », « FEU ROUGE DEPUIS 4,1 s » ; quelque chose noué sur la tête du conducteur, méconnaissable ; passager", zones };
+DEV.show(canvas);
 </script>

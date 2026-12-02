@@ -1,27 +1,61 @@
-<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<title>depart</title>
-<script>
-// Story de Kelly, 0 h 30 : Max monte dans sa Clio grise. Au fond, un SUV jaune démarre (flou, conducteur invisible).
+<!doctype html><meta charset="utf-8"><title>depart</title>
+<!-- Story de Kelly, 0 h 30, même parking que `parking` : Max (t-shirt blanc, sans cravate) part vers sa Clio grise,
+     de dos, bras levé ; au fond, la Bestia démarre (feux arrière, plaque illisible).
+     INDICE : l’heure 00:30 (portée par l’appli, champ `sticker`, jamais cuite dans l’image) ; Clio grise ; feux du SUV.
+     Appareil : jPhone de Kelly, image de story filmée en marchant (bougé), recompression Instagrim. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, envFromScene, setEnv, castAll } from "./kit/gl3d.js";
+import { bestia, clio } from "./kit/cars.js";
+import { figure } from "./kit/people3d.js";
+import { colombiere } from "./kit/scene-colombiere.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["800 40px Inter", "700 40px Inter"]);
 const W = 720, H = 1280;
-let s = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060d"/><stop offset=".6" stop-color="#141a30"/><stop offset="1" stop-color="#262040"/></linearGradient><rect width="${W}" height="${H}" fill="url(#sky)"/>`;
-for (let i = 0, r = K.rng(21); i < 30; i++) s += `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * 380).toFixed(0)}" r="${(0.8 + r() * 1.4).toFixed(1)}" fill="#fff" opacity="${(0.3 + r() * 0.6).toFixed(2)}"/>`;
-for (let i = 0, r = K.rng(5); i < 9; i++) { const x = -40 + i * 100 + r() * 40, hh = 220 + r() * 140; s += `<ellipse cx="${x}" cy="${600 - hh / 2}" rx="${70 + r() * 30}" ry="${hh / 2}" fill="#0b0d16"/>`; }
-s += `<rect y="600" width="${W}" height="${H - 600}" fill="url(#asphalt)"/><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".8"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient><rect y="600" width="${W}" height="${H - 600}" fill="url(#gf)"/>`;
-for (let i = -3; i < 8; i++) s += `<path d="M${300 + i * 70} 610 L${300 + i * 260} ${H}" stroke="#e8e2cf" stroke-width="3" opacity=".25"/>`;
-// Le SUV qui file au fond (feux arrière, flou de bougé dessiné)
-const suv = K.at(610, 680, 0.26, K.suvRear({ brake: true, sticker: false }));
-s += `<g opacity=".35" transform="translate(-24 0)">${suv}</g><g opacity=".5" transform="translate(-12 0)">${suv}</g>${suv}`;
-// Lampadaire à gauche
-s += K.lamp(40, 900, 640, "#ffb347") + `<ellipse cx="160" cy="930" rx="300" ry="90" fill="#ffb347" opacity=".2" filter="url(#bigglow)"/>`;
-// Max, sans cravate (il l’a prêtée à 23 h 40), derrière sa Clio, bras levé : « J’y vais ! »
-s += K.at(250, 700, 0.62, K.person("max", { outfit: { tie: "none" }, left: "fist", right: "hold", holdR: "keys", mood: "shout", turn: 0.4, tilt: -4, stance: 10 }));
-s += K.at(330, 1140, 1.05, K.clioSide({ lights: true }));
-K.photo({ w: W, h: H, scene: s, overlay: K.storySticker("00:30"), fx: [
-  ["motion", { dx: 9, dy: 3, steps: 8 }],
-  ["tone", { exposure: 1.05, contrast: 1.08, tint: [1.04, 1, 0.95] }],
-  ["flash", { cx: 0.45, cy: 0.62, r: 0.45, amount: 0.22 }],
-  ["bloom", { threshold: 205, radius: 20, strength: 0.7 }],
-  ["ca", { px: 2 }], ["vignette", { amount: 0.6 }], ["grain", { amount: 0.05, chroma: 0.5 }],
-]});
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 64 });
+const { scene, camera } = st;
+const set = colombiere(st);
+
+// La Clio grise de Max, vue de trois quarts arrière ; clignotants allumés (il vient de la déverrouiller)
+const cl = castAll(clio({ color: "#8e9296", brake: false, lights: "off" }));
+cl.position.set(1.5, 0, -7.2); cl.rotation.y = -0.35;
+scene.add(cl);
+for (const p of [[-1.97, 0.86, 0.66], [-1.97, 0.86, -0.66], [1.95, 0.6, 0.72]]) {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color("#ff9a20").multiplyScalar(30) }));
+  b.position.set(...p); cl.add(b);
+  const l = new THREE.PointLight("#ff9020", 0.6, 3, 2); l.position.set(p[0] * 1.02, p[1], p[2]); cl.add(l);
+}
+
+// Max, de dos, qui marche vers sa voiture en levant le poing (« J’y vais ! »)
+const max = figure("maxTshirt", { armR: [2.5, 0.25, 0.4], armL: [-0.25, 0.1, 0.3], legL: [0.28, 0.03, 0.1], legR: [-0.22, 0.03, 0.45], head: [0.2, -0.05], lean: 0.05 });
+max.position.set(0.15, 0, -5.3); max.rotation.y = Math.PI - 0.6;
+scene.add(max);
+
+// Au fond, la Bestia qui démarre : feux arrière et stop allumés, plaque trop loin et floue pour être lue
+const suv = castAll(bestia({ lights: "on", brake: true, plate: "GZ-777-LB" }));
+suv.position.set(-2.6, 0, -19); suv.rotation.y = Math.PI / 2 - 0.2;
+scene.add(suv);
+for (const z of [0.66, -0.66]) { const l = new THREE.PointLight("#ff2010", 3, 8, 2); l.position.set(-2.7, 1.0, z); suv.add(l); }
+
+setEnv(cl, envFromScene(st, [1.5, 1.3, -7.2], { hide: [cl] }), 1.3);
+const envBg = envFromScene(st, [0, 1.4, -14], { hide: [suv, ...set.cars] });
+for (const c of [suv, ...set.cars]) setEnv(c, envBg, 1.1);
+
+// Caméra : Kelly suit Max, téléphone à hauteur de visage, en mouvement
+camera.position.set(-0.7, 1.55, 0.2);
+camera.lookAt(0.4, 1.35, -7);
+camera.rotateZ(0.06);
+camera.updateMatrixWorld();
+
+window.__clues = { text: "Clio grise, Max de dos (t-shirt, sans cravate) ; feux arrière du SUV au fond, plaque illisible ; aucune pastille cuite (00:30 affiché par l’appli)", zones: [clueBox(st, suv, "SUV au fond", 1.4), clueBox(st, cl, "Clio grise", 1.1)] };
+
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "jphone-nuit", {
+  depth, dof: { focus: 4.2, aperture: 1.1, max: 10 },
+  exposure: 0.17, wb: [0.93, 0.98, 1.1], iso: 3600, shake: { dx: 14, dy: 4, steps: 11, curve: 3 }, jpeg: 0.8,
+});
+await DEV.recompress(cv, 0.74);
+DEV.show(cv);
 </script>

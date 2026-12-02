@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>buffet-3</title>
+<!-- Jojo, 21 h 50 : gros plan raté des lasagnes et du bol de « bonbons », au flash, bougé (album « Jojo & Max 🤙 »).
+     INDICE : le bol de bonbons. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear } from "./kit/gl3d.js";
+import { buffetSet } from "./kit/food.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["800 40px Inter", "italic 800 40px Playfair Display", "700 40px Playfair Display", "600 40px Inter"]);
+const W = 1080, H = 1440;
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 64 });
+const { scene, camera } = st;
+const set = buffetSet(st, { luca: false });
+scene.add(new THREE.HemisphereLight("#ffd9b0", "#2a1810", 0.3));
+// Penché sur la table, téléphone à 40 cm du bol, de travers
+camera.position.set(0.88, 1.12, 0.62);
+camera.lookAt(0.62, 0.86, 0.02);
+camera.rotateZ(0.2);
+camera.updateMatrixWorld();
+const flash = new THREE.PointLight("#fff4e8", 2.2, 0, 2); flash.position.copy(camera.position); scene.add(flash);
+window.__clues = { text: "Bol de bonbons, lasagnes en gros plan (flou)", zones: [clueBox(st, set.bowl, "Bol de bonbons", 1.2)] };
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "jphone-nuit", {
+  depth, dof: { focus: 0.55, aperture: 3.5, max: 18 }, exposure: 0.95, iso: 1600, read: 0.005,
+  shake: { dx: 16, dy: 7, steps: 11, curve: 4 }, bloom: { threshold: 0.8, strength: 0.3, radii: [4, 14, 44] }, jpeg: 0.78,
+});
+await DEV.recompress(cv, 0.72);
+DEV.show(cv);
+</script>

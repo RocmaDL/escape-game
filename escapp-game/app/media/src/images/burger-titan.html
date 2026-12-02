@@ -1,33 +1,37 @@
-<!doctype html><meta charset="utf-8"><title>burger-titan</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<script>
-// Carrefour du Burger Titan, le matin. La statue porte son nom. Pas d’adresse : elle se trouve dans Mapz.
-const W = 720, H = 480;
-let s = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7c6d4"/><stop offset="1" stop-color="#8ea0b0"/></linearGradient>`;
-s += `<rect width="${W}" height="${H}" fill="url(#sky)"/>`;
-s += `<rect y="300" width="${W}" height="180" fill="#3a3d42"/>`;
-for (let i = 0; i < 8; i++) s += `<rect x="${20 + i * 90}" y="360" width="48" height="10" fill="#f4f1ea" opacity=".85"/>`;
-s += `<rect x="40" y="168" width="420" height="150" fill="#e4dccb"/>`;
-s += `<rect x="40" y="148" width="420" height="28" fill="#9d1c24"/>`;
-s += `<g transform="translate(250 118)">
-<path d="M-92 18 Q0 -78 92 18Z" fill="#e2a24a"/>
-<rect x="-96" y="16" width="192" height="14" fill="#3d8b34"/>
-<rect x="-90" y="30" width="180" height="20" rx="4" fill="#6b3a1a"/>
-<rect x="-96" y="50" width="192" height="12" fill="#f2c14e"/>
-<path d="M-92 62 h184 q-8 22 -92 22 q-84 0 -92 -22z" fill="#c9842a"/>
-</g>`;
-s += `<text x="250" y="250" font-size="32" font-weight="800" text-anchor="middle" fill="#9d1c24" letter-spacing="1">BURGER TITAN</text>`;
-s += K.trafficLight(640, 310, 0.42, "red");
-s += `<g transform="translate(548 196)">
-<rect width="86" height="40" rx="6" fill="#1c1c20" stroke="#3a3a40"/>
-<circle cx="22" cy="20" r="12" fill="#0a0a0c"/>
-<circle cx="22" cy="20" r="5" fill="#9ecbff"/>
-<text x="40" y="25" font-size="13" font-weight="800" fill="#ffd60a">RADAR</text>
-</g>`;
-s += `<text x="40" y="40" font-size="15" fill="#1c2430" font-family="Georgia,serif">Valmont-sur-Deûle · ce matin</text>`;
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["tone", { exposure: 1.02, contrast: 1.04, saturation: 0.92, tint: [1.02, 1.01, 0.98] }],
-  ["vignette", { amount: 0.28 }],
-  ["grain", { amount: 0.035, chroma: 0.25 }],
-]});
+<!doctype html><meta charset="utf-8"><title>burger-titan</title>
+<!-- La Voix de Valmont, photo de presse « Le carrefour du Burger Titan, ce matin » (article joint par Maman, env. 4).
+     INDICES : le nom « BURGER TITAN » lisible (à chercher dans Mapz) ; le radar de feu rouge visible sur le feu.
+     JAMAIS l’adresse : ni plaque de rue, ni numéro dans l’image. Reflex de presse, matin gris du Nord. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, envMap, shadowed } from "./kit/gl3d.js";
+import { burgerSet } from "./kit/burger.js";
+import { clio } from "./kit/cars.js";
+import { castAll } from "./kit/gl3d.js";
+import { sky } from "./kit/world3d.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["400 80px Anton", "800 40px Inter"]);
+const W = 1080, H = 720;
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 33 });
+const { scene, camera } = st;
+scene.background = sky({ top: "#8c98a6", mid: "#b6bec6", low: "#d4d6d4", glowY: 0.8 });
+scene.backgroundIntensity = 2.2;
+scene.environment = envMap(st.renderer, { top: "#9aa6b4", horizon: "#c8ccd0", ground: "#5a5a58", intensity: 2 });
+scene.fog = new THREE.Fog("#c4c8cc", 40, 160);
+const b = burgerSet(st, { night: false });
+// Voitures à l’arrêt au feu, et une garée
+for (const [c, x, z, r] of [["#2c3e5a", -5, -2.2, 0], ["#d8d8d4", 2.5, 2.4, Math.PI], ["#6a1a1a", 12, -7.6, 0.05]]) { const v = castAll(clio({ color: c, lights: "off" })); v.position.set(x, 0, z); v.rotation.y = r; scene.add(v); }
+// Ciel couvert de novembre : grande lumière diffuse, soleil très voilé et bas
+scene.add(new THREE.HemisphereLight("#c9d2dc", "#5d5a52", 2.2));
+const sun = shadowed(new THREE.DirectionalLight("#fff1dc", 0.9), { area: 25, radius: 12, far: 120 }); sun.position.set(-30, 25, 20); scene.add(sun);
+camera.position.set(15, 1.7, 14);
+camera.lookAt(0.5, 3.6, -9);
+camera.updateMatrixWorld();
+window.__clues = { text: "Nom « BURGER TITAN » lisible ; radar de feu rouge visible ; aucune adresse", zones: [clueBox(st, b.sign, "Enseigne", 1.05), clueBox(st, b.radar, "Radar de feu rouge", 2.5)] };
+const { im } = renderLinear(st);
+const cv = await DEV.develop(im, "presse", { exposure: 0.55, wb: [0.98, 1.0, 1.03], sat: 0.95, jpeg: 0.88 });
+await DEV.recompress(cv, 0.82);
+DEV.show(cv);
 </script>

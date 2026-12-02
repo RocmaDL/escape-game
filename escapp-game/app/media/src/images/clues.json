@@ -1,0 +1,790 @@
+{
+ "bestia-1": {
+  "text": "Pas de plaque ; jaune et violet",
+  "zones": [],
+  "w": 720,
+  "h": 720
+ },
+ "bestia-2": {
+  "text": "Pas de plaque ; jaune et violet",
+  "zones": [],
+  "w": 720,
+  "h": 720
+ },
+ "bestia-3": {
+  "text": "Bandeau de pare-brise « LA BESTIA » ; pas de plaque",
+  "zones": [
+   {
+    "label": "Bandeau LA BESTIA",
+    "x": 111,
+    "y": 230,
+    "w": 442,
+    "h": 131
+   }
+  ],
+  "w": 720,
+  "h": 720
+ },
+ "biscotte-2": {
+  "text": "Carton de la lampe-chat (colis Wizh), Biscotte dont dépassent les oreilles",
+  "zones": [
+   {
+    "label": "Carton imprimé",
+    "x": 41,
+    "y": 378,
+    "w": 679,
+    "h": 540
+   },
+   {
+    "label": "Biscotte",
+    "x": 164,
+    "y": 186,
+    "w": 483,
+    "h": 483
+   }
+  ],
+  "w": 720,
+  "h": 960
+ },
+ "brigitte-bonjour": {
+  "text": "Image « Bonne journée à tous mes amis ! Que Dieu bénisse votre café » (Brigitte)",
+  "zones": [
+   {
+    "label": "Texte",
+    "x": 0,
+    "y": 60,
+    "w": 1080,
+    "h": 300
+   }
+  ],
+  "w": 1080,
+  "h": 1080
+ },
+ "brigitte-cierges": {
+  "text": "Trois cierges allumés dans une église sombre (« 3e cierge »)",
+  "zones": [
+   {
+    "label": "Les trois cierges",
+    "x": 300,
+    "y": 380,
+    "w": 520,
+    "h": 520
+   }
+  ],
+  "w": 1080,
+  "h": 1440
+ },
+ "brigitte-gratin": {
+  "text": "Gratin dauphinois de Brigitte (photo au flash)",
+  "zones": [
+   {
+    "label": "Croûte gratinée",
+    "x": 270,
+    "y": 500,
+    "w": 540,
+    "h": 420
+   }
+  ],
+  "w": 1080,
+  "h": 1440
+ },
+ "buffet": {
+  "text": "Enseigne « La Famiglia Corleoni · dal 1987 » ; bol de bonbons ; Luca coupé au cadre",
+  "zones": [
+   {
+    "label": "Enseigne La Famiglia",
+    "x": 512,
+    "y": 0,
+    "w": 568,
+    "h": 1309
+   },
+   {
+    "label": "Bol de bonbons",
+    "x": 589,
+    "y": 808,
+    "w": 485,
+    "h": 457
+   }
+  ],
+  "w": 1080,
+  "h": 1350
+ },
+ "buffet-2": {
+  "text": "Enseigne « La Famiglia Corleoni · dal 1987 » ; buffet sans personne",
+  "zones": [
+   {
+    "label": "Enseigne",
+    "x": 634,
+    "y": 72,
+    "w": 427,
+    "h": 985
+   },
+   {
+    "label": "Bol de bonbons",
+    "x": 736,
+    "y": 803,
+    "w": 344,
+    "h": 251
+   }
+  ],
+  "w": 1080,
+  "h": 1350
+ },
+ "buffet-3": {
+  "text": "Bol de bonbons, lasagnes en gros plan (flou)",
+  "zones": [
+   {
+    "label": "Bol de bonbons",
+    "x": 150,
+    "y": 627,
+    "w": 930,
+    "h": 813
+   }
+  ],
+  "w": 1080,
+  "h": 1440
+ },
+ "buffet-4": {
+  "text": "Part de lasagne servie, couches visibles (affiche du reel)",
+  "zones": [],
+  "w": 1080,
+  "h": 1350
+ },
+ "burger-titan": {
+  "text": "Nom « BURGER TITAN » lisible ; radar de feu rouge visible ; aucune adresse",
+  "zones": [
+   {
+    "label": "Enseigne",
+    "x": 404,
+    "y": 270,
+    "w": 676,
+    "h": 104
+   },
+   {
+    "label": "Radar de feu rouge",
+    "x": 312,
+    "y": 310,
+    "w": 97,
+    "h": 55
+   }
+  ],
+  "w": 1080,
+  "h": 720
+ },
+ "burger-titan-2": {
+  "text": "Statue du Burger Titan la nuit ; aucune adresse",
+  "zones": [
+   {
+    "label": "Statue",
+    "x": 352,
+    "y": 246,
+    "w": 541,
+    "h": 329
+   }
+  ],
+  "w": 1080,
+  "h": 1080
+ },
+ "chat-7h": {
+  "text": "Mème : « Le chat de ta copine quand tu rentres à 7 h du matin » ; yeux du chat au fond du couloir",
+  "zones": [
+   {
+    "label": "Texte du reel",
+    "x": 80,
+    "y": 330,
+    "w": 920,
+    "h": 260
+   }
+  ],
+  "w": 1080,
+  "h": 1920
+ },
+ "chat-piano": {
+  "text": "Reel « Ce chat joue du piano. Mal. Mais avec conviction. »",
+  "zones": [
+   {
+    "label": "Texte du reel",
+    "x": 80,
+    "y": 160,
+    "w": 920,
+    "h": 200
+   }
+  ],
+  "w": 1080,
+  "h": 1350
+ },
+ "compta-ref": {
+  "text": "Mème : tableur plein de #REF!, vendredi 17:59",
+  "zones": [
+   {
+    "label": "Texte du mème",
+    "x": 0,
+    "y": 0,
+    "w": 1080,
+    "h": 232
+   },
+   {
+    "label": "Horloge 17:59",
+    "x": 860,
+    "y": 1010,
+    "w": 220,
+    "h": 70
+   }
+  ],
+  "w": 1080,
+  "h": 1080
+ },
+ "couloir": {
+  "text": "Foulard léopard coincé sous la porte ; femme du PDG de dos (carré gris, perles) ; « TU ME TROMPES ! » en texte de story",
+  "zones": [
+   {
+    "label": "Foulard léopard sous la porte",
+    "x": 378,
+    "y": 367,
+    "w": 238,
+    "h": 719
+   },
+   {
+    "label": "Texte de story",
+    "x": 80,
+    "y": 276,
+    "w": 560,
+    "h": 140
+   }
+  ],
+  "w": 720,
+  "h": 1280
+ },
+ "depart": {
+  "text": "Clio grise, Max de dos (t-shirt, sans cravate) ; feux arrière du SUV au fond, plaque illisible ; aucune pastille cuite (00:30 affiché par l’appli)",
+  "zones": [
+   {
+    "label": "SUV au fond",
+    "x": 0,
+    "y": 544,
+    "w": 289,
+    "h": 180
+   },
+   {
+    "label": "Clio grise",
+    "x": 157,
+    "y": 598,
+    "w": 563,
+    "h": 307
+   }
+  ],
+  "w": 720,
+  "h": 1280
+ },
+ "enzo-anniv": {
+  "text": "Nœud rouge sur la Bestia, même portail doré et même allée que la vidéo ; personnes de loin ; pas de plaque",
+  "zones": [
+   {
+    "label": "La Bestia au nœud",
+    "x": 220,
+    "y": 248,
+    "w": 417,
+    "h": 208
+   }
+  ],
+  "w": 720,
+  "h": 720
+ },
+ "enzo-chicha": {
+  "text": "Enseigne « Chicha Royale » lisible",
+  "zones": [
+   {
+    "label": "Enseigne néon",
+    "x": 0,
+    "y": 0,
+    "w": 720,
+    "h": 377
+   }
+  ],
+  "w": 720,
+  "h": 720
+ },
+ "enzo-jetski": {
+  "text": "Jet-ski sur sa remorque, sur un parking ; pas de légende cuite",
+  "zones": [
+   {
+    "label": "Jet-ski",
+    "x": 0,
+    "y": 184,
+    "w": 720,
+    "h": 371
+   }
+  ],
+  "w": 720,
+  "h": 720
+ },
+ "enzo-nft": {
+  "text": "Prix dérisoire lisible : 0,003 € (0,0000012 ÉTHR)",
+  "zones": [
+   {
+    "label": "Prix",
+    "x": 62,
+    "y": 1125,
+    "w": 956,
+    "h": 112
+   }
+  ],
+  "w": 1080,
+  "h": 1350
+ },
+ "enzo-story": {
+  "text": "Enzo endormi dans la Bestia, bonbons ; ni plaque, ni pseudo, ni adresse (heure 00:15 par l’appli)",
+  "zones": [
+   {
+    "label": "Enzo endormi (de profil, dans l’ombre)",
+    "x": 0,
+    "y": 0,
+    "w": 720,
+    "h": 1280
+   },
+   {
+    "label": "Bonbons",
+    "x": 71,
+    "y": 692,
+    "w": 649,
+    "h": 588
+   }
+  ],
+  "w": 720,
+  "h": 1280
+ },
+ "famiglia-lasagne": {
+  "text": "La lasagne de Nonna (photo culinaire de La Famiglia), signature de la maison",
+  "zones": [
+   {
+    "label": "Signature",
+    "x": 560,
+    "y": 1260,
+    "w": 500,
+    "h": 70
+   }
+  ],
+  "w": 1080,
+  "h": 1350
+ },
+ "flyer": {
+  "text": "« 21 h · Atelier lâcher-prise avec Julie M. » ; Domaine de la Colombière ; traiteur La Famiglia Corleoni",
+  "zones": [
+   {
+    "label": "Atelier lâcher-prise avec Julie M.",
+    "x": 200,
+    "y": 916,
+    "w": 653,
+    "h": 160
+   },
+   {
+    "label": "Traiteur",
+    "x": 153,
+    "y": 1139,
+    "w": 798,
+    "h": 239
+   }
+  ],
+  "w": 1080,
+  "h": 1440
+ },
+ "golf": {
+  "text": "Le PDG et le commandant Morel ensemble ; kakémono « Golf caritatif Synergex »",
+  "zones": [
+   {
+    "label": "Kakémono",
+    "x": 230,
+    "y": 215,
+    "w": 102,
+    "h": 268
+   },
+   {
+    "label": "PDG",
+    "x": 513,
+    "y": 253,
+    "w": 98,
+    "h": 259
+   },
+   {
+    "label": "Morel",
+    "x": 600,
+    "y": 252,
+    "w": 101,
+    "h": 264
+   }
+  ],
+  "w": 1080,
+  "h": 720
+ },
+ "kelly-bureau-2": {
+  "text": "Max qui hurle à l’open space ; le nom « Vanderbeck » est dans la légende HTML de la story (non cuit)",
+  "zones": [
+   {
+    "label": "Max",
+    "x": 266,
+    "y": 323,
+    "w": 299,
+    "h": 704
+   }
+  ],
+  "w": 720,
+  "h": 1280
+ },
+ "main-adresse": {
+  "text": "« 15 allée des Magnolias !! » manuscrit, exact et lisible ; étiquette de scellé Pièce n° 4",
+  "zones": [
+   {
+    "label": "Adresse manuscrite",
+    "x": 300,
+    "y": 810,
+    "w": 480,
+    "h": 240
+   },
+   {
+    "label": "Étiquette de scellé",
+    "x": 630,
+    "y": 50,
+    "w": 420,
+    "h": 280
+   }
+  ],
+  "w": 1080,
+  "h": 1440
+ },
+ "mamie": {
+  "text": "Bougies-chiffres « 9 » et « 1 » ; Mamie Josette (cheveux blancs frisés, gilet violet) floue derrière",
+  "zones": [
+   {
+    "label": "Gâteau 91",
+    "x": 30,
+    "y": 389,
+    "w": 556,
+    "h": 511
+   }
+  ],
+  "w": 720,
+  "h": 960
+ },
+ "mariage": {
+  "text": "Foulard léopard de Julie (robe blanche) ; Gaëtan roux à lunettes rondes, en costume",
+  "zones": [
+   {
+    "label": "Les mariés",
+    "x": 380,
+    "y": 430,
+    "w": 340,
+    "h": 380
+   }
+  ],
+  "w": 1080,
+  "h": 1440
+ },
+ "memes-valmont-1": {
+  "text": "Mème : « Valmont en novembre »",
+  "zones": [
+   {
+    "label": "Texte du mème",
+    "x": 0,
+    "y": 0,
+    "w": 1080,
+    "h": 137
+   }
+  ],
+  "w": 1080,
+  "h": 1080
+ },
+ "memes-valmont-2": {
+  "text": "Mème : « Valmont en juillet »",
+  "zones": [
+   {
+    "label": "Texte du mème",
+    "x": 0,
+    "y": 0,
+    "w": 1080,
+    "h": 137
+   }
+  ],
+  "w": 1080,
+  "h": 1080
+ },
+ "memes-valmont-3": {
+  "text": "Mème : « Valmont le jour de ton mariage »",
+  "zones": [
+   {
+    "label": "Texte du mème",
+    "x": 0,
+    "y": 0,
+    "w": 1080,
+    "h": 137
+   }
+  ],
+  "w": 1080,
+  "h": 1080
+ },
+ "parking": {
+  "text": "Plaque complète GZ-777-LB lisible ; Dédé à côté du SUV ; aucune pastille d’heure cuite (00:28 affiché par l’appli)",
+  "zones": [
+   {
+    "label": "Plaque avant",
+    "x": 228,
+    "y": 749,
+    "w": 417,
+    "h": 153
+   }
+  ],
+  "w": 720,
+  "h": 1280
+ },
+ "portail": {
+  "text": "Portail doré défoncé ; confettis ; Clio grise de Max devant",
+  "zones": [
+   {
+    "label": "Portail doré défoncé",
+    "x": 0,
+    "y": 215,
+    "w": 720,
+    "h": 443
+   },
+   {
+    "label": "Clio grise",
+    "x": 407,
+    "y": 406,
+    "w": 313,
+    "h": 307
+   }
+  ],
+  "w": 720,
+  "h": 960
+ },
+ "radar-flou": {
+  "text": "« 28/11/2026 · 0 h 52 min 17 s – 212 bd Foch – 87 km/h », « FEU ROUGE DEPUIS 4,1 s » ; quelque chose noué sur la tête du conducteur, méconnaissable ; passager",
+  "zones": [
+   {
+    "label": "Bandeau du bas (date, heure, lieu, vitesse)",
+    "x": 0,
+    "y": 884,
+    "w": 1440,
+    "h": 76
+   },
+   {
+    "label": "Bandeau du haut (feu rouge depuis 4,1 s)",
+    "x": 720,
+    "y": 0,
+    "w": 720,
+    "h": 56
+   },
+   {
+    "label": "Conducteur (agrandissement)",
+    "x": 934.24,
+    "y": 116,
+    "w": 436,
+    "h": 499.2
+   }
+  ],
+  "w": 1440,
+  "h": 960
+ },
+ "radar-net": {
+  "text": "Gaëtan reconnaissable (roux, lunettes rondes), yeux exorbités, cravate rouge nouée sur le front ; mêmes bandeaux que radar-flou",
+  "zones": [
+   {
+    "label": "Bandeau du bas (date, heure, lieu, vitesse)",
+    "x": 0,
+    "y": 884,
+    "w": 1440,
+    "h": 76
+   },
+   {
+    "label": "Bandeau du haut (feu rouge depuis 4,1 s)",
+    "x": 720,
+    "y": 0,
+    "w": 720,
+    "h": 56
+   },
+   {
+    "label": "Conducteur (agrandissement)",
+    "x": 934.24,
+    "y": 116,
+    "w": 436,
+    "h": 499.2
+   }
+  ],
+  "w": 1440,
+  "h": 960
+ },
+ "rodeo": {
+  "text": "Deux SUV jaunes à bandes violettes face à face, autocollant du chef ; traces de pneus",
+  "zones": [
+   {
+    "label": "SUV 1",
+    "x": 24,
+    "y": 256,
+    "w": 487,
+    "h": 221
+   },
+   {
+    "label": "SUV 2",
+    "x": 440,
+    "y": 238,
+    "w": 441,
+    "h": 201
+   }
+  ],
+  "w": 960,
+  "h": 720
+ },
+ "rodeo-2": {
+  "text": "Flotte de La Famiglia : SUV jaunes à bandes violettes, autocollant du chef, devant le restaurant ; plaques illisibles",
+  "zones": [
+   {
+    "label": "Enseigne",
+    "x": 331,
+    "y": 254,
+    "w": 497,
+    "h": 116
+   },
+   {
+    "label": "SUV",
+    "x": 0,
+    "y": 452,
+    "w": 565,
+    "h": 218
+   }
+  ],
+  "w": 960,
+  "h": 960
+ },
+ "softball": {
+  "text": "Marie-Christine Hennequin, 1989 : blouse rouge, sans écharpe, batte levée",
+  "zones": [
+   {
+    "label": "Joueuse",
+    "x": 380,
+    "y": 150,
+    "w": 260,
+    "h": 420
+   }
+  ],
+  "w": 1080,
+  "h": 720
+ },
+ "steven-lecon-1": {
+  "text": "Leçon n° 1 : le buffet, c’est du réseau.",
+  "zones": [
+   {
+    "label": "Texte de la diapositive",
+    "x": 60,
+    "y": 540,
+    "w": 960,
+    "h": 520
+   }
+  ],
+  "w": 1080,
+  "h": 1350
+ },
+ "steven-lecon-2": {
+  "text": "Leçon n° 2 : le réseau, c’est du buffet.",
+  "zones": [
+   {
+    "label": "Texte de la diapositive",
+    "x": 60,
+    "y": 540,
+    "w": 960,
+    "h": 520
+   }
+  ],
+  "w": 1080,
+  "h": 1350
+ },
+ "steven-lecon-3": {
+  "text": "Leçon n° 3 : je suis stagiaire et j’ai mangé 4 parts.",
+  "zones": [
+   {
+    "label": "Texte de la diapositive",
+    "x": 60,
+    "y": 540,
+    "w": 960,
+    "h": 520
+   }
+  ],
+  "w": 1080,
+  "h": 1350
+ },
+ "suv-police": {
+  "text": "Seul « GZ-7 » lisible sur la plaque boueuse ; jaune à bandes violettes ; dans les hortensias",
+  "zones": [
+   {
+    "label": "Plaque arrière boueuse",
+    "x": 262,
+    "y": 482,
+    "w": 266,
+    "h": 88
+   }
+  ],
+  "w": 720,
+  "h": 960
+ },
+ "synergex-1": {
+  "text": "10 conseils pour être mieux",
+  "zones": [
+   {
+    "label": "Texte",
+    "x": 70,
+    "y": 600,
+    "w": 940,
+    "h": 420
+   }
+  ],
+  "w": 1080,
+  "h": 1350
+ },
+ "synergex-2": {
+  "text": "Conseil n° 7 : Ne soyez pas bien.",
+  "zones": [
+   {
+    "label": "Texte",
+    "x": 70,
+    "y": 600,
+    "w": 940,
+    "h": 420
+   }
+  ],
+  "w": 1080,
+  "h": 1350
+ },
+ "synergex-3": {
+  "text": "Conseil n° 8 : Soyez mieux.",
+  "zones": [
+   {
+    "label": "Texte",
+    "x": 70,
+    "y": 600,
+    "w": 940,
+    "h": 420
+   }
+  ],
+  "w": 1080,
+  "h": 1350
+ },
+ "tram-12min": {
+  "text": "Mème du tram : afficheur « A … 12 min »",
+  "zones": [
+   {
+    "label": "Afficheur",
+    "x": 110,
+    "y": 570,
+    "w": 860,
+    "h": 450
+   },
+   {
+    "label": "Texte du reel",
+    "x": 80,
+    "y": 230,
+    "w": 920,
+    "h": 260
+   }
+  ],
+  "w": 1080,
+  "h": 1920
+ }
+}

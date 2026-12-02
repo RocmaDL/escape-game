@@ -1,23 +1,37 @@
-<!doctype html><meta charset="utf-8"><title>buffet</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script><script src="kit/scenes.js"></script>
-<script>
-// 21 h 58 : le buffet de La Famiglia Corleoni (photo de Steven). Luca « Lasagne » sert, sourire en coin.
+<!doctype html><meta charset="utf-8"><title>buffet</title>
+<!-- Steven, 21 h 58 : le buffet de La Famiglia Corleoni pris au flash, de travers, à la volée.
+     Sert à story-buffet, à l’album « Jojo & Max » (ph-jm-2) et aux posts de Steven (voir REQUESTS.md).
+     INDICES : enseigne « La Famiglia Corleoni · dal 1987 » ; bol en verre de « bonbons » au bout de la table.
+     Luca derrière le buffet, coupé par le cadre (tablier et mains). -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear } from "./kit/gl3d.js";
+import { figure } from "./kit/people3d.js";
+import { buffetSet } from "./kit/food.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["800 40px Inter", "italic 800 40px Playfair Display", "700 40px Playfair Display", "600 40px Inter"]);
 const W = 1080, H = 1350;
-let s = K.discoRoom(W, H, { seed: 31, banner: false, floorY: 1350, ball: false });
-s += `<rect x="0" y="380" width="${W}" height="420" fill="#2a0f1a" opacity=".7"/>`;
-s += `<g transform="translate(540 300)"><rect x="-300" y="-110" width="600" height="220" rx="14" fill="#fffaf0" stroke="#b0181e" stroke-width="8"/>${K.chefLogo(-200, 0, 1.4)}<text x="70" y="-12" font-size="64" font-weight="800" text-anchor="middle" fill="#b0181e" font-family="Georgia,serif" font-style="italic">La Famiglia</text><text x="70" y="50" font-size="40" text-anchor="middle" fill="#2a7d3a" font-family="Georgia,serif">Corleoni · dal 1987</text></g>`;
-s += K.at(540, 600, 1.45, K.person("luca", { mood: "smirk", left: "hold", right: "hold", turn: 0.2, bust: true }));
-s += `<path d="M-20 860 H1100 V1350 H-20Z" fill="#fbfbf5"/><path d="M-20 860 H1100" stroke="#d9d4c4" stroke-width="10"/><path d="M-20 1000 H1100" stroke="#b0181e" stroke-width="20" opacity=".8"/><path d="M-20 1030 H1100" stroke="#2a7d3a" stroke-width="20" opacity=".8"/>`;
-const tray = (x, y, sc) => K.at(x, y, sc, `<rect x="-160" y="-50" width="320" height="110" rx="12" fill="#cfd2d6" stroke="#888" stroke-width="4"/><rect x="-140" y="-40" width="280" height="80" rx="6" fill="#c2491f"/><path d="M-140 -14 H140 M-140 12 H140" stroke="#f3d27a" stroke-width="9"/><g fill="#7a1f12">${[...Array(9)].map((_, i) => `<circle cx="${-120 + i * 30}" cy="${-28 + (i % 3) * 8}" r="7"/>`).join("")}</g><path d="M-60 -40 l20 -20 M40 -40 l20 -20" stroke="#3a8a3a" stroke-width="8" stroke-linecap="round"/>`);
-s += tray(230, 940, 1.1) + tray(820, 940, 1.1);
-s += `<g transform="translate(540 960)"><ellipse rx="130" ry="40" fill="#e8e4d8" stroke="#aaa" stroke-width="3"/><g fill="#e8b84a">${[...Array(14)].map((_, i) => `<circle cx="${-100 + (i * 37) % 200}" cy="${-14 + (i * 13) % 26}" r="16"/>`).join("")}</g></g>`;
-// Verres, serviettes, et le fameux bol de « bonbons » de Luca
-for (let i = 0; i < 6; i++) s += `<g transform="translate(${90 + i * 180} ${1120 + (i % 2) * 30})"><path d="M-22 -80 h44 l-6 50 q-16 14 -32 0z" fill="#fff" opacity=".35" stroke="#ddd" stroke-width="3"/><path d="M-16 -50 h32 l-3 18 q-13 10 -26 0z" fill="${i % 2 ? "#8a1a2a" : "#f3e7a6"}" opacity=".85"/><path d="M0 -24 v40 M-18 16 h36" stroke="#ddd" stroke-width="4"/></g>`;
-s += `<g transform="translate(940 1180)"><ellipse rx="90" ry="30" fill="#e8f4ff" opacity=".6" stroke="#bcd" stroke-width="3"/>${[...Array(12)].map((_, i) => `<circle cx="${-60 + (i * 23) % 120}" cy="${-14 + (i * 7) % 18}" r="11" fill="${["#ff4fb3", "#30d5ff", "#ffd60a", "#7b5cff"][i % 4]}"/>`).join("")}</g>`;
-s += `<g transform="translate(540 1270)"><rect x="-260" y="-40" width="520" height="80" rx="8" fill="#fff" stroke="#ccc"/><text y="12" font-size="34" text-anchor="middle" fill="#b0181e" font-family="Georgia,serif" font-style="italic">Lasagnes « à la façon de Nonna »</text></g>`;
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["tone", { exposure: 1.0, contrast: 1.08, saturation: 1.08, tint: [1.05, 1, 0.94] }],
-  ["flash", { cx: 0.5, cy: 0.7, r: 0.5, amount: 0.28 }], ["bloom", { threshold: 210, radius: 20, strength: 0.5 }],
-  ["vignette", { amount: 0.55 }], ["sharpen", { amount: 0.3 }], ["grain", { amount: 0.04 }],
-]});
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 58 });
+const { scene, camera } = st;
+const set = buffetSet(st, { luca: true, figure });
+set.luca.position.set(-0.5, 0, -0.52); set.luca.rotation.y = 0.5;
+// Salle : lumière chaude faible du lustre, flash du téléphone
+scene.add(new THREE.HemisphereLight("#ffd9b0", "#2a1810", 0.35));
+const lustre = new THREE.PointLight("#ffc58a", 6, 12, 2); lustre.position.set(0.5, 3.2, 0.5); scene.add(lustre);
+camera.position.set(0.62, 1.78, 0.95);
+camera.lookAt(0.5, 0.8, -0.45);
+camera.rotateZ(-0.09);
+camera.updateMatrixWorld();
+const flash = new THREE.PointLight("#fff4e8", 9, 0, 2); flash.position.copy(camera.position).add(new THREE.Vector3(0.03, 0.02, 0)); scene.add(flash);
+window.__clues = { text: "Enseigne « La Famiglia Corleoni · dal 1987 » ; bol de bonbons ; Luca coupé au cadre", zones: [clueBox(st, set.banner, "Enseigne La Famiglia", 1.05), clueBox(st, set.bowl, "Bol de bonbons", 1.5)] };
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "jphone-nuit", {
+  depth, dof: { focus: 1.6, aperture: 2.6, max: 12 },
+  exposure: 1.0, wb: [0.98, 0.98, 1.04], iso: 1250, read: 0.004, shake: { dx: 4, dy: 2, steps: 5 }, jpeg: 0.82,
+  bloom: { threshold: 0.85, strength: 0.25, radii: [3, 12, 40] }, nr: { chroma: 3, luma: 0.7 },
+});
+await DEV.recompress(cv, 0.76);
+DEV.show(cv);
 </script>

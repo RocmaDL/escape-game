@@ -1,0 +1,80 @@
+<!doctype html><meta charset="utf-8"><title>chat-piano</title>
+<!-- Affiche du reel de « Chats Qui Jugent » (fb-video-chat) : « Ce chat joue du piano. Mal. Mais avec conviction. »
+     Image de vidéo amateur : clavier d’un piano droit laqué, un chat roux assis sur la banquette, pattes sur les
+     touches (flou de mouvement), contre-jour d’une fenêtre. Texte ajouté avec l’outil texte, filigrane de la page. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script><script src="kit/social.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, M, tex, shadowed, RoundedBoxGeometry } from "./kit/gl3d.js";
+await FONTS.need(["700 56px Inter", "800 30px Inter"]);
+const W = 1080, H = 1350;
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 50 });
+const { scene, camera } = st;
+const r = PH.rng(17);
+// Clavier : 36 touches blanches visibles, touches noires, châssis laqué noir
+const ivory = new THREE.MeshPhysicalMaterial({ color: "#f3efe4", roughness: 0.25, clearcoat: 0.6 });
+const ebony = new THREE.MeshPhysicalMaterial({ color: "#0b0b0c", roughness: 0.2, clearcoat: 1 });
+const lacquer = new THREE.MeshPhysicalMaterial({ color: "#060607", roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03 });
+const KW = 0.0235, N = 36, x0 = -N * KW / 2;
+const pressed = new Set([19, 20, 23, 24, 25]);
+for (let i = 0; i < N; i++) {
+  const k = new THREE.Mesh(new RoundedBoxGeometry(KW - 0.0012, 0.022, 0.15, 2, 0.002), ivory);
+  k.position.set(x0 + (i + 0.5) * KW, pressed.has(i) ? 0.72 - 0.006 : 0.72, 0); k.rotation.x = pressed.has(i) ? 0.03 : 0; k.castShadow = k.receiveShadow = true; scene.add(k);
+  if ([0, 1, 3, 4, 5].includes(i % 7)) { const b = new THREE.Mesh(new RoundedBoxGeometry(0.013, 0.026, 0.095, 2, 0.002), ebony); b.position.set(x0 + (i + 1) * KW, 0.74, -0.03); b.castShadow = true; scene.add(b); }
+}
+const bed = new THREE.Mesh(new THREE.BoxGeometry(N * KW + 0.2, 0.04, 0.24), lacquer); bed.position.set(0, 0.69, 0.02); scene.add(bed);
+const fall = new THREE.Mesh(new THREE.BoxGeometry(N * KW + 0.2, 0.12, 0.03), lacquer); fall.position.set(0, 0.8, -0.11); scene.add(fall);
+const body = new THREE.Mesh(new THREE.BoxGeometry(N * KW + 0.2, 0.7, 0.18), lacquer); body.position.set(0, 1.2, -0.2); scene.add(body);
+const front = new THREE.Mesh(new THREE.BoxGeometry(N * KW + 0.2, 0.6, 0.3), lacquer); front.position.set(0, 0.36, -0.12); scene.add(front);
+const nameplate = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.018), M.gold(0.3)); nameplate.position.set(0, 0.82, -0.094); scene.add(nameplate);
+// Le chat roux : fourrure tigrée, assis sur la banquette, deux pattes sur les touches
+const furC = TX.canvas(512, 512, (x, y) => { const n = PH.noise(3), st2 = Math.sin(y * 0.07 + PH.fbm(n, x * 0.01, y * 0.01, 3) * 6) > 0.35 ? 0.68 : 1, gr = 1 + PH.fbm(n, x * 0.6, y * 0.15, 2) * 0.18; return [214 * st2 * gr, 124 * st2 * gr, 52 * st2 * gr]; });
+const fur = new THREE.MeshPhysicalMaterial({ map: tex(furC, { repeat: [2, 2] }), roughness: 0.9, sheen: 1, sheenColor: new THREE.Color("#ffc890"), sheenRoughness: 0.5 });
+const white = new THREE.MeshPhysicalMaterial({ color: "#f2ebe0", roughness: 0.9, sheen: 1, sheenColor: new THREE.Color("#ffffff") });
+const cat = new THREE.Group(); cat.position.set(x0 + 22 * KW, 0, 0.32); scene.add(cat);
+const torso = new THREE.Mesh(new THREE.SphereGeometry(0.16, 32, 24), fur); torso.scale.set(1.1, 1.35, 1.05); torso.position.set(0, 0.92, 0.06); cat.add(torso);
+const paws = [];
+for (const [dx, lift] of [[-0.055, 0.0], [0.05, 0.025]]) {
+  const g = new THREE.Group(); cat.add(g); paws.push(g);
+  const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.026, 0.2, 6, 14), fur);
+  leg.position.set(dx, 0.84 + lift, -0.18); leg.rotation.x = 0.95; g.add(leg);
+  const paw = new THREE.Mesh(new THREE.SphereGeometry(0.03, 20, 14), white); paw.scale.set(1.05, 0.62, 1.3); paw.position.set(dx, 0.76 + lift, -0.27); g.add(paw);
+  for (const t of [-1, 0, 1]) { const toe = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), white); toe.position.set(dx + t * 0.016, 0.752 + lift, -0.302); g.add(toe); }
+}
+// Banquette, salon, fenêtre lumineuse derrière (contre-jour)
+const bench = new THREE.Mesh(new RoundedBoxGeometry(0.8, 0.06, 0.35, 2, 0.01), lacquer); bench.position.set(cat.position.x, 0.5, 0.35); scene.add(bench);
+const wallM = new THREE.MeshStandardMaterial({ map: tex(TX.stucco({ seed: 5, color: [214, 204, 186] }), { repeat: [3, 2] }), roughness: 0.95 });
+const backWall = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), wallM); backWall.position.set(0, 2, -0.35); scene.add(backWall);
+const sideWall = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), wallM); sideWall.rotation.y = -Math.PI / 2; sideWall.position.set(1.6, 2, 2); scene.add(sideWall);
+const win = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.7), M.glow("#dfe8f2", 3.2)); win.rotation.y = -Math.PI / 2; win.position.set(1.59, 1.5, 1.0); scene.add(win);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshStandardMaterial({ map: tex(TX.wood({ seed: 6, planks: 90, base: [150, 104, 64], dark: [90, 58, 34] }), { repeat: [4, 4] }), roughness: 0.5 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const sun = new THREE.DirectionalLight("#eef3ff", 2.2); sun.position.set(3, 2.2, 1.0); sun.target.position.set(0, 0.7, 0); shadowed(sun, { area: 2, size: 2048, radius: 6 }); scene.add(sun, sun.target);
+scene.add(new THREE.HemisphereLight("#d8dce4", "#4a3a2a", 0.9));
+// Caméra : téléphone tenu à gauche du clavier, à hauteur des touches
+camera.position.set(cat.position.x - 0.42, 1.05, 0.12);
+camera.lookAt(cat.position.x + 0.1, 0.82, -0.05);
+camera.rotateZ(-0.05);
+camera.updateMatrixWorld();
+// Flou de mouvement des pattes : plusieurs rendus, pattes déplacées, moyennés (la vidéo est à 1/30 s)
+let acc = null, depth = null;
+const steps = 6;
+for (let k = 0; k < steps; k++) {
+  const t = k / (steps - 1);
+  paws[0].position.set(0.006 * t, 0.03 * Math.sin(t * Math.PI), -0.01 * t);
+  paws[1].position.set(-0.004 * t, -0.025 * t, 0.012 * t);
+  const out = renderLinear(st, { depth: k === 0 });
+  if (k === 0) depth = out.depth;
+  if (!acc) acc = out.im; else for (let i = 0; i < acc.d.length; i++) acc.d[i] += out.im.d[i];
+}
+for (let i = 0; i < acc.d.length; i++) acc.d[i] /= steps;
+const im = acc;
+const cv = await DEV.develop(im, "jphone", { depth, dof: { focus: 0.55, aperture: 2.2, max: 14 }, exposure: 1.5, iso: 640, shake: { dx: 6, dy: 2, steps: 6 }, bloom: { threshold: 0.85, strength: 0.25, radii: [4, 16, 48] }, jpeg: 0.8 });
+const x = cv.getContext("2d");
+SOC.reelText(x, "Ce chat joue du piano. Mal. Mais avec conviction.", { cx: W / 2, y: 250, maxW: 880, size: 54 });
+x.font = "800 30px Inter"; x.fillStyle = "rgba(255,255,255,.7)"; x.textAlign = "right"; x.fillText("Chats Qui Jugent", W - 40, H - 44);
+await PH.jpeg(cv, 0.76);
+window.__clues = { text: "Reel « Ce chat joue du piano. Mal. Mais avec conviction. »", zones: [{ label: "Texte du reel", x: 80, y: 160, w: 920, h: 200 }] };
+DEV.show(cv);
+</script>
