@@ -5,7 +5,7 @@
 // Contenu servi par le serveur (extra/system.ts) ; récurrences lues ici :
 // « weekly » ou « yearly », options « ;until=AAAA-MM-JJ » et « ;except=AAAA-MM-JJ,… ».
 import "./calendrier.css";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CalendarItem } from "@/shared/types";
 import { MONTHS, WEEKDAYS } from "@/shared/fiction-date";
 import { useGame } from "../game";
@@ -56,6 +56,12 @@ export function CalendrierApp({ day }: { day?: string }) {
   const [picker, setPicker] = useState(false);
   const [, force] = useState(0);
   const touch = useRef<number | null>(null);
+  // Un lien vers un autre jour (#/calendrier/AAAA-MM-JJ) alors que l’appli est ouverte.
+  useEffect(() => {
+    setSel(start);
+    setYm({ y: Number(start.slice(0, 4)), m: Number(start.slice(5, 7)) - 1 });
+    setOpen(null);
+  }, [start]);
 
   const colorOf = (e: Ev) => cals.find((c) => c.id === e.cal)?.color ?? e.color ?? "#0a84ff";
   const events = (cal?.events ?? []).filter((e) => !hidden.has(e.cal ?? "perso"));

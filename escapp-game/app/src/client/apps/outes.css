@@ -32,3 +32,4 @@
 .ot-gap { margin-top: 14px; }
 .ot-red { color: #ff453a; }
 .ot .ios-tabbar { z-index: 6; }
+.ot .grow { flex: 1; min-width: 0; }

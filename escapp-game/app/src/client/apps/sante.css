@@ -51,3 +51,4 @@
 .hs-medh b { display: block; font-size: 22px; }
 .hs-medh small { color: #ff453a; font-size: 14px; font-weight: 600; }
 .hs-mrow .t { margin-top: 2px; line-height: 1.35; }
+.hs-mrow .t.wrap { white-space: normal; }

@@ -31,3 +31,4 @@
 .dc-rec { width: 66px; height: 66px; border-radius: 50%; border: 3px solid #d1d1d6; display: grid; place-items: center; }
 .dc-rec i { width: 54px; height: 54px; border-radius: 50%; background: #ff3b30; transition: all .2s var(--ease); }
 .dc-rec.stop i { width: 26px; height: 26px; border-radius: 6px; }
+.dc-list { padding-bottom: 56px; }

@@ -272,7 +272,7 @@ const NOTES: ItemDef[] = [
     body: ["1. Ta synergie.", "2. La machine à café du 4e.", "3. Les Jeudis Synergie.", "4. Mes cartes Pokémon je les ai payées"],
   },
   {
-    kind: "note", id: "note-demission", title: "Brouillon", at: "Mer. 2:04", folder: "Boulot 💼", notify: false,
+    kind: "note", id: "note-demission", title: "Brouillon", at: "Mer. 23:52", folder: "Boulot 💼", notify: false,
     body: ["« Je poursuis d’autres synergies. » Trop lisse.", "« Je m’en vais. » Trop vrai.", "Garder les deux. Envoyer aucun."],
   },
   {

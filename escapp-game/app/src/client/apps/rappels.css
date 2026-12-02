@@ -30,3 +30,4 @@
 .rm-due.late { color: #ff453a; }
 .rm-flag { color: #ff9f0a; flex: none; }
 .rm-flag svg path { stroke: #ff9f0a; }
+.rm .grow { flex: 1; min-width: 0; }

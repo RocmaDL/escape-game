@@ -65,7 +65,6 @@ function Summary({ h }: { h: HealthItem }) {
       <button className="hs-card hs-tap" onClick={() => go("#/sante/sommeil")}>
         <div className="hs-head" style={{ color: "#5e5ce6" }}><span className="hs-ico" aria-hidden>🛏</span><b>Sommeil</b><small>Cette nuit</small></div>
         <div className="hs-val">{lastNight?.total ?? typo(row(/sommeil/i)?.value ?? "Aucune donnée")}</div>
-        {!lastNight?.total && <p className="hs-sub">Aucune donnée cette nuit</p>}
       </button>
       {others.map((r) => (
         <div key={r.label} className="hs-card">

@@ -106,7 +106,7 @@ function linkFor(def: ItemDef): { app: AppId; link: string } {
     case "video":
       return { app: "galerie", link: `#/galerie/${def.id}` };
     case "note":
-      return { app: "notes", link: `#/notes` };
+      return { app: "notes", link: `#/notes/${def.id}` };
     default:
       return { app: "galerie", link: `#/view/${def.id}` };
   }
