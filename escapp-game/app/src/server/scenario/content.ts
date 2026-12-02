@@ -327,10 +327,10 @@ export const ITEMS: ItemDef[] = [
     ],
   },
   { kind: "story", id: "story-buffet", account: "steven.stagiaire", at: "Hier 22:09", frames: [{ media: "buffet", caption: "Buffet by La Famiglia 🤌 #networking" }] },
-  // L’autocollant d’heure (« 00:28 », « 00:30 ») est déjà dans l’image (media/src/images) :
-  // pas de second autocollant par-dessus (il s’affichait en double).
-  { kind: "story", id: "story-parking", account: "kelly.compta", at: "0:28", frames: [{ media: "parking", caption: "Le parking c’est le vrai afterwork 🚗✨" }] },
-  { kind: "story", id: "story-depart", account: "kelly.compta", at: "0:30", frames: [{ media: "depart", caption: "Max part en mission 😂 « J’y vais ! »" }] },
+  // L’autocollant d’heure (« 00:28 », « 00:30 ») est porté par l’appli (champ `sticker`) :
+  // il n’est jamais dessiné dans l’image (media/src/images/parking.html et depart.html).
+  { kind: "story", id: "story-parking", account: "kelly.compta", at: "0:28", frames: [{ media: "parking", caption: "Le parking c’est le vrai afterwork 🚗✨", sticker: "00:28" }] },
+  { kind: "story", id: "story-depart", account: "kelly.compta", at: "0:30", frames: [{ media: "depart", caption: "Max part en mission 😂 « J’y vais ! »", sticker: "00:30" }] },
   // [Social 2] Story « Amis proches » (anneau vert) : Steven ajoute Max à sa liste à l’enveloppe 3 (audit 04 §5.1).
   { kind: "story", id: "story-couloir", account: "steven.stagiaire", at: "Hier 21:31", frames: [{ media: "couloir", caption: "Ambiance 👀 #teambuilding" }], notify: false, closeFriends: true },
 
