@@ -1,0 +1,71 @@
+/* jStore (préfixe js-) : magasin d’applis jOS en thème sombre, grands titres, cartes « histoire ». */
+.dc.js { background: #000; }
+.js-head { display: flex; align-items: flex-end; gap: 12px; padding: 4px 18px 14px; }
+.js-head .grow { flex: 1; min-width: 0; }
+.js-head small { display: block; font-size: 13px; font-weight: 600; color: #8e8e93; letter-spacing: .2px; }
+.js-head h1 { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -.6px; line-height: 1.15; }
+.js-me { position: relative; width: 44px; height: 44px; display: grid; place-items: center; flex: none; margin-bottom: 2px; }
+.js-me span { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(#8e8e93, #636366); font-size: 14px; font-weight: 600; color: #fff; }
+.js-me b { position: absolute; top: 0; right: -2px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #ff3b30; color: #fff; font-size: 12.5px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px #000; }
+
+.js-ic { display: inline-block; flex: none; border-radius: 22.5%; overflow: hidden; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14); }
+.js-ic svg { width: 100%; height: 100%; display: block; }
+.js-ini { display: inline-grid; place-items: center; color: #fff; font-weight: 700; letter-spacing: -.5px; }
+
+.js-story { display: block; width: calc(100% - 40px); margin: 0 20px 22px; border-radius: 20px; padding: 20px 18px 16px; text-align: left; color: #fff; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.js-story > small { display: block; font-size: 13px; font-weight: 700; letter-spacing: .3px; color: rgba(255,255,255,.72); }
+.js-story > b { display: block; font-size: 27px; font-weight: 800; letter-spacing: -.5px; line-height: 1.12; margin: 6px 0 10px; }
+.js-story > span { display: block; font-size: 15px; line-height: 1.38; color: rgba(255,255,255,.86); }
+.js-st-storage { background: radial-gradient(130% 120% at 100% 0%, #ff8a3d 0%, #d6336c 45%, #5f3dc4 100%); min-height: 250px; display: flex; flex-direction: column; justify-content: flex-end; }
+.js-bar { display: flex !important; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; background: rgba(255,255,255,.25); margin: 4px 0 12px; }
+.js-bar i { display: block; height: 100%; background: #ffd43b; }
+.js-bar i + i { background: #fff; }
+.js-bar i + i + i { background: #adb5bd; }
+.js-st-owl { background: linear-gradient(160deg, #2f9e44, #1b6b2c 70%); }
+.js-st-list { background: #1c1c1e; }
+.js-st-candy { background: linear-gradient(150deg, #e64980, #7048e8); }
+.js-strip { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding-top: 12px; box-shadow: 0 -.5px 0 rgba(255,255,255,.18); }
+.js-strip .grow { flex: 1; min-width: 0; }
+.js-strip b { display: block; font-size: 16px; font-weight: 600; }
+.js-strip small { display: block; font-size: 13px; color: rgba(255,255,255,.7); }
+
+.js-pill { min-width: 76px; min-height: 30px; padding: 0 14px; border-radius: 15px; background: rgba(120,120,128,.32); color: #0a84ff; font-size: 14px; font-weight: 700; flex: none; position: relative; }
+.js-pill::before { content: ""; position: absolute; inset: -7px -2px; }
+.js-story .js-pill { background: rgba(255,255,255,.22); color: #fff; }
+.js-cloud { width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
+
+.js-sec { font-size: 22px; font-weight: 700; letter-spacing: -.3px; margin: 8px 20px 8px; }
+.js-row { display: flex; align-items: center; gap: 12px; padding: 9px 20px; position: relative; }
+.js-row + .js-row::before { content: ""; position: absolute; top: 0; left: 94px; right: 20px; height: .5px; background: rgba(255,255,255,.12); }
+.js-row .grow { flex: 1; min-width: 0; }
+.js-row b { display: block; font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.js-row small { display: block; font-size: 13px; color: #8e8e93; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.js-rank { font-size: 17px; font-weight: 700; width: 16px; text-align: center; flex: none; }
+
+.js-field { display: flex; align-items: center; gap: 8px; height: 38px; margin: 0 16px 6px; padding: 0 10px; border-radius: 10px; background: #1c1c1e; color: #8e8e93; font-size: 17px; }
+.js-field span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.js-field button { width: 36px; height: 36px; font-size: 20px; color: #8e8e93; }
+.js-sugg { margin: 0 20px; }
+.js-sugg button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; font-size: 18px; color: #0a84ff; text-align: left; position: relative; }
+.js-sugg button + button::before { content: ""; position: absolute; top: 0; left: 26px; right: 0; height: .5px; background: rgba(255,255,255,.12); }
+.js-empty { margin: 40px 24px; text-align: center; font-size: 17px; color: #8e8e93; }
+
+.js-acct { padding-top: 4px; }
+.js-acct-h { display: flex; align-items: center; justify-content: center; position: relative; min-height: 48px; margin-bottom: 8px; }
+.js-acct-h b { font-size: 17px; font-weight: 600; }
+.js-acct-h button { position: absolute; right: 8px; top: 2px; min-width: 44px; min-height: 44px; color: #0a84ff; font-size: 17px; font-weight: 600; }
+.js-av { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(#8e8e93, #636366); font-size: 19px; font-weight: 600; flex: none; }
+.js-uh { display: flex; align-items: baseline; justify-content: space-between; margin: 24px 16px 4px; }
+.js-uh b { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+.js-uh button { min-height: 44px; font-size: 16px; color: #0a84ff; }
+.js-upd { margin: 0 16px; padding: 12px 0; position: relative; }
+.js-upd + .js-upd::before { content: ""; position: absolute; top: 0; left: 68px; right: 0; height: .5px; background: rgba(255,255,255,.12); }
+.js-upd-t { display: flex; align-items: center; gap: 12px; }
+.js-upd-t .grow { flex: 1; min-width: 0; }
+.js-upd-t b { display: block; font-size: 16px; font-weight: 600; }
+.js-upd-t small { font-size: 13px; color: #8e8e93; }
+.js-upd p { margin: 8px 0 0 68px; font-size: 14.5px; line-height: 1.38; color: #e5e5ea; }
+.js-upd p.clip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 40px; }
+.js-plus { position: absolute; right: 0; bottom: 6px; min-width: 44px; min-height: 30px; text-align: right; font-size: 14.5px; color: #0a84ff; background: linear-gradient(90deg, transparent, #1c1c1e 30%); }
+.js-ver { display: block; margin: 4px 0 0 68px; font-size: 12.5px; color: #8e8e93; }
+.js-upd .js-pill { font-size: 12.5px; padding: 0 10px; }

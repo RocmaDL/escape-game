@@ -1,0 +1,63 @@
+/* Hiboulingo (préfixe hb-) : bleu nuit, vert hibou, boutons en relief. */
+.dc.hb { background: #131f24; }
+.hb .dc-tabs { background: rgba(19,31,36,.92); box-shadow: 0 -1px 0 #37464f; }
+.hb-top { display: flex; align-items: center; justify-content: space-between; padding: 4px 18px 12px; border-bottom: 2px solid #37464f; }
+.hb-flag svg { display: block; border-radius: 4px; }
+.hb-stat { display: inline-flex; align-items: center; gap: 5px; font-size: 16px; font-weight: 800; }
+.hb-stat.off b { color: #52656d; }
+.hb-stat.gem b { color: #1cb0f6; }
+.hb-stat.heart b { color: #ff4b4b; }
+
+.hb-lost { display: flex; align-items: center; gap: 14px; margin: 16px 16px 0; padding: 14px 16px; border-radius: 16px; border: 2px solid #37464f; }
+.hb-lost b { display: block; font-size: 18px; font-weight: 800; }
+.hb-lost p { margin: 4px 0 10px; font-size: 14.5px; line-height: 1.35; color: #c7d3d9; }
+.hb-btn { min-height: 44px; padding: 0 16px; border-radius: 14px; font-size: 14px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; background: #58cc02; color: #fff; box-shadow: 0 4px 0 #46a302; }
+.hb-btn.ghost { background: transparent; color: #1cb0f6; border: 2px solid #37464f; box-shadow: 0 3px 0 #37464f; }
+.hb-btn:active { transform: translateY(3px); box-shadow: none; }
+.hb-remind { margin: 12px 18px 0; font-size: 13px; line-height: 1.4; color: #8b9ba3; }
+
+.hb-unit { margin-top: 22px; }
+.hb-banner { margin: 0 16px; padding: 14px 16px; border-radius: 14px; display: grid; gap: 2px; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+.hb-banner small { font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px; opacity: .85; }
+.hb-banner b { font-size: 20px; font-weight: 800; }
+.hb-banner span { font-size: 14px; opacity: .92; }
+.hb-path { display: grid; justify-items: center; gap: 16px; padding: 22px 0 6px; }
+.hb-node-wrap { position: relative; display: grid; justify-items: center; }
+.hb-node { width: 70px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: #37464f; box-shadow: 0 7px 0 rgba(0,0,0,.35); }
+.hb-node.locked { box-shadow: 0 7px 0 #2a363c; }
+.hb-node.chest { background: transparent; box-shadow: none; }
+.hb-node.now { width: 78px; height: 70px; outline: 7px solid rgba(206,130,255,.28); outline-offset: 5px; }
+.hb-node:active { transform: translateY(5px); box-shadow: none; }
+.hb-start { position: absolute; bottom: calc(100% + 14px); white-space: nowrap; padding: 9px 14px; border-radius: 12px; background: #131f24; border: 2px solid #37464f; color: #ce82ff; font-size: 14px; font-weight: 800; letter-spacing: .5px; animation: hbBob 1.6s ease-in-out infinite; }
+.hb-start::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px; background: #131f24; border-right: 2px solid #37464f; border-bottom: 2px solid #37464f; transform: translateX(-50%) rotate(45deg); }
+.hb-node-wrap:has(.hb-start) { margin-top: 46px; }
+@keyframes hbBob { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .hb-start { animation: none; } }
+
+.hb-phrase { margin: 26px 16px 8px; padding: 16px; border-radius: 16px; border: 2px solid #37464f; display: grid; gap: 4px; }
+.hb-phrase small { font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px; color: #8b9ba3; }
+.hb-phrase b { font-size: 21px; font-weight: 800; color: #58cc02; }
+.hb-phrase span { font-size: 15px; color: #c7d3d9; }
+
+.hb-league { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 18px 24px 16px; }
+.hb-league b { font-size: 24px; font-weight: 800; }
+.hb-league p { margin: 0; font-size: 14.5px; color: #c7d3d9; line-height: 1.4; }
+.hb .dc-group { background: #1b2a31; border: 2px solid #37464f; }
+.hb-rank { width: 24px; text-align: center; font-weight: 800; color: #8b9ba3; }
+.hb-zone { margin: 16px 18px 8px; font-size: 13px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #ff4b4b; }
+.hb-me { background: rgba(88,204,2,.12); }
+
+.hb-me-head { display: grid; justify-items: center; gap: 4px; padding: 18px 24px 14px; text-align: center; }
+.hb-av { width: 84px; height: 84px; border-radius: 50%; background: #58cc02; display: grid; place-items: center; font-size: 36px; font-weight: 800; border: 4px solid #1b2a31; box-shadow: 0 0 0 2px #37464f; }
+.hb-me-head b { font-size: 22px; font-weight: 800; }
+.hb-me-head small { font-size: 13.5px; color: #8b9ba3; }
+.hb-me-head p { margin: 4px 0 0; font-size: 14.5px; color: #c7d3d9; }
+.hb-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px; }
+.hb-stats span { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 2px solid #37464f; }
+.hb-stats b { font-size: 20px; font-weight: 800; }
+.hb-stats small { font-size: 13px; color: #8b9ba3; }
+.hb-badges { display: grid; gap: 10px; margin: 0 16px 8px; }
+.hb-badge { display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; border: 2px solid #37464f; }
+.hb-badge i { grid-row: span 2; width: 44px; height: 44px; border-radius: 12px; }
+.hb-badge b { font-size: 15px; }
+.hb-badge small { font-size: 13px; color: #8b9ba3; }
