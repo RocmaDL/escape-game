@@ -432,9 +432,10 @@ float albedo(float m, vec3 p, inout vec3 n, out float spec, out float emit) {
         float rest = smoothstep(0.08, 0.05, length((vec2(abs(hq.x) - 0.42, hu - 0.42)) * vec2(1.0, 1.4)));
         emit = uSuvDome * (0.06 + 0.04 * fbm(hq * 9.0, 2)) * (1.0 - 0.8 * rest) * (1.0 - uSuvHatch);
         vec4 st = texture(uTex, vec2(uv.x, 0.5 + uv.y * 0.5));
-        a = mix(a, 0.85, st.r);
+        // vinyle blanc rétroréfléchissant : en infrarouge, il renvoie la lumière de la caméra (lisible de loin)
+        a = mix(a, 1.0, st.r);
         spec = mix(spec, 0.2, st.r);
-        emit *= 1.0 - st.r;
+        emit = emit * (1.0 - st.r) + st.r * 0.22;
       } else if (hu > 0.64 && hu < 0.69 && abs(hq.x) < 0.8) { a = 0.25; emit = uSuvTail * 1.4 + uSuvBrake * 4.0; }
     }
     // feux arrière d’angle, phares
@@ -969,6 +970,8 @@ void main() {
     x.textAlign = "center"; x.textBaseline = "middle";
     const w = x.measureText("@labestia").width;
     x.scale(Math.min(1, 940 / w), 1);
+    x.strokeStyle = "#f00"; x.lineWidth = 14; x.lineJoin = "round";
+    x.strokeText("@labestia", 0, 0);
     x.fillText("@labestia", 0, 0);
     x.restore();
     // moitié basse : la plaque (fond blanc, caractères noirs dans le canal vert)

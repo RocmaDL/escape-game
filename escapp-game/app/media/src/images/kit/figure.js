@@ -62,6 +62,7 @@
 
   // Construit la liste des primitives : [type, params, matériau, couche]
   // matériaux : skin, hair, top, bottom, shoe, vest, apron, tie
+  const hk0 = (L) => L.hairKind;
   function parts(o) {
     const k = skeleton(o.pose || "stand", o.heavy || o.look.heavy || 1), L = o.look, back = o.view !== "front";
     const P = [], cap = (a, b, ra, rb, mat, layer = 1) => P.push({ a, b, ra, rb: rb ?? ra, mat, layer });
@@ -81,6 +82,7 @@
     if (L.topKind === "coat") cap([0, 2.6], [0, 4.6], 0.85, 0.7, "top", 1);
     if (L.vest) { cap([0, 4.3], [0, 5.2], 0.6, 0.68, "vest", 1.5); cap([-0.5, 5.42], [0.5, 5.42], 0.44, null, "vest", 1.5); }
     cap([0, 6.05], [0, 6.45], 0.2, 0.2, "skin", 1);
+    if (hk0(L) !== "wig") for (const sgn of [-1, 1]) P.push({ ell: [sgn * 0.37, 6.93, 0.08, 0.14], mat: "skin", layer: 2.05 });
     P.push({ ell: [0, 6.95, 0.37, 0.5], mat: back ? "hair" : "skin", layer: 2 });
     // cheveux
     const hk = L.hairKind;
@@ -138,7 +140,9 @@
     };
     const e = 0.02;
     for (let y = 0; y < Hpx; y++) for (let X = 0; X < Wpx; X++) {
-      const lx = (X + 0.5 - ox) / unit, ly = (oy - (y + 0.5)) / unit;
+      const ly = (oy - (y + 0.5)) / unit;
+      // posture : buste penché (lean) et tête inclinée (tilt), en cisaillement doux du repère
+      const lx = (X + 0.5 - ox) / unit - (o.lean || 0) * Math.pow(Math.max(0, ly - 2) / 5, 1.5) - (o.tilt || 0) * Math.max(0, ly - 6.1);
       if (Math.abs(lx) > 2.1 || ly < -0.1 || ly > 8.1) continue;
       const [d, mat, rad, dl] = sdfAll(lx, ly);
       const cov = M.clamp(0.5 - (d * unit) / 1.2);
@@ -154,7 +158,29 @@
       const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; const nzz = nz / nl;
       let alb = mats[m] || mats.top;
       // motifs : paillettes, cheveux (mèches), tablier (logo)
-      let spec = 0;
+      let spec = 0, shade = 1;
+      // ——— détails (lavis flous, jamais de trait net) : visage dans l’ombre, cou, col, boutons, ceinture, étoffe
+      {
+        const front = o.view === "front", hx = lx / 0.37, hy = (ly - 6.95) / 0.5;
+        if (m === "skin" && ly > 6.35) {
+          shade *= 1 - 0.34 * M.clamp((hy - 0.1) / 0.8);                     // l’ombre des cheveux au front
+          shade *= 1 - 0.3 * M.clamp((-0.4 - hy) / 0.6);                      // sous le menton
+          const blob = (cx, cy, sx, sy, k) => k * Math.exp(-(((hx - cx) / sx) ** 2 + ((hy - cy) / sy) ** 2));
+          if (front) { shade *= 1 - blob(-0.42, 0.1, 0.3, 0.2, 0.3) - blob(0.42, 0.1, 0.3, 0.2, 0.3) - blob(0, -0.38, 0.3, 0.14, 0.2); alb = [alb[0] * (1 + 0.1 * Math.exp(-(hx * hx + hy * hy) * 1.6)), alb[1], alb[2] * 0.96]; }
+          shade *= 1 - 0.18 * M.clamp((Math.abs(hx) - 0.7) / 0.3);             // joues qui tournent dans l’ombre
+        }
+        if (m === "skin" && ly > 5.95 && ly <= 6.35) shade *= 0.62 + 0.3 * M.clamp((ly - 5.95) / 0.4);   // cou sous la mâchoire
+        if (front && m === "top" && !look.sequins) {
+          // col de chemise : deux rabats clairs de part et d’autre du cou, ou encolure ronde sombre (tee-shirt, blouse)
+          if (look.topKind === "shirt" && ly > 5.72 && ly < 6.12 && Math.abs(lx) > 0.05 + (6.12 - ly) * 0.35 && Math.abs(lx) < 0.5) alb = alb.map((v, i) => Math.min(1, v * 0.5 + [0.45, 0.45, 0.43][i]));
+          if (look.topKind !== "shirt" && ly > 5.8 && ly < 6.1 && Math.abs(lx) < 0.3) shade *= 0.7;
+          if (look.topKind === "shirt" && Math.abs(lx) < 0.014 && ly > 3.95 && ly < 5.8) shade *= 0.72;   // patte de boutonnage
+          if (look.topKind === "shirt") for (const by of [5.5, 5.1, 4.7, 4.3]) if (Math.hypot(lx, ly - by) < 0.04) { alb = alb.map((v) => Math.min(1, v * 1.25 + 0.05)); shade *= 0.9; }
+        }
+        if ((m === "bottom" || m === "top") && ly > 3.88 && ly < 4.08 && front && look.topKind !== "dress") { alb = lin([46, 34, 26]); if (Math.abs(lx) < 0.07) { alb = lin([190, 170, 120]); spec = 1; } }   // ceinture
+        if (m === "top" || m === "bottom") shade *= 0.93 + 0.14 * PH.fbm(n1, lx * 26 + 9, ly * 26, 2);    // trame de l’étoffe
+        if (m === "bottom" && Math.abs(Math.abs(lx) - 0.3) < 0.012 && ly < 3.7) shade *= 0.85;             // pli du pantalon
+      }
       if (m === "hair") {
         const curly = look.hairKind === "curly" || look.hairKind === "curlyShort" || look.hairKind === "wig";
         const st = curly ? 0.6 + 0.5 * Math.abs(Math.sin(lx * 22 + 3 * PH.fbm(n2, lx * 3, ly * 3, 2)) * Math.sin(ly * 22 + 3 * PH.fbm(n2, ly * 3, lx * 3, 2))) : 0.75 + 0.3 * Math.sin(lx * 40 + 4 * PH.fbm(n2, lx * 2, ly * 0.6, 2));
@@ -164,7 +190,7 @@
       if (m === "skin") spec = 0.08;
       if (m === "apron" && o.apronLogo) { const ax = lx / 0.6, ay = (ly - 4.25) / 0.3; if (Math.hypot(ax, ay) < 1) alb = Math.hypot(ax, ay) > 0.82 ? lin([180, 20, 30]) : alb; }
       const kd = Math.max(0, nx * key[0] + ny * key[1] + nzz * key[2]);
-      let r = alb[0] * (amb * ambC[0] + kd * keyC[0]), g = alb[1] * (amb * ambC[1] + kd * keyC[1]), b = alb[2] * (amb * ambC[2] + kd * keyC[2]);
+      let r = shade * alb[0] * (amb * ambC[0] + kd * keyC[0]), g = shade * alb[1] * (amb * ambC[1] + kd * keyC[1]), b = shade * alb[2] * (amb * ambC[2] + kd * keyC[2]);
       if (rimC) {
         // liseré de contre-jour : seulement le long de la silhouette extérieure (pas aux recouvrements internes)
         const edge = M.clamp(1 + (d * unit) / (Lt.rimWidth ?? Math.max(4, unit * 0.12)));
@@ -173,7 +199,7 @@
         const rim = Math.pow(edge, rimPow * 0.6) * side;
         r += rimC[0] * rim; g += rimC[1] * rim; b += rimC[2] * rim;
       }
-      if (flash) { const f = flash * Math.pow(nzz, 1.2); r += alb[0] * flashC[0] * f; g += alb[1] * flashC[1] * f; b += alb[2] * flashC[2] * f; const sp = spec * Math.pow(nzz, 20) * flash; r += sp; g += sp; b += sp; }
+      if (flash) { const f = flash * Math.pow(nzz, 1.2); r += shade * alb[0] * flashC[0] * f; g += shade * alb[1] * flashC[1] * f; b += shade * alb[2] * flashC[2] * f; const sp = spec * Math.pow(nzz, 20) * flash; r += sp; g += sp; b += sp; }
       else if (spec > 1) { const sp = spec * 0.15 * kd; r += sp; g += sp; b += sp; }
       const i = (y * Wpx + X) * 4;
       D[i] = toS(r); D[i + 1] = toS(g); D[i + 2] = toS(b); D[i + 3] = 255 * cov;
@@ -357,7 +383,7 @@
       if (part === "ear" && o.view !== "back") alb = M.mixc(alb, lin([230, 150, 140]), M.clamp(-d * 2));
       if (part === "ear") alb = alb.map((v) => v * 0.8);
       const kd = Math.max(0, nx * key[0] + ny * key[1] + nzz * key[2]);
-      let r = alb[0] * (amb * ambC[0] + kd * keyC[0]), g = alb[1] * (amb * ambC[1] + kd * keyC[1]), b = alb[2] * (amb * ambC[2] + kd * keyC[2]);
+      let r = shade * alb[0] * (amb * ambC[0] + kd * keyC[0]), g = shade * alb[1] * (amb * ambC[1] + kd * keyC[1]), b = shade * alb[2] * (amb * ambC[2] + kd * keyC[2]);
       if (rimC) { const rim = Math.pow(1 - nzz, rimPow) * (Lt.rimK ?? 1); r += rimC[0] * rim * alb[0] * 2.2; g += rimC[1] * rim * alb[1] * 2.2; b += rimC[2] * rim * alb[2] * 2.2; r += rimC[0] * rim * 0.25; g += rimC[1] * rim * 0.25; b += rimC[2] * rim * 0.25; }
       if (flash) { const f = flash * Math.pow(nzz, 1.3); r += alb[0] * f; g += alb[1] * f; b += alb[2] * f; }
       // oreilles en contre-jour : la lumière traverse (rose orangé)

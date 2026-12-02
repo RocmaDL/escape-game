@@ -42,6 +42,7 @@ function shell(id) {
 <html lang="fr"><head><meta charset="utf-8"><title>${id}</title>
 <style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
 ${shared.map((f) => `<script src="${src(path.join(HERE, "shared", f))}"></script>`).join("\n")}
+${existsSync(path.join(HERE, id, "assets", "cues.js")) ? `<script src="${src(path.join(HERE, id, "assets", "cues.js"))}"></script>` : ""}
 <script src="${src(path.join(HERE, id, "scene.js"))}"></script>
 </head><body>
 <script>
