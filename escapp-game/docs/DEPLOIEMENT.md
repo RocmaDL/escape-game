@@ -70,3 +70,11 @@ Le développement local garde le mode actuel, mémoire et SSE, quand `SUPABASE_U
    - coupure réseau puis reprise.
 5. Création du projet Vercel et des variables, puis premier déploiement en prévisualisation. Rocma saisit les secrets et pousse la branche.
 6. Partie complète sur la prévisualisation, puis passage en production.
+
+## En production depuis le 2 décembre
+
+- **Adresse :** https://afterwork-three-sage.vercel.app (projet Vercel `afterwork`, fonctions à Dublin `dub1`, au plus près de Supabase `eu-west-1`). La protection Vercel ne couvre que les prévisualisations.
+- **Supabase :** tables `afw_games` et `afw_rate` créées dans le projet `escape-game` (RLS active, aucune politique). Clé serveur : `service_role` (la nouvelle clé `sb_secret_…` reste masquée par la CLI).
+- **Variables de production :** `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `AFW_TICK_SECRET`. Copies des secrets dans `~/.claude/.env` (préfixe `AFW_`).
+- **Vérifié en production :** partie à deux joueurs, déverrouillage, flux temps réel (mise à jour reçue en environ 1 s), images, vidéo et audio servis depuis la fonction, indice non livré refusé (403), `/api/tick` refusé sans jeton (401), clé push stable.
+- **Reste à faire :** programmer la tâche `afw-tick` (pg_cron, chaque minute) avec `programmer-tick.sh`, que Rocma lance lui-même : l’action qui écrit le jeton dans la base a été refusée à l’agent.
