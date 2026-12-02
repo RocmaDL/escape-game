@@ -10,8 +10,6 @@ import {
   CONTACTS,
   ENVELOPE_GOT,
   LAWYER,
-  ALWAYS_SEARCHABLE_ARTICLES,
-  ARTICLE_KEYWORDS,
   DEPOSITION,
   ENVELOPES,
   PLACES,
@@ -22,6 +20,8 @@ import {
   type PuzzleDef,
 } from "./scenario/world";
 import { activePlayers, nextId, type CallState, type GameState, type Scheduled } from "./state";
+import { socialSearch, webOpenable } from "./social-search";
+import { PUBLIC_AVATARS } from "./scenario/extra/social2";
 import type { MsgItem } from "@/shared/types";
 
 export interface PushPayload {
@@ -483,54 +483,9 @@ export function profileAvailable(game: GameState, p: ProfileDef): boolean {
   return false;
 }
 
-function tokens(q: string): string[] {
-  return q
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((t) => t.length >= 2);
-}
-
-function search(game: GameState, ctx: EngineCtx, app: string, q: string): SearchResult[] {
-  const toks = tokens(q);
-  if (!toks.length) return [];
-  if (app === "mapz") {
-    return PLACES.filter((p) => toks.some((t) => p.keywords.some((k) => k.startsWith(t) || t.startsWith(k)) || normalizeCode(p.name).includes(normalizeCode(t))))
-      .slice(0, 6)
-      .map((p) => ({ id: p.id, title: p.name, subtitle: p.category, extra: { address: p.address, x: String(p.x), y: String(p.y) } }));
-  }
-  if (app === "instagrim") {
-    const needle = normalizeCode(q).toLowerCase();
-    return PROFILES.filter((p) => profileAvailable(game, p))
-      .filter((p) => normalizeCode(p.handle).toLowerCase().includes(needle) || normalizeCode(p.name ?? "").toLowerCase().includes(needle))
-      .slice(0, 8)
-      .map((p) => ({ id: p.handle, title: p.handle, subtitle: p.name ?? "", extra: { color: p.color } }));
-  }
-  if (app === "navigateur") {
-    const pool = new Set([...ALWAYS_SEARCHABLE_ARTICLES, ...Object.keys(game.delivered).filter((id) => id.startsWith("art-"))]);
-    const scored: { id: string; score: number }[] = [];
-    for (const id of pool) {
-      const def = ITEM_BY_ID.get(id);
-      if (!def || def.kind !== "article") continue;
-      const kw = ARTICLE_KEYWORDS[id] ?? [];
-      const titleToks = tokens(def.title);
-      let score = 0;
-      for (const t of toks) {
-        if (kw.some((k) => k.startsWith(t) || t.startsWith(k))) score += 2;
-        if (titleToks.some((k) => k.startsWith(t))) score += 1;
-      }
-      if (score > 0) scored.push({ id, score });
-    }
-    scored.sort((a, b) => b.score - a.score);
-    const res = scored.slice(0, 6).map(({ id }) => {
-      const def = ITEM_BY_ID.get(id)!;
-      if (!game.delivered[id]) game.delivered[id] = ctx.now;
-      return { id, title: def.kind === "article" ? def.title : id, subtitle: def.kind === "article" ? `${def.site} · ${def.url}` : "" };
-    });
-    return res;
-  }
-  return [];
+// [Social 2] Recherches du Navigateur, d’Instagrim et de Mapz : server/social-search.ts.
+function search(game: GameState, app: string, q: string): SearchResult[] {
+  return socialSearch(game, app, q, (p) => profileAvailable(game, p));
 }
 
 // ————————————————————————————————— découvertes notables (journal)
@@ -879,7 +834,16 @@ export function applyAction(game: GameState, ctx: EngineCtx, playerId: string, a
     case "search": {
       if (!game.phoneUnlocked) return err("locked", "Le téléphone est verrouillé.");
       const q = clampText(action.q, 60);
-      return { ok: true, data: search(game, ctx, action.app, q) };
+      return { ok: true, data: search(game, action.app, q) };
+    }
+
+    case "open": {
+      // [Social 2] Le Navigateur ouvre une page trouvée par la recherche : livrée en silence.
+      if (!game.phoneUnlocked) return err("locked", "Le téléphone est verrouillé.");
+      const id = clampText(action.id, 60);
+      if (!webOpenable(game, id)) return err("not-found", "Page introuvable.");
+      deliver(game, ctx, [id], true);
+      return { ok: true };
     }
 
     case "profile": {
@@ -915,13 +879,25 @@ export function allowedMedia(game: GameState): Set<string> {
     if (!d) continue;
     if (d.kind === "photo") out.add(d.media);
     if (d.kind === "video") { out.add(d.poster); d.frames.forEach((f) => out.add(f.media)); }
-    if (d.kind === "story") d.frames.forEach((f) => out.add(f.media));
-    if (d.kind === "post" && d.media) out.add(d.media);
+    if (d.kind === "story") d.frames.forEach((f) => f.media && out.add(f.media));
+    if (d.kind === "post") {
+      if (d.media) out.add(d.media);
+      if (d.avatar) out.add(d.avatar);
+      if (d.share?.media) out.add(d.share.media);
+      d.slides?.forEach((s) => s.media && out.add(s.media));
+    }
     if (d.kind === "article" && d.media) out.add(d.media);
+    if (d.kind === "article") d.blocks?.forEach((b) => b.k === "img" && out.add(b.media));
     if ((d.kind === "msg" || d.kind === "mail") && d.att) for (const a of d.att) if (a.type === "image") out.add(a.media);
   }
   // Photos de contact de l’annuaire : publiques, servies une fois le téléphone ouvert.
   if (game.phoneUnlocked) for (const c of CONTACTS) if (c.avatar) out.add(c.avatar);
+  // [Social 2] Avatars : ceux des comptes publics dès l’ouverture du téléphone, ceux des
+  // comptes verrouillés (@labestia, Enzo…) seulement une fois le compte disponible.
+  if (game.phoneUnlocked) {
+    for (const a of PUBLIC_AVATARS) out.add(a);
+    for (const p of PROFILES) if (p.avatar && profileAvailable(game, p)) out.add(p.avatar);
+  }
   for (const h of game.profilesSeen) {
     const p = PROFILES.find((x) => x.handle === h);
     p?.posts.forEach((x) => out.add(x.media));

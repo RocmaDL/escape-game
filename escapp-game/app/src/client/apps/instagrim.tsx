@@ -2,17 +2,22 @@
 
 // [A2 Social] Instagrim : parodie d’un réseau de photos. Barre d’onglets, fil, stories, Explorer,
 // Reels, profils (servis par le serveur, action « profile »), activité, messages privés.
+// [Social 2] Fil chronologique des 7 derniers jours (le passé vit sur les profils), publicités
+// « Sponsorisé », publications suggérées, stories « Amis proches », avatars, dates relatives.
+// Les répliques de fiction passent par sysAlert / actionSheet / hud (ui/alert.tsx), jamais par toast().
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { InstaProfile, PostComment, PostItem, PostSlide, SearchResult, StoryItem } from "@/shared/types";
+import type { InstaProfile, PhotoItem, PostComment, PostItem, PostSlide, SearchResult, StoryItem } from "@/shared/types";
 import { fmtAgo } from "@/shared/fiction-date";
-import { fictionMin, useGame } from "../game";
+import { useGame } from "../game";
 import { back, close, go } from "../router";
 import { StatusBar } from "../ui/common";
-import { colorOf, fmtCount, hashOf, initialsOf, reducedMotion, SafeImg, Sheet, SIco, TextSlide, useLocal, useToggles } from "./social-ui";
+import { actionSheet, hud, sysAlert } from "../ui/alert";
+import { AvatarImg, fmtCount, fmtIg, hashOf, reducedMotion, SafeImg, Sheet, SIco, T, TextSlide, useLocal, useNowMin, useToggles, whenKey } from "./social-ui";
 import "./instagrim.css";
 
 const ME = "le_maxou";
+const DAY = 1440;
 
 // ————————————————————————————————— données dérivées
 
@@ -30,6 +35,10 @@ interface FeedPost {
   commentsCount: number;
   reel?: boolean;
   tagged?: string[];
+  avatar?: string;
+  sponsored?: boolean;
+  cta?: string;
+  suggested?: string;
 }
 
 function fromItem(p: PostItem): FeedPost {
@@ -47,6 +56,10 @@ function fromItem(p: PostItem): FeedPost {
     commentsCount: Math.max(p.commentsCount, p.comments.length),
     reel: p.reel,
     tagged: p.tagged,
+    avatar: p.avatar,
+    sponsored: p.sponsored,
+    cta: p.cta,
+    suggested: p.suggested,
   };
 }
 
@@ -61,36 +74,54 @@ function fromProfile(p: InstaProfile, x: { media: string; caption: string; at: s
     likes: Math.max(3, Math.round(p.followers * (0.06 + (h % 20) / 100))),
     comments: [],
     commentsCount: 0,
+    avatar: p.avatar,
   };
 }
 
+/** Publications livrées : le fil (7 derniers jours), les reels, les publicités, les suggestions, et tout le reste pour les profils. */
 function useIgPosts() {
   const { state } = useGame();
+  const nowMin = useNowMin();
+  const today = Math.floor(nowMin / DAY);
   return useMemo(() => {
     const all = Object.values(state.items)
       .filter((i): i is PostItem => i.kind === "post" && i.app === "instagrim")
-      .sort((a, b) => (b.rank ?? 0) - (a.rank ?? 0) || b.t - a.t)
-      .map(fromItem);
-    return { feed: all.filter((p) => !p.reel), reels: all.filter((p) => p.reel), all };
-  }, [state.items]);
+      .map(fromItem)
+      .sort((a, b) => whenKey(b.at) - whenKey(a.at) || (b.id > a.id ? 1 : -1));
+    const plain = all.filter((p) => !p.sponsored && !p.suggested);
+    const recent = (p: FeedPost) => whenKey(p.at) >= (today - 7) * DAY;
+    return {
+      all: plain,
+      feed: plain.filter((p) => !p.reel && recent(p)),
+      reels: plain.filter((p) => p.reel),
+      ads: all.filter((p) => p.sponsored),
+      suggested: all.filter((p) => p.suggested),
+    };
+  }, [state.items, today]);
 }
 
-/** Stories groupées par compte (ordre de la barre : non vues d’abord). */
-function useStoryTray() {
+interface TrayEntry { account: string; items: StoryItem[]; seen: boolean; first: StoryItem; last: number; close: boolean }
+
+/** Stories groupées par compte (ordre de la barre : non vues d’abord), segments dans l’ordre chronologique. */
+function useStoryTray(): { tray: TrayEntry[]; mine: TrayEntry | null } {
   const { state, seen } = useGame();
   return useMemo(() => {
     const stories = Object.values(state.items).filter((i): i is StoryItem => i.kind === "story");
     const by = new Map<string, StoryItem[]>();
     for (const s of stories) by.set(s.account, [...(by.get(s.account) ?? []), s]);
-    const list = [...by.entries()].map(([account, items]) => ({
-      account,
-      items,
-      seen: items.every((s) => seen[`story:${s.id}`]),
-      first: items.find((s) => !seen[`story:${s.id}`]) ?? items[0],
-      last: Math.max(...items.map((s) => s.t)),
-    }));
+    const list: TrayEntry[] = [...by.entries()].map(([account, items]) => {
+      const sorted = [...items].sort((a, b) => whenKey(a.at) - whenKey(b.at));
+      return {
+        account,
+        items: sorted,
+        seen: sorted.every((s) => seen[`story:${s.id}`]),
+        first: sorted.find((s) => !seen[`story:${s.id}`]) ?? sorted[0],
+        last: Math.max(...sorted.map((s) => whenKey(s.at))),
+        close: sorted.some((s) => s.closeFriends),
+      };
+    });
     list.sort((a, b) => Number(a.seen) - Number(b.seen) || b.last - a.last);
-    return list;
+    return { tray: list.filter((t) => t.account !== ME), mine: list.find((t) => t.account === ME) ?? null };
   }, [state.items, seen]);
 }
 
@@ -123,12 +154,19 @@ const HIGHLIGHTS: Record<string, PostSlide[]> = {
   ],
   jojo_h4ck: [
     { emoji: "💻", text: "Setup", bg: "#1d2633" },
+    { emoji: "🎧", text: "DJ Jojo", bg: "#6e2a8c" },
     { emoji: "😍", text: "Elle", bg: "#c2407a" },
+  ],
+  "camille.dlt": [
+    { emoji: "🐈", text: "Biscotte", bg: "#8a5a1e" },
+    { emoji: "🌙", text: "Nuits", bg: "#1d2633" },
+    { emoji: "🌊", text: "Vacances", bg: "#1d5a8c" },
   ],
   le_maxou: [
     { emoji: "🐈", text: "Biscotte", bg: "#8a5a1e" },
-    { emoji: "☕", text: "Café n° 47", bg: "#4a2a10" },
-    { emoji: "🕺", text: "École de co", bg: "#5e2a8c" },
+    { emoji: "☕", text: "Café", bg: "#4a2a10" },
+    { emoji: "🌧️", text: "Vacances", bg: "#34495e" },
+    { emoji: "🎓", text: "École de co", bg: "#5e2a8c" },
   ],
 };
 
@@ -136,25 +174,24 @@ const SUGGESTED = [
   { handle: "chats.qui.jugent", sub: "Suggestion pour vous" },
   { handle: "valmont.memes", sub: "Suivi(e) par kelly.compta" },
   { handle: "comptables.en.detresse", sub: "Suivi(e) par kelly.compta" },
-  { handle: "burgertitan.valmont", sub: "Populaire à Valmont" },
+  { handle: "lavoixdevalmont", sub: "Populaire à Valmont" },
+  { handle: "recettes.du.beffroi", sub: "Suggestion pour vous" },
 ];
+
+const VERIFIED = new Set(["synergex_officiel", "lavoixdevalmont", "wizh.shop", "nord.sourire"]);
 
 // ————————————————————————————————— petits éléments
 
-function Av({ handle, size = 32, ring, seen, onClick, label }: { handle: string; size?: number; ring?: boolean; seen?: boolean; onClick?: () => void; label?: string }) {
-  const inner = (
-    <span className="ig-av-in" style={{ background: colorOf(handle), fontSize: size * 0.4 }}>
-      {initialsOf(handle)}
-    </span>
-  );
-  const cls = `ig-av${ring ? (seen ? " ring seen" : " ring") : ""}`;
+function Av({ handle, size = 32, ring, seen, close: green, onClick, label, served }: { handle: string; size?: number; ring?: boolean; seen?: boolean; close?: boolean; onClick?: () => void; label?: string; served?: string }) {
+  const inner = <AvatarImg k={handle} served={served} size={size} className="ig-av-in" />;
+  const cls = `ig-av${ring ? (seen ? " ring seen" : green ? " ring close" : " ring") : ""}`;
   const style = { width: size, height: size };
   if (onClick) return <button className={cls} style={style} onClick={onClick} aria-label={label ?? `Profil de ${handle}`}>{inner}</button>;
   return <span className={cls} style={style} aria-hidden>{inner}</span>;
 }
 
 function Rich({ text }: { text: string }) {
-  const parts = text.split(/([@#][\p{L}\p{N}._]+)/u);
+  const parts = T(text).split(/([@#][\p{L}\p{N}._]+)/u);
   return (
     <>
       {parts.map((t, i) => {
@@ -207,6 +244,48 @@ function TopBar({ title, onBack, end, center }: { title?: ReactNode; onBack?: ()
   );
 }
 
+/** Menu « … » d’une publication (feuille d’actions iOS). */
+async function postMenu(p: FeedPost, onHide: () => void) {
+  const r = await actionSheet({
+    actions: [
+      { id: "save", label: "Enregistrer" },
+      { id: "why", label: "Pourquoi vous voyez cette publication" },
+      { id: "hide", label: "Masquer" },
+      ...(p.handle !== ME ? [{ id: "unfollow", label: `Ne plus suivre ${p.handle}` }] : []),
+      { id: "report", label: "Signaler", style: "destructive" as const },
+    ],
+  });
+  if (r === "save") hud({ icon: "check", text: "Enregistré" });
+  if (r === "why") {
+    void sysAlert({
+      title: "Pourquoi vous voyez cette publication",
+      message: p.sponsored
+        ? `${p.handle} souhaite toucher des personnes de 25 à 40 ans, à Valmont-sur-Deûle, qui s’intéressent aux soirées, au café et aux situations délicates.`
+        : p.suggested
+          ? "Elle ressemble à des publications que vous avez aimées. Et il pleut beaucoup dans votre région."
+          : `Vous suivez ${p.handle}.`,
+    });
+  }
+  if (r === "hide") { onHide(); hud({ icon: "check", text: "Publication masquée" }); }
+  if (r === "unfollow") hud({ icon: "check", text: `Vous ne suivez plus ${p.handle}` });
+  if (r === "report") hud({ icon: "check", text: "Merci de votre signalement" });
+}
+
+async function shareMenu(handle: string) {
+  const r = await actionSheet({
+    title: "Partager",
+    actions: [
+      { id: "camille", label: "Envoyer à camille.dlt" },
+      { id: "jojo", label: "Envoyer à jojo_h4ck" },
+      { id: "story", label: "Ajouter à votre story" },
+      { id: "copy", label: "Copier le lien" },
+    ],
+  });
+  if (r === "camille" || r === "jojo") hud({ icon: "send", text: "Envoyé" });
+  if (r === "copy") hud({ icon: "copy", text: "Lien copié" });
+  if (r === "story") void sysAlert({ title: "Impossible de publier", message: `Instagrim n’a pas pu ajouter la publication de ${handle} à votre story. Vérifiez votre connexion (une barre de réseau).` });
+}
+
 // ————————————————————————————————— publication
 
 function Carousel({ slides, alt, onDouble, big }: { slides: PostSlide[]; alt: string; onDouble: () => void; big: number }) {
@@ -253,6 +332,7 @@ function Caption({ handle, text }: { handle: string; text: string }) {
   const [open, setOpen] = useState(false);
   const long = text.length > 90 || text.includes("\n");
   const shown = open || !long ? text : text.slice(0, 80).replace(/\s+\S*$/, "");
+  if (!text) return null;
   return (
     <p className="ig-cap">
       <button className="ig-h" onClick={() => go(`#/instagrim/profile/${handle}`)}>{handle}</button> <Rich text={shown} />
@@ -266,43 +346,66 @@ function Caption({ handle, text }: { handle: string; text: string }) {
 }
 
 function Post({ p, hasStory, onComments }: { p: FeedPost; hasStory?: boolean; onComments: (p: FeedPost) => void }) {
-  const { identity, toast } = useGame();
+  const { identity } = useGame();
+  const nowMin = useNowMin();
   const [likes, toggleLike] = useToggles(`afw:ig:likes:${identity.code}:${identity.playerId}`);
   const [saved, toggleSave] = useToggles(`afw:ig:saved:${identity.code}:${identity.playerId}`);
+  const [hidden, toggleHidden] = useToggles(`afw:ig:hidden:${identity.code}:${identity.playerId}`);
   const [big, setBig] = useState(0);
   const [pop, setPop] = useState(false);
-  const liked = !!likes[p.id];
+  // Une publication déjà aimée par Max (« Aimé par le_maxou ») part avec le cœur rouge.
+  const mineBefore = p.likedBy === ME;
+  const liked = mineBefore ? !likes[p.id] : !!likes[p.id];
   const like = (on?: boolean) => {
-    toggleLike(p.id, on);
+    if (on === true && liked) return;
+    toggleLike(p.id);
     setPop(true);
     setTimeout(() => setPop(false), 300);
   };
-  const n = p.likes + (liked ? 1 : 0);
+  const n = p.likes - (mineBefore ? 1 : 0) + (liked ? 1 : 0);
+  if (hidden[p.id]) {
+    return (
+      <div className="ig-hidden">
+        <b>Publication masquée</b>
+        <span>Vous verrez moins de publications comme celle-ci.</span>
+        <button className="ig-link" onClick={() => toggleHidden(p.id, false)}>Annuler</button>
+      </div>
+    );
+  }
   return (
     <article className="ig-post" aria-label={`Publication de ${p.handle}`} id={`igp-${p.id}`}>
+      {p.suggested && <p className="ig-sugg-tag">{p.suggested}</p>}
       <header className="ig-post-hd">
-        <Av handle={p.handle} size={32} ring={hasStory} onClick={() => go(`#/instagrim/profile/${p.handle}`)} />
+        <Av handle={p.handle} served={p.avatar} size={32} ring={hasStory} onClick={() => go(`#/instagrim/profile/${p.handle}`)} />
         <div className="ig-post-who">
-          <button className="ig-h" onClick={() => go(`#/instagrim/profile/${p.handle}`)}>{p.handle}{p.handle === "synergex_officiel" && <Verified />}</button>
-          {p.location && !p.reel && <span className="ig-loc">{p.location}</span>}
+          <button className="ig-h" onClick={() => go(`#/instagrim/profile/${p.handle}`)}>{p.handle}{VERIFIED.has(p.handle) && <Verified />}</button>
+          {p.sponsored ? <span className="ig-loc">Sponsorisé</span> : p.location && !p.reel && <span className="ig-loc">{p.location}</span>}
         </div>
-        <button className="ig-ib" aria-label="Plus d’options" onClick={() => toast({ text: "Signalement envoyé. Enfin, presque : votre avocat relit.", tone: "info" })}><SIco name="dots" /></button>
+        {p.suggested && <button className="ig-btn sm pri" onClick={() => hud({ icon: "check", text: `Vous suivez ${p.handle}` })}>Suivre</button>}
+        <button className="ig-ib" aria-label="Plus d’options" onClick={() => void postMenu(p, () => toggleHidden(p.id, true))}><SIco name="dots" /></button>
       </header>
       <Carousel slides={p.slides} alt={p.caption.slice(0, 80)} big={big} onDouble={() => { like(true); if (!reducedMotion()) setBig((b) => b + 1); }} />
+      {p.sponsored && p.cta && (
+        <button className="ig-cta" onClick={() => void sysAlert({ title: "Impossible d’ouvrir le lien", message: "La page met trop de temps à répondre. Vérifiez votre connexion (une barre de réseau)." })}>
+          <span>{p.cta}</span><SIco name="chev-r" size={16} />
+        </button>
+      )}
       <div className="ig-acts">
         <button className={`ig-ib${liked ? " liked" : ""}${pop ? " pop" : ""}`} aria-pressed={liked} aria-label={liked ? "Je n’aime plus" : "J’aime"} onClick={() => like()}><SIco name={liked ? "heart-f" : "heart"} size={26} /></button>
         <button className="ig-ib" aria-label="Commenter" onClick={() => onComments(p)}><SIco name="comment" size={25} /></button>
-        <button className="ig-ib" aria-label="Partager" onClick={() => toast({ text: "Partage impossible : la cellule n’a pas de réseau social.", tone: "info" })}><SIco name="plane" size={25} /></button>
+        <button className="ig-ib" aria-label="Partager" onClick={() => void shareMenu(p.handle)}><SIco name="plane" size={25} /></button>
         <span className="grow" />
         <button className="ig-ib" aria-pressed={!!saved[p.id]} aria-label="Enregistrer" onClick={() => toggleSave(p.id)}><SIco name={saved[p.id] ? "bookmark-f" : "bookmark"} size={25} /></button>
       </div>
       <div className="ig-post-body">
         <p className="ig-likes">
-          {p.likedBy ? <>Aimé par <button className="ig-h" onClick={() => go(`#/instagrim/profile/${p.likedBy}`)}>{p.likedBy}</button> et <b>{fmtCount(Math.max(0, n - 1))} autres personnes</b></> : <b>{fmtCount(n)} J’aime</b>}
+          {liked && n > 1 ? <>Aimé par <b>vous</b> et <b>{fmtCount(n - 1)} autres personnes</b></>
+            : p.likedBy && p.likedBy !== ME ? <>Aimé par <button className="ig-h" onClick={() => go(`#/instagrim/profile/${p.likedBy}`)}>{p.likedBy}</button> et <b>{fmtCount(Math.max(0, n - 1))} autres personnes</b></>
+              : <b>{fmtCount(n)} J’aime</b>}
         </p>
         <Caption handle={p.handle} text={p.caption} />
-        {p.commentsCount > 0 && <button className="ig-seecom" onClick={() => onComments(p)}>{p.commentsCount > 1 ? `Voir les ${p.commentsCount} commentaires` : "Voir le commentaire"}</button>}
-        <p className="ig-time">{p.at}</p>
+        {p.commentsCount > 0 && <button className="ig-seecom" onClick={() => onComments(p)}>{p.commentsCount > 1 ? `Voir les ${fmtCount(p.commentsCount)} commentaires` : "Voir le commentaire"}</button>}
+        {!p.sponsored && <p className="ig-time">{fmtIg(p.at, nowMin)}</p>}
       </div>
     </article>
   );
@@ -310,6 +413,7 @@ function Post({ p, hasStory, onComments }: { p: FeedPost; hasStory?: boolean; on
 
 function CommentsSheet({ p, onClose }: { p: FeedPost; onClose: () => void }) {
   const { identity } = useGame();
+  const nowMin = useNowMin();
   const [mine, setMine] = useLocal<Record<string, string[]>>(`afw:ig:cmt:${identity.code}:${identity.playerId}`, {});
   const [draft, setDraft] = useState("");
   const [liked, toggle] = useToggles(`afw:ig:clikes:${identity.code}:${identity.playerId}`);
@@ -344,7 +448,7 @@ function CommentsSheet({ p, onClose }: { p: FeedPost; onClose: () => void }) {
           <div key={k} className={`ig-cmt${c.reply ? " reply" : ""}`}>
             <Av handle={c.author} size={c.reply ? 28 : 36} onClick={() => { onClose(); go(`#/instagrim/profile/${c.author}`); }} />
             <div className="ig-cmt-b">
-              <div className="ig-cmt-h"><b>{c.author}</b> <span>{c.at ?? ""}</span></div>
+              <div className="ig-cmt-h"><b>{c.author}</b> <span>{c.at ? fmtAgo(c.at, nowMin) : ""}</span></div>
               <div className="ig-cmt-t"><Rich text={c.text} /></div>
               <button className="ig-cmt-r" onClick={() => setDraft(`@${c.author} `)}>Répondre</button>
             </div>
@@ -362,37 +466,49 @@ function CommentsSheet({ p, onClose }: { p: FeedPost; onClose: () => void }) {
 // ————————————————————————————————— accueil
 
 function Home() {
-  const { feed } = useIgPosts();
-  const tray = useStoryTray();
+  const { feed, ads, suggested } = useIgPosts();
+  const { tray, mine } = useStoryTray();
+  const notifs = useActivity();
   const [cmt, setCmt] = useState<FeedPost | null>(null);
   const storyOf = new Set(tray.map((t) => t.account));
+  // Une publicité toutes les quatre publications, comme le vrai fil.
+  const rows: { p: FeedPost; ad?: boolean }[] = [];
+  feed.forEach((p, i) => {
+    rows.push({ p });
+    if (i % 4 === 3 && ads[Math.floor(i / 4)]) rows.push({ p: ads[Math.floor(i / 4)], ad: true });
+  });
+  const unread = notifs.filter((n) => n.fresh).length;
   return (
     <div className="screen ig-app">
       <StatusBar />
       <header className="ig-top home">
         <button className="ig-logo" onClick={() => close("#/")} aria-label="Instagrim — revenir à l’écran d’accueil">Instagrim <SIco name="chev-d" size={14} /></button>
         <div className="ig-top-e">
-          <button className="ig-ib dot" aria-label="Notifications, nouvelles activités" onClick={() => go("#/instagrim/notifs")}><SIco name="heart" size={26} /></button>
-          <button className="ig-ib badge" data-n="3" aria-label="Messages, 3 non lus" onClick={() => go("#/instagrim/dm")}><SIco name="plane" size={25} /></button>
+          <button className={`ig-ib${unread ? " dot" : ""}`} aria-label={unread ? "Notifications, nouvelles activités" : "Notifications"} onClick={() => go("#/instagrim/notifs")}><SIco name="heart" size={26} /></button>
+          <button className="ig-ib has-n" data-n="3" aria-label="Messages, 3 non lus" onClick={() => go("#/instagrim/dm")}><SIco name="plane" size={25} /></button>
         </div>
       </header>
       <div className="scroll ig-scroll">
         <div className="ig-tray" role="list" aria-label="Stories">
           <div className="ig-tray-i" role="listitem">
-            <button className="ig-mystory" onClick={() => go("#/instagrim/create")} aria-label="Votre story : en créer une">
-              <Av handle={ME} size={64} />
-              <span className="plus">+</span>
-            </button>
+            {mine ? (
+              <Av handle={ME} size={64} ring seen={mine.seen} label="Votre story" onClick={() => go(`#/instagrim/story/${mine.first.id}`)} />
+            ) : (
+              <button className="ig-mystory" onClick={() => go("#/instagrim/create")} aria-label="Votre story : en créer une">
+                <Av handle={ME} size={64} />
+                <span className="plus">+</span>
+              </button>
+            )}
             <span>Votre story</span>
           </div>
           {tray.map((t) => (
             <div className="ig-tray-i" role="listitem" key={t.account}>
-              <Av handle={t.account} size={64} ring seen={t.seen} label={`Story de ${t.account}${t.seen ? ", vue" : ", nouvelle"}`} onClick={() => go(`#/instagrim/story/${t.first.id}`)} />
+              <Av handle={t.account} size={64} ring seen={t.seen} close={t.close} label={`Story de ${t.account}${t.close ? " (Amis proches)" : ""}${t.seen ? ", vue" : ", nouvelle"}`} onClick={() => go(`#/instagrim/story/${t.first.id}`)} />
               <span className={t.seen ? "seen" : ""}>{t.account}</span>
             </div>
           ))}
         </div>
-        {feed.map((p, i) => (
+        {rows.map(({ p }, i) => (
           <div key={p.id}>
             <Post p={p} hasStory={storyOf.has(p.handle)} onComments={setCmt} />
             {i === 2 && <Suggestions />}
@@ -401,8 +517,15 @@ function Home() {
         <div className="ig-caught">
           <span className="ck" aria-hidden>✓</span>
           <b>Vous êtes à jour</b>
-          <span>Vous avez vu toutes les nouvelles publications des 3 derniers jours.</span>
+          <span>Vous avez vu toutes les nouvelles publications des 7 derniers jours.</span>
+          <button className="ig-link" onClick={() => document.getElementById("ig-suggested")?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" })}>Voir les anciennes publications</button>
         </div>
+        {suggested.length > 0 && (
+          <section id="ig-suggested" aria-label="Publications suggérées">
+            <h3 className="ig-sugg-title">Publications suggérées</h3>
+            {suggested.map((p) => <Post key={p.id} p={p} onComments={setCmt} />)}
+          </section>
+        )}
       </div>
       <TabBar active="home" />
       {cmt && <CommentsSheet p={cmt} onClose={() => setCmt(null)} />}
@@ -440,6 +563,7 @@ interface Seg {
   caption?: string;
   sticker?: string;
   at: string;
+  close?: boolean;
 }
 interface Reel {
   account: string;
@@ -449,14 +573,14 @@ interface Reel {
 const SEG_MS = 5500;
 
 function StoryViewer({ reels, start, onClose }: { reels: Reel[]; start: { r: number; s: number }; onClose: () => void }) {
-  const { media, markSeen, act, identity, toast, state, now } = useGame();
+  const { media, markSeen, act, identity } = useGame();
+  const nowMin = useNowMin();
   const [pos, setPos] = useState(start);
   const [prog, setProg] = useState(0);
   const [paused, setPaused] = useState(false);
   const [typing, setTyping] = useState(false);
   const [dy, setDy] = useState(0);
   const [reply, setReply] = useState("");
-  const [sent, setSent] = useState(false);
   const [liked, toggleLike] = useToggles(`afw:ig:slikes:${identity.code}:${identity.playerId}`);
   const viewed = useRef(new Set<string>());
   const g = useRef<{ x: number; y: number; t: number; hold: ReturnType<typeof setTimeout> | null } | null>(null);
@@ -557,6 +681,22 @@ function StoryViewer({ reels, start, onClose }: { reels: Reel[]; start: { r: num
     else next();
   };
 
+  const own = reel.account === ME;
+  const menu = async () => {
+    setPaused(true);
+    const r = await actionSheet({
+      actions: own
+        ? [{ id: "views", label: "Voir qui a vu votre story" }, { id: "hl", label: "Ajouter à la une" }, { id: "del", label: "Supprimer", style: "destructive" }]
+        : [{ id: "mute", label: `Masquer la story de ${reel.account}` }, { id: "copy", label: "Copier le lien" }, { id: "report", label: "Signaler", style: "destructive" }],
+    });
+    setPaused(false);
+    if (r === "copy") hud({ icon: "copy", text: "Lien copié" });
+    if (r === "mute" || r === "report") hud({ icon: "check", text: r === "mute" ? "Story masquée" : "Merci de votre signalement" });
+    if (r === "views") void sysAlert({ title: "Vue par 38 personnes", message: "camille.dlt, jojo_h4ck, kelly.compta, steven.stagiaire et 34 autres. Votre mère n’a pas Instagrim. Elle l’a appris quand même." });
+    if (r === "hl") hud({ icon: "check", text: "Ajoutée à la une" });
+    if (r === "del") void sysAlert({ title: "Suppression impossible", message: "La story n’a pas pu être supprimée. Vérifiez votre connexion (une barre de réseau)." });
+  };
+
   const likeKey = seg.key;
   const scale = dy ? Math.max(0.82, 1 - dy / 1600) : 1;
   return (
@@ -564,8 +704,8 @@ function StoryViewer({ reels, start, onClose }: { reels: Reel[]; start: { r: num
       <div className="ig-story-card" key={reel.account} style={{ transform: dy ? `translateY(${dy}px) scale(${scale})` : undefined, borderRadius: dy ? 18 : undefined }}>
         <div className="ig-story-media" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDy(0); setPaused(false); }}>
           {seg.media ? <SafeImg src={media(seg.media)} alt={seg.caption ?? "Story"} className="ig-story-img" /> : seg.slide ? <TextSlide s={seg.slide} className="ig-story-slide" /> : null}
-          {seg.sticker && <span className="ig-stk">{seg.sticker}</span>}
-          {seg.caption && <div className="ig-scap">{seg.caption}</div>}
+          {seg.sticker && <span className="ig-stk loc">{T(seg.sticker)}</span>}
+          {seg.caption && <div className="ig-scap">{T(seg.caption)}</div>}
           {paused && <span className="sr">En pause</span>}
         </div>
         <div className="ig-story-top">
@@ -574,38 +714,46 @@ function StoryViewer({ reels, start, onClose }: { reels: Reel[]; start: { r: num
           </div>
           <div className="ig-story-hd">
             <Av handle={reel.account} size={32} onClick={() => { onClose(); setTimeout(() => go(`#/instagrim/profile/${reel.account}`), 30); }} />
-            <b>{reel.account}</b>
+            <b>{own ? "Votre story" : reel.account}</b>
             {/* Âge de la story, comme Instagram (« 7 h ») : l’heure exacte ne s’affiche que si
-                l’auteur a posé un autocollant d’heure (pas de « 00:30 » en double). */}
-            <span className="t">{fmtAgo(seg.at, fictionMin(state, now()))}</span>
+                l’auteur a posé un autocollant d’heure dans l’image (pas de « 00:30 » en double). */}
+            <span className="t">{seg.at === "À la une" ? "" : fmtAgo(seg.at, nowMin)}</span>
+            {seg.close && <span className="ig-cf">Amis proches</span>}
             <span className="grow" />
             <button className="ig-ib" aria-label={paused ? "Lire" : "Mettre en pause"} onClick={() => setPaused((p) => !p)}>
               {paused ? <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg> : <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor" /><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor" /></svg>}
             </button>
-            <button className="ig-ib" aria-label="Plus d’options" onClick={() => toast({ text: "Signaler une story de collègue : déconseillé en période de licenciement.", tone: "info" })}><SIco name="dots" /></button>
+            <button className="ig-ib" aria-label="Plus d’options" onClick={() => void menu()}><SIco name="dots" /></button>
             <button className="ig-ib" aria-label="Fermer la story" onClick={onClose}><SIco name="x" size={28} /></button>
           </div>
         </div>
-        <form className="ig-story-foot" onSubmit={(e) => { e.preventDefault(); if (!reply.trim()) return; setReply(""); setSent(true); (document.activeElement as HTMLElement)?.blur(); setTimeout(() => setSent(false), 1600); }}>
-          <input value={reply} onChange={(e) => setReply(e.target.value)} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} placeholder="Envoyer un message…" aria-label={`Répondre à ${reel.account}`} maxLength={160} />
-          <button type="button" className={`ig-ib${liked[likeKey] ? " liked pop" : ""}`} aria-pressed={!!liked[likeKey]} aria-label="J’aime la story" onClick={() => toggleLike(likeKey)}><SIco name={liked[likeKey] ? "heart-f" : "heart"} size={27} /></button>
-          <button type="submit" className="ig-ib" aria-label="Envoyer"><SIco name="plane" size={26} /></button>
-        </form>
-        {sent && <div className="ig-sent" role="status">Envoyé</div>}
+        {own ? (
+          <div className="ig-story-foot own">
+            <button className="ig-views" onClick={() => void menu()}><span className="ig-views-av"><Av handle="camille.dlt" size={22} /><Av handle="jojo_h4ck" size={22} /><Av handle="kelly.compta" size={22} /></span>Vue par 38 personnes</button>
+          </div>
+        ) : (
+          <form className="ig-story-foot" onSubmit={(e) => { e.preventDefault(); if (!reply.trim()) return; setReply(""); (document.activeElement as HTMLElement)?.blur(); hud({ icon: "send", text: "Envoyé" }); }}>
+            <input value={reply} onChange={(e) => setReply(e.target.value)} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} placeholder="Envoyer un message…" aria-label={`Répondre à ${reel.account}`} maxLength={160} />
+            <button type="button" className={`ig-ib${liked[likeKey] ? " liked pop" : ""}`} aria-pressed={!!liked[likeKey]} aria-label="J’aime la story" onClick={() => toggleLike(likeKey)}><SIco name={liked[likeKey] ? "heart-f" : "heart"} size={27} /></button>
+            <button type="submit" className="ig-ib" aria-label="Envoyer"><SIco name="plane" size={26} /></button>
+          </form>
+        )}
       </div>
     </div>
   );
 }
 
+const segsOf = (items: StoryItem[]): Seg[] =>
+  items.flatMap((s) => s.frames.map((f, i) => ({ key: `${s.id}:${i}`, storyId: s.id, media: f.media || undefined, slide: f.slide, caption: f.slide ? undefined : f.caption, sticker: f.sticker, at: s.at, close: s.closeFriends })));
+
 function FeedStoryViewer({ startId }: { startId: string }) {
-  const tray = useStoryTray();
+  const { tray, mine } = useStoryTray();
   // Ordre figé à l’ouverture : la barre ne doit pas se réordonner pendant qu’on regarde.
   const reels = useRef<Reel[] | null>(null);
-  if (!reels.current && tray.length) {
-    reels.current = tray.map((t) => ({
-      account: t.account,
-      segs: t.items.flatMap((s) => s.frames.map((f, i) => ({ key: `${s.id}:${i}`, storyId: s.id, media: f.media, caption: f.caption, sticker: f.sticker, at: s.at }))),
-    }));
+  if (!reels.current && (tray.length || mine)) {
+    const own = mine && mine.items.some((s) => s.id === startId);
+    const list = own && mine ? [mine] : tray;
+    reels.current = list.map((t) => ({ account: t.account, segs: segsOf(t.items) }));
   }
   const onClose = useCallback(() => close("#/instagrim"), []);
   const list = reels.current ?? [];
@@ -636,7 +784,7 @@ function Explore() {
   const [open, setOpen] = useState<FeedPost | null>(null);
   const [cmt, setCmt] = useState<FeedPost | null>(null);
   useEffect(() => {
-    if (q.trim().length < 2) {
+    if (q.trim().replace(/^@/, "").length < 2) {
       setRes(null);
       return;
     }
@@ -663,7 +811,9 @@ function Explore() {
       </div>
     );
   }
-  const tiles = [...all, ...all.filter((p) => p.slides.length > 1).map((p) => ({ ...p, slides: p.slides.slice(1), id: `${p.id}~2` }))];
+  // Explorer : des comptes que Max ne connaît pas et les publications populaires, pas son propre passé.
+  const pool = all.filter((p) => p.handle !== ME && p.handle !== "camille.dlt");
+  const tiles = [...pool, ...pool.filter((p) => p.slides.length > 1).map((p) => ({ ...p, slides: p.slides.slice(1), id: `${p.id}~2` }))];
   return (
     <div className="screen ig-app">
       <StatusBar />
@@ -691,11 +841,11 @@ function Explore() {
               </>
             )}
             {busy && <p className="ig-hint">Recherche…</p>}
-            {res && !busy && res.length === 0 && <p className="ig-hint">Aucun résultat pour « {q} ». Les comptes privés n’apparaissent pas toujours.</p>}
+            {res && !busy && res.length === 0 && <p className="ig-hint">Aucun résultat pour « {q} ».</p>}
             {res && !busy && res.map((r) => (
               <button key={r.id} className="ig-row ig-row-main" onClick={() => pick(r.id)}>
-                <Av handle={r.title} size={44} />
-                <span><b>{r.title}</b>{r.title === "synergex_officiel" && <Verified />}<small>{r.subtitle || " "}</small></span>
+                <Av handle={r.title} served={r.extra?.avatar} size={44} />
+                <span><b>{r.title}</b>{r.extra?.verified && <Verified />}<small>{r.subtitle || " "}</small></span>
               </button>
             ))}
           </div>
@@ -724,7 +874,7 @@ function Explore() {
 
 function Reels() {
   const { reels } = useIgPosts();
-  const { media, identity, toast } = useGame();
+  const { media, identity } = useGame();
   const [likes, toggleLike] = useToggles(`afw:ig:likes:${identity.code}:${identity.playerId}`);
   const [follow, toggleFollow] = useToggles(`afw:ig:follow:${identity.code}:${identity.playerId}`);
   const [muted, setMuted] = useState(true);
@@ -760,13 +910,13 @@ function Reels() {
               <div className="ig-reel-side">
                 <button className={`ig-ib${liked ? " liked" : ""}`} aria-pressed={liked} aria-label="J’aime" onClick={() => toggleLike(r.id)}><SIco name={liked ? "heart-f" : "heart"} size={30} /><small>{fmtCount(r.likes + (liked ? 1 : 0))}</small></button>
                 <button className="ig-ib" aria-label="Commentaires" onClick={() => setCmt(r)}><SIco name="comment" size={29} /><small>{r.commentsCount}</small></button>
-                <button className="ig-ib" aria-label="Partager" onClick={() => toast({ text: "Envoyé à… personne. Vous êtes en garde à vue.", tone: "info" })}><SIco name="plane" size={28} /></button>
-                <button className="ig-ib" aria-label="Plus d’options" onClick={() => toast({ text: "« Pas intéressé » enregistré. L’algorithme vous en montrera deux fois plus.", tone: "info" })}><SIco name="dots" size={26} /></button>
-                <span className="ig-disc" style={{ background: colorOf(r.handle) }} aria-hidden />
+                <button className="ig-ib" aria-label="Partager" onClick={() => void shareMenu(r.handle)}><SIco name="plane" size={28} /></button>
+                <button className="ig-ib" aria-label="Plus d’options" onClick={() => void postMenu(r, () => hud({ icon: "check", text: "Pas intéressé" }))}><SIco name="dots" size={26} /></button>
+                <span className="ig-disc" aria-hidden><Av handle={r.handle} served={r.avatar} size={24} /></span>
               </div>
               <div className="ig-reel-info">
                 <div className="who">
-                  <Av handle={r.handle} size={32} onClick={() => go(`#/instagrim/profile/${r.handle}`)} />
+                  <Av handle={r.handle} served={r.avatar} size={32} onClick={() => go(`#/instagrim/profile/${r.handle}`)} />
                   <button className="ig-h" onClick={() => go(`#/instagrim/profile/${r.handle}`)}>{r.handle}</button>
                   <button className="ig-btn out" onClick={() => toggleFollow(r.handle)}>{follow[r.handle] ? "Suivi(e)" : "Suivre"}</button>
                 </div>
@@ -805,30 +955,11 @@ function useProfile(handle: string) {
   return { p, missing };
 }
 
-/** Profil construit à partir des seules publications du fil (comptes de mèmes, chat…). */
-function synthProfile(handle: string, posts: FeedPost[]): InstaProfile | null {
-  const mine = posts.filter((x) => x.handle === handle);
-  if (!mine.length) return null;
-  const h = hashOf(handle);
-  return {
-    handle,
-    name: mine[0].author,
-    bio: handle === "biscotte.lechat" ? "Chatte. Méprisante. Compte géré par mon humaine (infirmière, donc rarement là)." : "Le meilleur du pire, tous les jours. DM pour les crédits 📩",
-    followers: Math.max(...mine.map((m) => m.likes)) * 3 + (h % 900),
-    followingCount: 12 + (h % 300),
-    following: [],
-    color: colorOf(handle),
-    posts: [],
-    stories: [],
-  };
-}
-
 function ProfileScreen({ handle, own }: { handle: string; own?: boolean }) {
-  const { media, identity, toast } = useGame();
+  const { media, identity } = useGame();
   const { all } = useIgPosts();
-  const tray = useStoryTray();
-  const { p: served, missing } = useProfile(handle);
-  const p = served ?? (missing ? synthProfile(handle, all) : null);
+  const { tray, mine } = useStoryTray();
+  const { p, missing } = useProfile(handle);
   const [tab, setTab] = useState<"grid" | "reels" | "tagged">("grid");
   const [follow, toggleFollow] = useToggles(`afw:ig:follow:${identity.code}:${identity.playerId}`);
   const [feedAt, setFeedAt] = useState<string | null>(null);
@@ -843,13 +974,14 @@ function ProfileScreen({ handle, own }: { handle: string; own?: boolean }) {
     if (!p) return [];
     const fromFeed = all.filter((x) => x.handle === p.handle && !x.reel);
     const served = p.posts.map((x, i) => fromProfile(p, x, i)).filter((x) => !fromFeed.some((f) => f.slides[0]?.media === x.slides[0]?.media && f.caption.startsWith(x.caption.slice(0, 12))));
-    return [...fromFeed, ...served];
+    return [...fromFeed, ...served].sort((a, b) => whenKey(b.at) - whenKey(a.at));
   }, [p, all]);
   const reels = all.filter((x) => x.handle === handle && x.reel);
   const tagged = all.filter((x) => x.tagged?.includes(handle));
-  const trayEntry = tray.find((t) => t.account === handle);
+  const trayEntry = handle === ME ? mine : tray.find((t) => t.account === handle);
   const hasStories = !!p && (p.stories.length > 0 || !!trayEntry);
   const goBack = () => close("#/instagrim");
+  const locked = !!p?.private && !own;
 
   const openStories = () => {
     if (!p) return;
@@ -861,7 +993,7 @@ function ProfileScreen({ handle, own }: { handle: string; own?: boolean }) {
   };
   const openHighlight = (i: number) => {
     const hl = HIGHLIGHTS[handle] ?? [];
-    setStory({ reels: hl.map((s, k) => ({ account: handle, segs: [{ key: `hl:${handle}:${k}`, slide: s, caption: s.text, at: "À la une" }] })), r: i });
+    setStory({ reels: hl.map((s, k) => ({ account: handle, segs: [{ key: `hl:${handle}:${k}`, slide: s, caption: undefined, at: "À la une" }] })), r: i });
   };
 
   if (story) return <StoryViewer reels={story.reels} start={{ r: story.r, s: 0 }} onClose={() => setStory(null)} />;
@@ -871,12 +1003,27 @@ function ProfileScreen({ handle, own }: { handle: string; own?: boolean }) {
     return <ProfileFeed handle={handle} list={list} at={feedAt} onBack={() => setFeedAt(null)} onComments={setCmt} cmt={cmt} closeCmt={() => setCmt(null)} />;
   }
 
+  const ownMenu = async () => {
+    const r = await actionSheet({ actions: [{ id: "settings", label: "Paramètres et confidentialité" }, { id: "archive", label: "Archive" }, { id: "activity", label: "Votre activité" }, { id: "saved", label: "Enregistrements" }] });
+    if (r) void sysAlert({ title: "Chargement impossible", message: "Cette section n’a pas pu être chargée. Vérifiez votre connexion (une barre de réseau)." });
+  };
+  const otherMenu = async () => {
+    const r = await actionSheet({ title: handle, actions: [{ id: "copy", label: "Copier l’URL du profil" }, { id: "restrict", label: "Restreindre" }, { id: "block", label: "Bloquer", style: "destructive" }, { id: "report", label: "Signaler", style: "destructive" }] });
+    if (r === "copy") hud({ icon: "copy", text: "Lien copié" });
+    if (r === "restrict") hud({ icon: "check", text: `${handle} est restreint(e)` });
+    if (r === "block") {
+      const ok = await sysAlert({ title: `Bloquer ${handle} ?`, message: "Cette personne ne pourra plus trouver votre profil, vos publications ni votre story.", actions: [{ id: "cancel", label: "Annuler", style: "cancel" }, { id: "block", label: "Bloquer", style: "destructive" }] });
+      if (ok === "block") hud({ icon: "check", text: "Bloqué(e)" });
+    }
+    if (r === "report") hud({ icon: "check", text: "Merci de votre signalement" });
+  };
+
   const head = own ? (
     <header className="ig-top">
       <div className="ig-top-t own"><SIco name="lock" size={15} /> <b>{handle}</b> <SIco name="chev-d" size={13} /></div>
       <div className="ig-top-e">
         <button className="ig-ib" aria-label="Créer" onClick={() => go("#/instagrim/create")}><SIco name="plus-sq" size={26} /></button>
-        <button className="ig-ib" aria-label="Menu" onClick={() => toast({ text: "Paramètres verrouillés. « Supprimer le compte » a été grisé par votre maman.", tone: "info" })}><SIco name="menu" size={26} /></button>
+        <button className="ig-ib" aria-label="Menu" onClick={() => void ownMenu()}><SIco name="menu" size={26} /></button>
       </div>
     </header>
   ) : (
@@ -884,8 +1031,8 @@ function ProfileScreen({ handle, own }: { handle: string; own?: boolean }) {
       onBack={goBack}
       title={<b className="ig-top-h">{handle}{p?.verified && <Verified />}</b>}
       end={<>
-        <button className="ig-ib" aria-label="Activer les notifications" onClick={() => toast({ text: `Notifications activées pour ${handle}.`, tone: "ok" })}><SIco name="bell" size={24} /></button>
-        <button className="ig-ib" aria-label="Plus d’options" onClick={() => toast({ text: "Bloquer, restreindre, signaler… Ou juste regarder. Comme tout le monde.", tone: "info" })}><SIco name="dots" size={24} /></button>
+        {!missing && <button className="ig-ib" aria-label="Activer les notifications" onClick={() => hud({ icon: "bell", text: "Notifications activées", sub: handle })}><SIco name="bell" size={24} /></button>}
+        <button className="ig-ib" aria-label="Plus d’options" onClick={() => void otherMenu()}><SIco name="dots" size={24} /></button>
       </>}
     />
   );
@@ -899,18 +1046,11 @@ function ProfileScreen({ handle, own }: { handle: string; own?: boolean }) {
           {!missing ? (
             <div className="ig-skel" aria-label="Chargement du profil"><i className="c" /><i /><i /><i className="w" /></div>
           ) : (
-            <>
-              <div className="ig-prof">
-                <Av handle={handle} size={86} />
-                <div className="ig-counts"><div><b>—</b><span>publications</span></div><div><b>—</b><span>abonnés</span></div><div><b>—</b><span>abonnements</span></div></div>
-              </div>
-              <div className="ig-prof-btns"><button className={`ig-btn ${follow[`req:${handle}`] ? "sec" : "pri"}`} onClick={() => toggleFollow(`req:${handle}`)}>{follow[`req:${handle}`] ? "Demandé" : "Suivre"}</button><button className="ig-btn sec" onClick={() => toast({ text: "Ce compte n’accepte pas les messages des inconnus.", tone: "info" })}>Message</button></div>
-              <div className="ig-private">
-                <span className="ring"><SIco name="lock" size={34} /></span>
-                <b>Ce compte est privé</b>
-                <span>Suivez ce compte pour voir ses photos et vidéos.</span>
-              </div>
-            </>
+            <div className="ig-empty gone">
+              <b>Désolé, cette page n’est pas disponible.</b>
+              <span>Le lien que vous avez suivi est peut-être rompu, ou la page a été supprimée.</span>
+              <button className="ig-link" onClick={goBack}>Retourner sur Instagrim.</button>
+            </div>
           )}
         </div>
         <TabBar active={own ? "me" : "none"} />
@@ -919,87 +1059,113 @@ function ProfileScreen({ handle, own }: { handle: string; own?: boolean }) {
   }
 
   const hl = HIGHLIGHTS[handle] ?? [];
-  const followed = own ? false : !!follow[handle];
+  const followed = own ? false : !!follow[handle] !== (p.handle !== ME && ME_FOLLOWS.has(p.handle));
   return (
     <div className="screen ig-app">
       <StatusBar />
       {head}
       <div className="scroll ig-scroll">
         <div className="ig-prof">
-          <Av handle={p.handle} size={86} ring={hasStories} onClick={hasStories ? openStories : undefined} label={hasStories ? `Voir la story de ${p.handle}` : undefined} />
+          <Av handle={p.handle} served={p.avatar} size={86} ring={hasStories && !locked} onClick={hasStories && !locked ? openStories : undefined} label={hasStories ? `Voir la story de ${p.handle}` : undefined} />
           <div className="ig-counts">
-            <button onClick={() => setTab("grid")}><b>{fmtCount(posts.length)}</b><span>publications</span></button>
-            <button onClick={() => go(`#/instagrim/followers/${p.handle}`)}><b>{fmtCount(p.followers + (followed ? 1 : 0))}</b><span>abonnés</span></button>
-            <button onClick={() => go(`#/instagrim/following/${p.handle}`)}><b>{fmtCount(p.followingCount)}</b><span>abonnements</span></button>
+            <button onClick={() => setTab("grid")}><b>{fmtCount(locked ? 0 : posts.length)}</b><span>{posts.length > 1 ? "publications" : "publication"}</span></button>
+            <button onClick={() => !locked && go(`#/instagrim/followers/${p.handle}`)}><b>{fmtCount(p.followers + (followed && !ME_FOLLOWS.has(p.handle) ? 1 : 0))}</b><span>{p.followers > 1 ? "abonnés" : "abonné"}</span></button>
+            <button onClick={() => !locked && go(`#/instagrim/following/${p.handle}`)}><b>{fmtCount(p.followingCount)}</b><span>{p.followingCount > 1 ? "abonnements" : "abonnement"}</span></button>
           </div>
         </div>
         <div className="ig-bio">
           {p.name && <b>{p.name}</b>}
           {p.verified && <span className="cat">Entreprise</span>}
           <p><Rich text={p.bio} /></p>
+          {!own && FOLLOWED_BY[p.handle] && <small className="ig-mutual">Suivi(e) par {FOLLOWED_BY[p.handle]}</small>}
         </div>
         <div className="ig-prof-btns">
           {own ? (
             <>
-              <button className="ig-btn sec" onClick={() => toast({ text: "Bio actuelle : « Chargé de synergie transverse junior. Ou plus. » Plus maintenant.", tone: "info" })}>Modifier le profil</button>
-              <button className="ig-btn sec" onClick={() => toast({ text: "Lien du profil copié. Il ne servira à rien ici.", tone: "info" })}>Partager le profil</button>
+              <button className="ig-btn sec" onClick={() => void sysAlert({ title: "Modifier le profil", message: "Bio actuelle : « Chargé de synergie transverse junior. Ou plus. » Elle n’est peut-être plus tout à fait à jour." })}>Modifier le profil</button>
+              <button className="ig-btn sec" onClick={() => hud({ icon: "copy", text: "Lien du profil copié" })}>Partager le profil</button>
             </>
           ) : (
             <>
-              <button className={`ig-btn ${followed ? "sec" : "pri"}`} onClick={() => toggleFollow(handle)}>{followed ? <>Suivi(e) <SIco name="chev-d" size={12} /></> : "Suivre"}</button>
-              <button className="ig-btn sec" onClick={() => go("#/instagrim/dm")}>Message</button>
-              <button className="ig-btn sec sq" aria-label="Comptes suggérés" onClick={() => toast({ text: "Suggestions : des comptes qui ressemblent à celui-ci. Aucun ne ressemble à celui-ci.", tone: "info" })}><SIco name="people" size={17} /></button>
+              <button className={`ig-btn ${followed ? "sec" : "pri"}`} onClick={() => toggleFollow(handle)}>{followed ? <>Suivi(e) <SIco name="chev-d" size={12} /></> : locked ? "Suivre" : "Suivre"}</button>
+              <button className="ig-btn sec" onClick={() => (locked || !ME_FOLLOWS.has(handle) ? void sysAlert({ title: "Message non envoyé", message: `${handle} n’accepte que les messages des comptes qu’il ou elle suit. Votre demande restera en attente.` }) : go("#/instagrim/dm"))}>Message</button>
+              <button className="ig-btn sec sq" aria-label="Comptes suggérés" onClick={() => hud({ icon: "info", text: "Aucune suggestion pour le moment" })}><SIco name="people" size={17} /></button>
             </>
           )}
         </div>
-        {(hl.length > 0 || own) && (
-          <div className="ig-hls" role="list" aria-label="Stories à la une">
-            {hl.map((s, i) => (
-              <div key={i} className="ig-hl" role="listitem">
-                <button onClick={() => openHighlight(i)} aria-label={`À la une : ${s.text}`}><span style={{ background: s.bg }}>{s.emoji}</span></button>
-                <small>{s.text}</small>
-              </div>
-            ))}
-            {own && <div className="ig-hl" role="listitem"><button aria-label="Nouvelle story à la une" onClick={() => go("#/instagrim/create")}><span className="new">+</span></button><small>Nouveau</small></div>}
+        {locked ? (
+          <div className="ig-private">
+            <span className="ring"><SIco name="lock" size={34} /></span>
+            <b>Ce compte est privé</b>
+            <span>Suivez ce compte pour voir ses photos et vidéos.</span>
           </div>
-        )}
-        <div className="ig-ptabs" role="tablist">
-          <button role="tab" aria-selected={tab === "grid"} aria-label="Publications" onClick={() => setTab("grid")}><SIco name="grid" size={24} /></button>
-          <button role="tab" aria-selected={tab === "reels"} aria-label="Reels" onClick={() => setTab("reels")}><SIco name="reels" size={24} /></button>
-          <button role="tab" aria-selected={tab === "tagged"} aria-label="Identifié(e)" onClick={() => setTab("tagged")}><SIco name="tag" size={24} /></button>
-        </div>
-        {(() => {
-          const list = tab === "grid" ? posts : tab === "reels" ? reels : tagged;
-          if (!list.length) {
-            return (
-              <div className="ig-empty">
-                <span className="ring">{tab === "tagged" ? <SIco name="tag" size={30} /> : tab === "reels" ? <SIco name="reels" size={30} /> : <SIco name="camera" size={30} />}</span>
-                <b>{tab === "tagged" ? (own ? "Photos et vidéos de vous" : "Aucune photo") : tab === "reels" ? "Aucun reel" : "Aucune publication"}</b>
-                <span>{tab === "tagged" ? "Quand quelqu’un vous identifie, ça apparaît ici." : "Rien à voir ici. Circulez."}</span>
+        ) : (
+          <>
+            {(hl.length > 0 || own) && (
+              <div className="ig-hls" role="list" aria-label="Stories à la une">
+                {hl.map((s, i) => (
+                  <div key={i} className="ig-hl" role="listitem">
+                    <button onClick={() => openHighlight(i)} aria-label={`À la une : ${s.text}`}><span style={{ background: s.bg }}>{s.emoji}</span></button>
+                    <small>{s.text}</small>
+                  </div>
+                ))}
+                {own && <div className="ig-hl" role="listitem"><button aria-label="Nouvelle story à la une" onClick={() => go("#/instagrim/create")}><span className="new">+</span></button><small>Nouveau</small></div>}
               </div>
-            );
-          }
-          return (
-            <div className={`ig-grid${tab === "reels" ? " reels" : ""}`}>
-              {list.map((x) => {
-                const s = x.slides[0];
-                return (
-                  <button key={x.id} className="ig-tile" onClick={() => setFeedAt(x.id)} aria-label={x.caption.slice(0, 80)}>
-                    {s?.media ? <SafeImg src={media(s.media)} alt="" /> : s ? <TextSlide s={s} className="mini" /> : null}
-                    {x.slides.length > 1 && <span className="ig-tile-ico">❐</span>}
-                    {tab === "reels" && <span className="ig-tile-v">▷ {fmtCount(x.likes * 9)}</span>}
-                  </button>
-                );
-              })}
+            )}
+            <div className="ig-ptabs" role="tablist">
+              <button role="tab" aria-selected={tab === "grid"} aria-label="Publications" onClick={() => setTab("grid")}><SIco name="grid" size={24} /></button>
+              <button role="tab" aria-selected={tab === "reels"} aria-label="Reels" onClick={() => setTab("reels")}><SIco name="reels" size={24} /></button>
+              <button role="tab" aria-selected={tab === "tagged"} aria-label="Identifié(e)" onClick={() => setTab("tagged")}><SIco name="tag" size={24} /></button>
             </div>
-          );
-        })()}
+            {(() => {
+              const list = tab === "grid" ? posts : tab === "reels" ? reels : tagged;
+              if (!list.length) {
+                return (
+                  <div className="ig-empty">
+                    <span className="ring">{tab === "tagged" ? <SIco name="tag" size={30} /> : tab === "reels" ? <SIco name="reels" size={30} /> : <SIco name="camera" size={30} />}</span>
+                    <b>{tab === "tagged" ? (own ? "Photos et vidéos de vous" : "Aucune photo") : tab === "reels" ? "Aucun reel" : "Aucune publication"}</b>
+                    <span>{tab === "tagged" ? "Quand quelqu’un vous identifie, ça apparaît ici." : "Les publications apparaîtront ici."}</span>
+                  </div>
+                );
+              }
+              return (
+                <div className={`ig-grid${tab === "reels" ? " reels" : ""}`}>
+                  {list.map((x) => {
+                    const s = x.slides[0];
+                    return (
+                      <button key={x.id} className="ig-tile" onClick={() => setFeedAt(x.id)} aria-label={x.caption.slice(0, 80)}>
+                        {s?.media ? <SafeImg src={media(s.media)} alt="" label="🖼️" /> : s ? <TextSlide s={s} className="mini" /> : null}
+                        {x.slides.length > 1 && <span className="ig-tile-ico">❐</span>}
+                        {tab === "reels" && <span className="ig-tile-v">▷ {fmtCount(x.likes * 9)}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })()}
+          </>
+        )}
       </div>
       <TabBar active={own ? "me" : "none"} />
       {cmt && <CommentsSheet p={cmt} onClose={() => setCmt(null)} />}
     </div>
   );
 }
+
+/** Comptes que Max suit déjà (bouton « Suivi(e) » d’office) et abonnés communs affichés sous la bio. */
+const ME_FOLLOWS = new Set(["camille.dlt", "jojo_h4ck", "biscotte.lechat", "kelly.compta", "steven.stagiaire", "valmont.memes", "chats.qui.jugent", "burgertitan.valmont", "lavoixdevalmont", "synergex_officiel"]);
+const FOLLOWED_BY: Record<string, string> = {
+  "kelly.compta": "steven.stagiaire et jojo_h4ck",
+  "steven.stagiaire": "kelly.compta",
+  "camille.dlt": "biscotte.lechat",
+  "biscotte.lechat": "camille.dlt et 12 autres personnes",
+  "valmont.memes": "kelly.compta, jojo_h4ck et 31 autres personnes",
+  "chats.qui.jugent": "camille.dlt, biscotte.lechat et 48 autres personnes",
+  "comptables.en.detresse": "kelly.compta",
+  "burgertitan.valmont": "jojo_h4ck et 22 autres personnes",
+  lavoixdevalmont: "kelly.compta et 87 autres personnes",
+  "mamie.josette": "Personne que vous connaissez",
+};
 
 function ProfileFeed({ handle, list, at, onBack, onComments, cmt, closeCmt }: { handle: string; list: FeedPost[]; at: string; onBack: () => void; onComments: (p: FeedPost) => void; cmt: FeedPost | null; closeCmt: () => void }) {
   useEffect(() => {
@@ -1036,7 +1202,7 @@ function FollowList({ handle, initial }: { handle: string; initial: "followers" 
           <label className="ig-search"><SIco name="search" size={16} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher" aria-label="Rechercher dans la liste" autoCapitalize="none" autoCorrect="off" /></label>
         </div>
         {!p && !missing && <p className="ig-hint">Chargement…</p>}
-        {missing && <p className="ig-hint">Ce compte est privé.</p>}
+        {missing && <p className="ig-hint">Cette page n’est pas disponible.</p>}
         {p && tab === "followers" && (
           <div className="ig-empty">
             <span className="ring"><SIco name="people" size={30} /></span>
@@ -1047,19 +1213,19 @@ function FollowList({ handle, initial }: { handle: string; initial: "followers" 
         {p && tab === "following" && (
           <>
             {p.following.length > 0 && <div className="ig-sec-h"><span>Trier par <b>Par défaut</b></span><span>⇅</span></div>}
-            {p.following.length === 0 && <div className="ig-empty"><b>Aucun abonnement</b><span>Ce compte ne suit personne. Pas même sa maman.</span></div>}
+            {p.following.length === 0 && <div className="ig-empty"><b>Aucun abonnement</b><span>Ce compte ne suit personne.</span></div>}
             {p.following.length > 0 && list.length === 0 && <p className="ig-hint">Aucun résultat.</p>}
             {list.map((h) => (
               <div key={h} className="ig-row">
                 <button className="ig-row-main" onClick={() => go(`#/instagrim/profile/${h}`)}>
                   <Av handle={h} size={50} />
-                  <span><b>{h}</b>{h === "synergex_officiel" && <Verified />}</span>
+                  <span><b>{h}</b>{VERIFIED.has(h) && <Verified />}</span>
                 </button>
-                {h !== ME && <button className={`ig-btn sm ${follow[h] ? "sec" : "pri"}`} onClick={() => toggleFollow(h)}>{follow[h] ? "Suivi(e)" : "Suivre"}</button>}
+                {h !== ME && <button className={`ig-btn sm ${follow[h] !== ME_FOLLOWS.has(h) ? "sec" : "pri"}`} onClick={() => toggleFollow(h)}>{follow[h] !== ME_FOLLOWS.has(h) ? "Suivi(e)" : "Suivre"}</button>}
               </div>
             ))}
             {p.followingCount > p.following.length && p.following.length > 0 && (
-              <p className="ig-hint">Et {fmtCount(p.followingCount - p.following.length)} autres comptes que vous ne pouvez pas voir.</p>
+              <p className="ig-hint">Et {fmtCount(p.followingCount - p.following.length)} autres comptes.</p>
             )}
           </>
         )}
@@ -1071,37 +1237,90 @@ function FollowList({ handle, initial }: { handle: string; initial: "followers" 
 
 // ————————————————————————————————— activité, messages, créer
 
-const ACTIVITY: { sec: string; who: string; text: string; at: string; thumb?: string; follow?: boolean }[] = [
-  { sec: "Nouveau", who: "kelly.compta", text: "vous a identifié(e) dans une publication.", at: "13 h", thumb: "selfie-tablier" },
-  { sec: "Nouveau", who: "jojo_h4ck", text: "a aimé votre publication. 14 fois. Il ne sait pas comment on retire un j’aime.", at: "3 h", thumb: "biscotte-1" },
-  { sec: "Aujourd’hui", who: "steven.stagiaire", text: "vous a mentionné(e) dans un commentaire : « @le_maxou légende du networking 🚀 »", at: "9 h" },
-  { sec: "Aujourd’hui", who: "synergex_officiel", text: "a cessé de vous suivre.", at: "10 h" },
-  { sec: "Aujourd’hui", who: "burgertitan.valmont", text: "Votre menu XXL vous attend. Il vous attend toujours. Il est patient.", at: "11 h" },
-  { sec: "Cette semaine", who: "biscotte.lechat", text: "a aimé votre commentaire : « Elle m’a encore griffé ce matin ❤️ »", at: "4 j" },
-  { sec: "Cette semaine", who: "chats.qui.jugent", text: "vous suggère de le suivre. Il vous juge déjà.", at: "5 j", follow: true },
-  { sec: "Ce mois-ci", who: "lafamiglia.corleoni", text: "a commencé à vous suivre.", at: "2 sem.", follow: true },
-  { sec: "Ce mois-ci", who: "kelly.compta", text: "a aimé 3 de vos publications. 😂😂", at: "3 sem." },
+interface Act { sec: string; who: string; text: string; at: string; thumb?: string; follow?: boolean; link?: string; fresh?: boolean; t?: number }
+
+/** Anciennes notifications (figées) + celles de la partie (stories et publications livrées après l’ouverture). */
+const ACTIVITY: Act[] = [
+  { sec: "Hier", who: "kelly.compta", text: "vous a identifié(e) dans une publication.", at: "Hier 21:02", thumb: "selfie-tablier", link: "#/instagrim/profile/kelly.compta" },
+  { sec: "Hier", who: "camille.dlt", text: "a réagi à votre story : ❤️", at: "Hier 21:16" },
+  { sec: "Hier", who: "jojo_h4ck", text: "a aimé votre story.", at: "Hier 20:09" },
+  { sec: "Hier", who: "steven.stagiaire", text: "vous a mentionné(e) dans un commentaire : « @le_maxou légende du networking 🚀 »", at: "Hier 19:10" },
+  { sec: "Cette semaine", who: "biscotte.lechat", text: "a commenté votre publication : « Je confirme. »", at: "Il y a 2 sem.", thumb: "biscotte-1" },
+  { sec: "Cette semaine", who: "chats.qui.jugent", text: "vous suggère de le suivre. Il vous juge déjà.", at: "Mar. 14:00", follow: true },
+  { sec: "Ce mois-ci", who: "lafamiglia.corleoni", text: "a commencé à vous suivre.", at: "Il y a 2 sem.", follow: true },
+  { sec: "Ce mois-ci", who: "kelly.compta", text: "a aimé 3 de vos publications. 😂😂", at: "Il y a 3 sem." },
 ];
 
+function useActivity(): Act[] {
+  const { state, seen } = useGame();
+  return useMemo(() => {
+    const base = (state.unlockedAt ?? 0) + 2000;
+    const since = seen["ig-notifs"] ?? 0;
+    const live: Act[] = Object.values(state.items)
+      .filter((i) => i.t > base && ((i.kind === "story" && i.account !== ME) || (i.kind === "post" && i.app === "instagrim")))
+      .sort((a, b) => b.t - a.t)
+      .map((i) => (i.kind === "story"
+        ? { sec: "Nouveau", who: i.account, text: i.closeFriends ? "vous a ajouté(e) à sa liste Amis proches." : "a publié une story.", at: i.at, link: `#/instagrim/story/${i.id}`, fresh: i.t > since, t: i.t }
+        : { sec: "Nouveau", who: (i as PostItem).handle ?? "", text: "a publié une nouvelle publication.", at: (i as PostItem).at, link: `#/instagrim/profile/${(i as PostItem).handle}`, fresh: i.t > since, t: i.t }));
+    // Amis proches de Steven (enveloppe 3) : la story de 21:31 arrive avec le mail de l’avocat.
+    const couloir = state.items["story-couloir"];
+    if (couloir && couloir.t > base && !live.some((a) => a.link?.endsWith("story-couloir"))) {
+      live.unshift({ sec: "Nouveau", who: "steven.stagiaire", text: "vous a ajouté(e) à sa liste Amis proches.", at: "", link: "#/instagrim/story/story-couloir", fresh: couloir.t > since, t: couloir.t });
+    }
+    return [...live, ...ACTIVITY];
+  }, [state.items, state.unlockedAt, seen]);
+}
+
 function Activity() {
-  const { media, identity } = useGame();
+  const { media, identity, markSeen } = useGame();
+  const nowMin = useNowMin();
+  const list = useActivity();
   const [follow, toggleFollow] = useToggles(`afw:ig:follow:${identity.code}:${identity.playerId}`);
-  const secs = [...new Set(ACTIVITY.map((a) => a.sec))];
+  const [req, setReq] = useLocal<Record<string, "ok" | "no">>(`afw:ig:req:${identity.code}:${identity.playerId}`, {});
+  const [showReq, setShowReq] = useState(false);
+  useEffect(() => markSeen("ig-notifs"), [markSeen, list.length]);
+  const secs = [...new Set(list.map((a) => a.sec))];
+  if (showReq) {
+    return (
+      <div className="screen ig-app">
+        <StatusBar />
+        <TopBar onBack={() => setShowReq(false)} title={<b className="ig-top-h">Demandes d’abonnement</b>} />
+        <div className="scroll ig-scroll">
+          {[{ h: "mamie.josette", n: "Josette Duroc" }, { h: "nordiste.et.fier", n: "Nordiste et fier 🍟" }].map((r) => (
+            <div key={r.h} className="ig-row act">
+              <Av handle={r.h} size={44} onClick={() => go(`#/instagrim/profile/${r.h}`)} />
+              <span className="ig-row-txt"><b>{r.h}</b><small>{r.n}</small></span>
+              {req[r.h] ? <small className="ig-req-done">{req[r.h] === "ok" ? "Vous suit" : "Supprimée"}</small> : (
+                <>
+                  <button className="ig-btn sm pri" onClick={() => setReq((m) => ({ ...m, [r.h]: "ok" }))}>Confirmer</button>
+                  <button className="ig-btn sm sec" onClick={() => setReq((m) => ({ ...m, [r.h]: "no" }))}>Supprimer</button>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="screen ig-app">
       <StatusBar />
       <TopBar onBack={() => close("#/instagrim")} title={<b className="ig-top-h">Notifications</b>} />
       <div className="scroll ig-scroll">
-        <div className="ig-row req"><span className="ig-req-av"><Av handle="mamie.josette" size={44} /></span><span className="ig-row-txt"><b>Demandes d’abonnement</b><small>mamie.josette + 1 autre</small></span><span className="ig-dotb" aria-label="nouveau" /></div>
+        <button className="ig-row req" onClick={() => setShowReq(true)}>
+          <span className="ig-req-av"><Av handle="mamie.josette" size={44} /></span>
+          <span className="ig-row-txt"><b>Demandes d’abonnement</b><small>mamie.josette + 1 autre</small></span>
+          <span className="ig-dotb" aria-label="nouveau" />
+        </button>
         {secs.map((s) => (
           <section key={s}>
             <h3 className="ig-asec">{s}</h3>
-            {ACTIVITY.filter((a) => a.sec === s).map((a, i) => (
-              <div key={i} className="ig-row act">
+            {list.filter((a) => a.sec === s).map((a, i) => (
+              <div key={`${a.who}-${i}`} className={`ig-row act${a.fresh ? " fresh" : ""}`} onClick={() => a.link && go(a.link)} role={a.link ? "button" : undefined}>
                 <Av handle={a.who} size={44} onClick={() => go(`#/instagrim/profile/${a.who}`)} />
-                <p className="ig-row-txt"><b>{a.who}</b> {a.text} <span className="t">{a.at}</span></p>
+                <p className="ig-row-txt"><b>{a.who}</b> {T(a.text)} <span className="t">{a.at ? fmtAgo(a.at, nowMin) : "à l’instant"}</span></p>
                 {a.thumb && <span className="ig-thumb"><SafeImg src={media(a.thumb)} alt="" /></span>}
-                {a.follow && <button className={`ig-btn sm ${follow[a.who] ? "sec" : "pri"}`} onClick={() => toggleFollow(a.who)}>{follow[a.who] ? "Suivi(e)" : "Suivre"}</button>}
+                {a.follow && <button className={`ig-btn sm ${follow[a.who] ? "sec" : "pri"}`} onClick={(e) => { e.stopPropagation(); toggleFollow(a.who); }}>{follow[a.who] ? "Suivi(e)" : "Suivre"}</button>}
               </div>
             ))}
           </section>
@@ -1111,17 +1330,20 @@ function Activity() {
   );
 }
 
-const DMS = [
-  { who: "jojo_h4ck", last: "frérot elle m’a regardé 😍😍", at: "3 h", unread: true, msgs: [["them", "frérot t’es où"], ["them", "elle m’a regardé 😍😍"], ["them", "elle s’appelle Bruno c’est un prénom de fille en Belgique"]] },
-  { who: "kelly.compta", last: "😂😂😂", at: "6 h", unread: true, msgs: [["them", "Max t’as vu ta tête sur ma story 😂😂"], ["them", "😂😂😂"]] },
-  { who: "steven.stagiaire", last: "Tu peux liker mon post LinkedIn ?", at: "9 h", unread: true, msgs: [["them", "Salut Max ! Petite question"], ["them", "Tu peux liker mon post LinkedIn ? C’est pour l’algorithme 🙏"]] },
-  { who: "biscotte.lechat", last: "Vu", at: "4 j", unread: false, msgs: [["me", "Tu as encore vomi sur mon pull"], ["them", "Vu"]] },
-] as const;
+type Dm = { who: string; last: string; at: string; unread: boolean; msgs: [string, string][] };
+const DMS: Dm[] = [
+  { who: "jojo_h4ck", last: "elle s’appelle Bruno", at: "Il y a 3 h", unread: true, msgs: [["them", "frérot t’es où"], ["them", "elle m’a regardé 😍😍"], ["them", "elle s’appelle Bruno"]] },
+  { who: "kelly.compta", last: "😂😂😂", at: "Il y a 6 h", unread: true, msgs: [["them", "Max t’as vu ta tête sur ma story 😂😂"], ["them", "😂😂😂"]] },
+  { who: "steven.stagiaire", last: "Tu peux liker mon post LinkedOut ?", at: "Il y a 9 h", unread: true, msgs: [["them", "Salut Max ! Petite question"], ["them", "Tu peux liker mon post LinkedOut ? C’est pour l’algorithme 🙏"]] },
+  { who: "camille.dlt", last: "Vous : Je mange, promis. Des légumes.", at: "Mer. 21:40", unread: false, msgs: [["them", "Tu as vu ce chat ?"], ["them", "C’est Biscotte dans 10 ans"], ["me", "Elle est déjà comme ça."], ["them", "Mange quelque chose de vert ce soir stp"], ["me", "Je mange, promis. Des légumes."]] },
+  { who: "biscotte.lechat", last: "Vu", at: "Il y a 4 j", unread: false, msgs: [["me", "Tu as encore vomi sur mon pull"], ["them", "Vu"]] },
+];
 
 function Inbox() {
-  const [open, setOpen] = useState<(typeof DMS)[number] | null>(null);
+  const [open, setOpen] = useState<Dm | null>(null);
   const [draft, setDraft] = useState("");
   const [extra, setExtra] = useState<string[]>([]);
+  const nowMin = useNowMin();
   if (open) {
     return (
       <div className="screen ig-app">
@@ -1129,7 +1351,7 @@ function Inbox() {
         <TopBar onBack={() => { setOpen(null); setExtra([]); }} title={<span className="ig-dm-h"><Av handle={open.who} size={28} /><b>{open.who}</b></span>} />
         <div className="scroll ig-scroll ig-dm">
           <div className="ig-dm-prof"><Av handle={open.who} size={86} /><b>{open.who}</b><small>Instagrim · Vous vous suivez mutuellement</small></div>
-          {open.msgs.map(([who, t], i) => <div key={i} className={`ig-bub ${who}`}>{t}</div>)}
+          {open.msgs.map(([who, t], i) => <div key={i} className={`ig-bub ${who}`}>{T(t)}</div>)}
           {extra.map((t, i) => <div key={`e${i}`} className="ig-bub me">{t}</div>)}
           {extra.length > 0 && <p className="ig-seen">Distribué</p>}
         </div>
@@ -1151,12 +1373,13 @@ function Inbox() {
           <div><span className="bubble">Libérez-moi 🙏</span><Av handle={ME} size={64} /><small>Votre note</small></div>
           <div><span className="bubble">😍 Bruno</span><Av handle="jojo_h4ck" size={64} /><small>jojo_h4ck</small></div>
           <div><span className="bubble">compta = vie</span><Av handle="kelly.compta" size={64} /><small>kelly.compta</small></div>
+          <div><span className="bubble">de garde 🌙</span><Av handle="camille.dlt" size={64} /><small>camille.dlt</small></div>
         </div>
-        <div className="ig-sec-h"><b>Messages</b><span className="ig-link">Demandes (1)</span></div>
+        <div className="ig-sec-h"><b>Messages</b><button className="ig-link" onClick={() => void sysAlert({ title: "mamie.josette", message: "« Bonjour Maxime c’est Mamie. Est-ce que tu me reçois. Bisous. Mamie » · Elle n’est pas encore abonnée : acceptez sa demande dans les notifications." })}>Demandes (1)</button></div>
         {DMS.map((d) => (
           <button key={d.who} className="ig-row ig-row-main dm" onClick={() => setOpen(d)}>
             <Av handle={d.who} size={54} />
-            <span className={d.unread ? "u" : ""}><b>{d.who}</b><small>{d.last} · {d.at}</small></span>
+            <span className={d.unread ? "u" : ""}><b>{d.who}</b><small>{T(d.last)} · {fmtAgo(d.at, nowMin)}</small></span>
             {d.unread && <i className="ig-dotb" aria-label="non lu" />}
           </button>
         ))}
@@ -1166,19 +1389,36 @@ function Inbox() {
 }
 
 function Create() {
+  const { state, media } = useGame();
   const [mode, setMode] = useState<"PUBLICATION" | "STORY" | "REEL">("PUBLICATION");
+  const [sel, setSel] = useState<string | null>(null);
+  // Les photos de la Galerie déjà dans le téléphone (aucune nouvelle information).
+  const photos = useMemo(
+    () => Object.values(state.items).filter((i): i is PhotoItem => i.kind === "photo" && !i.hidden).sort((a, b) => whenKey(b.at) - whenKey(a.at)).slice(0, 24),
+    [state.items],
+  );
+  const chosen = photos.find((p) => p.id === sel) ?? photos[0];
   return (
     <div className="screen ig-app">
       <StatusBar />
-      <TopBar onBack={() => close("#/instagrim")} center title={<b>Nouvelle publication</b>} end={<button className="ig-link dis" aria-disabled="true">Suivant</button>} />
+      <TopBar
+        onBack={() => close("#/instagrim")}
+        center
+        title={<b>Nouvelle publication</b>}
+        end={<button className={`ig-link${chosen ? "" : " dis"}`} onClick={() => chosen && void sysAlert({ title: "Publication impossible", message: "Instagrim n’a pas pu partager votre publication. Vérifiez votre connexion (une barre de réseau). Votre avocat, lui, vous remercie." })}>Suivant</button>}
+      />
       <div className="scroll ig-scroll">
         <div className="ig-create-prev">
-          <SIco name="camera" size={48} />
-          <b>Appareil photo indisponible</b>
-          <span>L’accès à la caméra est désactivé pendant une garde à vue. (Le commissariat n’aime pas les selfies.)</span>
+          {chosen ? <SafeImg src={media(chosen.media)} alt={chosen.title} className="ig-create-img" /> : (<><SIco name="camera" size={48} /><b>Aucune photo</b></>)}
         </div>
         <div className="ig-sec-h"><b>Récents <SIco name="chev-d" size={12} /></b><span className="ig-link dis">Sélectionner</span></div>
-        <div className="ig-grid">{Array.from({ length: 9 }, (_, i) => <span key={i} className="ig-tile ph" aria-hidden />)}</div>
+        <div className="ig-grid">
+          {photos.map((p) => (
+            <button key={p.id} className={`ig-tile${chosen?.id === p.id ? " sel" : ""}`} onClick={() => setSel(p.id)} aria-label={p.title}>
+              <SafeImg src={media(p.media)} alt="" />
+            </button>
+          ))}
+        </div>
       </div>
       <div className="ig-modes" role="tablist" aria-label="Type de création">
         {(["PUBLICATION", "STORY", "REEL"] as const).map((m) => <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)}>{m}</button>)}

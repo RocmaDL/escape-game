@@ -324,22 +324,25 @@ export const ITEMS: ItemDef[] = [
       { media: "kelly-bureau-2", caption: "« Vanderbeck, tu vas me le payer ! »" },
     ],
   },
-  { kind: "story", id: "story-buffet", account: "steven.stagiaire", at: "Hier 21:58", frames: [{ media: "buffet", caption: "Buffet by La Famiglia 🤌 #networking" }] },
+  { kind: "story", id: "story-buffet", account: "steven.stagiaire", at: "Hier 22:09", frames: [{ media: "buffet", caption: "Buffet by La Famiglia 🤌 #networking" }] },
   // L’autocollant d’heure (« 00:28 », « 00:30 ») est déjà dans l’image (media/src/images) :
   // pas de second autocollant par-dessus (il s’affichait en double).
   { kind: "story", id: "story-parking", account: "kelly.compta", at: "0:28", frames: [{ media: "parking", caption: "Le parking c’est le vrai afterwork 🚗✨" }] },
   { kind: "story", id: "story-depart", account: "kelly.compta", at: "0:30", frames: [{ media: "depart", caption: "Max part en mission 😂 « J’y vais ! »" }] },
-  { kind: "story", id: "story-couloir", account: "steven.stagiaire", at: "Hier 21:31", frames: [{ media: "couloir", caption: "Ambiance 👀 #teambuilding" }], notify: false },
+  // [Social 2] Story « Amis proches » (anneau vert) : Steven ajoute Max à sa liste à l’enveloppe 3 (audit 04 §5.1).
+  { kind: "story", id: "story-couloir", account: "steven.stagiaire", at: "Hier 21:31", frames: [{ media: "couloir", caption: "Ambiance 👀 #teambuilding" }], notify: false, closeFriends: true },
 
   // ————————————————————————————————— FACEBOUC
   { kind: "post", id: "fb-maman", author: "Brigitte Duroc", at: "Hier", text: "Partagez si vous aussi vous aimez votre fils 🙏❤️ 1 partage = 1 prière", likes: 23, commentsCount: 2, comments: [{ author: "Josette Duroc", text: "Partagé 🙏" }, { author: "Brigitte Duroc", text: "Merci maman 🙏" }] },
-  { kind: "post", id: "fb-synergex", author: "Synergex", at: "Hier", text: "Ce soir, Synergie Disco Night ! On n’est pas là pour être bien, on est là pour être mieux. 🕺✨", likes: 41, commentsCount: 1, comments: [{ author: "Kelly Compta", text: "Trop hâte 😂😂" }] },
+  { kind: "post", id: "fb-synergex", author: "Synergex", at: "Hier 9:30", text: "Ce soir, Synergie Disco Night ! On n’est pas là pour être bien, on est là pour être mieux. 🕺✨", likes: 41, commentsCount: 1, comments: [{ author: "Kelly Compta", text: "Trop hâte 😂😂" }] },
   { kind: "post", id: "fb-golf", author: "Synergex", at: "Il y a 3 sem.", text: "Tournoi de golf caritatif : notre Président Philippe-Henri Vanderbeck et son fidèle partenaire, le commandant Patrick Morel. Ensemble, au-delà du par. 🏌️", media: "golf", likes: 12, commentsCount: 0, comments: [] },
   { kind: "post", id: "fb-pigeon", author: "Brigitte Duroc", at: "Il y a 1 sem.", text: "Qui a déjà vu un pigeon avec un seul pied ? 😱🙏 Il vient tous les jours sur mon balcon. Je l’ai appelé Jean-Pierre.", likes: 8, commentsCount: 0, comments: [] },
   {
     // Daté à l’heure de jeu où il est livré (le « 8 h 12 » du document tombait dans le futur) ;
     // ses commentaires aussi (« at: "" », remplis par projection.ts).
+    // [Social 2] Groupe public dont Max n’est pas membre : la publication lui est suggérée (bible §6.2).
     kind: "post", id: "fb-gerard", author: "Gérard Lemoine", group: "Voisins Vigilants – Les Magnolias", at: "",
+    suggested: "Suggestion pour vous · Parce que vous étiez près de l’allée des Magnolias cette nuit",
     text: "Quelqu’un a entendu ce boucan cette nuit ? Ma DingDong Cam a sûrement tout filmé, mais je sais pas m’en servir. Mon petit-fils vient dimanche.",
     likes: 3, commentsCount: 14,
     comments: [
@@ -364,6 +367,13 @@ export const ITEMS: ItemDef[] = [
       "Trois lecteurs ont écrit à la rédaction. L’un demande une amende. Le deuxième demande la recette des lasagnes. Le troisième demande qu’on arrête de l’appeler à 1 h du matin. Nous ne savons pas lequel des trois a raison.",
     ],
     media: "rodeo", mediaCaption: "Deux SUV aperçus samedi dernier. (Photo d’un lecteur)",
+    // [Social 2] Commentaires des lecteurs (audit 04 §7.3).
+    comments: [
+      { who: "Gilbert_59", text: "Un SUV jaune m’a klaxonné en italien. Je n’ai pas compris, mais j’ai senti que c’était méchant.", at: "il y a 2 semaines", likes: 41 },
+      { who: "Valmontoise_en_colère", text: "Et la police, elle fait quoi ? Ah oui. Du golf.", at: "il y a 2 semaines", likes: 87 },
+      { who: "Nonna_Fan", text: "Les lasagnes de la Famiglia sont excellentes, je ne vois pas le rapport.", at: "il y a 13 jours", likes: 12 },
+      { who: "La rédaction", text: "Nous non plus.", at: "il y a 13 jours", likes: 64 },
+    ],
   },
   {
     kind: "article", id: "art-synergex", site: "La Voix de Valmont", section: "Économie", date: "Le mois dernier", url: "lavoixdevalmont.fr/economie/synergex",
@@ -374,6 +384,11 @@ export const ITEMS: ItemDef[] = [
       "Quatre cents salariés, une tour de verre et un chiffre d’affaires que personne ne comprend. Le parquet financier s’intéresse à Synergex.",
       "Contacté, le PDG Philippe-Henri Vanderbeck a répondu : « On n’est pas là pour être bien, on est là pour être mieux. » Nous n’avons pas compris non plus.",
       "Dans les couloirs, un salarié qui a exigé l’anonymat résume le métier : « On met des mots sur des slides, puis des slides sur les mots. » Le comité d’entreprise a voté une deuxième machine à café. La première est en grève depuis mardi.",
+    ],
+    comments: [
+      { who: "Ancien_Synergex", text: "J’y ai travaillé six ans. Je ne sais toujours pas ce que je faisais.", at: "le mois dernier", likes: 203 },
+      { who: "Stev3n_Growth", text: "Synergex, c’est une famille 🚀 (stagiaire)", at: "il y a 3 semaines", likes: 2 },
+      { who: "Comptable_anonyme", text: "Les comptes sont très clairs. Enfin, ils sont jolis.", at: "il y a 3 semaines", likes: 58 },
     ],
   },
   {
@@ -431,6 +446,10 @@ export const ITEMS: ItemDef[] = [
       "Le gérant a offert un menu au témoin « pour le choc ». Le feu clignote encore ce matin. La statue de six mètres n’a rien déclaré. Le parking, lui, sent encore le caoutchouc chaud.",
     ],
     media: "burger-titan", mediaCaption: "Le carrefour du Burger Titan, ce matin.",
+    comments: [
+      { who: "Kev_Titan", text: "J’étais là ! Le gars a sauté comme dans un film. Mon menu XXL a refroidi.", at: "il y a 1 heure", likes: 33 },
+      { who: "Brigitte D.", text: "Partagez 🙏", at: "il y a 20 minutes", likes: 1 },
+    ],
   },
   {
     kind: "article", id: "art-final", site: "La Voix de Valmont", section: "Faits divers", date: "Aujourd’hui, 10 h", url: "lavoixdevalmont.fr/faits-divers/affaire-vanderbeck",

@@ -3,7 +3,13 @@
 // Mapz (parodie de Plans) : carte plein écran de Valmont-sur-Deûle dessinée en SVG,
 // déplacement et zoom, feuille du bas à trois hauteurs, recherche, fiche de lieu,
 // historique animé de la nuit. Les adresses ne viennent que du serveur (recherche).
+// [Social 2] Domicile (Résidence du Beffroi), favoris, récents, guides, avis de Max, historique
+// des trajets sur des mois (bible §7 et §8.1), fiche de lieu servie par le serveur (note, avis,
+// horaires, téléphone, site). Verrous (bible §10.1, audit 04 §3) : aucune heure de départ ni
+// d’arrivée pour la nuit du 27 au 28, rien d’horodaté entre 0:30 et 7:00, jamais le Burger
+// Titan ni son adresse dans les favoris, les récents ou les guides.
 import "./sysapps.css";
+import "./mapz.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GpsItem, SearchResult } from "@/shared/types";
 import { useGame, useView } from "../game";
@@ -11,6 +17,8 @@ import { go } from "../router";
 import { StatusBar } from "../ui/common";
 import { Ico } from "../ui/icons";
 import { reducedMotion, SearchField } from "../ui/ios";
+import { actionSheet, hud, sysAlert } from "../ui/alert";
+import { SafeImg, T } from "./social-ui";
 
 const W = 1000;
 const H = 1600;
@@ -20,25 +28,15 @@ const toWorld = (x: number, y: number) => ({ X: x * 10, Y: y * 16 });
 const POIS: { id: string; q: string; label: string; x: number; y: number; glyph: string; color: string }[] = [
   { id: "burger", q: "burger titan", label: "Burger Titan", x: 58, y: 40, glyph: "🍔", color: "#ff9f0a" },
   { id: "colombiere", q: "colombiere", label: "Domaine de la Colombière", x: 14, y: 72, glyph: "🏰", color: "#bf5af2" },
-  { id: "magnolias", q: "magnolias", label: "Allée des Magnolias", x: 82, y: 22, glyph: "🏠", color: "#8e8e93" },
+  { id: "magnolias", q: "magnolias", label: "Allée des Magnolias", x: 82, y: 22, glyph: "📍", color: "#8e8e93" },
   { id: "chu", q: "chu urgences", label: "CHU de Valmont", x: 66, y: 64, glyph: "🏥", color: "#ff453a" },
   { id: "synergie", q: "synergie", label: "Tour Synergie", x: 30, y: 30, glyph: "🏢", color: "#64d2ff" },
   { id: "famiglia", q: "famiglia", label: "La Famiglia Corleoni", x: 24, y: 48, glyph: "🍝", color: "#ff9f0a" },
   { id: "golf", q: "golf", label: "Golf de Valmont", x: 88, y: 60, glyph: "⛳", color: "#30d158" },
   { id: "chicha", q: "chicha", label: "Chicha Royale", x: 50, y: 18, glyph: "💨", color: "#8e8e93" },
+  { id: "domicile", q: "domicile", label: "Domicile", x: 35, y: 61, glyph: "🏠", color: "#0a84ff" },
 ];
 const HERE = toWorld(44, 55); // commissariat : position actuelle
-
-const HOURS: Record<string, [string, string][]> = {
-  burger: [["Tous les jours", "11:00 – 04:00"], ["Statue", "24 h/24, elle ne dort jamais"]],
-  colombiere: [["Sur réservation", "Soirées d’entreprise"], ["Dimanche", "Fermé (on nettoie)"]],
-  commissariat: [["Accueil", "24 h/24"], ["Machine à café", "En panne depuis 2019"]],
-  chu: [["Urgences", "24 h/24"], ["Visites", "13:00 – 20:00"]],
-  synergie: [["Lun. – ven.", "08:00 – 19:00"], ["Week-end", "Fermé, synergie en pause"]],
-  famiglia: [["Mar. – sam.", "10:00 – 20:00"], ["Lundi", "Fermé « pour affaires »"]],
-  golf: [["Tous les jours", "08:00 – 20:00"], ["Bar du club", "Jusqu’à 23:00"]],
-  chicha: [["Fermé définitivement", "Depuis l’incident du narguilé"]],
-};
 
 // Trajet de la nuit (Max s’est perdu : boucle au sud-est), jusqu’à la perte du signal.
 const TRIP: [number, number][] = [
@@ -47,8 +45,126 @@ const TRIP: [number, number][] = [
 ];
 const LOST = { X: 740, Y: 448 };
 
+/** Raccourci vers un lieu : la fiche (adresse comprise) vient toujours de la recherche serveur. */
+type Spot = { id: string; q: string; title: string; sub: string; glyph: string; color: string };
+const spot = (id: string, q: string, title: string, sub: string, glyph: string, color: string): Spot => ({ id, q, title, sub, glyph, color });
+
+const FAVS: Spot[] = [
+  spot("domicile", "domicile", "Domicile", "Résidence du Beffroi", "🏠", "#0a84ff"),
+  spot("synergie", "synergie", "Travail", "Tour Synergie", "💼", "#5e5ce6"),
+  spot("maman", "maman", "Maman", "Rue du Marché", "🙏", "#cc79a7"),
+  spot("chu", "chu urgences", "Camille", "CHU (travail)", "❤️", "#ff453a"),
+  spot("martine", "martine jojo", "Jojo", "Chez Martine", "🤙", "#ffb340"),
+];
+
+// Récents : pas d’heure, pas de Burger Titan (bible §8.4 et §10.1). « 15 allée des Magnolias »
+// a été tapé à 0:29 (bible) : l’heure n’est pas affichée, seule la veille l’est.
+const RECENTS: Spot[] = [
+  spot("magnolias", "magnolias", "15 allée des Magnolias", "Hier", "📍", "#8e8e93"),
+  spot("colombiere", "colombiere", "Domaine de la Colombière", "Hier · Synergie Disco Night", "🏰", "#bf5af2"),
+  spot("martine", "martine jojo", "31 rue Jean-Jaurès", "Hier · chez Martine", "🏠", "#ffb340"),
+  spot("disco", "disco paillettes", "Disco & Paillettes", "Hier · retrait des lunettes", "🪩", "#c2407a"),
+  spot("self", "self tour", "Le Self de la Tour", "Hier", "🍽️", "#8e8e93"),
+  spot("dentiste", "dentiste yazidi", "Cabinet du Dr El Yazidi", "Jeudi · rendez-vous 14:30", "🦷", "#64d2ff"),
+  spot("kebab", "kebab bosphore", "Kebab Le Bosphore", "Dimanche", "🥙", "#ff9f0a"),
+  spot("veto", "veterinaire", "Clinique des 4 pattes", "La semaine dernière", "🐾", "#30d158"),
+  spot("levain", "boulangerie levain", "Au Levain de Valmont", "La semaine dernière", "🥖", "#c27a1d"),
+];
+
+const GUIDES: { title: string; sub: string; color: string; glyph: string; spots: Spot[] }[] = [
+  {
+    title: "Restos pour un dîner avec Camille", sub: "3 lieux · 0 visité", color: "#c2407a", glyph: "🕯️",
+    spots: [
+      spot("ptitbeffroi", "ptit beffroi", "Le P’tit Beffroi", "Cuisine du Nord · le fondant de la Saint-Valentin", "🍲", "#c27a1d"),
+      spot("famiglia", "famiglia", "La Famiglia Corleoni", "Traiteur italien · « un jour, sur place »", "🍝", "#ff9f0a"),
+      spot("friterie", "friterie momo", "Friterie Chez Momo", "Plan B, ou plan A", "🍟", "#ffd60a"),
+    ],
+  },
+  {
+    title: "Quand Camille est de garde", sub: "3 lieux", color: "#5e5ce6", glyph: "🌙",
+    spots: [
+      spot("friterie", "friterie momo", "Friterie Chez Momo", "Jusqu’à 22:30", "🍟", "#ffd60a"),
+      spot("kebab", "kebab bosphore", "Kebab Le Bosphore", "Jusqu’à 4:00", "🥙", "#ff9f0a"),
+      spot("hyper", "hyper nordis", "Hyper Nordis", "Pâtes au beurre, rayon 7", "🛒", "#ff375f"),
+    ],
+  },
+  {
+    title: "Endroits où j’ai perdu mes clés", sub: "4 lieux", color: "#8e8e93", glyph: "🔑",
+    spots: [
+      spot("synergie", "synergie", "Tour Synergie", "Dans le tiroir du bureau, deux fois", "🏢", "#64d2ff"),
+      spot("domicile", "domicile", "Domicile", "Dans la porte, côté extérieur", "🏠", "#0a84ff"),
+      spot("friterie", "friterie momo", "Friterie Chez Momo", "Momo les a gardées une semaine", "🍟", "#ffd60a"),
+      spot("garage", "garage deule", "Garage Deûle Auto", "Sur le contact de la Clio", "🔧", "#8e8e93"),
+    ],
+  },
+];
+
+/** Avis laissés par Max (les mêmes que dans les fiches servies par le serveur, world.ts). */
+const CONTRIB: { s: Spot; stars: number; text: string; at: string }[] = [
+  { s: spot("kebab", "kebab bosphore", "Kebab Le Bosphore", "", "🥙", "#ff9f0a"), stars: 5, text: "M’a sauvé la vie en 2019. Et en 2021. Et dimanche dernier.", at: "il y a 6 jours" },
+  { s: spot("self", "self tour", "Le Self de la Tour", "", "🍽️", "#8e8e93"), stars: 1, text: "La soupe change de nom, pas de couleur.", at: "il y a 8 mois" },
+  { s: spot("synergie", "synergie", "Tour Synergie (Synergex)", "", "🏢", "#64d2ff"), stars: 2, text: "L’ascenseur fait une annonce de motivation à chaque étage. Je travaille au 4e.", at: "il y a 1 an" },
+  { s: spot("commissariat", "commissariat", "Commissariat central de Valmont", "", "🚓", "#0a84ff"), stars: 2, text: "Venu déclarer le vol de mon vélo. Accueil correct. Machine à café en panne.", at: "il y a 2 ans" },
+  { s: spot("garage", "garage deule", "Garage Deûle Auto", "", "🔧", "#8e8e93"), stars: 3, text: "Devis clair : 340 €. Je reviendrai. Un jour.", at: "il y a 2 ans" },
+];
+
+/** Historique des trajets. Le vendredi s’arrête au Domaine de la Colombière : la nuit n’a ni heure
+ *  de départ ni heure d’arrivée (seule la story de Kelly donne le départ, bible §10.1). */
+type TripRow = { from: string; to: string; when?: string; info?: string; night?: boolean };
+const TRIPS: { day: string; rows: TripRow[] }[] = [
+  {
+    day: "Hier · vendredi 27 novembre",
+    rows: [
+      { night: true, from: "Domaine de la Colombière", to: "Signal perdu", info: "Heure de départ non enregistrée · 1 h 05 de conduite" },
+      { from: "Tour Synergie", to: "Domaine de la Colombière", when: "19:36 → 20:02", info: "Arrêts : rue Jean-Jaurès, Clos des Mésanges" },
+      { from: "Disco & Paillettes", to: "Tour Synergie", when: "13:08 → 13:17" },
+      { from: "Tour Synergie", to: "Disco & Paillettes", when: "12:49 → 12:58", info: "Retrait d’une réservation" },
+      { from: "Domicile", to: "Tour Synergie", when: "8:41 → 8:59" },
+    ],
+  },
+  {
+    day: "Jeudi 26 novembre",
+    rows: [
+      { from: "Tour Synergie", to: "Domicile", when: "18:31 → 18:50" },
+      { from: "Cabinet du Dr El Yazidi", to: "Tour Synergie", when: "15:06 → 15:19" },
+      { from: "Tour Synergie", to: "Cabinet du Dr El Yazidi", when: "14:12 → 14:24" },
+      { from: "Domicile", to: "Tour Synergie", when: "8:44 → 9:02" },
+    ],
+  },
+  { day: "Mercredi 25 novembre", rows: [{ from: "Tour Synergie", to: "Domicile", when: "18:36 → 18:55" }, { from: "Domicile", to: "Tour Synergie", when: "8:47 → 9:05" }] },
+  { day: "Mardi 24 novembre", rows: [{ from: "Tour Synergie", to: "Domicile", when: "18:44 → 19:01" }, { from: "Domicile", to: "Tour Synergie", when: "8:04 → 8:27", info: "Ralentissements sur le pont" }] },
+  { day: "Lundi 23 novembre", rows: [{ from: "Tour Synergie", to: "Domicile", when: "18:40 → 18:58" }, { from: "Domicile", to: "Tour Synergie", when: "8:37 → 8:54" }] },
+  { day: "Dimanche 22 novembre", rows: [{ from: "Kebab Le Bosphore", to: "Domicile", when: "21:41 → 21:49" }, { from: "Domicile", to: "Kebab Le Bosphore", when: "21:12 → 21:20" }] },
+  {
+    day: "Trajets importants",
+    rows: [
+      { from: "Valmont", to: "Saint-Valery-sur-Somme", when: "23 mai 2026", info: "1 h 50 · les 31 ans de Camille" },
+      { from: "Valmont", to: "Biarritz", when: "12 juillet 2025", info: "9 h 50 · deux pauses" },
+      { from: "Valmont", to: "Bruges", when: "24 mai 2025", info: "1 h 20" },
+      { from: "Rue de Lille", to: "Rue des Tanneurs", when: "31 août 2024", info: "4 allers-retours · emménagement" },
+      { from: "Valmont", to: "Vallon-Pont-d’Arc", when: "20 juillet 2024", info: "8 h 40 en Clio" },
+      { from: "Valmont", to: "Wimereux", when: "9 mai 2024", info: "1 h 35" },
+      { from: "Rue de Lille", to: "CHU de Valmont", when: "14 février 2024", info: "Départ 2:41" },
+      { from: "Valmont", to: "Roubaix", when: "29 novembre 2023", info: "25 min · les 89 ans de Mamie" },
+    ],
+  },
+];
+const PLACES_OFTEN: { s: Spot; n: string }[] = [
+  { s: spot("synergie", "synergie", "Tour Synergie", "", "🏢", "#64d2ff"), n: "1 974 visites depuis 2017" },
+  { s: spot("domicile", "domicile", "Domicile", "", "🏠", "#0a84ff"), n: "Depuis septembre 2024" },
+  { s: spot("maman", "maman", "Maman", "", "🙏", "#cc79a7"), n: "112 visites" },
+  { s: spot("kebab", "kebab bosphore", "Kebab Le Bosphore", "", "🥙", "#ff9f0a"), n: "31 visites" },
+];
+
 type Sheet = "s" | "m" | "l";
-type Mode = { k: "home" } | { k: "results" } | { k: "place"; p: SearchResult; route?: boolean } | { k: "trip" };
+type Mode =
+  | { k: "home" }
+  | { k: "results" }
+  | { k: "place"; p: SearchResult; route?: boolean }
+  | { k: "trip" }
+  | { k: "trips" }
+  | { k: "guide"; i: number }
+  | { k: "contrib" };
 
 export function MapzApp({ sub }: { sub?: string }) {
   const { state, act } = useGame();
@@ -102,20 +218,14 @@ export function MapzApp({ sub }: { sub?: string }) {
     if (!Number.isNaN(x) && !Number.isNaN(y)) focusOn(x * 10, y * 16);
   };
 
-  const tapPoi = async (poi: (typeof POIS)[number]) => {
-    const r = await act({ type: "search", app: "mapz", q: poi.q });
-    if (r.ok) {
-      const hit = (r.data as SearchResult[]).find((x) => x.id === poi.id);
-      if (hit) pick(hit);
-    }
+  /** Ouvre un lieu connu : la fiche vient de la recherche serveur (jamais d’adresse côté client). */
+  const openSpot = async (s: { id: string; q: string }) => {
+    const r = await act({ type: "search", app: "mapz", q: s.q });
+    const hit = r.ok ? (r.data as SearchResult[]).find((x) => x.id === s.id) : undefined;
+    if (hit) pick(hit);
+    else void sysAlert({ title: "Lieu introuvable", message: "Mapz n’a pas pu charger ce lieu. Réessayez dans un instant." });
   };
-  const tapHere = async () => {
-    const r = await act({ type: "search", app: "mapz", q: "commissariat" });
-    if (r.ok) {
-      const hit = (r.data as SearchResult[]).find((x) => x.id === "commissariat");
-      if (hit) pick(hit);
-    }
-  };
+  const tapHere = () => void openSpot({ id: "commissariat", q: "commissariat" });
 
   const openTrip = () => {
     setMode({ k: "trip" });
@@ -127,7 +237,7 @@ export function MapzApp({ sub }: { sub?: string }) {
   const placeSel = mode.k === "place" ? mode.p : null;
   return (
     <div className="screen mz">
-      <MapCanvas vb={vb} setVb={setVb} follow={follow} onPoi={tapPoi} onHere={tapHere} selected={placeSel?.id} trip={mode.k === "trip"} route={mode.k === "place" && mode.route ? placeSel : null} />
+      <MapCanvas vb={vb} setVb={setVb} follow={follow} onPoi={(p) => void openSpot(p)} onHere={tapHere} selected={placeSel?.id} trip={mode.k === "trip"} route={mode.k === "place" && mode.route ? placeSel : null} />
       <div className="mz-top"><StatusBar /></div>
       <div className="mz-ctrls">
         <button aria-label="Ma position" onClick={() => focusOn(HERE.X, HERE.Y, 520)}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden><path d="M21 3L3 10.5l7.5 2.9L13.4 21z" fill="currentColor" /></svg></button>
@@ -141,11 +251,11 @@ export function MapzApp({ sub }: { sub?: string }) {
             {mode.k === "results" && q.trim().length >= 2 ? (
               <div className="mz-list">
                 {searching && !res && <p className="small pad">Recherche…</p>}
-                {res && res.length === 0 && <p className="empty">Aucun résultat pour « {q} ». Valmont est petite, mais pas à ce point.</p>}
+                {res && res.length === 0 && <p className="mz-empty">Aucun résultat pour « {q} ».<small>Vérifiez l’orthographe, ou cherchez une adresse, un commerce, une catégorie.</small></p>}
                 {res?.map((r) => (
                   <button key={r.id} className="mz-row" onClick={() => pick(r)}>
-                    <span className="mz-pin" style={{ background: POIS.find((p) => p.id === r.id)?.color ?? "#ff453a" }}><Ico name="pin" size={16} /></span>
-                    <span className="grow"><b>{r.title}</b><small>{r.subtitle}</small></span>
+                    <span className="mz-pin" style={{ background: r.place?.color ?? POIS.find((p) => p.id === r.id)?.color ?? "#ff453a" }}>{r.place?.glyph ?? <Ico name="pin" size={16} />}</span>
+                    <span className="grow"><b>{r.title}</b><small className="mz-sub">{r.subtitle}{r.place?.rating ? ` · ${r.place.rating.toFixed(1).replace(".", ",")} ★` : ""}</small></span>
                   </button>
                 ))}
               </div>
@@ -153,43 +263,60 @@ export function MapzApp({ sub }: { sub?: string }) {
               <>
                 {mode.k === "results" && (
                   <div className="mz-chips">
-                    {[["🍴", "Restaurants", "restaurant traiteur"], ["🍸", "Bars", "bar"], ["🏥", "Hôpitaux", "hopital"], ["🏢", "Bureaux", "bureau"]].map(([e, l, qq]) => (
+                    {[["🍴", "Restaurants", "restaurant traiteur"], ["🍸", "Bars", "bar"], ["🏥", "Hôpitaux", "hopital"], ["💊", "Pharmacies", "pharmacie"], ["🏢", "Bureaux", "bureau"]].map(([e, l, qq]) => (
                       <button key={l} onClick={() => setQ(qq)}><span>{e}</span>{l}</button>
                     ))}
                   </div>
                 )}
                 <h3 className="mz-h">Favoris</h3>
                 <div className="mz-favs">
-                  <button onClick={tapHere}><span style={{ background: "#0a84ff" }}>📍</span><b>Position</b><small>Commissariat</small></button>
-                  <button onClick={() => tapPoi(POIS[4])}><span style={{ background: "#5e5ce6" }}>💼</span><b>Travail</b><small>Tour Synergie</small></button>
-                  <button disabled><span style={{ background: "#3a3a3c" }}>🏡</span><b>Domicile</b><small>Ajouter</small></button>
+                  {FAVS.map((f) => (
+                    <button key={f.title} onClick={() => void openSpot(f)}><span style={{ background: f.color }}>{f.glyph}</span><b>{f.title}</b><small>{f.sub}</small></button>
+                  ))}
+                  <button onClick={() => void sysAlert({ title: "Ajouter un favori", message: "Recherchez un lieu, puis touchez « Plus » sur sa fiche." })}><span style={{ background: "#3a3a3c" }}>＋</span><b>Ajouter</b><small> </small></button>
                 </div>
                 <h3 className="mz-h">Récents</h3>
                 <div className="mz-list grouped">
-                  {gps && (
-                    <button className="mz-row hot" onClick={openTrip}>
-                      <span className="mz-pin" style={{ background: "#0a84ff" }}><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden><path d="M4 18c4-1 4-8 8-9s5 4 8-3" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></svg></span>
-                      <span className="grow"><b>Historique de la nuit</b><small>Depuis {gps.from} · {gps.duration}</small></span>
-                      <span className="chev" />
-                    </button>
-                  )}
-                  <button className="mz-row" onClick={() => tapPoi(POIS[1])}>
-                    <span className="mz-pin" style={{ background: "#bf5af2" }}><Ico name="pin" size={16} /></span>
-                    <span className="grow"><b>Domaine de la Colombière</b><small>Hier · Afterwork Synergex</small></span>
+                  <button className="mz-row hot" onClick={() => setMode({ k: "trips" })}>
+                    <span className="mz-pin" style={{ background: "#0a84ff" }}><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden><path d="M4 18c4-1 4-8 8-9s5 4 8-3" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></svg></span>
+                    <span className="grow"><b>Historique des trajets</b><small className="mz-sub">Hier · {TRIPS[0].rows.length} trajets · le dernier n’est pas terminé</small></span>
+                    <span className="chev" />
                   </button>
-                  <button className="mz-row" onClick={() => tapPoi(POIS[3])}>
-                    <span className="mz-pin" style={{ background: "#ff453a" }}><Ico name="pin" size={16} /></span>
-                    <span className="grow"><b>CHU de Valmont</b><small>Recherché ce matin, par réflexe</small></span>
+                  {RECENTS.map((r) => (
+                    <button key={r.title} className="mz-row" onClick={() => void openSpot(r)}>
+                      <span className="mz-pin" style={{ background: r.color }}>{r.glyph}</span>
+                      <span className="grow"><b>{r.title}</b><small className="mz-sub">{T(r.sub)}</small></span>
+                    </button>
+                  ))}
+                </div>
+                <h3 className="mz-h">Vos guides</h3>
+                <div className="mz-guides">
+                  {GUIDES.map((g, i) => (
+                    <button key={g.title} onClick={() => setMode({ k: "guide", i })} style={{ background: `linear-gradient(160deg, ${g.color}, #1c1c1e 85%)` }}>
+                      <span className="e" aria-hidden>{g.glyph}</span><b>{T(g.title)}</b><small>{g.sub}</small>
+                    </button>
+                  ))}
+                </div>
+                <h3 className="mz-h">Vos contributions</h3>
+                <div className="mz-list grouped">
+                  <button className="mz-row" onClick={() => setMode({ k: "contrib" })}>
+                    <span className="mz-pin" style={{ background: "#ff9f0a" }}>★</span>
+                    <span className="grow"><b>Guide local · niveau 2</b><small className="mz-sub">{CONTRIB.length} avis · 0 photo · 1 modification refusée</small></span>
+                    <span className="chev" />
                   </button>
                 </div>
+                <p className="mz-foot">Mapz · Données cartographiques : un stagiaire de la mairie</p>
               </>
             )}
           </>
         )}
 
         {mode.k === "place" && <PlaceCard p={mode.p} routeOn={!!mode.route} onRoute={() => setMode({ ...mode, route: !mode.route })} onClose={() => setMode({ k: "home" })} />}
-        {mode.k === "trip" && gps && <TripCard gps={gps} onClose={() => { setMode({ k: "home" }); if (sub === "trajet") go("#/mapz"); }} />}
-        {mode.k === "trip" && !gps && <p className="empty">Aucun trajet enregistré.</p>}
+        {mode.k === "trip" && gps && <TripCard gps={gps} onClose={() => { setMode({ k: "trips" }); if (sub === "trajet") go("#/mapz"); }} />}
+        {mode.k === "trip" && !gps && <p className="mz-empty">Aucun trajet enregistré.</p>}
+        {mode.k === "trips" && <TripsCard hasNight={!!gps} onNight={openTrip} onSpot={(s) => void openSpot(s)} onClose={() => setMode({ k: "home" })} />}
+        {mode.k === "guide" && <SpotList title={GUIDES[mode.i].title} sub={`Guide de Max · ${GUIDES[mode.i].sub}`} rows={GUIDES[mode.i].spots.map((s) => ({ s, text: s.sub }))} onSpot={(s) => void openSpot(s)} onClose={() => setMode({ k: "home" })} />}
+        {mode.k === "contrib" && <SpotList title="Vos contributions" sub="Max D. · Guide local, niveau 2 · 120 points" rows={CONTRIB.map((c) => ({ s: c.s, text: c.text, stars: c.stars, at: c.at }))} onSpot={(s) => void openSpot(s)} onClose={() => setMode({ k: "home" })} />}
       </BottomSheet>
     </div>
   );
@@ -511,7 +638,8 @@ function BottomSheet({ value, onChange, children }: { value: Sheet; onChange: (s
   const labels: Record<Sheet, string> = { s: "réduite", m: "moyenne", l: "agrandie" };
   return (
     <section ref={ref} className={`mz-sheet ${value}${h !== null ? " dragging" : ""}`} style={h !== null ? { height: h } : undefined} aria-label={`Feuille Mapz, ${labels[value]}`}>
-      <button className="mz-grab" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} aria-label="Changer la hauteur de la feuille">
+      {/* Clavier (Entrée, Espace) : `detail === 0`, le doigt passe par les événements pointeur. */}
+      <button className="mz-grab" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onClick={(e) => { if (e.detail === 0) onChange(value === "s" ? "m" : value === "m" ? "l" : "m"); }} aria-label="Changer la hauteur de la feuille">
         <i />
       </button>
       <div className="mz-sheet-in">{children}</div>
@@ -519,49 +647,156 @@ function BottomSheet({ value, onChange, children }: { value: Sheet; onChange: (s
   );
 }
 
+
 // ————————————————————————————————— Fiche de lieu
 
+const stars = (n: number) => {
+  const full = Math.round(n);
+  return "★★★★★".slice(0, full) + "☆☆☆☆☆".slice(0, 5 - full);
+};
+const fr1 = (n: number) => n.toFixed(1).replace(".", ",");
+
 function PlaceCard({ p, onClose, onRoute, routeOn }: { p: SearchResult; onClose: () => void; onRoute: () => void; routeOn: boolean }) {
-  const { toast } = useGame();
+  const { media } = useGame();
+  const d = p.place;
   const x = Number(p.extra?.x ?? 50);
   const y = Number(p.extra?.y ?? 50);
   const lat = (50.65 - y * 0.0011).toFixed(4);
   const lon = (3.02 + x * 0.0014).toFixed(4);
-  const hours = HOURS[p.id];
   const dist = Math.hypot((x - 44) * 10, (y - 55) * 16) * 4;
+  const distTxt = dist < 30 ? "Vous êtes ici" : dist > 1000 ? `${fr1(dist / 1000)} km` : `${Math.round(dist)} m`;
+  const call = async () => {
+    if (!d?.phone) return;
+    const r = await sysAlert({ title: d.phone, actions: [{ id: "cancel", label: "Annuler", style: "cancel" }, { id: "call", label: "Appeler", bold: true }] });
+    if (r === "call") go("#/telephone");
+  };
+  const more = async () => {
+    const r = await actionSheet({ title: p.title, actions: [{ id: "share", label: "Partager le lieu" }, { id: "copy", label: "Copier l’adresse" }, { id: "report", label: "Signaler un problème" }] });
+    if (r === "share" || r === "copy") {
+      void navigator.clipboard?.writeText(`${p.title}, ${p.extra?.address ?? ""}`).catch(() => {});
+      hud({ icon: "copy", text: r === "copy" ? "Adresse copiée" : "Lien copié" });
+    }
+    if (r === "report") void sysAlert({ title: "Merci", message: "Votre signalement sera examiné par l’équipe Mapz. Délai moyen : un stagiaire." });
+  };
+  const review = () => void sysAlert({ title: "Avis non publié", message: "Mapz n’a pas pu envoyer votre avis : réseau trop faible (une barre). Il est gardé en brouillon." });
   return (
     <div className="mz-place">
-      <div className="mz-ph">
+      <div className="mz-ph" style={d?.color ? { background: `linear-gradient(160deg, ${d.color}66, #1a2030 75%)` } : undefined}>
         <div style={{ minWidth: 0 }}>
-          <h2 className="t2">{p.title}</h2>
-          <p className="muted" style={{ margin: "2px 0 0", fontSize: 15 }}>{p.subtitle} · {dist > 1000 ? `${(dist / 1000).toFixed(1).replace(".", ",")} km` : `${Math.round(dist)} m`}</p>
+          <h2 className="t2">{d?.glyph && <span className="mz-glyph" aria-hidden>{d.glyph}</span>}{p.title}</h2>
+          <p className="mz-cat">{p.subtitle} · {distTxt}</p>
         </div>
         <button className="mz-x" onClick={onClose} aria-label="Fermer la fiche"><Ico name="x" size={16} /></button>
       </div>
+      {(d?.rating || d?.note) && (
+        <div className="mz-meta">
+          {d.rating ? <span className="mz-rate"><b>{fr1(d.rating)}</b><span className="st" aria-label={`${fr1(d.rating)} sur 5`}>{stars(d.rating)}</span><small>({(d.reviewsCount ?? 0).toLocaleString("fr-FR")} avis)</small></span> : null}
+          {d.note && <span className="mz-note">{T(d.note)}</span>}
+        </div>
+      )}
       <div className="mz-acts">
-        <button className="pri" onClick={onRoute} aria-pressed={routeOn}><span>🚶</span>{routeOn ? "Masquer" : "Itinéraire"}</button>
-        <button onClick={() => toast({ text: "Appel impossible depuis Mapz : utilisez Téléphone.", tone: "info" })}><span>📞</span>Appeler</button>
-        <button onClick={() => toast({ text: "Le site met trop de temps à répondre (une barre de réseau).", tone: "info" })}><span>🧭</span>Site web</button>
-        <button onClick={() => toast({ text: "Lieu ajouté aux favoris… puis retiré : mémoire pleine.", tone: "info" })}><span>•••</span>Plus</button>
+        <button className="pri" onClick={onRoute} aria-pressed={routeOn}><span aria-hidden>🚶</span>{routeOn ? "Masquer" : "Itinéraire"}</button>
+        <button onClick={() => void call()} disabled={!d?.phone}><span aria-hidden>📞</span>Appeler</button>
+        <button onClick={() => d?.site && go(`#/navigateur/${d.site}`)} disabled={!d?.site}><span aria-hidden>🧭</span>Site web</button>
+        <button onClick={() => void more()}><span aria-hidden>•••</span>Plus</button>
       </div>
       {routeOn && (
         <div className="mz-route" role="status">
           <b>Itinéraire depuis votre position</b>
-          <span>🚶 À pied : impossible, vous êtes en garde à vue.</span>
-          <span>🚗 En voiture : 12 min, sans voiture.</span>
-          <span>🚌 En bus : ligne A, un tram toutes les douze minutes.</span>
+          <span>🚗 En voiture : {Math.max(3, Math.round((dist / 1000 / 25) * 60) + 2)} min</span>
+          <span>🚶 À pied : {Math.max(2, Math.round((dist / 1000 / 5) * 60))} min</span>
+          <span>🚋 En tram : ligne A, un passage toutes les 6 minutes</span>
         </div>
       )}
-      {hours && (
+      {d?.photos && d.photos.length > 0 && (
+        <div className="mz-photos">{d.photos.map((m) => <SafeImg key={m} src={media(m)} alt={`Photo : ${p.title}`} />)}</div>
+      )}
+      {d?.hours && d.hours.length > 0 && (
         <div className="group mz-group">
-          <div className="cell"><span className="grow"><span className="s">Horaires</span>{hours.map(([d, h]) => <span key={d} className="mz-hr"><span>{d}</span><b>{h}</b></span>)}</span></div>
+          <div className="cell"><span className="grow"><span className="s">Horaires</span>{d.hours.map(([k, h]) => <span key={k} className="mz-hr"><span>{k}</span><b>{h}</b></span>)}</span></div>
         </div>
+      )}
+      {d?.reviews && d.reviews.length > 0 && (
+        <section className="mz-reviews" aria-label="Avis">
+          <h3 className="mz-h">Avis</h3>
+          {d.reviews.map((r, i) => (
+            <div key={i} className="mz-review">
+              <p className="who"><b>{r.who}</b><small> · {r.at}</small></p>
+              <p className="st" aria-label={`${r.stars} sur 5`}>{stars(r.stars)}</p>
+              <p>{T(r.text)}</p>
+            </div>
+          ))}
+          <button className="mz-write" onClick={review}>Noter et donner son avis</button>
+        </section>
       )}
       <div className="group mz-group">
         <div className="cell"><span className="grow"><span className="s">Adresse</span><span className="t" style={{ whiteSpace: "normal", userSelect: "text" }}>{p.extra?.address}</span></span></div>
+        {d?.phone && <div className="cell"><span className="grow"><span className="s">Téléphone</span><span className="t num">{d.phone}</span></span></div>}
         <div className="cell"><span className="grow"><span className="s">Coordonnées</span><span className="t num" style={{ userSelect: "text" }}>{lat}° N, {lon}° E</span></span></div>
       </div>
-      <p className="small pad" style={{ marginTop: 10 }}>Signaler un problème · Données cartographiques : un stagiaire de la mairie</p>
+      <p className="mz-foot">Signaler un problème · Données cartographiques : un stagiaire de la mairie</p>
+    </div>
+  );
+}
+
+// ————————————————————————————————— Historique des trajets, guides, contributions
+
+function TripsCard({ hasNight, onNight, onSpot, onClose }: { hasNight: boolean; onNight: () => void; onSpot: (s: Spot) => void; onClose: () => void }) {
+  return (
+    <div className="mz-place">
+      <div className="mz-hd">
+        <div><h2 className="t2">Historique des trajets</h2><p className="mz-cat">Lieux importants · jPhone de Max</p></div>
+        <button className="mz-x" onClick={onClose} aria-label="Fermer l’historique"><Ico name="x" size={16} /></button>
+      </div>
+      <div className="mz-often">
+        {PLACES_OFTEN.map((o) => (
+          <button key={o.s.id} onClick={() => onSpot(o.s)}><span style={{ background: o.s.color }}>{o.s.glyph}</span><b>{o.s.title}</b><small>{o.n}</small></button>
+        ))}
+      </div>
+      {TRIPS.map((d) => (
+        <section key={d.day} className="mz-day">
+          <h3 className="mz-h">{d.day}</h3>
+          <ol className="mz-tl">
+            {d.rows.map((r, i) => (r.night ? (
+              <li key={i} className="night">
+                <button onClick={onNight} disabled={!hasNight}>
+                  <b>{r.from} → {r.to}</b>
+                  <small>{r.info}</small>
+                  <small className="warn">Position perdue · batterie 1 %</small>
+                </button>
+              </li>
+            ) : (
+              <li key={i}>
+                <div><b>{r.from} → {r.to}</b>{r.when && <small className="num">{r.when}</small>}{r.info && <small>{T(r.info)}</small>}</div>
+              </li>
+            )))}
+          </ol>
+        </section>
+      ))}
+      <p className="mz-foot">Les « Lieux importants » restent sur ce jPhone. Ils servent à vous proposer des trajets et des lieux.</p>
+    </div>
+  );
+}
+
+function SpotList({ title, sub, rows, onSpot, onClose }: { title: string; sub: string; rows: { s: Spot; text: string; stars?: number; at?: string }[]; onSpot: (s: Spot) => void; onClose: () => void }) {
+  return (
+    <div className="mz-place">
+      <div className="mz-hd">
+        <div><h2 className="t2">{T(title)}</h2><p className="mz-cat">{sub}</p></div>
+        <button className="mz-x" onClick={onClose} aria-label="Fermer"><Ico name="x" size={16} /></button>
+      </div>
+      <div className="mz-list grouped">
+        {rows.map(({ s, text, stars: n, at }) => (
+          <button key={s.title + text} className="mz-row" onClick={() => onSpot(s)}>
+            <span className="mz-pin" style={{ background: s.color }}>{s.glyph}</span>
+            <span className="grow">
+              <b>{s.title}</b>
+              {n ? <small className="mz-sub"><span className="mz-st">{stars(n)}</span> · {at}</small> : null}
+              <small className="mz-sub wrap">{T(text)}</small>
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -587,27 +822,27 @@ function TripCard({ gps, onClose }: { gps: GpsItem; onClose: () => void }) {
   const el = Math.round(total * prog);
   return (
     <div className="mz-place">
-      <div className="mz-ph">
+      <div className="mz-hd">
         <div>
-          <h2 className="t2">Historique de la nuit</h2>
-          <p className="muted" style={{ margin: "2px 0 0", fontSize: 15 }}>Trajets importants · hier soir</p>
+          <h2 className="t2">Trajet de la nuit</h2>
+          <p className="mz-cat">Trajets importants · hier soir</p>
         </div>
-        <button className="mz-x" onClick={onClose} aria-label="Fermer l’historique"><Ico name="x" size={16} /></button>
+        <button className="mz-x" onClick={onClose} aria-label="Fermer le trajet"><Ico name="x" size={16} /></button>
       </div>
       <div className="mz-trip-live" aria-live="off">
         <span className="num">{Math.floor(el / 60)} h {String(el % 60).padStart(2, "0")}</span>
-        <small>{prog < 1 ? "trajet en cours de lecture…" : "durée enregistrée"}</small>
+        <small>{prog < 1 ? "lecture du trajet…" : "durée enregistrée"}</small>
         <i style={{ width: `${prog * 100}%` }} />
       </div>
       <div className="group mz-group">
         <div className="cell"><span className="grow t">Départ</span><span className="muted">{gps.from}</span></div>
         {/* Pas d’heure de départ ni d’arrivée : seule la story de Kelly donne l’heure du départ. */}
+        <div className="cell"><span className="grow t">Heure de départ</span><span className="muted">non enregistrée</span></div>
         <div className="cell"><span className="grow t">Durée</span><span className="num">{gps.duration}</span></div>
         <div className="cell"><span className="grow t">Heure d’arrivée</span><span className="muted">{gps.arrival}</span></div>
-        <div className="cell"><span className="grow t">Trajet habituel</span><span className="muted">25 min</span></div>
       </div>
-      <p className="small pad" style={{ marginTop: 8 }}>{gps.note}</p>
-      <p className="small pad">Le tracé fait un détour au sud-est avant de remonter vers le nord. Mapz suggère : « Avez-vous essayé de suivre les panneaux ? »</p>
+      <p className="mz-foot">{T(gps.note)}</p>
+      <p className="mz-foot">Le tracé fait un détour au sud-est avant de remonter vers le nord. Mapz suggère : « Avez-vous essayé de suivre les panneaux ? »</p>
     </div>
   );
 }
