@@ -5,6 +5,10 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { PostSlide } from "@/shared/types";
+import { calendarOf, dayOf, fmtTime, MONTHS, parseFictionDate, WEEKDAYS, type FictionDate } from "@/shared/fiction-date";
+import { fictionMin, useGame } from "../game";
+import { typo } from "../ui/typo";
+import "./social-ui.css";
 
 type IconName =
   | "home" | "home-f" | "search" | "plus-sq" | "reels" | "heart" | "heart-f" | "comment" | "plane" | "bookmark" | "bookmark-f"
@@ -80,19 +84,140 @@ export function initialsOf(s: string) {
   return (parts[0]?.[0] ?? "?").toUpperCase();
 }
 
+/** Médias absents (404) déjà constatés : on ne les redemande pas à chaque rendu. */
+const broken = new Set<string>();
+
 /** Image servie par le jeu, avec un repli dessiné si elle n’existe pas (encore). */
 export function SafeImg({ src, alt, className, label, onLoad }: { src: string; alt: string; className?: string; label?: string; onLoad?: () => void }) {
-  const [bad, setBad] = useState(false);
-  useEffect(() => setBad(false), [src]);
-  if (bad) {
+  const [bad, setBad] = useState(() => broken.has(src));
+  useEffect(() => setBad(broken.has(src)), [src]);
+  if (bad || !src) {
     return (
-      <span className={`soc-fallback ${className ?? ""}`} role="img" aria-label={alt} style={{ background: `linear-gradient(135deg, ${colorOf(src)}, #1c1c1e)` }}>
+      <span className={`soc-fallback ${className ?? ""}`} role="img" aria-label={alt} style={{ background: `linear-gradient(160deg, ${colorOf(src)}55, #1c1c1e 70%)` }}>
         <span>{label ?? "📷"}</span>
       </span>
     );
   }
-  return <img src={src} alt={alt} className={className} loading="lazy" draggable={false} onError={() => setBad(true)} onLoad={onLoad} />;
+  return <img src={src} alt={alt} className={className} loading="lazy" draggable={false} onError={() => { broken.add(src); setBad(true); }} onLoad={onLoad} />;
 }
+
+// ————————————————————————————————— avatars (audit 04 §4.1)
+
+/**
+ * Photos de profil publiques (« av-<slug> », agent Médias 2), par pseudo Instagrim ou par nom
+ * Facebouc. Les comptes verrouillés n’y figurent pas : leur avatar vient du serveur (profil).
+ */
+const AVATARS: Record<string, string> = {
+  le_maxou: "av-max", "Max Duroc": "av-max",
+  "kelly.compta": "av-kelly", "Kelly Compta": "av-kelly",
+  "steven.stagiaire": "av-steven", "Steven Stagiaire": "av-steven",
+  jojo_h4ck: "av-jojo", "Jordan Vasseur": "av-jojo",
+  "camille.dlt": "av-camille", "Camille Delattre": "av-camille",
+  "biscotte.lechat": "av-biscotte",
+  "mamie.josette": "av-josette", "Josette Duroc": "av-josette",
+  "Brigitte Duroc": "av-brigitte", "Martine Vasseur": "av-martine", "Frédéric Duroc": "av-fred", "Rachid Benali": "av-rachid",
+  "Sébastien Caron": "av-seb", "Sylvie Carpentier": "av-sylvie", "Mme Khelifi": "av-khelifi", "Yannick (Proxi)": "av-yannick", "M. Vercruysse": "av-vercruysse",
+  "Gérard Lemoine": "av-gerard", "Monique R.": "av-monique", "Paulette V.": "av-paulette", "Jean-Marc D.": "av-jeanmarc",
+  synergex_officiel: "av-synergex", Synergex: "av-synergex",
+  "lafamiglia.corleoni": "av-famiglia", "La Famiglia Corleoni": "av-famiglia",
+  "burgertitan.valmont": "av-burgertitan", "Burger Titan Valmont": "av-burgertitan",
+  "valmont.memes": "av-valmontmemes", "comptables.en.detresse": "av-comptables",
+  "chats.qui.jugent": "av-chatsquijugent", "Chats Qui Jugent": "av-chatsquijugent",
+  lavoixdevalmont: "av-lavoix", "La Voix de Valmont": "av-lavoix",
+  "Au Levain de Valmont": "av-levain", "Valmont Mobilité": "av-mobilite", "Marché de la République": "av-marche", "lepetitmarche.valmont": "av-marche",
+  "Mairie de Valmont-sur-Deûle": "av-mairie", "Garage Deûle Auto": "av-garage", "Hyper Nordis": "av-hyper",
+  "nordiste.et.fier": "av-nordiste", "valmont.vintage": "av-vintage", "velo.valmont": "av-velo", "chicoree.addict": "av-chicoree", "recettes.du.beffroi": "av-recettes",
+  "wizh.shop": "av-wizh", Wizh: "av-wizh", "disco.paillettes": "av-disco", "avocat.express.valmont": "av-avocatexpress", "Avocat Express Valmont": "av-avocatexpress",
+  "nord.sourire": "av-nordsourire",
+};
+export const avatarOf = (key: string, served?: string) => served ?? AVATARS[key];
+
+/** Rond de profil : photo si elle existe, sinon initiales sur couleur (repli). */
+export function AvatarImg({ k, served, size, className }: { k: string; served?: string; size: number; className?: string }) {
+  const { media } = useGame();
+  const id = avatarOf(k, served);
+  const [bad, setBad] = useState(() => !id || broken.has(media(id)));
+  useEffect(() => setBad(!id || broken.has(media(id))), [id, media]);
+  if (!id || bad) {
+    return (
+      <span className={className} style={{ background: colorOf(k), fontSize: size * 0.4 }} aria-hidden>
+        {initialsOf(k)}
+      </span>
+    );
+  }
+  const src = media(id);
+  return (
+    <span className={className} aria-hidden>
+      <img src={src} alt="" loading="lazy" draggable={false} onError={() => { broken.add(src); setBad(true); }} style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "inherit", display: "block" }} />
+    </span>
+  );
+}
+
+// ————————————————————————————————— dates des réseaux sociaux
+
+/** Minutes de fiction « maintenant » (horloge du jeu), rafraîchies avec l’état. */
+export function useNowMin(): number {
+  const { state, now } = useGame();
+  return fictionMin(state, now());
+}
+
+function toFd(v: string | null | undefined): FictionDate | null {
+  return parseFictionDate(v ?? "");
+}
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+/** « 06:40 » : Facebouc écrit les heures sur deux chiffres. */
+function hh(fd: FictionDate) {
+  const t = fmtTime(fd);
+  if (!t) return "";
+  const [h, m] = t.split(":");
+  return `${pad2(Number(h))}:${m}`;
+}
+const MONTH = (fd: FictionDate, year: boolean) => {
+  const cdt = calendarOf(dayOf(fd));
+  return `${cdt.d === 1 ? "1er" : cdt.d} ${MONTHS[cdt.mo - 1]}${year ? ` ${cdt.y}` : ""}`;
+};
+
+/** Facebouc : « À l’instant », « 12 min », « 3 h », « Hier, à 06:40 », « Mardi, à 07:48 », « 22 novembre à 11:30 », « 20 novembre 2017 ». */
+export function fmtFb(v: string | undefined, nowMin: number): string {
+  const fd = toFd(v);
+  if (!fd) return v ?? "";
+  const diff = nowMin - fd.m;
+  if (diff < 1) return "À l’instant";
+  if (diff < 60) return `${Math.floor(diff)} min`;
+  const today = Math.floor(nowMin / 1440);
+  const day = dayOf(fd);
+  if (diff < 24 * 60 && day === today) return `${Math.floor(diff / 60)} h`;
+  const at = fd.timed ? hh(fd) : "";
+  if (day === today - 1) return at ? `Hier, à ${at}` : "Hier";
+  if (day > today - 7) {
+    const wd = WEEKDAYS[calendarOf(day).wd];
+    return `${wd.charAt(0).toUpperCase()}${wd.slice(1)}${at ? `, à ${at}` : ""}`;
+  }
+  const y = calendarOf(day).y;
+  if (y === 2026) return `${MONTH(fd, false)}${at ? ` à ${at}` : ""}`;
+  return MONTH(fd, true);
+}
+
+/** Instagrim, sous une publication : « Il y a 12 minutes », « Il y a 3 heures », « Il y a 4 jours », « 22 novembre », « 20 novembre 2023 ». */
+export function fmtIg(v: string | undefined, nowMin: number): string {
+  const fd = toFd(v);
+  if (!fd) return v ?? "";
+  const diff = nowMin - fd.m;
+  if (diff < 1) return "À l’instant";
+  if (diff < 60) return `Il y a ${Math.floor(diff)} minute${diff >= 2 ? "s" : ""}`;
+  if (diff < 1440) { const h = Math.floor(diff / 60); return `Il y a ${h} heure${h > 1 ? "s" : ""}`; }
+  if (diff < 7 * 1440) { const d = Math.floor(diff / 1440); return `Il y a ${d} jour${d > 1 ? "s" : ""}`; }
+  return MONTH(fd, calendarOf(dayOf(fd)).y !== 2026);
+}
+
+/** Clé de tri d’un libellé de date (plus grand = plus récent). */
+export function whenKey(v: string | undefined): number {
+  return toFd(v)?.m ?? -1e9;
+}
+
+/** Texte de la fiction avec la typographie française (espaces fines, insécables). */
+export const T = (s: string | undefined) => typo(s ?? "");
 
 /** Diapositive « texte sur fond » (mèmes, cartes de vœux, newsletters). */
 export function TextSlide({ s, className }: { s: PostSlide; className?: string }) {
