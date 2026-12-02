@@ -14,11 +14,13 @@ import { Spotlight } from "./screens/spotlight";
 import { AppSwitcher } from "./screens/switcher";
 import { EpilogueCover, pressSide, SleepLayer, TrialCover } from "./screens/timeskip";
 import { SfxBridge } from "./sfx-bridge";
-import { PhoneHome } from "./screens/home";
+import { PhoneHome, useBadges } from "./screens/home";
 import { CameraView, LockScreen } from "./screens/lock";
 import { Prologue } from "./screens/phone";
 import { fetchInfo, FullScreen, Lobby, ProfileForm, ReclaimList, type PublicInfo } from "./screens/session";
 import { InstallScreen, shouldOfferInstall, useGameManifest } from "./install";
+import { keepScreenOn, setIconBadge } from "./push";
+import { startTutorial, Tutorial, tutorialPending } from "./screens/tutorial";
 import { Spinner } from "./ui/common";
 import { ItemViewer } from "./ui/media";
 import { AlertHost } from "./ui/alert";
@@ -230,6 +232,16 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
       return false;
     }
   });
+  // Tutoriel accompagné (audit 08, §2) : lancé au déverrouillage vu en direct, jamais pour un
+  // joueur arrivé en retard ; repris après un rechargement de la page.
+  const late = useRef(lateBanner);
+  const [tuto, setTuto] = useState(() => {
+    try {
+      return tutorialPending(identity.code, identity.playerId);
+    } catch {
+      return false;
+    }
+  });
 
   // Les routes « équipe » et « appel » sont des surcouches pilotées par le hash.
   useEffect(() => {
@@ -301,12 +313,37 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
         setSys({ pending: null });
       }
       setUnlockAnim(true);
+      if (!late.current && state.status === "playing" && startTutorial(identity.code, identity.playerId)) setTuto(true);
       const t = setTimeout(() => setUnlockAnim(false), 1100);
       wasUnlocked.current = true;
       return () => clearTimeout(t);
     }
     wasUnlocked.current = state.phoneUnlocked;
   }, [state.phoneUnlocked]);
+
+  // Écran réel toujours allumé pendant la partie (audit 08, §3).
+  const live = state.status !== "lobby" && state.status !== "ended";
+  useEffect(() => (live ? keepScreenOn() : undefined), [live]);
+
+  // Pastille de l’icône : les non-lus du téléphone et du fil de l’équipe (audit 08, §3).
+  const badges = useBadges();
+  const unreadTotal = Object.values(badges).reduce((a, b) => a + b, 0) + state.chat.filter((m) => m.by !== state.you.id && m.t > (g.seen.chat ?? 0)).length;
+  const badgeCount = state.status === "lobby" || !state.phoneUnlocked ? 0 : unreadTotal;
+  useEffect(() => setIconBadge(badgeCount), [badgeCount]);
+  useEffect(() => () => setIconBadge(0), []);
+
+  // Pas de veille simulée pendant un appel (le testeur l’a vue éteindre l’écran en pleine
+  // conversation avec Jojo : l’appel « terminé » côté serveur s’affiche encore jusqu’au bout).
+  // L’écran d’appel rallume tout, et le compteur d’inactivité repart à sa fermeture.
+  useEffect(() => {
+    if (callVisible) {
+      const s = getSys();
+      if (s.asleep || s.idle) setSys({ asleep: false, idle: false });
+      return () => {
+        window.dispatchEvent(new Event("pointerdown"));
+      };
+    }
+  }, [callVisible]);
 
   if (state.status === "lobby") {
     return (
@@ -375,6 +412,9 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
         />
       )}
       {team && <TeamSheet initialTab={team} onClose={() => setTeam(null)} />}
+      {tuto && unlocked && state.status === "playing" && (
+        <Tutorial teamOpen={!!team} callVisible={callVisible} hidden={fullView || showEnd || unlockAnim} onEnd={() => setTuto(false)} />
+      )}
       {unlocked && <FictionBanners currentHash={hash} />}
       {unlocked && <Spotlight />}
       {unlocked && <AppSwitcher currentApp={inApp ? route[0] : ""} />}
@@ -385,7 +425,7 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
           <CameraView onClose={() => setSys({ cam: false })} />
         </div>
       )}
-      <SleepLayer active={state.status === "playing" || (state.status === "ended" && endHidden)} />
+      <SleepLayer active={(state.status === "playing" || (state.status === "ended" && endHidden)) && !callVisible} />
       {sys.brightness < 0.99 && <div className="dimmer" style={{ opacity: (1 - sys.brightness) * 0.85 }} aria-hidden />}
       {sys.torch && unlocked && <div className="torch-glow" aria-hidden />}
       <ScreenshotLayer />

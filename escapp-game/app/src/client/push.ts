@@ -48,3 +48,79 @@ export async function enablePush(code: string, token: string): Promise<PushOutco
 export async function disablePush(code: string, token: string) {
   await api(`/api/games/${code}/push`, { method: "DELETE", token });
 }
+
+// ————————————————————————————————— Écran toujours allumé (audit 08, §3)
+
+type Sentinel = { release: () => Promise<void>; addEventListener: (t: "release", f: () => void) => void };
+type WakeLockApi = { request: (type: "screen") => Promise<Sentinel> };
+
+/**
+ * Garde l’écran réel allumé pendant la partie (`navigator.wakeLock`). Le verrou tombe quand
+ * l’onglet passe en arrière-plan : on le reprend au retour (`visibilitychange`), et au toucher
+ * suivant si le navigateur l’a refusé sans geste. Absent (anciens iOS, Firefox) : rien.
+ * L’état se lit sur `<html data-wakelock="on|off|absent">` (captures et essais).
+ */
+export function keepScreenOn(): () => void {
+  const wl = (navigator as unknown as { wakeLock?: WakeLockApi }).wakeLock;
+  const root = document.documentElement;
+  if (!wl?.request) {
+    root.dataset.wakelock = "absent";
+    return () => {
+      delete root.dataset.wakelock;
+    };
+  }
+  let sentinel: Sentinel | null = null;
+  let asking = false;
+  let stopped = false;
+  const ask = async () => {
+    if (stopped || sentinel || asking || document.visibilityState !== "visible") return;
+    asking = true;
+    try {
+      const s = await wl.request("screen");
+      if (stopped) {
+        void s.release().catch(() => {});
+      } else {
+        sentinel = s;
+        root.dataset.wakelock = "on";
+        s.addEventListener("release", () => {
+          sentinel = null;
+          if (!stopped) root.dataset.wakelock = "off";
+        });
+      }
+    } catch {
+      // Refus (économie d’énergie, pas de geste, onglet caché) : nouvel essai au prochain toucher.
+      root.dataset.wakelock = "off";
+    }
+    asking = false;
+  };
+  const onVisible = () => {
+    if (document.visibilityState === "visible") void ask();
+  };
+  void ask();
+  document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener("pointerdown", onVisible, true);
+  return () => {
+    stopped = true;
+    document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener("pointerdown", onVisible, true);
+    if (sentinel) void sentinel.release().catch(() => {});
+    sentinel = null;
+    delete root.dataset.wakelock;
+  };
+}
+
+// ————————————————————————————————— Pastille de l’icône (audit 08, §3)
+
+type BadgeNav = { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+
+/** Nombre de non-lus sur l’icône de l’appli installée (iOS 16.4+, Chrome). Sans effet ailleurs. */
+export function setIconBadge(n: number) {
+  if (typeof navigator === "undefined") return;
+  const nav = navigator as unknown as BadgeNav;
+  try {
+    if (n > 0 && nav.setAppBadge) void nav.setAppBadge(n).catch(() => {});
+    else if (n <= 0 && nav.clearAppBadge) void nav.clearAppBadge().catch(() => {});
+  } catch {
+    /* refusé (autorisation des notifications absente) */
+  }
+}
