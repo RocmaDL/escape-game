@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>mem-raclette-2024</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-raclette.js"></script>
+<script>
+// Mar. 31 déc. 2024, 22 h 40 — chez Martine, 2e édition : même appareil, même nappe, une bouteille de crémant
+// (vue de haut : col doré, épaule verte) et un chapeau pointu en carton posé sur une statuette de chat.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 3124);
+  const f = RACLETTE(W, H, { seed: 47, pulled: [0, 3, 5, 7], extra: (x, { cx, cy, R }) => {
+    // bouteille de crémant vue d’en haut (cercles concentriques : épaule, goulot, coiffe dorée)
+    const bx = W * 0.16, by = H * 0.72;
+    x.fillStyle = "rgba(0,0,0,.45)"; x.filter = "blur(16px)"; x.beginPath(); x.ellipse(bx + 40, by + 50, 110, 100, 0, 0, 7); x.fill(); x.filter = "none";
+    const g1 = x.createRadialGradient(bx - 30, by - 30, 10, bx, by, 100); g1.addColorStop(0, "#5a8a50"); g1.addColorStop(0.7, "#1f3a22"); g1.addColorStop(1, "#0c1a0e"); x.fillStyle = g1; x.beginPath(); x.arc(bx, by, 100, 0, 7); x.fill();
+    const g2 = x.createRadialGradient(bx - 12, by - 12, 4, bx, by, 46); g2.addColorStop(0, "#fff2b0"); g2.addColorStop(0.5, "#d8b048"); g2.addColorStop(1, "#7a5a18"); x.fillStyle = g2; x.beginPath(); x.arc(bx, by, 44, 0, 7); x.fill();
+    x.strokeStyle = "rgba(255,255,255,.6)"; x.lineWidth = 4; x.beginPath(); x.arc(bx, by, 88, 3.6, 4.6); x.stroke();
+    // statuette de chat (céramique blanche) coiffée d’un chapeau pointu à pois
+    const sx = W * 0.78, sy = H * 0.58;
+    x.fillStyle = "rgba(0,0,0,.4)"; x.filter = "blur(12px)"; x.beginPath(); x.ellipse(sx + 30, sy + 40, 90, 70, 0, 0, 7); x.fill(); x.filter = "none";
+    const cg = x.createRadialGradient(sx - 20, sy - 20, 10, sx, sy, 90); cg.addColorStop(0, "#ffffff"); cg.addColorStop(1, "#c8c4ba"); x.fillStyle = cg; x.beginPath(); x.ellipse(sx, sy, 80, 66, 0, 0, 7); x.fill();
+    x.beginPath(); x.moveTo(sx - 50, sy - 40); x.lineTo(sx - 64, sy - 90); x.lineTo(sx - 20, sy - 56); x.fill(); x.beginPath(); x.moveTo(sx + 50, sy - 40); x.lineTo(sx + 64, sy - 90); x.lineTo(sx + 20, sy - 56); x.fill();
+    x.fillStyle = "#e23c7a"; x.beginPath(); x.moveTo(sx - 36, sy - 30); x.lineTo(sx + 10, sy - 150); x.lineTo(sx + 40, sy - 26); x.closePath(); x.fill();
+    x.fillStyle = "#ffd24a"; for (let k = 0; k < 6; k++) { x.beginPath(); x.arc(sx - 10 + (k % 2) * 22, sy - 50 - k * 16, 6, 0, 7); x.fill(); }
+    x.fillStyle = "#ffd24a"; x.beginPath(); x.arc(sx + 10, sy - 152, 12, 0, 7); x.fill();
+    // flûte à moitié pleine
+    x.fillStyle = "rgba(230,220,170,.35)"; x.beginPath(); x.arc(W * 0.34, H * 0.9, 46, 0, 7); x.fill(); x.strokeStyle = "rgba(255,255,255,.7)"; x.lineWidth = 4; x.stroke();
+  } });
+  const img = M.flatlay(f, { tilt: 0.16, blur: 8, focus: 0.5 });
+  const cv = await M.develop(img, { profile: "flash", flash: { cx: 0.55, cy: 0.45, power: 0.7, falloff: 2.4 }, exposure: 0.8, wb: [1.1, 1.0, 0.88], tilt: -3, iso: 400 });
+  M.finish(cv);
+});
+</script>

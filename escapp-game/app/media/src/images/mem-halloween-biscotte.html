@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>mem-halloween-biscotte</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/figure.js"></script>
+<script>
+// Jeu. 31 oct. 2024, 20 h 12 — salon de la Résidence du Beffroi : Biscotte coiffée d’un petit bonnet citrouille,
+// floue parce qu’elle s’enfuit. Photo ratée gardée quand même. Lampe du salon, parquet.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 3110);
+  const bg = M.cv(), b = M.cx(bg);
+  b.fillStyle = "#cfc6b8"; b.fillRect(0, 0, W, H * 0.55); b.fillStyle = "#e8e2d6"; b.fillRect(0, H * 0.53, W, 18); // mur, plinthe
+  b.fillStyle = "#4a4e56"; b.beginPath(); b.roundRect(W * 0.55, H * 0.22, 560, 420, 40); b.fill(); // canapé
+  const floor = M.T.wood({ w: 1080, h: 900, base: [168, 124, 82], dark: [120, 82, 50], seed: 9, planks: 90, plankLen: 700 });
+  M.warp(b, floor, [[-300, H * 0.55], [W + 300, H * 0.55], [W + 1200, H + 200], [-1200, H + 200]]);
+  M.glow(b, W * 0.15, H * 0.1, 400, [255, 200, 130], 0.6, "source-over");
+  // Biscotte de profil, en fuite (vers la gauche), bonnet citrouille
+  const cat = FIG.cat({ pose: "walk", h: 720, seed: 11, furDensity: 5, light: { key: [-0.6, 0.6, 0.5], amb: 0.35 } });
+  const per = M.cv(), p = M.cx(per);
+  const cx0 = W * 0.5 - cat.width / 2, cy0 = H * 0.8 - cat.height;
+  p.drawImage(cat, cx0, cy0);
+  const [hx, hy] = cat.at(-4.2, 6.6); p.save(); p.translate(cx0 + hx, cy0 + hy); p.rotate(-0.3);
+  const pg = p.createRadialGradient(-10, -10, 4, 0, 0, 60); pg.addColorStop(0, "#ffb04a"); pg.addColorStop(1, "#d8641a"); p.fillStyle = pg; p.beginPath(); p.ellipse(0, 0, 62, 44, 0, 0, 7); p.fill();
+  p.strokeStyle = "rgba(150,60,10,.6)"; p.lineWidth = 4; for (const sx of [-30, 0, 30]) { p.beginPath(); p.ellipse(sx, 0, 14, 42, 0, 0, 7); p.stroke(); } p.fillStyle = "#3a7a2a"; p.fillRect(-6, -60, 12, 22); p.restore();
+  const img = M.stack([{ cv: bg, blur: 7, light: 0.8 }, { cv: per, blur: 2, light: 1.0, shake: { dx: 70, dy: 8, steps: 18, curve: 10 } }]);
+  M.light(img, (u, v) => { const g = 0.4 + 0.8 * Math.exp(-((u - 0.1) ** 2 + (v - 0.1) ** 2) * 2); return [g * 1.12, g, g * 0.78]; });
+  const cv = await M.develop(img, { profile: "indoor", iso: 2500, exposure: 1.15, shake: { dx: 14, dy: 6, steps: 7 }, tilt: -6, hdr: 0.4 });
+  M.finish(cv);
+});
+</script>

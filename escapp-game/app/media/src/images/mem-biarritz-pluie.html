@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><title>mem-biarritz-pluie</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-paysages.js"></script>
+<script>
+// Mar. 15 juil. 2025, 11 h 05 — Biarritz, la Grande Plage vide sous la pluie (six jours sur sept),
+// une rangée de planches de surf rangées sous l’auvent d’une école de surf, au premier plan à gauche.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 1507);
+  const bg = M.cv(), b = M.cx(bg), hz = H * 0.4;
+  PAYS.ciel(b, W, hz, { top: [112, 120, 130], bottom: [178, 184, 190], couvert: 1, seed: 21 });
+  PAYS.mer(b, W, hz, H * 0.56, { c1: [70, 84, 92], c2: [130, 142, 148], ecume: 1.2, seed: 22 });
+  // rouleaux d’écume
+  for (let k = 0; k < 4; k++) { const y = hz + 20 + k * 40; b.fillStyle = `rgba(230,234,236,${0.35 + k * 0.1})`; b.fillRect(0, y, W, 6 + k * 3); }
+  PAYS.sable(b, W, H * 0.55, H, { c1: [150, 136, 112], c2: [176, 160, 132], wet: 0.5, seed: 23 });
+  // reflet brillant du sable mouillé
+  const g = b.createLinearGradient(0, H * 0.55, 0, H * 0.66); g.addColorStop(0, "rgba(190,196,200,.6)"); g.addColorStop(1, "rgba(190,196,200,0)"); b.fillStyle = g; b.fillRect(0, H * 0.55, W, H * 0.11);
+  // rocher et phare au loin à droite
+  b.fillStyle = "rgba(80,86,92,.8)"; b.beginPath(); b.moveTo(W * 0.76, hz + 6); b.quadraticCurveTo(W * 0.86, hz - 70, W, hz - 80); b.lineTo(W, hz + 6); b.fill();
+  b.fillStyle = "rgba(210,212,214,.85)"; b.fillRect(W * 0.9, hz - 170, 22, 100);
+  // auvent et planches au premier plan
+  const fg = M.cv(), f = M.cx(fg), r = PH.rng(5);
+  f.fillStyle = "#2a3640"; f.fillRect(0, 0, W * 0.5, 70); f.fillStyle = "#d8dcdc"; for (let k = 0; k < 8; k++) f.fillRect(k * 70, 0, 35, 70);
+  f.fillStyle = "#3a3a3c"; f.fillRect(W * 0.46, 0, 16, H);
+  const boards = [[230, 140, 60], [240, 240, 236], [80, 150, 200], [240, 200, 60], [230, 90, 90], [70, 180, 160]];
+  for (let k = 0; k < 6; k++) {
+    const x0 = 30 + k * 72, top = 130 + (k % 2) * 40, col = boards[k];
+    f.save(); f.translate(x0, top); f.rotate(0.04 * (k - 3));
+    const gg = f.createLinearGradient(0, 0, 66, 0); gg.addColorStop(0, M.rgba(col.map((v) => v * 0.7))); gg.addColorStop(0.4, M.rgba(col)); gg.addColorStop(1, M.rgba(col.map((v) => v * 0.6)));
+    f.fillStyle = gg; f.beginPath(); f.moveTo(33, 0); f.quadraticCurveTo(70, 100, 66, 900); f.quadraticCurveTo(33, 1000, 0, 900); f.quadraticCurveTo(-4, 100, 33, 0); f.fill();
+    f.fillStyle = "rgba(0,0,0,.25)"; f.fillRect(31, 20, 3, 880);
+    f.restore();
+  }
+  f.fillStyle = "#3a2c24"; f.fillRect(0, H * 0.72, W * 0.48, 30);
+  const rain = PAYS.averse(W, H, { n: 1100, alpha: 0.12, angle: 0.3, len: 60 });
+  const img = M.stack([{ cv: bg, blur: 1.2 }, { cv: rain, blur: 1.5, add: true }, { cv: fg, blur: 12, light: 0.7 }]);
+  const cv = await M.develop(img, { profile: "overcast", exposure: 1.0, hdr: 0.5, wb: [0.98, 1.0, 1.03], tilt: -1.4, sat: 0.92, iso: 160 });
+  M.finish(cv);
+});
+</script>

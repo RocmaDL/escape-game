@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>mem-pv-ct-clio</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-lieux.js"></script>
+<script>
+// Sam. 18 oct. 2025, 10 h 40 — après le contrôle technique : le procès-verbal posé sur le siège passager
+// de la Clio, une ligne surlignée en jaune « Serrure porte AVD : ne se verrouille pas — défaillance mineure »,
+// kilométrage 187 412 km. Lumière d’automne par la vitre.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 1810);
+  const seat = M.cv(1400, 1800), s = M.cx(seat);
+  M.fillPattern(s, window.CLIO.tissu(512, 512, 7), 1.3, 0);
+  // couture et bombé du siège (ombres)
+  s.strokeStyle = "rgba(0,0,0,.35)"; s.lineWidth = 8; s.beginPath(); s.moveTo(200, 0); s.quadraticCurveTo(260, 900, 220, 1800); s.moveTo(1200, 0); s.quadraticCurveTo(1140, 900, 1180, 1800); s.stroke();
+  const sg = s.createLinearGradient(0, 0, 1400, 0); sg.addColorStop(0, "rgba(0,0,0,.45)"); sg.addColorStop(0.2, "rgba(0,0,0,0)"); sg.addColorStop(0.8, "rgba(0,0,0,0)"); sg.addColorStop(1, "rgba(0,0,0,.5)"); s.fillStyle = sg; s.fillRect(0, 0, 1400, 1800);
+  const doc = OFFICE.doc({ entete: "CONTRÔLE TECHNIQUE AUTOMOBILE", titre: "PROCÈS-VERBAL — Valmont Contrôle Auto", seed: 9, surligne: 8,
+    lignes: ["Date : 18/10/2025   Centre agréé n° S059X123", "Véhicule : RENAULT CLIO — 2011", "Kilométrage relevé : 187 412 km", "Résultat : FAVORABLE", "Prochain contrôle avant le : 17/10/2027", "", "Défaillances mineures :", "  6.1.1 Éclairage plaque : lampe faible", "  7.11 Serrure porte AVD : ne se verrouille pas", "  — défaillance mineure", "  5.3.2 Usure pneu AVG (proche témoin)", "", "Montant réglé : 79,00 € TTC"] });
+  s.save(); s.translate(700, 900); s.rotate(0.18);
+  s.fillStyle = "rgba(0,0,0,.45)"; s.filter = "blur(14px)"; s.fillRect(-400, -540, 830, 1110); s.filter = "none";
+  // feuille un peu gondolée : ombre de pli
+  s.drawImage(doc, -420, -594);
+  const pl = s.createLinearGradient(-420, 0, 420, 0); pl.addColorStop(0, "rgba(0,0,0,.08)"); pl.addColorStop(0.45, "rgba(255,255,255,0)"); pl.addColorStop(0.5, "rgba(0,0,0,.1)"); pl.addColorStop(1, "rgba(0,0,0,.02)"); s.fillStyle = pl; s.fillRect(-420, -594, 840, 1188);
+  s.restore();
+  // stylo surligneur jaune posé dessus
+  s.save(); s.translate(1050, 1500); s.rotate(-0.9); s.fillStyle = "rgba(0,0,0,.4)"; s.filter = "blur(6px)"; s.fillRect(-160, 10, 320, 40); s.filter = "none"; s.fillStyle = "#f2e030"; s.beginPath(); s.roundRect(-160, -22, 260, 44, 14); s.fill(); s.fillStyle = "#222"; s.beginPath(); s.roundRect(90, -20, 80, 40, 10); s.fill(); s.restore();
+  const img = M.flatlay(seat, { tilt: 0.25, blur: 9, focus: 0.5 });
+  M.light(img, (u, v) => { const g = 0.4 + 0.9 * Math.exp(-((u - 1.0) ** 2) * 1.6) * (1 - v * 0.3); return [g * 1.1, g * 1.0, g * 0.86]; });
+  const cv = await M.develop(img, { profile: "day", exposure: 1.05, hdr: 0.4, tilt: 3.5, iso: 320 });
+  M.finish(cv);
+});
+</script>

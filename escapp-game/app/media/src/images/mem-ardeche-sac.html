@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>mem-ardeche-sac</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-plats.js"></script>
+<script>
+// Mar. 23 juil. 2024, 15 h 10 — Ardèche, juste avant de chavirer : le sac de congélation zippé avec les clés
+// de la Clio et le portefeuille, posé sur un rocher mouillé au bord de l’eau. Plein soleil.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2315);
+  const f = M.cv(), x = M.cx(f);
+  x.drawImage(M.T.relief({ w: 540, h: 720, c1: [110, 102, 90], c2: [206, 196, 178], scale: 0.01, seed: 8, ridge: 0.4, cavity: 0.5 }), 0, 0, W, H);
+  // zones mouillées (plus sombres, brillantes)
+  const r = PH.rng(4); for (let i = 0; i < 9; i++) { const X = r() * W, Y = r() * H, R = 80 + r() * 200; const g = x.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, "rgba(40,36,30,.45)"); g.addColorStop(1, "rgba(40,36,30,0)"); x.fillStyle = g; x.beginPath(); x.arc(X, Y, R, 0, 7); x.fill(); }
+  for (let i = 0; i < 160; i++) { x.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.5})`; x.beginPath(); x.arc(r() * W, r() * H, 1 + r() * 4, 0, 7); x.fill(); } // gouttes au soleil
+  // eau verte en haut du cadre
+  const wg = x.createLinearGradient(0, 0, 0, 260); wg.addColorStop(0, "#2a6a54"); wg.addColorStop(1, "rgba(42,106,84,0)"); x.fillStyle = wg; x.fillRect(0, 0, W, 300);
+  // portefeuille (cuir marron) et clés à l’intérieur du sac
+  x.save(); x.translate(560, 760); x.rotate(-0.18);
+  const wal = new Path2D(); wal.roundRect(-210, -140, 420, 280, 22); M.dropShadow(x, wal, { dx: 10, dy: 16, blur: 16, alpha: 0.5 });
+  const lg = x.createLinearGradient(-210, -140, 210, 140); lg.addColorStop(0, "#7a4a2a"); lg.addColorStop(1, "#4a2a16"); x.fillStyle = lg; x.fill(wal); x.strokeStyle = "rgba(230,200,160,.5)"; x.setLineDash([8, 7]); x.lineWidth = 3; x.strokeRect(-195, -125, 390, 250); x.setLineDash([]);
+  x.restore();
+  PLATS.key(x, 520, 600, 1.0, 0.4, false); PLATS.key(x, 640, 620, 0.9, 2.4, true);
+  x.fillStyle = "#1a1a1e"; x.beginPath(); x.roundRect(380, 540, 120, 70, 20); x.fill(); x.fillStyle = "#666"; for (let k = 0; k < 3; k++) { x.beginPath(); x.arc(410 + k * 30, 575, 8, 0, 7); x.fill(); } // télécommande de la Clio
+  // sac de congélation : plastique transparent, zip bleu, reflets, condensation
+  x.save(); x.translate(560, 700); x.rotate(-0.12);
+  x.fillStyle = "rgba(230,240,248,.18)"; x.beginPath(); x.roundRect(-330, -330, 660, 640, 30); x.fill();
+  x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = 4; x.stroke();
+  x.fillStyle = "#3a6ad0"; x.fillRect(-330, -330, 660, 26); x.fillStyle = "#e8eef8"; x.fillRect(-330, -302, 660, 10);
+  M.text(x, "ZIP' FRAIS  3 L", -300, -260, { size: 28, weight: 800, color: [40, 90, 200], alpha: 0.8 });
+  for (let i = 0; i < 120; i++) { x.fillStyle = `rgba(255,255,255,${0.25 + r() * 0.4})`; x.beginPath(); x.ellipse(-300 + r() * 600, -280 + r() * 560, 3 + r() * 7, 2 + r() * 5, 0, 0, 7); x.fill(); }
+  x.fillStyle = "rgba(255,255,255,.45)"; x.beginPath(); x.moveTo(-330, -200); x.lineTo(-120, -300); x.lineTo(-330, 100); x.fill(); x.beginPath(); x.moveTo(200, -300); x.lineTo(330, -300); x.lineTo(330, -120); x.fill();
+  x.restore();
+  const img = M.flatlay(f, { tilt: 0.14, blur: 9, focus: 0.55 });
+  M.light(img, (u, v) => [1.12, 1.04, 0.9]);
+  const cv = await M.develop(img, { profile: "day", exposure: 1.1, hdr: 0.3, tilt: -3, iso: 40, sat: 1.05 });
+  M.finish(cv);
+});
+</script>

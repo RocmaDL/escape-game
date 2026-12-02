@@ -1,0 +1,89 @@
+<!doctype html><meta charset="utf-8"><title>mem-noel24-cafetiere</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-plats.js"></script>
+<script>
+// Mer. 25 déc. 2024, 17 h 20 — Noël chez les Delattre (Marcq-en-Barœul) : une cafetière italienne en aluminium
+// à moitié déballée (papier vert sapin à étoiles dorées), étiquette « Pour Max, pour réduire — Danièle ».
+// Posée sur le parquet du salon, guirlande du sapin floue au fond.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2425);
+  const r = PH.rng(5);
+  // fond : salon (mur, sapin et guirlande en flou), parquet en point de fuite
+  const bg = M.cv(), b = M.cx(bg);
+  const mur = b.createLinearGradient(0, 0, 0, 560); mur.addColorStop(0, "#5a4636"); mur.addColorStop(1, "#7a6250"); b.fillStyle = mur; b.fillRect(0, 0, W, 560);
+  b.fillStyle = "#1c3a24"; b.beginPath(); b.moveTo(-60, 560); b.lineTo(260, -40); b.lineTo(560, 560); b.fill();
+  for (let k = 0; k < 70; k++) { const t = r(), yy = 40 + t * 500, xx = 260 + (r() - 0.5) * t * 560; M.glow(b, xx, yy, 46, [255, 190, 110], 0.9); }
+  b.fillStyle = "#c8b090"; b.fillRect(760, 60, 240, 300); b.fillStyle = "#f4e8d0"; b.fillRect(780, 80, 200, 260); // cadre au mur
+  M.glow(b, 900, 120, 260, [255, 200, 140], 0.5);
+  const parquet = M.T.wood({ w: 1024, h: 1024, base: [150, 98, 56], dark: [96, 58, 30], seed: 4, planks: 128, plankLen: 700, gloss: 0.4 });
+  b.save(); b.beginPath(); b.rect(0, 540, W, H); b.clip();
+  M.warp(b, parquet, [[-500, 540], [1580, 540], [1500, 1480], [-420, 1480]]); b.restore();
+  b.fillStyle = "rgba(0,0,0,.25)"; b.fillRect(0, 540, W, 20);
+  // premier plan net : papier cadeau déchiré, cafetière, ruban, étiquette
+  const fg = M.cv(), x = M.cx(fg);
+  const papier = M.cv(512, 512), p = M.cx(papier); p.fillStyle = "#17452c"; p.fillRect(0, 0, 512, 512);
+  for (let k = 0; k < 60; k++) { const sx = (k * 97) % 512, sy = (k * 61 + (k % 3) * 40) % 512, s = 7 + (k % 4) * 3; p.fillStyle = "#d8b45a"; p.beginPath(); for (let q = 0; q < 10; q++) { const a = (q / 10) * 6.283 - 1.57, rr = q % 2 ? s * 0.45 : s; p.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); } p.fill(); }
+  // papier déballé : grande nappe froissée sous la cafetière, bord déchiré qui remonte autour de la base
+  const crumple = (path, light) => { x.save(); x.clip(path); M.fillPattern(x, papier, 1.0, 0.2);
+    for (let k = 0; k < 90; k++) { const cx0 = 140 + r() * 800, cy0 = 860 + r() * 520; x.filter = `blur(${6 + r() * 10}px)`; x.fillStyle = r() < 0.5 ? `rgba(255,255,255,${0.04 + r() * 0.06 * light})` : `rgba(0,0,0,${0.06 + r() * 0.1})`; x.beginPath(); x.moveTo(cx0, cy0); for (let q = 0; q < 3; q++) x.lineTo(cx0 + (r() - 0.5) * 220, cy0 + (r() - 0.5) * 160); x.fill(); }
+    x.filter = "none"; x.restore(); };
+  const nappe = new Path2D(); nappe.moveTo(80, 1060); nappe.lineTo(300, 920); nappe.lineTo(520, 960); nappe.lineTo(780, 900); nappe.lineTo(1040, 1010); nappe.lineTo(1080, 1440); nappe.lineTo(0, 1440); nappe.lineTo(20, 1200); nappe.closePath();
+  M.dropShadow(x, nappe, { dx: 0, dy: 16, blur: 24, alpha: 0.5 }); crumple(nappe, 1);
+  // cafetière italienne octogonale (aluminium) : chaudière, taille, réservoir, couvercle, poignée et bouton noirs
+  const cx = 560, sc = 1.0;
+  const env = (th) => { // reflet de l’environnement selon l’angle de la facette (−π/2 gauche … π/2 droite)
+    const win = Math.exp(-((th + 0.75) ** 2) * 9) * 1.0, tree = Math.exp(-((th - 0.35) ** 2) * 14) * 0.35, rim = Math.max(0, Math.abs(th) - 1.05) * 0.4;
+    return 0.42 + win * 0.55 + tree * 0.4 - rim * 0.25 + Math.sin(th * 5) * 0.05; };
+  const facets = (y0, y1, a, bb, tint = [1, 1, 1], ell = 0.22) => {
+    for (let k = 0; k < 8; k++) {
+      const t0 = -Math.PI / 2 + (k / 8) * Math.PI * 2 - Math.PI / 8, t1 = t0 + Math.PI / 4, tm = (t0 + t1) / 2;
+      if (Math.cos(tm) <= 0.02) continue;
+      const q = [[cx + Math.sin(t0) * a, y0 + Math.cos(t0) * a * ell], [cx + Math.sin(t1) * a, y0 + Math.cos(t1) * a * ell], [cx + Math.sin(t1) * bb, y1 + Math.cos(t1) * bb * ell], [cx + Math.sin(t0) * bb, y1 + Math.cos(t0) * bb * ell]];
+      const v = env(tm), g = x.createLinearGradient(0, y0, 0, y1); const c0 = [190 * v * tint[0], 194 * v * tint[1], 200 * v * tint[2]];
+      g.addColorStop(0, M.rgba(c0.map((c) => Math.min(255, c * 1.15)))); g.addColorStop(1, M.rgba(c0.map((c) => c * 0.8)));
+      x.fillStyle = g; x.beginPath(); x.moveTo(...q[0]); q.slice(1).forEach((pt) => x.lineTo(...pt)); x.closePath(); x.fill();
+      x.strokeStyle = "rgba(40,40,46,.35)"; x.lineWidth = 1.2; x.stroke();
+      // brossé : fines stries verticales
+      x.save(); x.clip(); for (let s = 0; s < 18; s++) { const u = r(); x.strokeStyle = `rgba(${r() < 0.5 ? "255,255,255" : "0,0,0"},${0.03 + r() * 0.05})`; x.beginPath(); x.moveTo(q[0][0] + (q[1][0] - q[0][0]) * u, y0); x.lineTo(q[3][0] + (q[2][0] - q[3][0]) * u, y1 + 40); x.stroke(); } x.restore();
+    }
+  };
+  const ellOct = (y, a, ell, fill, stroke) => { x.beginPath(); for (let k = 0; k < 8; k++) { const t = -Math.PI / 8 + (k / 8) * Math.PI * 2; x.lineTo(cx + Math.sin(t) * a, y + Math.cos(t) * a * ell); } x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 2; x.stroke(); } };
+  M.blob(x, cx + 20, 1130, 230, 50, 0.6, 18);
+  // poignée (derrière à droite) en bakélite noire
+  x.fillStyle = "#121214"; x.beginPath(); x.moveTo(cx + 150, 520); x.bezierCurveTo(cx + 300, 500, cx + 310, 560, cx + 290, 640); x.lineTo(cx + 240, 830); x.quadraticCurveTo(cx + 225, 860, cx + 200, 845); x.lineTo(cx + 170, 820); x.lineTo(cx + 235, 640); x.quadraticCurveTo(cx + 245, 590, cx + 150, 585); x.closePath(); x.fill();
+  x.strokeStyle = "rgba(255,255,255,.22)"; x.lineWidth = 4; x.beginPath(); x.moveTo(cx + 270, 560); x.quadraticCurveTo(cx + 290, 600, cx + 272, 660); x.stroke();
+  facets(860, 1110, 150 * sc, 205 * sc);           // chaudière (bas, plus large en bas)
+  ellOct(860, 150, 0.22, "#8a8c92", "rgba(30,30,30,.4)"); // taille (filetage)
+  x.fillStyle = "#6a6c72"; x.fillRect(cx - 150, 846, 300, 16);
+  facets(560, 852, 185 * sc, 138 * sc);            // réservoir (haut, plus large en haut)
+  facets(536, 566, 190 * sc, 186 * sc, [1.02, 1.02, 1.02]); // couvercle (bord)
+  ellOct(536, 190, 0.22, "#b8bac0", "rgba(30,30,30,.45)");
+  // bec verseur à gauche
+  x.fillStyle = "#c8cad0"; x.beginPath(); x.moveTo(cx - 175, 560); x.lineTo(cx - 238, 520); x.lineTo(cx - 226, 506); x.lineTo(cx - 150, 540); x.closePath(); x.fill(); x.strokeStyle = "rgba(30,30,30,.4)"; x.stroke();
+  // bouton du couvercle
+  x.fillStyle = "#141416"; x.beginPath(); x.ellipse(cx, 512, 34, 14, 0, 0, 7); x.fill(); x.beginPath(); x.roundRect(cx - 26, 470, 52, 44, 14); x.fill(); x.fillStyle = "rgba(255,255,255,.25)"; x.beginPath(); x.ellipse(cx - 8, 478, 12, 5, 0, 0, 7); x.fill();
+  // papier déchiré encore autour de la base (bord dentelé, retroussé)
+  const reste = new Path2D(); reste.moveTo(cx - 250, 1180); let px0 = cx - 250;
+  for (let k = 0; k <= 22; k++) { const t = k / 22, xx = cx - 250 + t * 520, yy = 1000 + Math.sin(t * 9) * 26 + (r() - 0.5) * 50 - Math.sin(t * Math.PI) * 30; reste.lineTo(xx, yy); px0 = xx; }
+  reste.lineTo(cx + 290, 1190); reste.quadraticCurveTo(cx + 20, 1230, cx - 250, 1180); reste.closePath();
+  M.dropShadow(x, reste, { dx: 0, dy: -6, blur: 10, alpha: 0.35 }); crumple(reste, 1.4);
+  x.strokeStyle = "rgba(240,236,220,.65)"; x.lineWidth = 2; x.stroke(reste); // tranche blanche du papier déchiré
+  // bolduc doré (ruban frisé)
+  x.strokeStyle = "#e0b850"; x.lineWidth = 7; x.lineCap = "round"; x.beginPath(); x.moveTo(cx + 120, 1090); x.bezierCurveTo(cx + 260, 1180, cx + 330, 1120, cx + 360, 1210); x.bezierCurveTo(cx + 390, 1290, cx + 300, 1320, cx + 340, 1370); x.stroke();
+  x.strokeStyle = "rgba(255,240,190,.8)"; x.lineWidth = 2; x.stroke();
+  // étiquette : bristol blanc, bord doré, écriture au stylo bleu
+  x.save(); x.translate(250, 1250); x.rotate(-0.12);
+  const tag = new Path2D(); tag.roundRect(-190, -95, 400, 205, 10);
+  M.dropShadow(x, tag, { dx: 8, dy: 14, blur: 14, alpha: 0.45 });
+  x.save(); x.clip(tag); x.drawImage(M.T.paper({ w: 400, h: 210, base: [250, 248, 240], fiber: 0.03, seed: 3 }), -190, -95); x.restore();
+  x.strokeStyle = "#c8a040"; x.lineWidth = 4; x.beginPath(); x.roundRect(-178, -83, 376, 181, 6); x.stroke();
+  M.hand(x, "POUR MAX,", -150, -28, 38, { color: [30, 40, 120], width: 0.09, seed: 21, slant: 0.18 });
+  M.hand(x, "POUR RÉDUIRE", -150, 24, 38, { color: [30, 40, 120], width: 0.09, seed: 22, slant: 0.18 });
+  M.hand(x, "— DANIÈLE", -40, 80, 34, { color: [30, 40, 120], width: 0.09, seed: 23, slant: 0.18 });
+  x.restore();
+  const img = M.stack([{ cv: bg, blur: 22, light: 1.0 }, { cv: fg, blur: 1.0, light: 0.95 }]);
+  M.light(img, (u, v) => { const g = 0.55 + 0.6 * Math.exp(-((u - 0.2) ** 2 + (v - 0.35) ** 2) * 2.2); return [g * 1.1, g * 0.98, g * 0.82]; });
+  M.matter(img, { amount: 0.04, seed: 5 });
+  const cv = await M.develop(img, { profile: "indoor", iso: 1000, exposure: 1.1, bloom: 0.3, bloomT: 0.6, tilt: 2.5, hdr: 0.45 });
+  M.finish(cv);
+});
+</script>

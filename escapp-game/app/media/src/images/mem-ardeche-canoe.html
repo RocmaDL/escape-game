@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>mem-ardeche-canoe</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-paysages.js"></script>
+<script>
+// Mar. 23 juil. 2024, 15 h 30 — Ardèche, après le chavirage : le canoë jaune retourné sur les galets,
+// deux pagaies croisées, la rivière vert émeraude derrière, falaises calcaires. Plein soleil.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2307);
+  const bg = M.cv(), b = M.cx(bg);
+  PAYS.ciel(b, W, H * 0.25, { top: [70, 124, 196], bottom: [168, 196, 226], couvert: 0.2, seed: 3 });
+  // falaise calcaire et garrigue
+  PAYS.falaise(b, W, H * 0.05, H * 0.34, { seed: 4, c1: [150, 136, 110], c2: [238, 230, 212] });
+  PAYS.arbres(b, W, H * 0.35, 110, { seed: 6, c1: [34, 52, 26], c2: [118, 132, 72] });
+  // rivière émeraude avec reflets
+  const rv = b.createLinearGradient(0, H * 0.33, 0, H * 0.5); rv.addColorStop(0, "#2f6a56"); rv.addColorStop(1, "#3f8a6e"); b.fillStyle = rv; b.fillRect(0, H * 0.33, W, H * 0.17);
+  const r = PH.rng(7); for (let i = 0; i < 300; i++) { b.fillStyle = `rgba(220,240,230,${0.1 + r() * 0.3})`; b.fillRect(r() * W, H * 0.33 + r() * H * 0.17, 10 + r() * 50, 2); }
+  // grève de galets (du haut vers le bas, de plus en plus gros)
+  PAYS.galets(b, W, H * 0.48, H, { seed: 8, palette: [[200, 190, 170], [180, 168, 148], [214, 206, 190], [160, 150, 132], [228, 220, 206]] });
+  // canoë jaune retourné (coque) en diagonale, et deux pagaies croisées
+  const fg = M.cv(), f = M.cx(fg);
+  f.save(); f.translate(W * 0.5, H * 0.7); f.rotate(-0.22);
+  f.fillStyle = "rgba(40,30,20,.55)"; f.filter = "blur(18px)"; f.beginPath(); f.ellipse(40, 120, 560, 120, 0, 0, 7); f.fill(); f.filter = "none";
+  const hull = f.createLinearGradient(0, -130, 0, 130); hull.addColorStop(0, "#fff36a"); hull.addColorStop(0.35, "#f2c81a"); hull.addColorStop(1, "#a87a0a");
+  f.fillStyle = hull; f.beginPath(); f.moveTo(-600, 20); f.quadraticCurveTo(-300, -150, 0, -150); f.quadraticCurveTo(300, -150, 600, 0); f.quadraticCurveTo(300, 120, 0, 120); f.quadraticCurveTo(-300, 120, -600, 20); f.fill();
+  f.strokeStyle = "rgba(120,90,10,.5)"; f.lineWidth = 6; f.beginPath(); f.moveTo(-560, 10); f.quadraticCurveTo(0, -40, 560, 0); f.stroke(); // quille
+  f.fillStyle = "rgba(255,255,255,.35)"; f.beginPath(); f.ellipse(-80, -110, 300, 18, 0, 0, 7); f.fill();
+  f.fillStyle = "rgba(80,60,10,.4)"; for (let k = 0; k < 30; k++) f.fillRect(-500 + r() * 1000, -100 + r() * 200, 8 + r() * 30, 2); // rayures
+  M.text(f, "LOC'CANOË 07", -200, 70, { size: 46, weight: 800, color: [30, 30, 30], alpha: 0.7, rot: 0.02 });
+  f.restore();
+  for (const [a, cx] of [[0.7, W * 0.45], [-0.6, W * 0.55]]) { f.save(); f.translate(cx, H * 0.9); f.rotate(a); f.fillStyle = "rgba(0,0,0,.4)"; f.filter = "blur(8px)"; f.fillRect(-380, 14, 760, 26); f.filter = "none"; f.fillStyle = "#1c1c1e"; f.fillRect(-380, -10, 640, 22); f.fillStyle = "#2a6ad0"; f.beginPath(); f.ellipse(320, 0, 110, 44, 0, 0, 7); f.fill(); f.fillStyle = "rgba(255,255,255,.3)"; f.fillRect(-370, -8, 620, 5); f.restore(); }
+  const img = M.stack([{ cv: bg, blur: 3 }, { cv: fg, blur: 0.8 }]);
+  M.light(img, (u, v) => [1.06, 1.0, 0.92]);
+  const cv = await M.develop(img, { profile: "day", exposure: 1.15, hdr: 0.35, tilt: 2.2, sat: 0.98, iso: 50 });
+  M.finish(cv);
+});
+</script>

@@ -1,14 +1,39 @@
-<!doctype html><meta charset="utf-8"><title>bruno-flou</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script><script src="kit/scenes.js"></script>
+<!doctype html><meta charset="utf-8"><title>bruno-flou</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/figure.js"></script><script src="kit/mem-soiree.js"></script>
 <script>
-// 23 h 04 : photo floue envoyée par Jojo, « la femme de ma vie » (Bruno en perruque et robe à paillettes).
-const W = 1080, H = 1350;
-let s = K.discoRoom(W, H, { seed: 3, banner: false });
-s += K.at(560, 470, 1.55, K.person("bruno", { mood: "laugh", left: "up", right: "wave", tilt: 10, turn: 0.3, stance: 20 }));
-s += K.sparkle(380, 700, 18) + K.sparkle(720, 820, 14) + K.sparkle(640, 560, 10);
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["motion", { dx: 60, dy: 18, steps: 16 }], ["blur", { px: 4 }],
-  ["tone", { exposure: 1.1, contrast: 1.05, saturation: 1.2 }],
-  ["bloom", { threshold: 180, radius: 30, strength: 0.8 }], ["vignette", { amount: 0.6 }], ["grain", { amount: 0.07, chroma: 0.7 }],
-]});
+// Ven. 27 nov. 2026, 23 h 04 — Synergie Disco Night : la photo floue que Jojo envoie (« la femme de ma vie »).
+// Prototype C de l’audit : flash + pose lente. Bruno (perruque blonde, robe à paillettes fuchsia, bras en l’air) figé
+// par le flash mais bougé, faisceaux et boule à facettes en traînées, foule en contre-jour, gobelet au premier plan,
+// téléphone penché, bruit fort. Aucun visage lisible.
+M.run(async () => {
+  const W = 1080, H = 1350; M.init(W, H, 2704);
+  const r = PH.rng(4);
+  // salle : brume, faisceaux, boule à facettes et ses éclats (traînées de pose lente)
+  const bg = M.cv(), b = M.cx(bg);
+  b.fillStyle = "#0c0814"; b.fillRect(0, 0, W, H);
+  b.drawImage(SOIREE.brume(W, H, [90, 30, 110], 7, 0.8), 0, 0);
+  SOIREE.faisceaux(b, 540, -60, [[1.2, [255, 60, 200], 0.14, 0.5], [1.75, [80, 120, 255], 0.12, 0.45], [2.1, [255, 80, 220], 0.1, 0.4], [0.9, [120, 90, 255], 0.1, 0.35]], 1800);
+  for (let k = 0; k < 26; k++) M.glow(b, r() * W, r() * H * 0.6, 20 + r() * 30, [[255, 120, 220], [120, 160, 255], [255, 255, 255]][k % 3], 0.8);
+  SOIREE.boule(b, 860, 120, 60, { seed: 3 });
+  // foule de dos, devant et derrière
+  const crowd = M.cv(), c = M.cx(crowd);
+  SOIREE.foule(c, W, { n: 9, y0: 900, y1: 1150, rim: [255, 90, 210], fill: [14, 8, 20], armsUp: 0.5, seed: 8, scale: 0.75 });
+  // Bruno au flash : volume éclairé de face, bras en l’air
+  const fig = M.cv(), f = M.cx(fig);
+  const bruno = FIG.person({ look: "bruno", pose: "armsUp", view: "front", h: 1150, seed: 12, light: { key: [0, 0.15, 1], keyColor: [255, 248, 240], amb: 0.2, ambColor: [180, 120, 220], flash: 1.2, rim: [255, 90, 220], rimSide: 0 } });
+  f.drawImage(bruno, 560 - bruno.width / 2, 1330 - bruno.height);
+  // gobelet en plastique rouge au premier plan, très flou, et confettis
+  const fg = M.cv(), g = M.cx(fg);
+  const cg = g.createLinearGradient(0, 0, 300, 0); cg.addColorStop(0, "#7a0a10"); cg.addColorStop(0.4, "#e8303a"); cg.addColorStop(1, "#6a0810"); g.fillStyle = cg; g.beginPath(); g.moveTo(-40, 1000); g.lineTo(300, 1020); g.lineTo(250, 1400); g.lineTo(0, 1400); g.fill();
+  g.fillStyle = "#f4f0ea"; g.beginPath(); g.ellipse(130, 1010, 172, 40, 0.05, 0, 7); g.fill();
+  for (let k = 0; k < 40; k++) { g.fillStyle = ["#ffd040", "#ff60c0", "#60c0ff", "#ffffff"][k % 4]; g.save(); g.translate(r() * W, r() * H); g.rotate(r() * 3); g.fillRect(-6, -3, 12, 6); g.restore(); }
+  const img = M.stack([
+    { cv: bg, blur: 14, light: 1.0, shake: { dx: 70, dy: 34, steps: 12 } },
+    { cv: crowd, blur: 10, light: 0.9, shake: { dx: 40, dy: 20, steps: 8 } },
+    { cv: fig, blur: 5, light: 1.0, shake: { dx: 26, dy: 10, steps: 4 } },
+    { cv: fg, blur: 34, light: 0.9 },
+  ], W, H);
+  const cv = await M.develop(img, { profile: "flash", iso: 3200, exposure: 1.2, bloom: 0.5, bloomT: 0.5, tilt: 7, hdr: 0.2, sat: 1.2, jpeg: 0.74, whatsup: true });
+  M.finish(cv);
+});
 </script>

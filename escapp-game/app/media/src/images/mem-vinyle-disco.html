@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>mem-vinyle-disco</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script>
+<script>
+// Sam. 5 sept. 2026, 16 h 30 — Braderie de Lille : le vinyle disco à pochette rouge tenu à bout de bras
+// au-dessus d’un bac de brocante (5 €). Pochette parodique, sans aucun nom réel.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 916);
+  const bg = M.cv(), b = M.cx(bg), r = PH.rng(4);
+  // bac de disques vu de haut : tranches et pochettes serrées
+  b.fillStyle = "#4a3624"; b.fillRect(0, 0, W, H);
+  for (let k = 0; k < 60; k++) { const y = H * 0.55 + k * 12; b.fillStyle = M.rgba([60 + r() * 160, 50 + r() * 120, 40 + r() * 120]); b.fillRect(60, y, W - 120, 10); b.fillStyle = "rgba(0,0,0,.35)"; b.fillRect(60, y + 8, W - 120, 3); }
+  b.fillStyle = "#6a4a2a"; b.fillRect(40, H * 0.52, 30, H); b.fillRect(W - 70, H * 0.52, 30, H); // bords du bac
+  b.fillStyle = "#e8e0c8"; b.fillRect(W * 0.7, H * 0.52 - 70, 200, 70); M.hand(b, "TOUT A 5 €", W * 0.7 + 14, H * 0.52 - 18, 36, { color: [20, 20, 30], width: 0.12, seed: 3 });
+  // trottoir pavé, chaussures floues
+  b.fillStyle = "#7a7470"; b.fillRect(0, 0, W, H * 0.5); for (let i = 0; i < 120; i++) { b.fillStyle = `rgba(${90 + r() * 50},${86 + r() * 40},${80 + r() * 40},1)`; b.fillRect((i % 12) * 92 + (Math.floor(i / 12) % 2) * 46, Math.floor(i / 12) * 60, 86, 54); }
+  // la pochette : rouge, typo disco, boule à facettes ; mains qui la tiennent
+  const sl = M.cv(), s = M.cx(sl);
+  s.save(); s.translate(540, 520); s.rotate(-0.07);
+  s.fillStyle = "rgba(0,0,0,.4)"; s.filter = "blur(22px)"; s.fillRect(-330, -300, 680, 680); s.filter = "none";
+  const rg = s.createLinearGradient(-340, -340, 340, 340); rg.addColorStop(0, "#e8202a"); rg.addColorStop(1, "#8a0a14"); s.fillStyle = rg; s.fillRect(-340, -340, 680, 680);
+  for (let k = 0; k < 14; k++) { s.fillStyle = `rgba(255,220,120,${0.08 + (k % 3) * 0.05})`; s.beginPath(); s.moveTo(0, -60); s.lineTo(Math.cos(k / 14 * 6.28) * 600, -60 + Math.sin(k / 14 * 6.28) * 600); s.lineTo(Math.cos((k + 0.4) / 14 * 6.28) * 600, -60 + Math.sin((k + 0.4) / 14 * 6.28) * 600); s.fill(); }
+  const bg2 = s.createRadialGradient(-20, -80, 10, 0, -60, 110); bg2.addColorStop(0, "#ffffff"); bg2.addColorStop(0.5, "#c8c8d0"); bg2.addColorStop(1, "#5a5a68"); s.fillStyle = bg2; s.beginPath(); s.arc(0, -60, 100, 0, 7); s.fill();
+  s.strokeStyle = "rgba(60,60,70,.6)"; s.lineWidth = 2; for (let k = -90; k <= 90; k += 18) { s.beginPath(); s.moveTo(-100, -60 + k); s.lineTo(100, -60 + k); s.stroke(); s.beginPath(); s.moveTo(k, -160); s.lineTo(k, 40); s.stroke(); }
+  s.font = "italic 900 92px Georgia, serif"; s.fillStyle = "#ffd84a"; s.textAlign = "center"; s.fillText("Disco Fever", 0, 170);
+  s.font = "700 34px Inter, Arial"; s.fillStyle = "#fff"; s.fillText("LES ROIS DU DANCEFLOOR · 1978", 0, 230);
+  s.fillStyle = "rgba(255,255,255,.12)"; s.fillRect(-340, -340, 680, 30); s.fillStyle = "rgba(0,0,0,.18)"; for (let k = 0; k < 9; k++) s.fillRect(-340 + k * 76, -340, 2, 680); // usure
+  s.fillStyle = "#f2e8c8"; s.fillRect(200, -330, 120, 50); M.hand(s, "5 €", 220, -293, 30, { color: [200, 20, 20], width: 0.12, seed: 5 });
+  s.restore();
+  // mains (pouces) qui tiennent les bords
+  for (const [hx, hy, a] of [[200, 560, 0.2], [880, 470, -2.9]]) { s.save(); s.translate(hx, hy); s.rotate(a); const g = s.createLinearGradient(-60, 0, 60, 0); g.addColorStop(0, "#8a5440"); g.addColorStop(0.5, "#dca08a"); g.addColorStop(1, "#9a6048"); s.fillStyle = g; s.beginPath(); s.roundRect(-60, -40, 120, 330, 60); s.fill(); s.fillStyle = "rgba(255,220,210,.8)"; s.beginPath(); s.roundRect(-38, -24, 76, 90, 34); s.fill(); s.restore(); }
+  const img = M.stack([{ cv: bg, blur: 16, light: 0.9 }, { cv: sl, blur: 1, light: 1.0 }]);
+  M.light(img, (u, v) => [1.08, 1.02, 0.92]);
+  const cv = await M.develop(img, { profile: "day", exposure: 1.05, hdr: 0.35, tilt: 3.4, iso: 64, shake: { dx: 3, dy: 3, steps: 4 } });
+  M.finish(cv);
+});
+</script>

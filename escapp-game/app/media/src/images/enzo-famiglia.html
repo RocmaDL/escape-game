@@ -1,17 +1,35 @@
-<!doctype html><meta charset="utf-8"><title>enzo-famiglia</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<!doctype html><meta charset="utf-8"><title>enzo-famiglia</title>
+<script src="kit/kit.js"></script><script src="kit/props.js"></script>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/figure.js"></script><script src="kit/mem-perso.js"></script>
 <script>
-// La Famiglia : Don Totò, Enzo et Luca, sous le médaillon du chef.
-const W = 720, H = 720;
-let s = `<rect width="${W}" height="${H}" fill="#3b1b12"/>`;
-s += `<rect y="520" width="${W}" height="${H - 520}" fill="#2a120c"/>`;
-s += K.chefLogo(360, 130, 1.05);
-s += K.at(140, 400, 0.36, K.person("toto", { mood: "neutral" }));
-s += K.at(360, 390, 0.36, K.person("enzo", { mood: "smile" }));
-s += K.at(560, 410, 0.34, K.person("luca", { mood: "smile" }));
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["tone", { exposure: 1.02, contrast: 1.06, saturation: 1.02, tint: [1.06, 0.96, 0.9] }],
-  ["vignette", { amount: 0.35 }],
-  ["grain", { amount: 0.04, chroma: 0.25 }],
-]});
+// Profil Instagrim d’Enzo : « La famille c’est sacré 👌🇮🇹 (avec Don Totò et Luca) ». Salle de La Famiglia Corleoni,
+// le soir, au flash : Don Totò (cheveux blancs, costume clair) au centre, Enzo (cheveux plaqués, chemise noire, chaîne)
+// et Luca (cheveux en pointes, survêtement) de part et d’autre, sous le médaillon du chef accroché au mur.
+// INDICE : le lien Enzo–Corleoni (le médaillon de La Famiglia au-dessus d’eux). Visages petits, brûlés, flous.
+M.run(async () => {
+  const W = 720, H = 720; M.init(W, H, 2709);
+  const logo = await PERSO.logo(320);
+  // mur bordeaux, lambris, médaillon du chef, appliques, bouteilles de chianti
+  const bg = M.cv(), b = M.cx(bg);
+  b.drawImage(M.T.noise({ w: 360, h: 360, c1: [70, 18, 16], c2: [96, 30, 24], scale: 0.03, oct: 3, seed: 3 }), 0, 0, W, H);
+  b.drawImage(M.T.wood({ w: 360, h: 180, seed: 4 }), 0, 470, W, 250); b.fillStyle = "rgba(30,10,6,.5)"; b.fillRect(0, 470, W, 250); b.fillStyle = "#c8a060"; b.fillRect(0, 462, W, 10);
+  { const c = new Path2D(); c.arc(360, 150, 106, 0, 7); M.dropShadow(b, c, { dx: 6, dy: 10, blur: 14, alpha: 0.5 }); } b.drawImage(logo, 250, 40, 220, 220);
+  for (const x of [80, 640]) { M.glow(b, x, 120, 90, [255, 190, 110], 0.9); b.fillStyle = "#e8c070"; b.fillRect(x - 14, 110, 28, 30); }
+  for (let i = 0; i < 4; i++) { b.fillStyle = "#1e3a1a"; b.fillRect(20 + i * 40, 380, 26, 84); b.fillStyle = "#c8a060"; b.fillRect(18 + i * 40, 430, 30, 34); }
+  // les trois, au flash
+  const ppl = M.cv(), p = M.cx(ppl), light = { key: [0, 0.2, 1], keyColor: [255, 248, 240], amb: 0.3, ambColor: [200, 140, 110], flash: 0.9 };
+  const looks = {
+    toto: { skin: [233, 184, 146], hair: [242, 240, 234], hairKind: "short", top: [214, 206, 186], topKind: "coat", bottom: [190, 182, 164], tie: [120, 20, 30] },
+    enzo: { skin: [223, 164, 122], hair: [18, 16, 20], hairKind: "short", top: [22, 22, 26], topKind: "shirt", bottom: [30, 30, 36] },
+    luca: { skin: [224, 170, 130], hair: [21, 18, 21], hairKind: "messy", top: [40, 60, 140], topKind: "hoodie", bottom: [30, 34, 60] },
+  };
+  for (const [k, x, h, seed] of [["enzo", 175, 900, 71], ["luca", 545, 880, 72], ["toto", 360, 860, 73]]) {
+    const f = FIG.person({ look: looks[k], pose: "stand", view: "front", h, seed, light }), R = PERSO.repere(h);
+    if (k === "enzo") { const fx = M.cx(f), [nx, ny] = R.at(0, 5.9); fx.strokeStyle = "#f0c850"; fx.lineWidth = R.u * 0.05; fx.beginPath(); fx.arc(nx, ny - R.u * 0.15, R.u * 0.32, 0.4, Math.PI - 0.4); fx.stroke(); }
+    p.drawImage(f, x - f.width / 2, H + 330 - R.oy);
+  }
+  const img = M.stack([{ cv: bg, blur: 2.5, light: 0.75 }, { cv: ppl, blur: 2.6, light: 0.9, shake: { dx: 6, dy: 3, steps: 4 } }], W, H);
+  const cv = await M.develop(img, { profile: "flash", flash: { cx: 0.5, cy: 0.55, power: 0.9, falloff: 1.4 }, iso: 1600, exposure: 1.0, bloom: 0.3, bloomT: 0.75, tilt: -2, sat: 1.1 });
+  M.finish(cv);
+});
 </script>

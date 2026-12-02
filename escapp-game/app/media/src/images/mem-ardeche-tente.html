@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>mem-ardeche-tente</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-paysages.js"></script>
+<script>
+// Dim. 21 juil. 2024, 8 h 20 — camping « Les Galets d’Or » : la tente bleue sous les chênes verts, en contre-jour,
+// le linge qui sèche sur une corde (deux serviettes, un maillot). Soleil bas du matin, poussière dans la lumière.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2108);
+  const bg = M.cv(), b = M.cx(bg);
+  const sky = b.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, "#d8e6f2"); sky.addColorStop(1, "#fff4dc"); b.fillStyle = sky; b.fillRect(0, 0, W, H);
+  M.glow(b, W * 0.72, H * 0.3, 500, [255, 240, 200], 1, "source-over");
+  // chênes verts (masses de feuillage sombres en contre-jour, troncs)
+  b.fillStyle = "#2a241c"; for (const [tx, tw] of [[W * 0.12, 40], [W * 0.88, 50], [W * 0.5, 30]]) { b.beginPath(); b.moveTo(tx - tw, H * 0.75); b.quadraticCurveTo(tx + 10, H * 0.5, tx, H * 0.2); b.lineTo(tx + tw * 0.6, H * 0.2); b.quadraticCurveTo(tx + 20, H * 0.5, tx + tw, H * 0.75); b.fill(); }
+  const fol = M.T.foliage({ w: 512, h: 384, c1: [18, 28, 14], c2: [96, 112, 54], scale: 0.04, seed: 9 });
+  b.save(); b.beginPath(); const n = M.N(4); b.moveTo(0, 0); for (let X = 0; X <= W; X += 4) b.lineTo(X, H * (0.32 + 0.12 * PH.fbm(n, X * 0.004, 0, 4)) + 60 * Math.abs(PH.fbm(n, X * 0.03, 1, 3))); b.lineTo(W, 0); b.closePath(); b.clip(); b.drawImage(fol, 0, 0, W, H * 0.55); b.restore();
+  // trouées de ciel dans les feuilles (taches lumineuses)
+  const r = PH.rng(3); for (let i = 0; i < 70; i++) { const X = r() * W, Y = r() * H * 0.32; M.glow(b, X, Y, 14 + r() * 20, [255, 250, 230], 0.8); }
+  // sol : terre sèche, aiguilles, ombres portées des arbres
+  b.fillStyle = "#b8a080"; b.fillRect(0, H * 0.62, W, H); b.drawImage(M.T.noise({ w: 256, h: 128, c1: [150, 126, 96], c2: [206, 186, 150], scale: 0.05, seed: 5, fine: 0.3 }), 0, H * 0.62, W, H * 0.38);
+  for (let k = 0; k < 5; k++) { b.fillStyle = "rgba(40,30,20,.3)"; b.beginPath(); b.ellipse(r() * W, H * (0.7 + r() * 0.25), 300, 40, 0.1, 0, 7); b.fill(); }
+  // tente bleue (dôme), contre-jour : bord lumineux
+  const tent = M.cv(), t = M.cx(tent);
+  t.save(); t.translate(W * 0.45, H * 0.7);
+  const tg = t.createLinearGradient(-300, -260, 300, 0); tg.addColorStop(0, "#5a8ad8"); tg.addColorStop(0.6, "#2a4a90"); tg.addColorStop(1, "#1a2a5a"); t.fillStyle = tg;
+  t.beginPath(); t.moveTo(-330, 20); t.quadraticCurveTo(-260, -280, 0, -300); t.quadraticCurveTo(260, -280, 330, 20); t.closePath(); t.fill();
+  t.strokeStyle = "rgba(255,240,200,.7)"; t.lineWidth = 5; t.beginPath(); t.moveTo(-320, 10); t.quadraticCurveTo(-250, -275, 0, -296); t.stroke();
+  t.strokeStyle = "rgba(10,20,40,.5)"; t.lineWidth = 4; t.beginPath(); t.moveTo(-250, 20); t.quadraticCurveTo(0, -330, 250, 20); t.stroke(); // arceau
+  t.fillStyle = "#14204a"; t.beginPath(); t.moveTo(-90, 20); t.quadraticCurveTo(0, -200, 90, 20); t.fill(); // porte
+  t.fillStyle = "rgba(0,0,0,.35)"; t.beginPath(); t.ellipse(40, 30, 380, 40, 0, 0, 7); t.fill();
+  t.restore();
+  // corde à linge entre deux arbres, serviettes et maillot
+  t.strokeStyle = "#ddd"; t.lineWidth = 3; t.beginPath(); t.moveTo(W * 0.5, H * 0.46); t.quadraticCurveTo(W * 0.7, H * 0.52, W * 0.9, H * 0.47); t.stroke();
+  for (const [lx, lw, lh, col] of [[0.6, 130, 220, [230, 80, 80]], [0.72, 120, 200, [240, 200, 80]], [0.82, 70, 90, [40, 60, 120]]]) { const X = W * lx, Y = H * (0.5 + (lx - 0.7) ** 2 * -0.3); t.fillStyle = M.rgba(col.map((v) => v * 0.75)); t.fillRect(X - lw / 2, Y, lw, lh); t.fillStyle = "rgba(255,245,220,.35)"; t.fillRect(X - lw / 2, Y, 8, lh); }
+  const img = M.stack([{ cv: bg, blur: 4, light: 1.1 }, { cv: tent, blur: 1.5, light: 0.9 }]);
+  const cv = await M.develop(img, { profile: "day", exposure: 1.05, hdr: 0.6, bloom: 0.35, bloomT: 0.7, tilt: 1.5, iso: 50, sat: 1.0 });
+  M.finish(cv);
+});
+</script>

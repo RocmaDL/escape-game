@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><title>mem-ete-pq</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script>
+<script>
+// Mer. 15 juill. 2026, 7 h 50 — Max seul avec Biscotte (Camille à Marseille) : au réveil, un rouleau de papier toilette
+// déchiqueté dans le couloir (stratifié chêne clair), des lambeaux partout, des traces de pattes poussiéreuses
+// (litière) qui partent vers la chambre. Lumière du matin par la porte de la cuisine.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2607);
+  const r = PH.rng(27);
+  const f = M.cv(), x = M.cx(f);
+  x.drawImage(M.T.wood({ w: 1024, h: 1024, base: [190, 160, 122], dark: [150, 118, 82], seed: 11, planks: 150, plankLen: 900, gloss: 0.5, vertical: true }), 0, 0, W, H);
+  // plinthes blanches des deux côtés (couloir étroit)
+  x.fillStyle = "#f2f0ea"; x.fillRect(0, 0, 70, H); x.fillRect(W - 60, 0, 60, H); x.fillStyle = "rgba(0,0,0,.18)"; x.fillRect(70, 0, 10, H); x.fillRect(W - 70, 0, 10, H);
+  // traces de pattes (poussière de litière grise) : file en diagonale
+  const patte = (px, py, a, s) => { x.save(); x.translate(px, py); x.rotate(a); x.fillStyle = "rgba(90,86,80,.5)"; x.beginPath(); x.ellipse(0, 0, 20 * s, 16 * s, 0, 0, 7); x.fill();
+    for (const [tx, ty] of [[-20, -24], [-7, -32], [8, -32], [21, -24]]) { x.beginPath(); x.ellipse(tx * s, ty * s, 7 * s, 9 * s, 0, 0, 7); x.fill(); }
+    x.fillStyle = "rgba(120,116,108,.25)"; for (let k = 0; k < 20; k++) x.fillRect((r() - 0.5) * 60 * s, (r() - 0.5) * 70 * s, 2, 2); x.restore(); };
+  for (let k = 0; k < 9; k++) { const t = k / 8; patte(260 + t * 520 + (k % 2) * 46, 1380 - t * 1100, -0.45 + (r() - 0.5) * 0.3, 1.0 - t * 0.25); }
+  // rouleau (tube de carton à moitié dévidé), papier déchiqueté
+  const lambeau = (lx, ly, s, a, fold) => { x.save(); x.translate(lx, ly); x.rotate(a);
+    const pts = []; for (let k = 0; k < 10; k++) { const t = (k / 10) * 6.283; pts.push([Math.cos(t) * s * (0.7 + r() * 0.5), Math.sin(t) * s * 0.7 * (0.6 + r() * 0.6)]); }
+    x.fillStyle = "rgba(60,50,40,.22)"; x.filter = "blur(4px)"; x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(p[0] + 5, p[1] + 7) : x.moveTo(p[0] + 5, p[1] + 7))); x.fill(); x.filter = "none";
+    const g = x.createLinearGradient(-s, -s, s, s); g.addColorStop(0, "#ffffff"); g.addColorStop(fold, "#f2f0ec"); g.addColorStop(Math.min(1, fold + 0.05), "#d8d6d0"); g.addColorStop(1, "#ecebe6"); x.fillStyle = g;
+    x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill();
+    x.strokeStyle = "rgba(0,0,0,.06)"; x.lineWidth = 1; for (let k = -3; k <= 3; k++) { x.beginPath(); x.moveTo(-s, k * s * 0.18); x.lineTo(s, k * s * 0.18 + 2); x.stroke(); }
+    x.restore(); };
+  for (let k = 0; k < 140; k++) { const a = r() * 6.283, d = Math.pow(r(), 0.7) * 520; lambeau(560 + Math.cos(a) * d * 0.8, 760 + Math.sin(a) * d, 14 + r() * 34, r() * 6.283, 0.3 + r() * 0.5); }
+  // longue bande dévidée qui serpente
+  x.save(); x.lineCap = "round"; x.strokeStyle = "rgba(60,50,40,.2)"; x.lineWidth = 120; x.filter = "blur(6px)"; x.beginPath(); x.moveTo(420, 640); x.bezierCurveTo(200, 760, 380, 980, 240, 1160); x.stroke(); x.filter = "none";
+  x.strokeStyle = "#f8f7f4"; x.lineWidth = 112; x.beginPath(); x.moveTo(410, 630); x.bezierCurveTo(190, 750, 370, 970, 230, 1150); x.stroke();
+  x.strokeStyle = "rgba(0,0,0,.07)"; x.lineWidth = 2; x.setLineDash([3, 6]); for (const off of [-20, 20]) { x.beginPath(); x.moveTo(410 + off, 630); x.bezierCurveTo(190 + off, 750, 370 + off, 970, 230 + off, 1150); x.stroke(); } x.setLineDash([]);
+  x.restore();
+  // le rouleau : vu de biais, carton marron au centre, papier mâchouillé
+  M.blob(x, 470, 640, 150, 60, 0.4, 14);
+  x.save(); x.translate(450, 600); x.rotate(-0.5);
+  const rg = x.createLinearGradient(0, -90, 0, 90); rg.addColorStop(0, "#fdfdfb"); rg.addColorStop(0.5, "#ecebe6"); rg.addColorStop(1, "#bdbab2"); x.fillStyle = rg; x.fillRect(-120, -80, 240, 160);
+  x.fillStyle = "#f4f3ef"; x.beginPath(); x.ellipse(120, 0, 34, 80, 0, 0, 7); x.fill(); x.fillStyle = "#b08a5a"; x.beginPath(); x.ellipse(120, 0, 16, 34, 0, 0, 7); x.fill(); x.fillStyle = "#6a4e30"; x.beginPath(); x.ellipse(122, 0, 10, 24, 0, 0, 7); x.fill();
+  for (let k = 0; k < 16; k++) { x.fillStyle = "rgba(255,255,255,.9)"; x.beginPath(); x.ellipse(-120 + r() * 240, -80 + r() * 20, 8 + r() * 14, 6 + r() * 8, r() * 3, 0, 7); x.fill(); }
+  x.restore();
+  const img = M.flatlay(f, { tilt: 0.2, blur: 12, focus: 0.5, nearK: 0.9 });
+  M.light(img, (u, v) => { const g = 0.55 + 0.75 * Math.exp(-((u - 0.85) ** 2 * 1.5 + (v - 0.25) ** 2) * 2.2); return [g * 1.06, g * 1.0, g * 0.9]; });
+  M.matter(img, { amount: 0.04, seed: 9 });
+  const cv = await M.develop(img, { profile: "indoor", iso: 640, exposure: 1.05, hdr: 0.45, tilt: 5 });
+  M.finish(cv);
+});
+</script>

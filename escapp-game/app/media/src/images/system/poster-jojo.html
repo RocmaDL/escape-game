@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>poster-jojo</title>
+<script src="../kit/photo.js"></script><script src="../kit/mem.js"></script><script src="../kit/figure.js"></script>
+<script>
+// Affiche de contact « Jojo le Boss » : Jojo aux platines dans le garage de Martine (Fête de la musique 2024,
+// « 100 % disco »), en contre-jour : projecteur derrière lui, guirlandes floues, petite boule à facettes.
+// On ne voit que la silhouette : boucles rousses allumées par le projecteur, casque, chemise rose.
+M.run(async () => {
+  const W = 1170, H = 2532; M.init(W, H, 140707);
+  const bg = M.cv(), b = M.cx(bg);
+  b.fillStyle = "#07060a"; b.fillRect(0, 0, W, H);
+  // fond du garage : étagères, outils, lueurs
+  b.fillStyle = "#15121a"; b.fillRect(0, H * 0.28, W, H * 0.5);
+  for (let i = 0; i < 5; i++) { b.fillStyle = "#211c24"; b.fillRect(80 + i * 220, H * 0.34, 160, 12); }
+  // projecteur derrière (source principale)
+  M.glow(b, W * 0.58, H * 0.36, 700, [255, 120, 210], 0.9); M.glow(b, W * 0.58, H * 0.36, 160, [255, 240, 255], 1.0);
+  M.glow(b, W * 0.15, H * 0.3, 500, [80, 120, 255], 0.5);
+  // guirlandes lumineuses (ampoules chaudes) en chaînettes
+  for (const [y0, amp] of [[H * 0.12, 60], [H * 0.2, 80]]) for (let x = -40; x < W + 40; x += 64) { const y = y0 + Math.sin(x / W * Math.PI) * amp; M.glow(b, x, y, 70, [255, 190, 90], 0.75); b.fillStyle = "#fff3d0"; b.beginPath(); b.arc(x, y, 9, 0, 7); b.fill(); }
+  // faisceaux dans la fumée
+  b.globalCompositeOperation = "lighter";
+  for (const [a, c] of [[-2.0, [255, 60, 200]], [-1.2, [90, 120, 255]], [-2.4, [255, 200, 80]]]) { const g = b.createLinearGradient(W * 0.58, H * 0.36, W * 0.58 + Math.cos(a) * 1500, H * 0.36 + Math.sin(a) * 1500); g.addColorStop(0, M.rgba(c, 0.45)); g.addColorStop(1, M.rgba(c, 0)); b.fillStyle = g; b.beginPath(); b.moveTo(W * 0.58, H * 0.36); b.lineTo(W * 0.58 + Math.cos(a - 0.12) * 1600, H * 0.36 + Math.sin(a - 0.12) * 1600); b.lineTo(W * 0.58 + Math.cos(a + 0.12) * 1600, H * 0.36 + Math.sin(a + 0.12) * 1600); b.fill(); }
+  b.globalCompositeOperation = "source-over";
+  const haze = M.T.noise({ w: 256, h: 512, c1: [0, 0, 0], c2: [70, 40, 80], scale: 0.015, seed: 9 }); b.globalCompositeOperation = "lighter"; b.globalAlpha = 0.5; b.drawImage(haze, 0, 0, W, H); b.globalAlpha = 1; b.globalCompositeOperation = "source-over";
+  // boule à facettes pendue à l’ampoule
+  const ball = M.cv(), bl = M.cx(ball); bl.strokeStyle = "#444"; bl.lineWidth = 3; bl.beginPath(); bl.moveTo(W * 0.3, 0); bl.lineTo(W * 0.3, H * 0.25); bl.stroke();
+  const r0 = 60, cx = W * 0.3, cy = H * 0.25 + r0; const r = PH.rng(4);
+  for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) { const u = i / 6, v = j / 6; if (u * u + v * v > 1) continue; const s = r(); bl.fillStyle = s > 0.85 ? "#fff" : s > 0.6 ? M.rgba([255, 120, 220]) : M.rgba([60 + s * 80, 60 + s * 80, 80 + s * 90]); bl.fillRect(cx + u * r0 - 4, cy + v * r0 - 4, 9, 9); }
+  // table de mixage sur l’établi, en silhouette
+  const desk = M.cv(), d = M.cx(desk); d.fillStyle = "#0c0a0e"; d.fillRect(0, H * 0.7, W, H); d.fillStyle = "#18141c"; d.fillRect(W * 0.12, H * 0.67, W * 0.76, H * 0.05);
+  for (const x0 of [W * 0.2, W * 0.62]) { d.fillStyle = "#222"; d.beginPath(); d.ellipse(x0 + 90, H * 0.672, 110, 26, 0, 0, 7); d.fill(); d.fillStyle = "#ff3aa8"; d.fillRect(x0 + 85, H * 0.668, 10, 6); }
+  for (let i = 0; i < 12; i++) { d.fillStyle = i % 3 ? "#30ff9a" : "#ff4a4a"; d.fillRect(W * 0.45 + (i % 6) * 16, H * 0.675 + Math.floor(i / 6) * 12, 8, 5); }
+  // Jojo en contre-jour, de face : buste sombre, boucles rousses allumées par le projecteur, casque
+  const bust = FIG.bust({ w: 980, hair: "curly", hairColor: [196, 86, 42], hairShow: 0.25, fill: [22, 12, 26], shirt: [255, 70, 160], shirtShow: 0.18, rim: [255, 170, 230], rimWidth: 9, headphones: true, seed: 7, turn: 0.2 });
+  const per = M.cv(), q = M.cx(per);
+  q.drawImage(bust, W * 0.52 - bust.width / 2, H * 0.71 - bust.height);
+  const smoke = M.cv(), sm = M.cx(smoke); sm.globalAlpha = 0.35; sm.drawImage(M.T.noise({ w: 256, h: 512, c1: [0, 0, 0], c2: [120, 60, 120], scale: 0.012, seed: 21 }), 0, 0, W, H); sm.globalAlpha = 1;
+  const img = M.stack([{ cv: bg, blur: 16, light: 1.4 }, { cv: ball, blur: 7, light: 1.3 }, { cv: per, blur: 3.5, light: 1.1, shake: { dx: 14, dy: 5, steps: 9 } }, { cv: desk, blur: 3, light: 1 }, { cv: smoke, blur: 20, light: 0.8, add: true }], W, H);
+  const cv = await M.develop(img, { profile: "night", iso: 1600, hdr: 0.35, exposure: 1.1, wb: [1.0, 0.96, 1.05], lens: false, bloom: 0.45, bloomT: 0.6, vignette: 0.5, tilt: 2.4, jpeg: 0.84 });
+  M.finish(cv, { out: "public/system/poster-jojo.webp", maxKB: 350 });
+});
+</script>

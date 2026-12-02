@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>poster-camille</title>
+<script src="../kit/photo.js"></script><script src="../kit/mem.js"></script><script src="../kit/figure.js"></script>
+<script>
+// Affiche de contact « ❤️ Camille » : Camille de dos sur la digue de Wimereux (Ascension 2024, sous la pluie),
+// ciré jaune, chignon brun, face à une mer gris acier. Bruine, horizon un peu penché.
+M.run(async () => {
+  const W = 1170, H = 2532; M.init(W, H, 210595);
+  const bg = M.cv(), b = M.cx(bg);
+  const hz = H * 0.5;
+  const sky = b.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, "#7d858e"); sky.addColorStop(1, "#c4c9ce"); b.fillStyle = sky; b.fillRect(0, 0, W, hz);
+  const cl = M.T.noise({ w: 256, h: 256, c1: [110, 116, 124], c2: [205, 208, 212], scale: 0.018, oct: 5, seed: 8, ax: 0.4 }); b.globalAlpha = 0.55; b.drawImage(cl, 0, 0, W, hz); b.globalAlpha = 1;
+  // mer gris acier : houle, moutons d’écume
+  const sea = M.T.noise({ w: 512, h: 512, c1: [70, 82, 90], c2: [118, 128, 134], scale: 0.01, oct: 5, seed: 12, ax: 0.25, ay: 2.2 });
+  b.save(); b.beginPath(); b.rect(0, hz, W, H); b.clip(); b.drawImage(sea, 0, hz, W, H - hz);
+  const r = PH.rng(3); for (let i = 0; i < 260; i++) { const y = hz + Math.pow(r(), 1.6) * (H * 0.3), w = 10 + (y - hz) * 0.3 * r(); b.fillStyle = `rgba(225,230,232,${0.2 + r() * 0.4})`; b.fillRect(r() * W, y, w, 2 + (y - hz) * 0.01); }
+  b.restore();
+  b.fillStyle = "rgba(210,215,220,.35)"; b.fillRect(0, hz - 6, W, 12);
+  // digue : garde-corps, dalles mouillées qui reflètent le ciel
+  const dg = M.cv(), d = M.cx(dg);
+  const dy0 = H * 0.66;
+  const wet = d.createLinearGradient(0, dy0, 0, H); wet.addColorStop(0, "#9aa0a6"); wet.addColorStop(0.3, "#6f747a"); wet.addColorStop(1, "#4a4e54"); d.fillStyle = wet; d.fillRect(0, dy0, W, H);
+  for (let i = 0; i < 9; i++) { const y = dy0 + Math.pow(i / 9, 1.8) * (H - dy0); d.fillStyle = "rgba(30,32,36,.35)"; d.fillRect(0, y, W, 3 + i); }
+  d.fillStyle = "#d9dcde"; d.fillRect(0, dy0 - 150, W, 16); for (let x = 30; x < W; x += 140) { d.fillStyle = "#c8ccd0"; d.fillRect(x, dy0 - 150, 14, 150); }
+  d.fillStyle = "#b8bcc0"; d.fillRect(0, dy0 - 10, W, 14);
+  // reflets de flaques
+  for (let i = 0; i < 6; i++) { const x = r() * W, y = dy0 + 120 + r() * 700; const g = d.createRadialGradient(x, y, 0, x, y, 220); g.addColorStop(0, "rgba(200,206,212,.35)"); g.addColorStop(1, "rgba(200,206,212,0)"); d.fillStyle = g; d.beginPath(); d.ellipse(x, y, 260, 40, 0, 0, 7); d.fill(); }
+  // Camille de dos, ciré jaune
+  const fig = FIG.person({ look: "camilleCoat", pose: "walk", view: "back", h: 560, seed: 5, sleeves: "long",
+    light: { key: [-0.2, 0.7, 0.5], keyColor: [215, 222, 230], amb: 0.55, ambColor: [190, 200, 212] } });
+  const per = M.cv(), q = M.cx(per);
+  const fx = W * 0.6 - fig.width / 2, fy = dy0 + 150 - fig.height;
+  q.drawImage(fig, fx, fy);
+  // capuche rabattue sur la nuque (pli jaune) et reflet de la silhouette dans les dalles mouillées
+  const [hx, hy] = fig.at(0, 6.25); q.fillStyle = "rgba(205,165,30,.95)"; q.beginPath(); q.ellipse(fx + hx, fy + hy, fig.unit * 0.62, fig.unit * 0.3, 0, 0, 7); q.fill();
+  const refl = M.cv(), rf = M.cx(refl); rf.save(); rf.translate(0, (fy + fig.height) * 2 - 10); rf.scale(1, -1); rf.globalAlpha = 0.25; rf.drawImage(fig, fx, fy); rf.restore();
+  // pluie fine
+  const rain = M.cv(), rn = M.cx(rain); rn.strokeStyle = "rgba(230,235,240,.13)"; rn.lineWidth = 2; for (let i = 0; i < 500; i++) { const x = r() * W, y = r() * H, l = 30 + r() * 50; rn.beginPath(); rn.moveTo(x, y); rn.lineTo(x - l * 0.15, y + l); rn.stroke(); }
+  const img = M.stack([{ cv: bg, blur: 6, light: 0.95 }, { cv: dg, blur: 1.5, light: 0.9 }, { cv: refl, blur: 8, light: 0.8 }, { cv: per, blur: 2.2, light: 1.0, shake: { dx: 4, dy: 2, steps: 5 } }, { cv: rain, blur: 2.5, light: 1.0, add: true }], W, H);
+  const cv = await M.develop(img, { profile: "overcast", hdr: 0.4, exposure: 1.0, wb: [0.98, 1.0, 1.03], lens: false, iso: 125, vignette: 0.35, tilt: -2.6, sat: 0.95, jpeg: 0.87 });
+  M.finish(cv, { out: "public/system/poster-camille.webp", maxKB: 300 });
+});
+</script>

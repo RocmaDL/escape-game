@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>mem-mug-47</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-vues.js"></script>
+<script>
+// Ven. 14 mars 2025, 8 h 05 — les 31 ans de Max : le mug blanc gravé « N° 47 » (cadeau de Camille), fumant,
+// sur le rebord de la fenêtre de la cuisine, la pluie derrière la vitre. Résidence du Beffroi.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 1403);
+  const view = M.cv(), v = M.cx(view); v.drawImage(VUES.toits(W, H, { seed: 23, horizon: 0.5, lights: 0.3, dusk: 0.2 }), 0, 0);
+  const glass = VUES.pluie(W, H, { seed: 31, n: 900, size: 1.4, streaks: 50 });
+  const fr = M.cv(), f = M.cx(fr); f.fillStyle = "#e8e8e4"; f.fillRect(0, 0, 90, H); f.fillRect(W - 80, 0, 80, H); f.fillStyle = "rgba(0,0,0,.25)"; f.fillRect(86, 0, 6, H);
+  const sill = M.cv(), s = M.cx(sill); const sg = s.createLinearGradient(0, H * 0.72, 0, H); sg.addColorStop(0, "#f2f0ea"); sg.addColorStop(0.08, "#d8d4ca"); sg.addColorStop(1, "#9c968a"); s.fillStyle = sg; s.fillRect(0, H * 0.72, W, H);
+  // le mug : céramique blanche, gravure « N° 47 » en creux (gris), anse à droite
+  const mug = M.cv(), m = M.cx(mug);
+  const lab = M.cv(2048, 512), l = M.cx(lab);
+  l.font = "300 210px Georgia, 'Liberation Serif', serif"; l.textAlign = "center"; l.fillStyle = "rgba(90,90,96,.85)"; l.fillText("N° 47", 1024, 340);
+  l.strokeStyle = "rgba(255,255,255,.6)"; l.lineWidth = 3; l.strokeText("N° 47", 1027, 343);
+  m.fillStyle = "rgba(0,0,0,.4)"; m.filter = "blur(18px)"; m.beginPath(); m.ellipse(560, 1150, 270, 60, 0, 0, 7); m.fill(); m.filter = "none";
+  m.strokeStyle = "#e6e4de"; m.lineWidth = 46; m.beginPath(); m.arc(745, 930, 105, -1.2, 1.25); m.stroke(); m.strokeStyle = "rgba(0,0,0,.15)"; m.lineWidth = 8; m.beginPath(); m.arc(745, 930, 82, -1.1, 1.15); m.stroke();
+  M.cylinder(m, { cx: 540, y0: 700, y1: 1140, r0: 230, r1: 220, ell: 0.3, color: [244, 242, 236], tex: lab, light: [-0.4, -0.5], amb: 0.45, kd: 0.6, spec: 0.5, shin: 60, inner: [230, 226, 218], fill: 0.14, liquid: [46, 26, 14], rim: 10 });
+  // vapeur
+  for (let k = 0; k < 4; k++) { m.strokeStyle = "rgba(255,255,255,.14)"; m.lineWidth = 30; m.lineCap = "round"; m.beginPath(); m.moveTo(470 + k * 50, 680); m.bezierCurveTo(400 + k * 40, 560, 560 + k * 30, 470, 480 + k * 40, 330); m.stroke(); }
+  const img = M.stack([{ cv: view, blur: 24, light: 0.85 }, { cv: glass, blur: 3, light: 1.1 }, { cv: fr, blur: 10, light: 0.7 }, { cv: sill, blur: 2, light: 0.8 }, { cv: mug, blur: 0.7, light: 0.9 }]);
+  M.light(img, (u, v) => [1.0, 1.0, 1.04]);
+  const cv = await M.develop(img, { profile: "indoor", iso: 640, exposure: 1.0, hdr: 0.55, tilt: 1.2 });
+  M.finish(cv);
+});
+</script>

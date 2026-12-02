@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>mem-ardeche-arche</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-paysages.js"></script>
+<script>
+// Lun. 22 juil. 2024, 11 h 40 — Ardèche, la grande arche de pierre au-dessus de la rivière,
+// des kayaks minuscules dessous. Vue depuis le belvédère, cadrage horizontal recadré en 4:3 vertical.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2207);
+  const sc = M.cv(), x = M.cx(sc), r = PH.rng(3);
+  PAYS.ciel(x, W, H * 0.35, { top: [70, 130, 210], bottom: [170, 200, 230], couvert: 0.2, seed: 9 });
+  PAYS.arbres(x, W, H * 0.4, 200, { seed: 2, c1: [44, 64, 36], c2: [116, 136, 80], bas: 300 });
+  // arche calcaire : masse claire percée d’un grand trou
+  const arch = new Path2D(); arch.moveTo(W * 0.08, H * 0.66); arch.bezierCurveTo(W * 0.1, H * 0.3, W * 0.3, H * 0.2, W * 0.55, H * 0.22); arch.bezierCurveTo(W * 0.8, H * 0.22, W * 0.95, H * 0.36, W * 0.98, H * 0.66); arch.closePath();
+  arch.moveTo(W * 0.3, H * 0.66); arch.bezierCurveTo(W * 0.32, H * 0.44, W * 0.45, H * 0.38, W * 0.58, H * 0.4); arch.bezierCurveTo(W * 0.72, H * 0.42, W * 0.78, H * 0.52, W * 0.8, H * 0.66); arch.closePath();
+  x.save(); x.clip(arch, "evenodd");
+  x.drawImage(M.T.relief({ w: 512, h: 512, c1: [140, 124, 98], c2: [240, 230, 210], scale: 0.014, seed: 5, ay: 0.45, ridge: 0.7 }), 0, H * 0.18, W, H * 0.5);
+  const sh = x.createLinearGradient(W * 0.1, 0, W * 0.95, 0); sh.addColorStop(0, "rgba(60,50,40,.35)"); sh.addColorStop(0.5, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(60,50,40,.3)"); x.fillStyle = sh; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 40; i++) { x.strokeStyle = `rgba(80,66,50,${0.2 + r() * 0.3})`; x.lineWidth = 2; x.beginPath(); const X = W * 0.1 + r() * W * 0.85, Y = H * 0.22 + r() * H * 0.4; x.moveTo(X, Y); x.lineTo(X + (r() - 0.5) * 40, Y + 30 + r() * 80); x.stroke(); }
+  x.restore();
+  // végétation accrochée au sommet
+  // rivière verte sous l’arche, plage de galets
+  const rv = x.createLinearGradient(0, H * 0.62, 0, H * 0.8); rv.addColorStop(0, "#3d7a62"); rv.addColorStop(1, "#2a5e4a"); x.fillStyle = rv; x.fillRect(0, H * 0.6, W, H * 0.24);
+  for (let i = 0; i < 200; i++) { x.fillStyle = `rgba(220,240,230,${0.1 + r() * 0.25})`; x.fillRect(r() * W, H * 0.64 + r() * H * 0.2, 8 + r() * 40, 2); }
+  // kayaks minuscules (rouge, jaune, bleu) avec leur sillage
+  for (const [kx, ky, c] of [[0.42, 0.7, "#e04030"], [0.5, 0.73, "#f2c81a"], [0.61, 0.69, "#2a7ad0"], [0.35, 0.76, "#f07a1a"]]) { x.fillStyle = "rgba(255,255,255,.5)"; x.fillRect(W * kx - 30, H * ky + 5, 40, 2); x.fillStyle = c; x.beginPath(); x.ellipse(W * kx, H * ky, 16, 4, -0.05, 0, 7); x.fill(); x.fillStyle = "#222"; x.fillRect(W * kx - 1, H * ky - 9, 3, 8); }
+  PAYS.galets(x, W, H * 0.82, H, { seed: 12, palette: [[210, 200, 180], [180, 170, 150], [226, 218, 200]] });
+  // garde-corps du belvédère au premier plan (flou)
+  const fg = M.cv(), f = M.cx(fg); f.fillStyle = "#5a4a3a"; f.fillRect(0, H * 0.93, W, 40); f.fillRect(W * 0.1, H * 0.93, 30, H); f.fillRect(W * 0.8, H * 0.93, 30, H);
+  const img = M.stack([{ cv: sc, blur: 0.6 }, { cv: fg, blur: 18, light: 0.8 }]);
+  const cv = await M.develop(img, { profile: "day", exposure: 1.1, hdr: 0.35, tilt: -1, sat: 0.98, iso: 40 });
+  M.finish(cv);
+});
+</script>

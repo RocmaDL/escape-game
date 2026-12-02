@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><title>mem-capture-bonrecoin-achat</title>
+<link rel="stylesheet" href="kit/capture.css"><script src="kit/capture.js"></script>
+<style>
+  .app { position: absolute; inset: 0; background: #f4f5f7; }
+  .top { position: absolute; top: 47px; left: 0; right: 0; height: 48px; background: #fff; display: flex; align-items: center; padding: 0 14px; gap: 12px; border-bottom: 1px solid #e6e7ea; }
+  .top .back { font-size: 26px; color: #1f8f57; line-height: 1; margin-top: -3px; }
+  .top .logo { font-weight: 800; color: #1f8f57; font-size: 17px; letter-spacing: -0.4px; }
+  .top .logo span { color: #111; font-weight: 600; }
+  .top .ic { margin-left: auto; display: flex; gap: 18px; color: #444; font-size: 18px; }
+  .photo { position: absolute; top: 95px; left: 0; right: 0; height: 300px; background: #2a2622; overflow: hidden; }
+  .photo canvas { width: 390px; height: 300px; display: block; }
+  .dots { position: absolute; bottom: 10px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; }
+  .dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.5); } .dots i.on { background: #fff; }
+  .cnt { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; padding: 3px 7px; border-radius: 10px; }
+  .fiche { position: absolute; top: 395px; left: 0; right: 0; background: #fff; padding: 14px 16px 12px; }
+  h1 { font-size: 19px; line-height: 1.25; margin: 0 0 8px; font-weight: 700; letter-spacing: -0.3px; }
+  .prix { font-size: 22px; font-weight: 800; color: #111; margin-bottom: 6px; }
+  .meta { font-size: 13px; color: #6b6f76; line-height: 1.5; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; background: #e7f6ee; color: #1f8f57; padding: 3px 8px; border-radius: 6px; margin: 8px 6px 0 0; }
+  .vend { position: absolute; top: 590px; left: 0; right: 0; background: #fff; border-top: 8px solid #f4f5f7; padding: 12px 16px; display: flex; gap: 12px; align-items: center; }
+  .av { width: 42px; height: 42px; border-radius: 21px; background: radial-gradient(circle at 35% 35%, #ffb27a, #d1501d); }
+  .vend b { display: block; font-size: 15px; } .vend small { color: #6b6f76; font-size: 12.5px; }
+  .desc { position: absolute; top: 674px; left: 0; right: 0; background: #fff; border-top: 8px solid #f4f5f7; padding: 10px 16px; font-size: 14px; line-height: 1.45; color: #2a2d33; height: 80px; overflow: hidden; }
+  .bas { position: absolute; bottom: 0; left: 0; right: 0; height: 84px; background: #fff; border-top: 1px solid #e3e4e8; display: flex; gap: 10px; padding: 10px 14px 30px; box-sizing: border-box; }
+  .bas div { flex: 1; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
+  .msg { border: 2px solid #1f8f57; color: #1f8f57; }
+  .buy { background: #1f8f57; color: #fff; }
+</style>
+<div class="ecran"><div class="app">
+  <div class="top"><span class="back">‹</span><span class="logo">le bon recoin<span>.</span></span><span class="ic">♡ ⤴</span></div>
+  <div class="photo"><canvas id="ph" width="780" height="600"></canvas><div class="dots"><i class="on"></i><i></i><i></i></div><span class="cnt">1/3</span></div>
+  <div class="fiche">
+    <h1>Carte rare dragon holographique, état parfait</h1>
+    <div class="prix">180 €</div>
+    <div class="meta">Lille 59000 · Aujourd’hui, 11:04</div>
+    <span class="badge">Livraison possible</span><span class="badge">Paiement sécurisé</span>
+  </div>
+  <div class="vend"><div class="av"></div><div><b>Collec_Lille59</b><small>★★★★★ 12 avis · Répond en 1 h</small></div></div>
+  <div class="desc">Carte holographique 1re édition, jamais jouée, sous étui rigide depuis l’ouverture. Vrai investissement, la cote ne fait que monter. Envoi suivi ou remise en main propre à Lille.</div>
+  <div class="bas"><div class="msg">Message</div><div class="buy">Acheter</div></div>
+  <div class="barre-accueil"></div>
+</div></div>
+<script>
+document.querySelector(".ecran").insertAdjacentHTML("afterbegin", CAP.etat({ heure: "14:22", barres: 3, reseau: "4G", batterie: 61 }));
+// Photo de l’annonce : la carte dans son étui, sur un drap sombre, éclairée au flash
+const c = document.getElementById("ph"), x = c.getContext("2d");
+const bg = x.createRadialGradient(390, 280, 40, 390, 300, 520); bg.addColorStop(0, "#5a4f46"); bg.addColorStop(1, "#1d1a17"); x.fillStyle = bg; x.fillRect(0, 0, 780, 600);
+x.save(); x.translate(400, 300); x.rotate(-0.06);
+x.shadowColor = "rgba(0,0,0,.55)"; x.shadowBlur = 24; x.shadowOffsetY = 10; x.fillStyle = "rgba(40,36,32,1)"; x.fillRect(-150, -205, 320, 430); x.shadowColor = "transparent";
+x.fillStyle = "rgba(230,235,240,.18)"; x.fillRect(-160, -215, 320, 430);
+x.fillStyle = "#e8c440"; x.fillRect(-140, -195, 280, 390);
+const holo = x.createLinearGradient(-120, -175, 120, 175); holo.addColorStop(0, "#ff9a3c"); holo.addColorStop(0.35, "#ffd86a"); holo.addColorStop(0.5, "#9ef0ff"); holo.addColorStop(0.65, "#ff7ad9"); holo.addColorStop(1, "#ff6a2a");
+x.fillStyle = holo; x.fillRect(-122, -160, 244, 170);
+x.fillStyle = "#c2410c"; x.beginPath(); x.moveTo(-60, 0); x.bezierCurveTo(-90, -60, -40, -120, 10, -110); x.bezierCurveTo(60, -140, 90, -60, 70, -20); x.lineTo(110, -90); x.lineTo(90, 0); x.bezierCurveTo(40, 30, -20, 30, -60, 0); x.fill();
+x.fillStyle = "#7c2d12"; x.beginPath(); x.moveTo(-10, -100); x.lineTo(-70, -150); x.lineTo(-20, -80); x.fill();
+x.fillStyle = "#fef3c7"; x.fillRect(-122, 20, 244, 150); x.fillStyle = "#555"; for (let i = 0; i < 6; i++) x.fillRect(-105, 40 + i * 20, 150 + (i * 31) % 60, 5);
+x.fillStyle = "rgba(255,255,255,.55)"; x.beginPath(); x.moveTo(-160, -215); x.lineTo(-40, -215); x.lineTo(-160, 60); x.fill();
+x.restore();
+CAP.pret();
+</script>

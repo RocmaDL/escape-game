@@ -1,14 +1,27 @@
-<!doctype html><meta charset="utf-8"><title>jm-bruno</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script><script src="kit/scenes.js"></script>
+<!doctype html><meta charset="utf-8"><title>jm-bruno</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/figure.js"></script><script src="kit/mem-soiree.js"></script><script src="kit/mem-perso.js"></script>
 <script>
-// 23 h 10 : selfie de Jojo avec Bruno (« moi et ELLE 😍 »), joue contre joue. Barbe de trois jours visible.
-const W = 1080, H = 1350;
-let s = K.discoRoom(W, H, { seed: 7 });
-s += K.at(720, 540, 2.0, K.person("bruno", { mood: "smile", tilt: -10, turn: -0.4, bust: true, left: "down" }));
-s += K.at(380, 680, 2.0, K.person("jojo", { mood: "drunk", tilt: 12, turn: 0.4, glasses: { kind: "heart" }, bust: true, right: [55, -10] }));
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["blur", { px: 1.6 }], ["tone", { exposure: 1, contrast: 1.1, saturation: 1.15 }],
-  ["flash", { cx: 0.5, cy: 0.5, r: 0.5, amount: 0.32 }], ["bloom", { threshold: 200, radius: 24, strength: 0.6 }],
-  ["ca", { px: 2.5 }], ["vignette", { amount: 0.6 }], ["grain", { amount: 0.06, chroma: 0.6 }],
-]});
+// Ven. 27 nov. 2026, 23 h 10 — Synergie Disco Night : selfie de Jojo avec « elle » (Bruno), joue contre joue, à bout de
+// bras, au flash. Cadrage partiel : têtes coupées par le haut du cadre, peau brûlée, aucun trait lisible.
+// INDICE : la barbe de trois jours de Bruno sous la perruque blonde (le gag). Jojo : perruque rousse, lunettes cœur.
+// Pas de texte incrusté (la légende vit dans le post).
+M.run(async () => {
+  const W = 1080, H = 1350; M.init(W, H, 2708);
+  const r = PH.rng(8);
+  // fond : piste, faisceaux et éclats, très flous
+  const bg = M.cv(), b = M.cx(bg);
+  b.fillStyle = "#0a0612"; b.fillRect(0, 0, W, H);
+  b.drawImage(SOIREE.brume(W, H, [70, 20, 100], 9, 0.7), 0, 0);
+  SOIREE.faisceaux(b, 300, -80, [[1.3, [255, 60, 200], 0.12, 0.45], [1.9, [80, 120, 255], 0.1, 0.4]], 1800);
+  for (let k = 0; k < 30; k++) M.glow(b, r() * W, r() * H, 14 + r() * 26, [[255, 120, 220], [120, 160, 255], [255, 240, 200]][k % 3], 0.8);
+  // les deux, de face, très près (tête penchée l’une vers l’autre)
+  const ppl = M.cv(), p = M.cx(ppl), flash = { key: [0, 0.05, 1], keyColor: [255, 250, 244], amb: 0.25, ambColor: [190, 140, 220], flash: 0.85 };
+  const fig = (look, h, cx, headY, rot, extra, seed) => { const f = FIG.person({ look, pose: "stand", view: "front", h, seed, light: flash }), R = PERSO.repere(h), fx = M.cx(f); extra(fx, R);
+    p.save(); p.translate(cx, headY); p.rotate(rot); p.drawImage(f, -R.head[0], -R.head[1]); p.restore(); return R; };
+  fig("bruno", 3300, 700, 330, -0.16, (fx, R) => { PERSO.barbe(fx, R, { seed: 5, dense: 1.6, color: [80, 62, 46] }); }, 61);
+  fig("jojo", 3100, 330, 300, 0.14, (fx, R) => PERSO.lunettesCoeur(fx, R), 62);
+  const img = M.stack([{ cv: bg, blur: 12, light: 0.9, shake: { dx: 30, dy: 12, steps: 8 } }, { cv: ppl, blur: 2.2, light: 0.85, shake: { dx: 5, dy: 3, steps: 3 } }], W, H);
+  const cv = await M.develop(img, { profile: "flash", flash: { cx: 0.5, cy: 0.3, power: 0.8, falloff: 1.5 }, iso: 2500, exposure: 1.0, bloom: 0.3, bloomT: 0.75, tilt: 6, sat: 1.15, whatsup: true });
+  M.finish(cv);
+});
 </script>

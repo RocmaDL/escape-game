@@ -1,0 +1,78 @@
+<!doctype html><meta charset="utf-8"><title>mem-boule-facettes-clio</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-vues.js"></script>
+<script>
+// Sam. 14 mars 2026, 16 h 30 — les 32 ans de Max : la petite boule à facettes (cadeau de Jojo) pendue au rétroviseur
+// intérieur de la Clio. Une éclaircie après l’averse : pare-brise mouillé, taches de lumière renvoyées par la boule
+// sur le plafond gris, ticket de parking sur le tableau de bord. Pris depuis le siège conducteur.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2614);
+  const r = PH.rng(14);
+  // dehors (très flou) : ciel d’éclaircie, façades, voitures garées
+  const out = M.cv(), o = M.cx(out);
+  const sky = o.createLinearGradient(0, 200, 0, 800); sky.addColorStop(0, "#c8d2dc"); sky.addColorStop(0.5, "#98a6b4"); sky.addColorStop(1, "#6a727a"); o.fillStyle = sky; o.fillRect(0, 0, W, H);
+  M.glow(o, 260, 330, 360, [255, 246, 220], 0.9);
+  o.fillStyle = "#7a5446"; o.fillRect(0, 520, W, 360); o.fillStyle = "#3e3430"; for (let j = 0; j < 3; j++) for (let k = 0; k < 9; k++) o.fillRect(30 + k * 120, 545 + j * 105, 60, 72); o.fillStyle = "#5a5a5e"; o.beginPath(); o.moveTo(0, 520); for (let k = 0; k <= 12; k++) o.lineTo(k * 90, 470 + (k % 2) * 40); o.lineTo(W, 520); o.fill();
+  for (const [cx0, c] of [[40, [200, 200, 206]], [330, [50, 52, 60]], [620, [150, 30, 34]], [860, [90, 110, 140]]]) { o.fillStyle = M.rgba(c); o.beginPath(); o.roundRect(cx0, 820, 220, 110, 30); o.fill(); }
+  o.fillStyle = "#4a4c50"; o.fillRect(0, 920, W, 200);
+  // pare-brise : gouttes (canvas transparent)
+  const drops = V_pluie();
+  function V_pluie() { return VUES.pluie(W, 900, { seed: 7, n: 900, size: 1.3, streaks: 40, tint: [236, 240, 246] }); }
+  // habitacle : plafond, montants, tableau de bord, rétroviseur
+  const cab = M.cv(), c = M.cx(cab);
+  // plafond en tissu gris (trapèze en perspective)
+  const ciel = new Path2D(); ciel.moveTo(0, 0); ciel.lineTo(W, 0); ciel.lineTo(W, 150); ciel.quadraticCurveTo(540, 290, 0, 150); ciel.closePath();
+  c.save(); c.clip(ciel); c.drawImage(M.T.fabric({ w: 540, h: 160, base: [150, 148, 144], seed: 4, weave: 2, fuzz: 0.2 }), 0, 0, W, 300);
+  const pg = c.createLinearGradient(0, 0, 0, 260); pg.addColorStop(0, "rgba(0,0,0,.45)"); pg.addColorStop(1, "rgba(255,255,255,.05)"); c.fillStyle = pg; c.fillRect(0, 0, W, 300);
+  // taches de lumière renvoyées par la boule
+  for (let k = 0; k < 36; k++) { const sx = 60 + r() * 960, sy = 20 + r() * 190, s = 5 + r() * 10; c.fillStyle = `rgba(255,250,236,${0.5 + r() * 0.5})`; c.beginPath(); c.ellipse(sx, sy, s * 1.4, s, r() * 3, 0, 7); c.fill(); M.glow(c, sx, sy, s * 4, [255, 240, 210], 0.35); }
+  c.restore();
+  // bord du plafond / haut du pare-brise : joint noir, pare-soleils repliés
+  c.fillStyle = "#1c1c1e"; c.beginPath(); c.moveTo(0, 150); c.quadraticCurveTo(540, 290, W, 150); c.lineTo(W, 190); c.quadraticCurveTo(540, 330, 0, 190); c.fill();
+  c.fillStyle = "#6e6c68"; c.beginPath(); c.roundRect(-40, 120, 420, 90, 24); c.fill(); c.beginPath(); c.roundRect(700, 120, 420, 90, 24); c.fill();
+  c.fillStyle = "rgba(0,0,0,.3)"; c.fillRect(-40, 196, 420, 14); c.fillRect(700, 196, 420, 14);
+  // montants de pare-brise (A) sombres sur les côtés
+  c.fillStyle = "#26262a"; c.beginPath(); c.moveTo(0, 180); c.lineTo(110, 200); c.lineTo(20, 1100); c.lineTo(0, 1100); c.fill(); c.beginPath(); c.moveTo(W, 180); c.lineTo(970, 200); c.lineTo(1060, 1100); c.lineTo(W, 1100); c.fill();
+  // tableau de bord (plastique grainé noir), dégivrage, ticket de parking
+  const dash = new Path2D(); dash.moveTo(0, 1060); dash.quadraticCurveTo(540, 960, W, 1060); dash.lineTo(W, H); dash.lineTo(0, H); dash.closePath();
+  c.save(); c.clip(dash); c.drawImage(M.T.noise({ w: 540, h: 240, c1: [26, 26, 28], c2: [44, 44, 48], scale: 0.2, seed: 6, fine: 0.4 }), 0, 960, W, 480);
+  const dg = c.createLinearGradient(0, 980, 0, H); dg.addColorStop(0, "rgba(200,210,220,.22)"); dg.addColorStop(0.3, "rgba(0,0,0,0)"); dg.addColorStop(1, "rgba(0,0,0,.4)"); c.fillStyle = dg; c.fillRect(0, 960, W, 480);
+  for (let k = 0; k < 14; k++) { c.fillStyle = "#121214"; c.fillRect(240 + k * 44, 1040 - Math.sin(k / 13 * Math.PI) * 30, 30, 8); }
+  c.restore();
+  c.save(); c.translate(760, 1150); c.rotate(0.12); c.transform(1, 0, -0.35, 0.55, 0, 0);
+  c.fillStyle = "rgba(0,0,0,.4)"; c.fillRect(-120, -80, 260, 190); c.fillStyle = "#f6f4ee"; c.fillRect(-130, -90, 260, 190);
+  M.text(c, "PARKING DU BEFFROI", -110, -50, { size: 20, weight: 700, color: [40, 40, 50] }); M.text(c, "ENTRÉE 14/03/26 15:12", -110, -18, { size: 18, color: [40, 40, 50] }); M.text(c, "SORTIE AVANT 17:12", -110, 10, { size: 18, color: [40, 40, 50] }); M.text(c, "2,40 €", -110, 52, { size: 30, weight: 800, color: [20, 20, 30] });
+  c.restore();
+  // rétroviseur intérieur (noir) et son pied
+  c.fillStyle = "#151517"; c.fillRect(528, 200, 24, 90); c.beginPath(); c.roundRect(360, 270, 360, 104, 40); c.fill();
+  const mg = c.createLinearGradient(0, 284, 0, 360); mg.addColorStop(0, "#8a96a4"); mg.addColorStop(1, "#3a424c"); c.fillStyle = mg; c.beginPath(); c.roundRect(374, 284, 332, 76, 30); c.fill();
+  c.fillStyle = "rgba(255,255,255,.18)"; c.beginPath(); c.moveTo(390, 290); c.lineTo(480, 290); c.lineTo(420, 356); c.lineTo(384, 356); c.fill();
+  // boule à facettes : ficelle, anneau, sphère facettée (reflets du ciel, du plafond, de l’éclaircie)
+  const BX = 560, BY = 700, BR = 92;
+  c.strokeStyle = "rgba(230,230,236,.9)"; c.lineWidth = 2; c.beginPath(); c.moveTo(540, 372); c.lineTo(BX + 4, BY - BR - 12); c.stroke();
+  c.fillStyle = "#b8bcc4"; c.beginPath(); c.arc(BX + 4, BY - BR - 8, 8, 0, 7); c.fill();
+  M.blob(c, BX, BY, BR * 1.02, BR * 1.02, 0.5, 6);
+  const NL = 13, NO = 22;
+  for (let i = 0; i < NL; i++) for (let j = 0; j < NO; j++) {
+    const la0 = -Math.PI / 2 + (i / NL) * Math.PI, la1 = la0 + Math.PI / NL, lo0 = -Math.PI / 2 + (j / NO) * Math.PI, lo1 = lo0 + Math.PI / NO;
+    const P = (la, lo) => [BX + Math.cos(la) * Math.sin(lo) * BR, BY + Math.sin(la) * BR];
+    const q = [P(la0, lo0), P(la0, lo1), P(la1, lo1), P(la1, lo0)];
+    const lam = (la0 + la1) / 2, lom = (lo0 + lo1) / 2, nz = Math.cos(lam) * Math.cos(lom), ny = Math.sin(lam), nx = Math.cos(lam) * Math.sin(lom);
+    if (nz < 0.05) continue;
+    // reflet : vers le haut = plafond gris, vers le haut gauche = éclaircie, vers le bas = tableau de bord noir
+    const ry = 2 * nz * ny, rx = 2 * nz * nx; let v = ry < -0.2 ? 0.75 + (r() - 0.5) * 0.3 : ry > 0.5 ? 0.08 : 0.3 + r() * 0.35;
+    if (rx < -0.3 && ry < -0.1 && r() < 0.5) v = 1.4;
+    const col = v > 1 ? [255, 250, 236] : [180 * v + 30, 186 * v + 30, 196 * v + 34];
+    c.fillStyle = M.rgba(col.map((q2) => Math.min(255, q2))); c.beginPath(); c.moveTo(...q[0]); c.lineTo(...q[1]); c.lineTo(...q[2]); c.lineTo(...q[3]); c.closePath(); c.fill();
+    c.strokeStyle = "rgba(20,20,24,.7)"; c.lineWidth = 1.3; c.stroke();
+  }
+  const sh = c.createRadialGradient(BX - 30, BY - 30, BR * 0.2, BX, BY, BR * 1.05); sh.addColorStop(0, "rgba(0,0,0,0)"); sh.addColorStop(0.8, "rgba(0,0,0,.1)"); sh.addColorStop(1, "rgba(0,0,0,.55)"); c.fillStyle = sh; c.beginPath(); c.arc(BX, BY, BR, 0, 7); c.fill();
+  for (let k = 0; k < 4; k++) M.glow(c, BX - 50 + r() * 40, BY - 50 + r() * 50, 30, [255, 255, 250], 0.9);
+  // couches : dehors (très flou), gouttes (légèrement floues), habitacle (net sur la boule)
+  const dropsFull = M.cv(), dx = M.cx(dropsFull); dx.drawImage(drops, 0, 190);
+  const img = M.stack([{ cv: out, blur: 14, light: 0.85 }, { cv: dropsFull, blur: 2.5, light: 1.0 }, { cv: cab, blur: 0.8, light: 0.9 }]);
+  const coc = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) { const d = Math.hypot(X - BX, (y - BY) * 0.8); coc[y * W + X] = y < 200 ? 5 : y > 1000 ? 3 + (y - 1000) / 80 : Math.min(3, d / 260); }
+  const img2 = M.dofSmooth(img, coc);
+  const cv = await M.develop(img2, { profile: "overcast", iso: 200, exposure: 1.0, hdr: 0.55, tilt: 4, bloom: 0.2, bloomT: 0.75 });
+  M.finish(cv);
+});
+</script>

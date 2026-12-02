@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>mem-wimereux-digue</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-paysages.js"></script>
+<script>
+// Ven. 10 mai 2024, 16 h 20 — Wimereux, pont de l’Ascension : la digue sous une pluie fine, mer gris acier,
+// et au premier plan le parapluie retourné par le vent (flou, coupé par le cadre).
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 1005);
+  const bg = M.cv(), b = M.cx(bg), hz = H * 0.36;
+  PAYS.ciel(b, W, hz, { top: [104, 112, 122], bottom: [176, 182, 188], couvert: 0.95, seed: 3 });
+  PAYS.mer(b, W, hz, H * 0.62, { c1: [58, 70, 78], c2: [112, 124, 130], ecume: 0.7, seed: 4 });
+  b.fillStyle = "rgba(190,196,200,.5)"; b.fillRect(0, hz - 3, W, 6);
+  // cap au loin (falaise grise)
+  b.fillStyle = "rgba(96,104,110,.8)"; b.beginPath(); b.moveTo(W * 0.62, hz + 2); b.quadraticCurveTo(W * 0.8, hz - 26, W, hz - 34); b.lineTo(W, hz + 2); b.fill();
+  // digue : promenade mouillée en perspective, garde-corps, lampadaires, villas à droite
+  const dg = M.cv(), d = M.cx(dg);
+  d.fillStyle = "#6e7276"; d.beginPath(); d.moveTo(0, H * 0.62); d.lineTo(W, H * 0.58); d.lineTo(W, H); d.lineTo(0, H); d.fill();
+  const wet = M.T.noise({ w: 256, h: 256, c1: [86, 90, 94], c2: [140, 146, 150], scale: 0.03, oct: 4, seed: 7, ay: 3 });
+  d.save(); d.globalAlpha = 0.8; M.warp(d, wet, [[-200, H * 0.6], [W + 200, H * 0.57], [W + 900, H + 80], [-900, H + 80]]); d.restore();
+  for (let i = 0; i < 12; i++) { const y = H * 0.6 + Math.pow(i / 12, 1.7) * H * 0.42; d.fillStyle = "rgba(30,32,36,.3)"; d.fillRect(0, y, W, 2 + i * 0.6); }
+  d.strokeStyle = "#d8dadc"; d.lineWidth = 6; d.beginPath(); d.moveTo(0, H * 0.585); d.lineTo(W, H * 0.553); d.stroke();
+  for (let k = 0; k < 18; k++) { const x0 = k * 70 - 20, t = x0 / W; d.fillStyle = "#c8cacc"; d.fillRect(x0, H * 0.585 - t * 32, 5, 48); }
+  for (const [lx, lh] of [[W * 0.18, 300], [W * 0.62, 200]]) { d.fillStyle = "#2a2e32"; d.fillRect(lx, H * 0.59 - lh, 8, lh); d.fillRect(lx - 30, H * 0.59 - lh, 68, 10); }
+  // flaques qui reflètent le ciel
+  const r = PH.rng(9); for (let i = 0; i < 7; i++) { const X = r() * W, Y = H * 0.68 + r() * H * 0.25, rx = 80 + r() * 200; const g = d.createRadialGradient(X, Y, 0, X, Y, rx); g.addColorStop(0, "rgba(186,192,198,.55)"); g.addColorStop(1, "rgba(186,192,198,0)"); d.fillStyle = g; d.beginPath(); d.ellipse(X, Y, rx, rx * 0.16, 0, 0, 7); d.fill(); }
+  // passants lointains (deux silhouettes sous un parapluie)
+  d.fillStyle = "rgba(30,32,40,.85)"; d.beginPath(); d.ellipse(W * 0.47, H * 0.585, 26, 9, 0, Math.PI, 0); d.fill(); d.fillRect(W * 0.465, H * 0.585, 6, 34); d.fillRect(W * 0.475, H * 0.585, 6, 34);
+  // parapluie retourné au premier plan (baleines visibles, toile bleu marine)
+  const um = M.cv(), u = M.cx(um);
+  u.save(); u.translate(W * 0.82, H * 1.02); u.rotate(-0.35);
+  u.fillStyle = "#1c2440"; u.beginPath(); u.moveTo(-40, 0); u.quadraticCurveTo(-420, -520, -260, -760); u.quadraticCurveTo(-60, -640, 40, -820); u.quadraticCurveTo(160, -600, 330, -700); u.quadraticCurveTo(320, -420, 40, 0); u.closePath(); u.fill();
+  u.strokeStyle = "rgba(200,200,210,.8)"; u.lineWidth = 7; for (const [ex, ey] of [[-260, -760], [40, -820], [330, -700], [-340, -520]]) { u.beginPath(); u.moveTo(0, -20); u.lineTo(ex, ey); u.stroke(); }
+  u.fillStyle = "rgba(255,255,255,.12)"; u.beginPath(); u.moveTo(0, -20); u.lineTo(40, -820); u.lineTo(330, -700); u.fill();
+  u.fillStyle = "#555"; u.fillRect(-8, -20, 16, 400);
+  u.restore();
+  const rain = PAYS.averse(W, H, { n: 900, alpha: 0.1, angle: 0.25 });
+  const img = M.stack([{ cv: bg, blur: 1.2 }, { cv: dg, blur: 0.8 }, { cv: rain, blur: 1.5, add: true }, { cv: um, blur: 30, light: 0.55 }]);
+  const cv = await M.develop(img, { profile: "overcast", exposure: 1.05, hdr: 0.45, wb: [0.97, 1.0, 1.04], tilt: -3.5, sat: 0.9, iso: 200 });
+  M.finish(cv);
+});
+</script>

@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>mem-biscotte-carton</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/figure.js"></script>
+<script>
+// Dim. 1er sept. 2024, 10 h 30 — lendemain d’emménagement : Biscotte assise dans un carton ouvert,
+// regard noir vers l’objectif. Parquet du nouveau salon, lumière de fenêtre à droite.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 109);
+  const sc = M.cv(), x = M.cx(sc);
+  x.drawImage(M.T.wood({ w: 1080, h: 1440, base: [176, 132, 90], dark: [126, 88, 56], seed: 3, planks: 120, plankLen: 900 }), 0, 0);
+  // carton ouvert vu d’en haut, rabats écartés
+  const kraft = M.T.noise({ w: 512, h: 512, c1: [176, 136, 92], c2: [200, 160, 112], scale: 0.02, oct: 4, seed: 6, ax: 3, ay: 0.4, fine: 0.12 });
+  const bx = 540, by = 820, bw = 640, bh = 520;
+  const flap = (pts, shade) => { x.save(); x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.clip(); x.drawImage(kraft, 0, 0, W, H); x.fillStyle = `rgba(0,0,0,${shade})`; x.fillRect(0, 0, W, H); x.restore(); };
+  x.fillStyle = "rgba(0,0,0,.45)"; x.filter = "blur(24px)"; x.fillRect(bx - bw / 2 + 30, by - bh / 2 + 40, bw, bh); x.filter = "none";
+  flap([[bx - bw / 2, by - bh / 2], [bx + bw / 2, by - bh / 2], [bx + bw / 2 + 40, by - bh / 2 - 220], [bx - bw / 2 - 30, by - bh / 2 - 200]], 0.05);
+  flap([[bx - bw / 2, by - bh / 2], [bx - bw / 2, by + bh / 2], [bx - bw / 2 - 230, by + bh / 2 + 20], [bx - bw / 2 - 210, by - bh / 2 - 30]], 0.18);
+  flap([[bx + bw / 2, by - bh / 2], [bx + bw / 2, by + bh / 2], [bx + bw / 2 + 200, by + bh / 2 + 40], [bx + bw / 2 + 220, by - bh / 2]], 0.0);
+  // intérieur sombre du carton
+  x.fillStyle = "#3a2816"; x.fillRect(bx - bw / 2, by - bh / 2, bw, bh); const ig = x.createLinearGradient(0, by - bh / 2, 0, by + bh / 2); ig.addColorStop(0, "rgba(0,0,0,.55)"); ig.addColorStop(1, "rgba(80,50,20,.2)"); x.fillStyle = ig; x.fillRect(bx - bw / 2, by - bh / 2, bw, bh);
+  M.hand(x, "MAX DIVERS ??", bx + bw / 2 + 30, by + 120, 44, { color: [20, 20, 28], width: 0.13, seed: 7 });
+  // Biscotte couchée en boule dans le carton, tête vers l’objectif, yeux mi-clos
+  const cat = FIG.cat({ pose: "loaf", h: 600, seed: 19, furDensity: 4, lid: [170, 92, 40], light: { key: [0.6, 0.5, 0.6], keyColor: [255, 244, 228], amb: 0.28, ambColor: [200, 180, 160] } });
+  const per = M.cv(), p = M.cx(per); p.drawImage(cat, bx - cat.width / 2, by + bh / 2 - cat.height + 20);
+  // bord avant du carton par-dessus le chat
+  const front = M.cv(), fr = M.cx(front); fr.save(); fr.beginPath(); fr.rect(bx - bw / 2 - 2, by + bh / 2 - 60, bw + 4, 64); fr.clip(); fr.drawImage(kraft, 0, 0, W, H); fr.fillStyle = "rgba(0,0,0,.1)"; fr.fillRect(0, 0, W, H); fr.restore();
+  const img = M.stack([{ cv: sc, blur: 1.5 }, { cv: per, blur: 2.6, light: 0.8 }, { cv: front, blur: 1.2 }]);
+  M.light(img, (u, v) => { const g = 0.4 + 0.8 * Math.exp(-((u - 1.0) ** 2) * 1.8); return [g * 1.06, g, g * 0.92]; });
+  const cv = await M.develop(img, { profile: "indoor", iso: 800, exposure: 1.05, tilt: -2.4, hdr: 0.4 });
+  M.finish(cv);
+});
+</script>

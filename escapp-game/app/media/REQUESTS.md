@@ -113,3 +113,10 @@ Les variantes existent dans `media/out/` ; tant que le scénario ne les référe
 | `src/server/engine.ts` | `allowedMedia` | sert `d.media` d’un post, pas ses `slides` | ajouter `if (d.kind === "post") d.slides?.forEach((s) => s.media && out.add(s.media));` sinon les diapositives d’images répondent 403 |
 
 Facebouc n’affiche que `media` ou la première diapositive (`facebouc.tsx:212`) : pour un post Facebouc, utiliser `media`.
+
+
+## Agent Médias 2 (personnes, pellicule, système) — à brancher par les agents d’appli
+
+- `spotted-tablier` — photo « Spotted » de Kelly (Max, Jojo, Gaëtan en tablier vus par la porte de la cuisine, émojis sur les visages) — post Kelly `world.ts:254` (remplace `selfie-tablier` dans ce post) — fichier rendu, non référencé dans `src/`.
+- `av-<slug>` (36 fichiers, liste dans `media/MANIFEST-MEM.md`) — photos de contact et d’avatar — Contacts, WhatsUp, Téléphone (`phone.tsx:656` affiche encore des initiales), Instagrim — non référencés dans `src/`.
+- `mem-*` (67) — pellicule de la Galerie (bible §7) — à déclarer dans les données de la Galerie.

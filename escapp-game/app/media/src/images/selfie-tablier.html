@@ -1,15 +1,38 @@
-<!doctype html><meta charset="utf-8"><title>selfie-tablier</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script><script src="kit/scenes.js"></script>
+<!doctype html><meta charset="utf-8"><title>selfie-tablier</title>
+<script src="kit/kit.js"></script><script src="kit/props.js"></script>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/figure.js"></script><script src="kit/mem-perso.js"></script>
 <script>
-// 20 h 05 : selfie de Max avec Jojo et Gaëtan, tabliers « La Famiglia » piqués dans la cuisine du traiteur.
-const W = 1080, H = 1350;
-let s = K.kitchen(W, H);
-s += K.withShadow(K.at(250, 640, 1.65, K.person("jojo", { apron: true, mood: "laugh", tilt: 8, right: "wave", left: "down", turn: 0.3, bust: true })), 30, 20);
-s += K.withShadow(K.at(870, 660, 1.6, K.person("gaetan", { apron: true, mood: "smile", tilt: -4, right: "cup", holdR: "cup", turn: -0.3, bust: true })), 30, 20);
-s += K.withShadow(K.at(560, 600, 1.95, K.person("max", { apron: true, mood: "smile", tilt: -3, left: [22, 6], turn: 0, bust: true })), 30, 20);
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["tone", { exposure: 0.95, contrast: 1.1, saturation: 1.05, tint: [1.03, 1, 0.97] }],
-  ["flash", { cx: 0.52, cy: 0.5, r: 0.55, amount: 0.3 }],
-  ["vignette", { amount: 0.55 }], ["sharpen", { amount: 0.4 }], ["ca", { px: 1.5 }], ["grain", { amount: 0.035 }],
-]});
+// Ven. 27 nov. 2026, 20 h 05 — cuisine de La Famiglia Corleoni, pendant la Synergie Disco Night : selfie de Max avec Jojo
+// et Gaëtan, tous les trois en tablier « La Famiglia ». Flash de près : visages brûlés (aucun trait lisible), de travers.
+// INDICES à garder lisibles : les trois tabliers La Famiglia (objet saisi n° 3) ; Gaëtan présent (roux, lunettes rondes,
+// chemise vert sauge et gilet beige) ; Jojo (perruque rousse, lunettes cœur, chemise à paillettes rose) ; Max (chemise
+// blanche, cravate rouge).
+M.run(async () => {
+  const W = 1080, H = 1350; M.init(W, H, 2705);
+  const logo = await PERSO.logo(256);
+  // cuisine : faïence blanche, étagères inox, boîtes de conserve, porte « PERSONNEL »
+  const bg = M.cv(), b = M.cx(bg);
+  b.drawImage(M.T.tiles({ w: 540, h: 675, tile: 60, grout: 3, c1: [224, 226, 222], c2: [214, 216, 212], gc: [150, 150, 146], seed: 2 }), 0, 0, W, H);
+  for (const y of [170, 420]) { b.fillStyle = "#9aa0a6"; b.fillRect(0, y, W, 16); for (let k = 0; k < 9; k++) { const c = [[200, 40, 40], [230, 220, 200], [40, 120, 60], [220, 170, 60]][k % 4]; b.fillStyle = M.rgba(c); b.fillRect(30 + k * 115, y - 100 + (k % 2) * 10, 80, 100 - (k % 2) * 10); } }
+  b.fillStyle = "#cfd4d8"; b.fillRect(720, 560, 300, 790); b.fillStyle = "#f4f4f2"; b.fillRect(800, 620, 150, 60); M.text(b, "PERSONNEL", 875, 662, { size: 26, weight: 800, color: [170, 20, 30], align: "center" });
+  // les trois, au flash (de face), tabliers
+  const people = M.cv(), p = M.cx(people);
+  const flash = { key: [0.05, 0.1, 1], keyColor: [255, 250, 244], amb: 0.3, ambColor: [210, 200, 190], flash: 0.8 };
+  const place = (look, h, cx, top, extra, seed) => { const fig = FIG.person({ look, pose: "stand", view: "front", h, seed, apron: true, light: flash }), R = PERSO.repere(h), fx = M.cx(fig);
+    PERSO.tablier(fx, R, logo); extra && extra(fx, R);
+    // col de chemise remonté : raccourcit le cou (ombre portée du menton dessus)
+    const col = FIG.CAST[look].top, [nx, ny] = R.at(0, 6.2), u = R.u; fx.fillStyle = M.rgba(col.map((v) => v * 0.8)); fx.beginPath(); fx.moveTo(nx - u * 0.42, ny + u * 0.55); fx.lineTo(nx - u * 0.26, ny - u * 0.05); fx.lineTo(nx, ny + u * 0.2); fx.lineTo(nx + u * 0.26, ny - u * 0.05); fx.lineTo(nx + u * 0.42, ny + u * 0.55); fx.closePath(); fx.fill();
+    const sh = fx.createLinearGradient(0, ny - u * 0.25, 0, ny + u * 0.1); sh.addColorStop(0, "rgba(90,60,40,.55)"); sh.addColorStop(1, "rgba(90,60,40,0)"); fx.fillStyle = sh; fx.fillRect(nx - u * 0.2, ny - u * 0.25, u * 0.4, u * 0.35);
+    if (look === "max") { fx.fillStyle = "#b0161e"; fx.beginPath(); fx.moveTo(nx - u * 0.07, ny + u * 0.12); fx.lineTo(nx + u * 0.07, ny + u * 0.12); fx.lineTo(nx + u * 0.04, ny + u * 0.3); fx.lineTo(nx - u * 0.04, ny + u * 0.3); fx.fill(); }
+    p.drawImage(fig, cx - fig.width / 2, top - (R.head[1] - R.hr[1])); };
+  place("gaetan", 2450, 905, 170, (fx, R) => PERSO.lunettesRondes(fx, R), 31);
+  place("jojo", 2500, 600, 120, (fx, R) => PERSO.lunettesCoeur(fx, R), 32);
+  place("max", 2900, 250, 60, null, 33);
+  // bras de Max qui tient le téléphone (manche blanche, au premier plan, flou)
+  const arm = M.cv(), a = M.cx(arm);
+  a.lineCap = "round"; a.strokeStyle = "#d8d6d0"; a.lineWidth = 210; a.beginPath(); a.moveTo(-160, 1500); a.lineTo(90, 1090); a.stroke();
+  const img = M.stack([{ cv: bg, blur: 9, light: 0.5 }, { cv: people, blur: 2.4, light: 0.82, shake: { dx: 6, dy: 4, steps: 4 } }, { cv: arm, blur: 30, light: 0.8 }], W, H);
+  const cv = await M.develop(img, { profile: "flash", flash: { cx: 0.45, cy: 0.25, power: 0.7, falloff: 1.6 }, iso: 800, exposure: 0.95, bloom: 0.25, bloomT: 0.8, tilt: -7, sat: 1.1, whatsup: true });
+  M.finish(cv);
+});
 </script>

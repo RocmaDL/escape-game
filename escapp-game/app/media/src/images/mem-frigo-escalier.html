@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><title>mem-frigo-escalier</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/figure.js"></script>
+<script>
+// Sam. 31 août 2024, 15 h 10 — emménagement à la Résidence du Beffroi : le frigo sanglé monte la cage d’escalier
+// étroite. Pris d’en bas : deux silhouettes de dos qui le portent, l’une en sweat à capuche gris (en bas), l’autre en
+// chemise vert d’eau (en haut, Gaëtan). Minuterie, murs à soubassement, rampe en bois. Flou de bougé.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2432);
+  const RISE = 0.17, RUN = 0.27, Z0 = 0.55, N = 16, hAt = (z) => Math.max(0, Math.floor((z - Z0) / RUN) + 1) * RISE;
+  const S = M.scene({ w: W, h: H, fov: 66, cam: { pos: [0.04, 1.5, -1.25], yaw: 1, pitch: 12, roll: 3 }, lights: [
+    { type: "amb", color: [1, 0.96, 0.9], power: 0.22 },
+    { type: "point", pos: [0.1, 4.2, 3.4], color: [1, 0.9, 0.72], power: 4.5 },
+    { type: "point", pos: [0, 2.4, -0.4], color: [1, 0.92, 0.8], power: 1.0 } ] });
+  // marches : contremarches (verticales) et girons (horizontaux), nez de marche plus clair
+  const pierre = M.T.noise({ w: 256, h: 64, c1: [150, 140, 128], c2: [178, 168, 154], scale: 0.05, seed: 4, fine: 0.3 });
+  for (let i = 0; i < N; i++) { const z = Z0 + i * RUN, y = i * RISE;
+    S.quad([-0.5, y, z], [0.5, y, z], [-0.5, y - RISE, z], { tex: pierre, light: 0.85 });
+    S.quad([-0.5, y, z], [0.5, y, z], [-0.5, y, z + RUN], { tex: pierre, light: 1.0 });
+    S.quad([-0.5, y + 0.002, z], [0.5, y + 0.002, z], [-0.5, y + 0.002, z + 0.03], { color: [120, 110, 98] }); }
+  S.quad([-0.5, 0, -2], [0.5, 0, -2], [-0.5, 0, Z0], { tex: pierre });
+  // murs : soubassement beige satiné (1 m au-dessus des marches) et crème au-dessus, éraflures
+  const WZ = 6, WY0 = -0.5, WY1 = 5.5, TW = 1200, TH = 1100, mur = M.cv(TW, TH), m = M.cx(mur), r = PH.rng(5);
+  m.fillStyle = "#e6dcc8"; m.fillRect(0, 0, TW, TH);
+  m.fillStyle = "#b8a88c"; m.beginPath(); m.moveTo(0, TH);
+  for (let k = 0; k <= 60; k++) { const z = -0.2 + (k / 60) * WZ, yb = hAt(z) + 1.0; m.lineTo(((z + 0.2) / WZ) * TW, ((WY1 - yb) / (WY1 - WY0)) * TH); }
+  m.lineTo(TW, TH); m.fill();
+  m.strokeStyle = "#8a7a60"; m.lineWidth = 3; m.stroke();
+  for (let k = 0; k < 40; k++) { m.strokeStyle = `rgba(60,50,40,${0.08 + r() * 0.12})`; m.lineWidth = 1 + r() * 3; const px = r() * TW, py = TH * 0.4 + r() * TH * 0.5; m.beginPath(); m.moveTo(px, py); m.lineTo(px + 10 + r() * 50, py + (r() - 0.5) * 8); m.stroke(); }
+  const wq = (x) => { S.quad([x, WY1, -0.2], [x, WY1, WZ - 0.2], [x, WY0, -0.2], { tex: mur, light: x < 0 ? 0.92 : 0.8 }); S.quad([x, 2.6, -2], [x, 2.6, -0.2], [x, -0.5, -2], { tex: mur, uv0: [0, 0.45], uv1: [0.05, 0.95], light: x < 0 ? 0.92 : 0.8 }); };
+  wq(-0.5); wq(0.5);
+  // plafond rampant (sous la volée du dessus)
+  S.quad([-0.5, 2.55, -0.2], [0.5, 2.55, -0.2], [-0.5, 2.55 + WZ * 0.63, WZ - 0.2], { color: [224, 218, 206], light: 0.7 });
+  // rampe en bois sur le mur de droite, interrupteur de minuterie (voyant orange)
+  const rz0 = 0.3, rz1 = 5.4; S.quad([0.47, hAt(rz0) + 0.92, rz0], [0.47, hAt(rz1) + 0.92, rz1], [0.47, hAt(rz0) + 0.86, rz0], { color: [120, 76, 44], spec: 0.6, shin: 30 });
+  S.quad([0.44, hAt(rz0) + 0.92, rz0], [0.44, hAt(rz1) + 0.92, rz1], [0.47, hAt(rz0) + 0.92, rz0], { color: [150, 98, 58], spec: 0.8, shin: 30 });
+  S.quad([-0.499, 1.25, 0.2], [-0.499, 1.25, 0.28], [-0.499, 1.15, 0.2], { color: [240, 238, 232] });
+  S.quad([-0.498, 1.215, 0.225], [-0.498, 1.215, 0.255], [-0.498, 1.19, 0.225], { color: [255, 150, 40], emissive: 4 });
+  // frigo couché dans la pente : dos (grille du condenseur noire) vers le haut, sangles orange
+  const sl = Math.atan2(RISE, RUN) + 0.1, A = [0, Math.sin(sl), Math.cos(sl)], Nn = [0, Math.cos(sl), -Math.sin(sl)];
+  const L = 1.45, Wd = 0.55, Dp = 0.58, B0 = [0.02, 0.98, 1.25];
+  const P = (a, w, d) => [B0[0] + w, B0[1] + A[1] * a + Nn[1] * d, B0[2] + A[2] * a + Nn[2] * d];
+  const dos = M.cv(512, 1300), dx = M.cx(dos); dx.fillStyle = "#e8e8e4"; dx.fillRect(0, 0, 512, 1300);
+  dx.strokeStyle = "#1c1c1e"; dx.lineWidth = 6; for (let k = 0; k < 26; k++) { dx.beginPath(); dx.moveTo(70, 120 + k * 36); dx.lineTo(440, 120 + k * 36); dx.stroke(); } for (const xx of [110, 256, 400]) { dx.lineWidth = 8; dx.beginPath(); dx.moveTo(xx, 110); dx.lineTo(xx, 1060); dx.stroke(); }
+  dx.fillStyle = "#26262a"; dx.beginPath(); dx.roundRect(150, 1130, 220, 140, 30); dx.fill();
+  dx.fillStyle = "#f2f2ee"; dx.fillRect(330, 40, 150, 60); dx.fillStyle = "#888"; for (let k = 0; k < 4; k++) dx.fillRect(340, 50 + k * 12, 120, 4);
+  for (const v of [0.22, 0.72]) { dx.fillStyle = "#e86a1a"; dx.fillRect(0, v * 1300, 512, 44); dx.fillStyle = "rgba(0,0,0,.18)"; for (let k = 0; k < 512; k += 8) dx.fillRect(k, v * 1300, 2, 44); }
+  dx.fillStyle = "#8a8c92"; dx.fillRect(220, 0.72 * 1300 - 10, 70, 64);
+  const cote = M.cv(256, 1300), cx2 = M.cx(cote); cx2.fillStyle = "#ecebe6"; cx2.fillRect(0, 0, 256, 1300); for (const v of [0.22, 0.72]) { cx2.fillStyle = "#e86a1a"; cx2.fillRect(0, v * 1300, 256, 44); }
+  const bout = M.cv(256, 256), bx = M.cx(bout); bx.fillStyle = "#d8d8d2"; bx.fillRect(0, 0, 256, 256); bx.fillStyle = "#3a3a3e"; bx.fillRect(20, 20, 216, 60);
+  // face « dos » (vers le haut et vers l’objectif)
+  S.quad(P(0, -Wd / 2, Dp), P(0, Wd / 2, Dp), P(L, -Wd / 2, Dp), { tex: dos, spec: 0.3, shin: 20, light: 1.05 });
+  S.quad(P(0, -Wd / 2, 0), P(0, -Wd / 2, Dp), P(L, -Wd / 2, 0), { tex: cote, light: 0.8 });
+  S.quad(P(0, Wd / 2, Dp), P(0, Wd / 2, 0), P(L, Wd / 2, Dp), { tex: cote, light: 0.7 });
+  S.quad(P(0, -Wd / 2, 0), P(0, Wd / 2, 0), P(0, -Wd / 2, Dp), { tex: bout, light: 0.75 });
+  // porteurs (sprites) : capuche grise en bas (devant le frigo), chemise vert d’eau en haut (derrière)
+  const capuche = FIG.person({ look: { skin: [226, 186, 150], hair: [60, 44, 34], hairKind: "short", top: [96, 100, 108], topKind: "hoodie", bottom: [40, 48, 72] }, pose: "carry", view: "back", h: 1000, seed: 41, light: { key: [0.2, 0.8, -0.4], keyColor: [255, 228, 190], amb: 0.3, ambColor: [180, 170, 160] } });
+  const gaetan = FIG.person({ look: { ...FIG.CAST.gaetan, vest: null, top: [150, 190, 170] }, pose: "carry", view: "back", h: 900, seed: 43, light: { key: [0.1, 0.9, -0.2], keyColor: [255, 228, 190], amb: 0.3, ambColor: [180, 170, 160] } });
+  S.sprite(gaetan, [0.0, hAt(2.85), 2.85], 0.86, { dz: 0.1 });
+  S.sprite(capuche, [-0.14, hAt(0.9), 0.9], 0.88, { dz: -0.05 });
+  const focus = S.project([0, 1.4, 1.6])[2];
+  const img = M.dof(S.image(), { focus, blur: 9, nearK: 2.6, max: 40 });
+  M.matter(img, { amount: 0.05, seed: 8 });
+  const cv = await M.develop(img, { profile: "indoor", iso: 2500, exposure: 1.15, hdr: 0.5, tilt: 0, shake: { dx: 12, dy: 16, steps: 8 }, wb: [1.05, 1.0, 0.9] });
+  M.finish(cv);
+});
+</script>

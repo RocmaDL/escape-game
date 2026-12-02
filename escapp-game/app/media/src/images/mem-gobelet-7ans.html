@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>mem-gobelet-7ans</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-lieux.js"></script>
+<script>
+// Mer. 20 nov. 2024, 16 h 50 — même bureau, un an plus tard : « 6 ANS » et « 7 ANS » empilés,
+// la plante verte du fond a un peu jauni. Lumière de fin d’après-midi, déjà presque nuit dehors.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 721);
+  const O = OFFICE.desk({ seed: 5 });
+  const d = O.ctx, T = O.T;
+  OFFICE.ring(d, ...T(-0.12, 0.12));
+  OFFICE.ring(d, ...T(0.15, -0.02));
+  OFFICE.papers(d, ...T(0.28, 0.33), -0.12);
+  OFFICE.pen(d, ...T(-0.16, 0.0), 0.5);
+  OFFICE.postit(d, ...T(-0.2, 0.3), -0.15, ["JEUDI", "SYNERGIE", "NON"], 31);
+  const S = OFFICE.room({ W, H, evening: true, cam: { pos: [-0.03, 0.98, -0.16], yaw: 4, pitch: -22, roll: 2.2 }, desk: O });
+  OFFICE.monitor(S, [-0.24, 0.75, 0.43], { on: true });
+  S.sprite(OFFICE.plant(0.45, 7), [0.34, 0.75, 0.46], 0.34);
+  OFFICE.keyboard(S, [0.12, 0.75, -0.15], -5);
+  OFFICE.placeStack(S, [{ text: "6 ANS", seed: 4 }, { text: "7 ANS", seed: 9, empty: false, coffee: 0.3, textY: 190, size: 0.85 }], [0.02, 0.75, 0.11], 0.105, 0.34);
+  const img = M.dof(S.image(), { focus: S.project([0.02, 0.86, 0.11])[2], blur: 19, nearK: 0.7 });
+  const cv = await M.develop(img, { profile: "indoor", wb: [1.05, 1.0, 0.9], exposure: 0.95, tilt: 1.8, iso: 800 });
+  M.finish(cv);
+});
+</script>

@@ -1,0 +1,73 @@
+<!doctype html><meta charset="utf-8"><title>mem-valentin24-cafet</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script>
+<script>
+// Mer. 14 févr. 2024, 3 h 05 — Saint-Valentin à la cafétéria du CHU, pendant la pause de nuit de Camille : deux
+// plateaux orange sur une table en formica, deux gobelets de distributeur, un cœur au ketchup sur une barquette
+// de frites, néons blafards, l’horloge murale à 3:05.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2414);
+  const r = PH.rng(8);
+  // fond : mur carrelé vert d’eau, horloge, néon, distributeur, chaises vides
+  const bg = M.cv(), b = M.cx(bg);
+  b.drawImage(M.T.tiles({ w: 540, h: 330, tile: 54, grout: 2, c1: [196, 214, 204], c2: [188, 206, 196], gc: [150, 160, 154], seed: 3 }), 0, 0, W, 660);
+  b.fillStyle = "#e8ece8"; b.fillRect(0, 0, W, 70); b.fillStyle = "#ffffff"; b.fillRect(140, 26, 520, 22); M.glow(b, 400, 40, 380, [235, 255, 245], 0.6);
+  // distributeur à gauche (vitre éclairée)
+  b.fillStyle = "#2a2c30"; b.fillRect(-20, 150, 230, 520); b.fillStyle = "#cfe6ff"; b.fillRect(10, 190, 160, 300); for (let k = 0; k < 6; k++) { b.fillStyle = ["#c83030", "#e0a030", "#3060c0"][k % 3]; b.fillRect(24, 210 + k * 46, 130, 26); }
+  M.glow(b, 90, 340, 260, [200, 230, 255], 0.45);
+  // horloge de collectivité : cadran blanc, chiffres, aiguilles à 3:05
+  const hx = 730, hy = 250, R = 96;
+  b.fillStyle = "#1e1e22"; b.beginPath(); b.arc(hx, hy, R + 10, 0, 7); b.fill(); b.fillStyle = "#f8f8f4"; b.beginPath(); b.arc(hx, hy, R, 0, 7); b.fill();
+  for (let k = 0; k < 60; k++) { const a = (k / 60) * 6.283, l = k % 5 ? 6 : 16; b.strokeStyle = "#1a1a1e"; b.lineWidth = k % 5 ? 2 : 5; b.beginPath(); b.moveTo(hx + Math.sin(a) * (R - 6), hy - Math.cos(a) * (R - 6)); b.lineTo(hx + Math.sin(a) * (R - 6 - l), hy - Math.cos(a) * (R - 6 - l)); b.stroke(); }
+  for (let k = 1; k <= 12; k++) { const a = (k / 12) * 6.283; M.text(b, String(k), hx + Math.sin(a) * (R - 36), hy - Math.cos(a) * (R - 36) + 8, { size: 20, weight: 700, color: [26, 26, 30], align: "center" }); }
+  const hand = (a, l, w) => { b.strokeStyle = "#141416"; b.lineWidth = w; b.lineCap = "round"; b.beginPath(); b.moveTo(hx - Math.sin(a) * 12, hy + Math.cos(a) * 12); b.lineTo(hx + Math.sin(a) * l, hy - Math.cos(a) * l); b.stroke(); };
+  hand(((3 + 5 / 60) / 12) * 6.283, R * 0.55, 9); hand((5 / 60) * 6.283, R * 0.82, 6);
+  b.strokeStyle = "#c02020"; b.lineWidth = 2; b.beginPath(); b.moveTo(hx, hy); b.lineTo(hx + Math.sin(4.4) * R * 0.85, hy - Math.cos(4.4) * R * 0.85); b.stroke();
+  b.fillStyle = "rgba(255,255,255,.25)"; b.beginPath(); b.ellipse(hx - 30, hy - 40, 50, 22, -0.5, 0, 7); b.fill();
+  // chaises en plastique rouge (dossiers) le long du mur
+  for (const cx0 of [280, 470, 900]) { b.fillStyle = "#a82a2a"; b.beginPath(); b.roundRect(cx0, 480, 150, 130, 30); b.fill(); b.fillStyle = "rgba(0,0,0,.25)"; b.fillRect(cx0 + 10, 590, 130, 20); }
+  b.fillStyle = "#9a9c98"; b.fillRect(0, 640, W, 40);
+  // table en formica (beige moucheté) en perspective, plateaux, gobelets, frites
+  const fg = M.cv(), x = M.cx(fg);
+  const formica = M.pix(540, 400, (X, Y) => { const v = r(); return v < 0.05 ? [150, 140, 120] : v < 0.1 ? [250, 246, 236] : [222, 212, 188]; });
+  M.warp(x, formica, [[-80, 660], [1160, 660], [1500, 1500], [-420, 1500]]);
+  x.fillStyle = "#8a8478"; x.fillRect(0, 652, W, 12);
+  const tray = (q, s) => { x.save(); x.fillStyle = "rgba(0,0,0,.25)"; x.filter = "blur(10px)"; x.beginPath(); q.forEach((p, i) => (i ? x.lineTo(p[0] + 8, p[1] + 14) : x.moveTo(p[0] + 8, p[1] + 14))); x.fill(); x.restore();
+    const g = x.createLinearGradient(0, q[0][1], 0, q[2][1]); g.addColorStop(0, "#d86a1c"); g.addColorStop(1, "#c25410"); x.fillStyle = g; x.beginPath(); q.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill();
+    x.strokeStyle = "rgba(255,190,130,.7)"; x.lineWidth = 4 * s; x.stroke();
+    // nervures du fond du plateau
+    x.save(); x.clip(); x.strokeStyle = "rgba(120,40,0,.25)"; x.lineWidth = 2; for (let k = 1; k < 26; k++) { const t = k / 26; x.beginPath(); x.moveTo(q[0][0] + (q[1][0] - q[0][0]) * t, q[0][1] + (q[1][1] - q[0][1]) * t); x.lineTo(q[3][0] + (q[2][0] - q[3][0]) * t, q[3][1] + (q[2][1] - q[3][1]) * t); x.stroke(); } x.restore(); };
+  tray([[320, 700], [800, 694], [860, 900], [270, 912]], 0.7);
+  tray([[90, 960], [930, 944], [1060, 1420], [-20, 1440]], 1);
+  // gobelets de distributeur (plastique blanc cannelé, café)
+  const cup = (cx, y0, h, rr) => { M.blob(x, cx + 6, y0 + h + 4, rr * 1.1, rr * 0.4, 0.4, 8);
+    M.cylinder(x, { cx, y0, y1: y0 + h, r0: rr, r1: rr * 0.78, ell: 0.38, color: [238, 236, 228], light: [-0.3, -0.6], amb: 0.5, kd: 0.5, fill: 0.16, liquid: [70, 40, 22], rim: 3 });
+    x.strokeStyle = "rgba(0,0,0,.06)"; x.lineWidth = 2; for (let k = -6; k <= 6; k++) { x.beginPath(); x.moveTo(cx + k * rr * 0.14, y0 + rr * 0.3); x.lineTo(cx + k * rr * 0.11, y0 + h); x.stroke(); } };
+  cup(700, 690, 120, 50);
+  cup(860, 990, 190, 78);
+  // emballage froissé sur le plateau du fond
+  x.fillStyle = "#e8e4dc"; x.beginPath(); x.moveTo(420, 760); x.lineTo(540, 740); x.lineTo(600, 800); x.lineTo(500, 850); x.lineTo(410, 820); x.fill(); x.fillStyle = "rgba(0,0,0,.12)"; x.beginPath(); x.moveTo(500, 760); x.lineTo(560, 790); x.lineTo(500, 840); x.fill();
+  // barquette de frites (carton blanc) vue de trois quarts, frites dorées, cœur au ketchup
+  const bx = 430, by = 1150;
+  M.blob(x, bx + 10, by + 120, 300, 70, 0.45, 18);
+  x.fillStyle = "#e8e6e0"; x.beginPath(); x.moveTo(bx - 290, by - 130); x.lineTo(bx + 290, by - 140); x.lineTo(bx + 250, by + 130); x.lineTo(bx - 250, by + 140); x.closePath(); x.fill();
+  x.fillStyle = "#cfccc4"; x.beginPath(); x.moveTo(bx - 250, by + 140); x.lineTo(bx + 250, by + 130); x.lineTo(bx + 240, by + 175); x.lineTo(bx - 240, by + 185); x.fill();
+  x.save(); x.beginPath(); x.moveTo(bx - 270, by - 120); x.lineTo(bx + 270, by - 130); x.lineTo(bx + 235, by + 115); x.lineTo(bx - 235, by + 125); x.clip();
+  for (let k = 0; k < 150; k++) { const fx = bx + (r() - 0.5) * 520, fy = by + (r() - 0.5) * 230, a = r() * 3.14, L = 90 + r() * 110, w = 22 + r() * 8;
+    x.save(); x.translate(fx, fy); x.rotate(a); const g = x.createLinearGradient(0, -w / 2, 0, w / 2); const t = r(); g.addColorStop(0, `rgb(${250},${214 - t * 30},${120 - t * 40})`); g.addColorStop(0.5, `rgb(${236 - t * 20},${180 - t * 40},${80 - t * 30})`); g.addColorStop(1, `rgb(${170 - t * 30},${110 - t * 30},${40})`);
+    x.fillStyle = "rgba(0,0,0,.25)"; x.fillRect(-L / 2 + 3, -w / 2 + 4, L, w); x.fillStyle = g; x.beginPath(); x.roundRect(-L / 2, -w / 2, L, w, 4); x.fill(); x.restore(); }
+  x.restore();
+  // cœur tracé au ketchup (épais, brillant)
+  const heart = (s) => { x.beginPath(); x.moveTo(bx, by + 90 * s); x.bezierCurveTo(bx - 190 * s, by - 10 * s, bx - 120 * s, by - 130 * s, bx, by - 60 * s); x.bezierCurveTo(bx + 120 * s, by - 130 * s, bx + 190 * s, by - 10 * s, bx, by + 90 * s); };
+  x.lineJoin = "round"; x.lineCap = "round";
+  x.strokeStyle = "rgba(60,0,0,.45)"; x.lineWidth = 30; x.save(); x.translate(4, 8); heart(1); x.stroke(); x.restore();
+  x.strokeStyle = "#a8121a"; x.lineWidth = 26; heart(1); x.stroke();
+  x.strokeStyle = "#d42a2a"; x.lineWidth = 16; heart(1); x.stroke();
+  x.strokeStyle = "rgba(255,220,220,.7)"; x.lineWidth = 4; x.save(); x.translate(-5, -6); heart(0.98); x.stroke(); x.restore();
+  const img = M.stack([{ cv: bg, blur: 5, light: 1.0 }, { cv: fg, blur: 0.8, light: 1.0 }]);
+  const coc = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) coc[y * W + X] = y < 660 ? 0 : y < 900 ? (900 - y) / 120 : y > 1340 ? (y - 1340) / 30 : 0;
+  const img2 = M.dofSmooth(img, coc);
+  M.light(img2, (u, v) => { const g = 0.75 + 0.35 * Math.exp(-((u - 0.4) ** 2 + (v - 0.05) ** 2) * 3); return [g * 0.95, g * 1.04, g * 0.98]; });
+  const cv = await M.develop(img2, { profile: "indoor", iso: 3200, exposure: 0.84, tilt: 2, hdr: 0.4, wb: [0.94, 1.03, 1.0], sat: 0.95 });
+  M.finish(cv);
+});
+</script>

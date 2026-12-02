@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>mem-cles-beffroi</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-plats.js"></script>
+<script>
+// Sam. 31 août 2024, 11 h 12 — Résidence du Beffroi, bât. B, apt 32, jour de l’emménagement : les deux clés
+// sur le porte-clés en forme de tasse, posées sur le bail signé, lui-même posé sur un carton.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 3108);
+  const f = M.cv(), x = M.cx(f), r = M.R;
+  // carton (kraft ondulé)
+  x.drawImage(M.T.noise({ w: 512, h: 680, c1: [176, 136, 92], c2: [196, 156, 108], scale: 0.02, oct: 4, seed: 4, ax: 4, ay: 0.3, fine: 0.12 }), 0, 0, W, H);
+  x.fillStyle = "rgba(0,0,0,.25)"; x.fillRect(0, 1210, W, 6); x.fillStyle = "rgba(230,200,150,.5)"; x.fillRect(0, 1216, W, 70); // bande adhésive
+  M.hand(x, "CUISINE", 640, 1380, 80, { color: [20, 20, 28], width: 0.13, seed: 3 });
+  // bail : feuille A4, texte, signatures
+  const doc = M.cv(840, 1188), d = M.cx(doc);
+  d.drawImage(M.T.paper({ w: 840, h: 1188, base: [247, 245, 238] }), 0, 0);
+  M.text(d, "CONTRAT DE LOCATION", 420, 110, { size: 34, weight: 700, color: [30, 30, 36], align: "center", fam: "Liberation Serif, Times, serif" });
+  M.text(d, "Logement nu — Loi du 6 juillet 1989", 420, 150, { size: 20, color: [60, 60, 66], align: "center", fam: "Liberation Serif, Times, serif" });
+  const lines = ["Bailleur : SCI Beffroi Patrimoine, représentée par Agence Deûle Immo", "Locataires : M. Maxime DUROC et Mme Camille DELATTRE", "Adresse : Résidence du Beffroi, bât. B, 3e étage, apt 32", "27 rue des Tanneurs, Valmont-sur-Deûle", "Prise d’effet : 1er septembre 2024", "Loyer mensuel charges comprises : 980,00 €, payable le 5", "Dépôt de garantie : 820,00 €"];
+  lines.forEach((l, i) => M.text(d, l, 70, 240 + i * 40, { size: 21, color: [40, 40, 46], fam: "Liberation Serif, Times, serif" }));
+  for (let i = 0; i < 9; i++) d.fillStyle = "rgba(60,60,66,.55)", d.fillRect(70, 560 + i * 30, 640 - (i * 53) % 160, 7);
+  M.text(d, "Fait à Valmont-sur-Deûle, le 31 août 2024", 70, 900, { size: 21, color: [40, 40, 46], fam: "Liberation Serif, Times, serif" });
+  ["Le bailleur", "Les locataires"].forEach((t, i) => M.text(d, t, 120 + i * 380, 960, { size: 19, color: [40, 40, 46], fam: "Liberation Serif, Times, serif" }));
+  d.strokeStyle = "rgba(20,30,90,.85)"; d.lineWidth = 3; d.lineCap = "round";
+  const sig = (x0, y0, seed) => { const q = PH.rng(seed); d.beginPath(); d.moveTo(x0, y0); for (let k = 0; k < 9; k++) d.quadraticCurveTo(x0 + k * 22 + q() * 20, y0 - 30 + q() * 60, x0 + (k + 1) * 22, y0 + (q() - 0.5) * 20); d.stroke(); };
+  sig(130, 1030, 1); sig(500, 1020, 2); sig(560, 1080, 3);
+  M.text(d, "Lu et approuvé", 500, 1130, { size: 18, color: [20, 30, 90], fam: "Liberation Serif, serif", rot: -0.03 });
+  x.save(); x.translate(500, 640); x.rotate(-0.07);
+  const pp = new Path2D(); pp.rect(-420, -594, 840, 1188); M.dropShadow(x, pp, { dx: 10, dy: 16, blur: 14, alpha: 0.4 });
+  x.drawImage(doc, -420, -594); x.restore();
+  // porte-clés en forme de tasse (céramique blanche, anse) et anneau
+  x.save(); x.translate(640, 640); x.rotate(0.3);
+  x.strokeStyle = "#9da2a8"; x.lineWidth = 7; x.beginPath(); x.arc(0, 0, 44, 0, 7); x.stroke(); x.strokeStyle = "rgba(255,255,255,.7)"; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 44, 3.6, 5.2); x.stroke();
+  x.restore();
+  PLATS.key(x, 790, 760, 1.15, 0.9, false);
+  PLATS.key(x, 610, 820, 1.05, 1.9, true);
+  x.save(); x.translate(560, 520); x.rotate(-0.4);
+  const mug = new Path2D(); mug.roundRect(-55, -60, 110, 125, 14); M.dropShadow(x, mug, { dx: 8, dy: 12, blur: 10, alpha: 0.5 });
+  const mg = x.createLinearGradient(-55, 0, 55, 0); mg.addColorStop(0, "#d8d6d0"); mg.addColorStop(0.35, "#ffffff"); mg.addColorStop(1, "#a9a7a2"); x.fillStyle = mg; x.fill(mug);
+  x.strokeStyle = "#e9e7e2"; x.lineWidth = 16; x.beginPath(); x.arc(62, 0, 30, -1.3, 1.3); x.stroke();
+  x.fillStyle = "#5a3418"; x.beginPath(); x.ellipse(0, -52, 46, 10, 0, 0, 7); x.fill(); x.fillStyle = "#b07a40"; x.font = "700 22px Inter, Arial"; x.textAlign = "center"; x.fillText("☕", 0, 20);
+  x.restore();
+  const img = M.flatlay(f, { tilt: 0.12, blur: 8, focus: 0.5 });
+  M.light(img, (u, v) => { const g = 0.6 + 0.6 * Math.exp(-((u - 0.1) ** 2) * 2) * (1 - v * 0.3); return [g * 1.04, g, g * 0.94]; });
+  const cv = await M.develop(img, { profile: "day", iso: 200, exposure: 0.82, tilt: -3.2, hdr: 0.3 });
+  M.finish(cv);
+});
+</script>

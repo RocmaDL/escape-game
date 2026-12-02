@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>mem-cadre-numerique</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script>
+<script>
+// Sam. 29 nov. 2025, 17 h 30 — chez Mamie Josette, Roubaix : le cadre photo numérique offert par Max,
+// éteint, sur le buffet en bois, posé sur un napperon, le câble enroulé avec un élastique.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2925);
+  const sc = M.cv(), x = M.cx(sc), r = PH.rng(4);
+  // papier peint à fleurs fanées, buffet en chêne
+  x.fillStyle = "#d8cbb0"; x.fillRect(0, 0, W, H * 0.6);
+  for (let i = 0; i < 90; i++) { const X = (i % 9) * 130 + (Math.floor(i / 9) % 2) * 65, Y = Math.floor(i / 9) * 90; x.fillStyle = "rgba(160,120,110,.35)"; for (let k = 0; k < 5; k++) { const a = k * 1.26; x.beginPath(); x.ellipse(X + Math.cos(a) * 12, Y + Math.sin(a) * 12, 10, 6, a, 0, 7); x.fill(); } x.fillStyle = "rgba(110,130,90,.35)"; x.fillRect(X + 10, Y + 14, 22, 3); }
+  const wood = M.T.wood({ w: 1080, h: 600, base: [130, 84, 48], dark: [80, 48, 26], seed: 4, planks: 0 });
+  x.drawImage(wood, 0, H * 0.58); x.fillStyle = "rgba(255,230,200,.15)"; x.fillRect(0, H * 0.58, W, 14); x.fillStyle = "rgba(0,0,0,.4)"; x.fillRect(0, H * 0.82, W, 10);
+  x.drawImage(M.T.wood({ w: 1080, h: 300, base: [110, 70, 40], dark: [70, 40, 22], seed: 6, vertical: true }), 0, H * 0.83, W, H * 0.17);
+  // napperon au crochet (ellipse ajourée)
+  x.save(); x.translate(560, H * 0.71); x.scale(1, 0.32);
+  x.fillStyle = "rgba(250,248,240,.95)"; x.beginPath(); x.arc(0, 0, 330, 0, 7); x.fill();
+  x.globalCompositeOperation = "destination-out"; for (let ring = 1; ring < 6; ring++) for (let k = 0; k < ring * 10; k++) { const a = (k / (ring * 10)) * 6.28; x.beginPath(); x.arc(Math.cos(a) * ring * 55, Math.sin(a) * ring * 55, 10, 0, 7); x.fill(); }
+  x.globalCompositeOperation = "source-over"; for (let k = 0; k < 36; k++) { const a = (k / 36) * 6.28; x.fillStyle = "rgba(250,248,240,.95)"; x.beginPath(); x.arc(Math.cos(a) * 335, Math.sin(a) * 335, 22, 0, 7); x.fill(); }
+  x.restore();
+  // cadre numérique éteint (écran noir brillant, reflet de la fenêtre), pied
+  x.save(); x.translate(560, H * 0.52);
+  x.fillStyle = "rgba(0,0,0,.45)"; x.filter = "blur(18px)"; x.fillRect(-300, 60, 640, 420); x.filter = "none";
+  x.fillStyle = "#e8e4dc"; x.beginPath(); x.roundRect(-330, -150, 660, 450, 14); x.fill();
+  x.fillStyle = "#0c0d10"; x.fillRect(-300, -120, 600, 390);
+  const rf = x.createLinearGradient(-300, -120, 300, 270); rf.addColorStop(0, "rgba(220,230,240,.32)"); rf.addColorStop(0.35, "rgba(220,230,240,.05)"); rf.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = rf; x.fillRect(-300, -120, 600, 390);
+  x.fillStyle = "rgba(255,255,255,.18)"; x.fillRect(150, -120, 60, 390); // reflet de la fenêtre
+  x.fillStyle = "rgba(255,255,255,.5)"; x.fillRect(-12, 280, 24, 4); // diode éteinte
+  x.restore();
+  // câble enroulé avec un élastique rouge
+  x.save(); x.translate(860, H * 0.75); x.scale(1, 0.45); x.strokeStyle = "#1a1a1c"; x.lineWidth = 10; for (let k = 0; k < 6; k++) { x.beginPath(); x.ellipse(0, 0, 90 - k * 4, 70 - k * 3, k * 0.2, 0, 7); x.stroke(); }
+  x.strokeStyle = "#c8262a"; x.lineWidth = 9; x.beginPath(); x.moveTo(-20, -90); x.lineTo(10, 90); x.stroke(); x.restore();
+  x.strokeStyle = "#1a1a1c"; x.lineWidth = 9; x.beginPath(); x.moveTo(760, H * 0.75); x.quadraticCurveTo(700, H * 0.7, 820, H * 0.66); x.stroke();
+  // bibelot (chat en porcelaine) flou à gauche
+  // vase de fleurs séchées flou à gauche
+  { const vg = x.createLinearGradient(100, 0, 240, 0); vg.addColorStop(0, "#5a6a8a"); vg.addColorStop(0.4, "#9aaccc"); vg.addColorStop(1, "#3a4a66"); x.fillStyle = vg; x.beginPath(); x.moveTo(120, H * 0.7); x.bezierCurveTo(60, H * 0.6, 130, H * 0.55, 140, H * 0.5); x.lineTo(200, H * 0.5); x.bezierCurveTo(210, H * 0.55, 280, H * 0.6, 220, H * 0.7); x.fill();
+    for (let k = 0; k < 14; k++) { x.strokeStyle = "#8a7a4a"; x.lineWidth = 3; x.beginPath(); x.moveTo(170, H * 0.5); x.lineTo(170 + (k - 7) * 18, H * 0.32 + (k % 3) * 20); x.stroke(); x.fillStyle = ["#c8a0b0", "#e0d0a0", "#b08aa0"][k % 3]; x.beginPath(); x.arc(170 + (k - 7) * 18, H * 0.32 + (k % 3) * 20, 12, 0, 7); x.fill(); } }
+  const img = M.stack([{ cv: sc, blur: 1.2 }]);
+  M.light(img, (u, v) => { const g = 0.45 + 0.7 * Math.exp(-((u - 0.95) ** 2) * 2) ; return [g * 1.08, g, g * 0.9]; });
+  const cv = await M.develop(img, { profile: "indoor", iso: 800, exposure: 1.05, tilt: -1.6, hdr: 0.4 });
+  M.finish(cv);
+});
+</script>

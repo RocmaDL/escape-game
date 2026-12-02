@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><title>mem-cartons-salon</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-maison.js"></script>
+<script>
+// Sam. 31 août 2024, 18 h 20 — emménagement à la Résidence du Beffroi : le salon vide, murs blancs, parquet clair,
+// cartons empilés et étiquetés au feutre : « CAFÉ — URGENT », « CAMILLE — FRAGILE », « MAX — DIVERS (??) ».
+// Lumière de fin d’après-midi par la fenêtre de gauche.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2431);
+  const S = M.scene({ w: W, h: H, fov: 76, cam: { pos: [0.12, 1.45, 0.0], yaw: -1, pitch: -22, roll: -1.5 }, lights: [
+    { type: "amb", color: [0.95, 0.97, 1.0], power: 0.42 },
+    { type: "dir", dir: [0.85, -0.45, 0.25], color: [1.0, 0.9, 0.74], power: 0.95 },
+    { type: "point", pos: [-1.6, 1.6, 2.2], color: [0.9, 0.95, 1.0], power: 1.2 } ] });
+  // parquet : ombres de contact des cartons et tache de soleil peintes dans la texture
+  const boxes = [
+    { c: [-0.75, 0, 2.3], s: [0.6, 0.42, 0.42], ry: 6, label: null, seed: 1, note: ["CUISINE"] },
+    { c: [-0.72, 0.42, 2.3], s: [0.52, 0.36, 0.38], ry: -4, label: ["CAFÉ —", "URGENT"], seed: 2 },
+    { c: [0.18, 0, 2.05], s: [0.62, 0.5, 0.45], ry: -10, label: ["CAMILLE —", "FRAGILE"], seed: 3, fragile: true },
+    { c: [1.05, 0, 2.9], s: [0.5, 0.38, 0.4], ry: 12, label: null, seed: 4, note: ["LIVRES"] },
+    { c: [1.03, 0.38, 2.9], s: [0.48, 0.36, 0.38], ry: 6, label: ["MAX —", "DIVERS (??)"], seed: 5 },
+    { c: [1.06, 0.74, 2.92], s: [0.4, 0.28, 0.32], ry: 18, label: null, seed: 6 },
+  ];
+  const FW = 1024, FH = 1126, fu = (xw) => ((xw + 2.5) / 5) * FW, fv = (zw) => ((zw + 0.5) / 5.5) * FH;
+  const floor = M.T.wood({ w: FW, h: FH, base: [196, 158, 112], dark: [150, 112, 72], seed: 9, planks: 34, plankLen: 520, gloss: 0.4 });
+  { const f = M.cx(floor);
+    f.save(); f.globalCompositeOperation = "lighter"; f.fillStyle = "rgba(255,210,150,.32)"; f.filter = "blur(10px)"; f.beginPath(); f.moveTo(fu(-2.2), fv(1.4)); f.lineTo(fu(-0.4), fv(1.9)); f.lineTo(fu(-0.2), fv(3.4)); f.lineTo(fu(-2.2), fv(3.0)); f.fill(); f.restore();
+    for (const b of boxes) if (b.c[1] === 0) { f.save(); f.filter = "blur(14px)"; f.fillStyle = "rgba(40,24,10,.55)"; f.fillRect(fu(b.c[0] - b.s[0] / 2) + 6, fv(b.c[2] - b.s[2] / 2) - 4, (b.s[0] / 5) * FW + 26, (b.s[2] / 5.5) * FH + 16); f.restore(); }
+    f.fillStyle = "rgba(255,255,255,.05)"; for (let k = 0; k < 200; k++) f.fillRect(M.R() * FW, M.R() * FH, 2, 2);
+  }
+  S.quad([-2.5, 0, -0.5], [2.5, 0, -0.5], [-2.5, 0, 5], { tex: floor, spec: 0.35, shin: 25 });
+  // murs blancs (plâtre peint, un peu irrégulier), plinthes, prise électrique, fenêtre à gauche
+  const mur = M.T.noise({ w: 256, h: 256, c1: [232, 230, 224], c2: [244, 242, 238], scale: 0.02, seed: 5 });
+  S.quad([-2.5, 0, 4.2], [2.6, 0, 4.2], [-2.5, 2.6, 4.2], { tex: mur, rep: [3, 1.5] });
+  S.quad([-2.2, 0, -0.5], [-2.2, 0, 4.2], [-2.2, 2.6, -0.5], { tex: mur, rep: [3, 1.5] });
+  S.quad([2.6, 0, 4.2], [2.6, 0, -0.5], [2.6, 2.6, 4.2], { tex: mur, rep: [3, 1.5], light: 0.9 });
+  S.quad([-2.5, 0, 4.19], [2.6, 0, 4.19], [-2.5, 0.08, 4.19], { color: [250, 250, 248] });
+  S.quad([0.9, 0.25, 4.18], [1.0, 0.25, 4.18], [0.9, 0.33, 4.18], { color: [246, 246, 244] });
+  S.quad([-2.19, 0.9, 1.2], [-2.19, 0.9, 3.3], [-2.19, 2.4, 1.2], { color: [235, 240, 248], emissive: 3.2 });
+  S.quad([-2.18, 0.9, 2.22], [-2.18, 0.9, 2.28], [-2.18, 2.4, 2.22], { color: [250, 250, 250], emissive: 1.6 });
+  // porte ouverte sur l’entrée, au fond à droite
+  S.quad([1.6, 0, 4.17], [2.45, 0, 4.17], [1.6, 2.05, 4.17], { color: [70, 66, 60] });
+  // cartons
+  for (const b of boxes) {
+    const front = MAISON.carton({ w: 1024, h: Math.round((1024 * b.s[1]) / b.s[0]), seed: b.seed, label: b.label || b.note, labelSize: b.label ? 120 : 90, lx: 0.07, ly: b.label ? 0.36 : 0.5, tilt: -0.04 + b.seed * 0.01 });
+    if (b.fragile) { const x = M.cx(front); x.fillStyle = "#c81e28"; x.fillRect(640, 40, 330, 110); M.text(x, "FRAGILE", 805, 118, { size: 74, weight: 900, color: [255, 255, 255], align: "center" }); }
+    const side = MAISON.carton({ w: 512, h: Math.round((512 * b.s[1]) / b.s[2]), seed: b.seed + 20 });
+    const top = MAISON.carton({ w: 512, h: Math.round((512 * b.s[2]) / b.s[0]), seed: b.seed + 40, tape: 1 });
+    S.box(b.c, b.s, { all: { tex: side }, front: { tex: front }, top: { tex: top } }, b.ry);
+  }
+  const focus = S.project([0.2, 0.4, 2.0])[2];
+  const img = M.dof(S.image(), { focus, blur: 5, nearK: 0.6 });
+  M.matter(img, { amount: 0.05, seed: 7 });
+  const cv = await M.develop(img, { profile: "indoor", iso: 400, exposure: 0.92, hdr: 0.5, tilt: -1, wb: [1.04, 1.0, 0.94] });
+  M.finish(cv);
+});
+</script>

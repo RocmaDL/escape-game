@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>mem-mariage-baptiste-carton</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-plats.js"></script>
+<script>
+// Sam. 12 avril 2025, 19 h 50 — mariage de Baptiste et Clémence, sous la grange : le carton de table
+// « Max — Table n° 9 : Les Éternels Étudiants » appuyé contre un verre à pied, guirlandes floues derrière.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 1204);
+  const bg = M.cv(), b = M.cx(bg), r = PH.rng(8);
+  const g0 = b.createLinearGradient(0, 0, 0, H); g0.addColorStop(0, "#2a1e16"); g0.addColorStop(1, "#5a4636"); b.fillStyle = g0; b.fillRect(0, 0, W, H);
+  b.fillStyle = "#4a3424"; for (let k = 0; k < 5; k++) b.fillRect(k * 260 - 40, 0, 50, H * 0.5); // poutres
+  for (let i = 0; i < 80; i++) { const X = r() * W, Y = H * (0.05 + 0.4 * r()); M.glow(b, X, Y, 40 + r() * 30, [255, 200, 120], 0.8); }
+  b.fillStyle = "#e8e2d4"; b.fillRect(0, H * 0.55, W, H); // nappe
+  // table : nappe blanche en perspective, assiette, couverts
+  const tb = M.cv(), t = M.cx(tb);
+  t.fillStyle = "#f2eee6"; t.fillRect(0, H * 0.56, W, H);
+  for (let k = 0; k < 6; k++) { t.fillStyle = "rgba(0,0,0,.04)"; t.fillRect(0, H * 0.58 + k * 120, W, 3); }
+  M.plate(t, 330, H * 0.86, 330, 120, { rim: [190, 160, 80] });
+  t.fillStyle = "#c8c8cc"; t.fillRect(720, H * 0.78, 14, 300); t.fillRect(760, H * 0.78, 14, 300); // couverts
+  t.fillStyle = "rgba(120,160,90,.9)"; for (let k = 0; k < 10; k++) { t.beginPath(); t.ellipse(60 + k * 30, H * 0.64, 18, 7, r(), 0, 7); t.fill(); } // brins d’eucalyptus
+  // verre à pied (transparent : reflets)
+  const gl = M.cv(), g = M.cx(gl);
+  g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 5; g.fillStyle = "rgba(230,236,240,.12)";
+  g.beginPath(); g.moveTo(560, 420); g.bezierCurveTo(540, 650, 610, 760, 680, 780); g.bezierCurveTo(750, 760, 820, 650, 800, 420); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "rgba(170,30,50,.55)"; g.beginPath(); g.moveTo(570, 600); g.bezierCurveTo(590, 720, 640, 770, 680, 775); g.bezierCurveTo(720, 770, 770, 720, 790, 600); g.closePath(); g.fill();
+  g.fillRect(674, 780, 12, 220); g.beginPath(); g.ellipse(680, 1010, 110, 26, 0, 0, 7); g.stroke();
+  g.fillStyle = "rgba(255,255,255,.65)"; g.fillRect(600, 450, 10, 260);
+  // carton de table (papier épais crème, calligraphie dorée), appuyé contre le verre
+  const card = M.cv(), c = M.cx(card);
+  const cc = M.cv(620, 420), k = M.cx(cc); k.drawImage(M.T.paper({ w: 620, h: 420, base: [250, 246, 234], fiber: 0.06 }), 0, 0);
+  k.strokeStyle = "#b8944a"; k.lineWidth = 3; k.strokeRect(18, 18, 584, 384);
+  M.text(k, "Max", 310, 150, { size: 96, weight: 400, color: [150, 112, 40], align: "center", fam: "'URW Chancery L', 'Z003', 'Apple Chancery', Georgia, serif" });
+  M.text(k, "Table n° 9", 310, 250, { size: 40, weight: 600, color: [60, 52, 40], align: "center", fam: "Georgia, serif" });
+  M.text(k, "Les Éternels Étudiants", 310, 320, { size: 36, color: [60, 52, 40], align: "center", fam: "Georgia, serif" });
+  M.warp(c, cc, [[340, 840], [820, 800], [840, 1150], [330, 1190]]);
+  c.globalCompositeOperation = "destination-over"; c.fillStyle = "rgba(0,0,0,.4)"; c.filter = "blur(16px)"; c.beginPath(); c.moveTo(330, 1190); c.lineTo(840, 1150); c.lineTo(900, 1200); c.lineTo(360, 1240); c.fill(); c.filter = "none";
+  const img = M.stack([{ cv: bg, blur: 26, light: 0.9 }, { cv: tb, blur: 3, light: 0.75 }, { cv: gl, blur: 2, light: 1 }, { cv: card, blur: 0.6, light: 0.95 }]);
+  M.light(img, (u, v) => [1.1, 0.98, 0.8]);
+  const cv = await M.develop(img, { profile: "indoor", iso: 1600, exposure: 1.1, bloom: 0.3, tilt: 2.8, hdr: 0.4 });
+  M.finish(cv);
+});
+</script>

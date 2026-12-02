@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><title>mem-bbq-tisane</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script>
+<script>
+// Sam. 17 août 2024, 15 h 55 — barbecue chez Gaëtan : son thermos à fleurs (motif années 70) et sa tasse blanche
+// « GAËTAN LA TISANE » sur la table de jardin en plastique blanc, à l’ombre du parasol orange. Jardin flou derrière.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2418);
+  const r = PH.rng(18);
+  // fond : pelouse au soleil, haie, pavillon de briques, chaises de jardin
+  const bg = M.cv(), b = M.cx(bg);
+  b.fillStyle = "#a8c8e8"; b.fillRect(0, 0, W, 200);
+  b.fillStyle = "#9a5a40"; b.fillRect(560, 60, 560, 420); b.fillStyle = "#3a2a26"; b.fillRect(640, 140, 150, 160); b.fillRect(880, 140, 150, 160); b.fillStyle = "#5a4a48"; b.beginPath(); b.moveTo(520, 70); b.lineTo(840, -60); b.lineTo(1120, 70); b.fill();
+  b.drawImage(M.T.foliage({ w: 400, h: 200, c1: [30, 56, 26], c2: [110, 150, 70], seed: 4 }), -40, 140, 660, 340);
+  const pel = b.createLinearGradient(0, 440, 0, H); pel.addColorStop(0, "#7aa048"); pel.addColorStop(1, "#4e7a2e"); b.fillStyle = pel; b.fillRect(0, 440, W, H);
+  for (const cx0 of [120, 880]) { b.fillStyle = "#f2f2ee"; b.beginPath(); b.roundRect(cx0, 380, 160, 200, 30); b.fill(); b.fillRect(cx0 + 10, 560, 14, 120); b.fillRect(cx0 + 136, 560, 14, 120); }
+  M.glow(b, 300, 500, 500, [255, 240, 200], 0.4);
+  // table de jardin : plateau en plastique blanc (lattes moulées), trou du parasol, ombre orangée du parasol
+  const fg = M.cv(), x = M.cx(fg);
+  const plateau = M.cv(800, 600), p = M.cx(plateau); p.fillStyle = "#eeeeea"; p.fillRect(0, 0, 800, 600);
+  for (let k = 0; k < 13; k++) { p.fillStyle = "rgba(0,0,0,.09)"; p.fillRect(0, k * 46 + 40, 800, 7); p.fillStyle = "rgba(255,255,255,.6)"; p.fillRect(0, k * 46 + 47, 800, 3); }
+  for (let k = 0; k < 300; k++) { p.fillStyle = `rgba(90,80,60,${r() * 0.08})`; p.fillRect(r() * 800, r() * 600, 2 + r() * 6, 1 + r() * 3); } // poussière, pollen
+  M.warp(x, plateau, [[-140, 700], [1220, 700], [1500, 1520], [-420, 1520]]);
+  x.fillStyle = "#c8c8c2"; x.beginPath(); x.moveTo(-140, 700); x.lineTo(1220, 700); x.lineTo(1220, 716); x.lineTo(-140, 716); x.fill();
+  // pied du parasol (mât blanc) qui sort du trou de la table
+  x.fillStyle = "#2a2a28"; x.beginPath(); x.ellipse(200, 930, 46, 16, 0, 0, 7); x.fill();
+  const mg = x.createLinearGradient(178, 0, 222, 0); mg.addColorStop(0, "#9a9a96"); mg.addColorStop(0.4, "#ffffff"); mg.addColorStop(1, "#8a8a86"); x.fillStyle = mg; x.fillRect(178, 0, 44, 930);
+  // thermos : cylindre à motif de fleurs orange et brunes sur crème, bouchon-tasse marron
+  const fl = M.cv(1024, 512), t = M.cx(fl); t.fillStyle = "#efe4c8"; t.fillRect(0, 0, 1024, 512);
+  for (let k = 0; k < 18; k++) { const fx = (k % 6) * 180 + (Math.floor(k / 6) % 2) * 90 + 40, fy = Math.floor(k / 6) * 170 + 90, R = 62;
+    for (let q = 0; q < 8; q++) { const a = (q / 8) * 6.283; t.fillStyle = q % 2 ? "#d8641c" : "#e88a2a"; t.beginPath(); t.ellipse(fx + Math.cos(a) * R * 0.55, fy + Math.sin(a) * R * 0.55, R * 0.42, R * 0.24, a, 0, 7); t.fill(); }
+    t.fillStyle = "#6a3a1a"; t.beginPath(); t.arc(fx, fy, R * 0.3, 0, 7); t.fill(); t.fillStyle = "#f0c040"; t.beginPath(); t.arc(fx, fy, R * 0.14, 0, 7); t.fill(); }
+  t.fillStyle = "#6a3a1a"; t.fillRect(0, 0, 1024, 26); t.fillRect(0, 486, 1024, 26);
+  M.blob(x, 470, 1095, 150, 40, 0.35, 14);
+  M.cylinder(x, { cx: 450, y0: 520, y1: 1090, r0: 118, r1: 118, ell: 0.3, color: [239, 228, 200], tex: fl, rot: 0.1, light: [-0.4, -0.5], amb: 0.45, kd: 0.6, spec: 0.3, shin: 30, open: false });
+  M.cylinder(x, { cx: 450, y0: 430, y1: 530, r0: 112, r1: 122, ell: 0.3, color: [110, 62, 30], light: [-0.4, -0.5], amb: 0.4, kd: 0.6, spec: 0.5, shin: 40, open: false });
+  x.fillStyle = "#8a5024"; x.beginPath(); x.ellipse(450, 430, 112, 34, 0, 0, 7); x.fill(); x.fillStyle = "rgba(255,230,200,.25)"; x.beginPath(); x.ellipse(430, 424, 70, 16, 0, 0, 7); x.fill();
+  // tasse blanche « GAËTAN LA TISANE », tisane fumante
+  const lab = M.cv(1024, 400), lt = M.cx(lab); lt.fillStyle = "#fafaf6"; lt.fillRect(0, 0, 1024, 400);
+  M.text(lt, "GAËTAN", 512, 170, { size: 92, weight: 800, color: [30, 34, 40], align: "center", ls: 4 });
+  M.text(lt, "LA TISANE", 512, 280, { size: 74, weight: 400, color: [30, 34, 40], align: "center", ls: 10 });
+  lt.strokeStyle = "#5a8a5a"; lt.lineWidth = 6; lt.beginPath(); lt.moveTo(330, 320); lt.quadraticCurveTo(512, 360, 694, 320); lt.stroke();
+  M.blob(x, 790, 1215, 160, 40, 0.4, 14);
+  // anse à droite
+  x.lineWidth = 30; x.strokeStyle = "#e8e8e2"; x.beginPath(); x.ellipse(935, 1050, 70, 90, 0, -1.3, 1.3); x.stroke(); x.lineWidth = 8; x.strokeStyle = "rgba(0,0,0,.12)"; x.beginPath(); x.ellipse(935, 1050, 56, 76, 0, -1.2, 1.2); x.stroke();
+  M.cylinder(x, { cx: 780, y0: 920, y1: 1200, r0: 150, r1: 140, ell: 0.32, color: [246, 246, 242], tex: lab, rot: 0.0, light: [-0.4, -0.5], amb: 0.5, kd: 0.5, spec: 0.6, shin: 60, fill: 0.12, liquid: [196, 150, 60], rim: 5 });
+  for (let k = 0; k < 18; k++) { x.fillStyle = `rgba(255,255,255,${0.03 + r() * 0.03})`; x.beginPath(); x.ellipse(780 + Math.sin(k * 0.7) * 30, 900 - k * 22, 40 + k * 3, 24, 0, 0, 7); x.fill(); }
+  // ombre du parasol : zone orangée et diffuse sur tout le premier plan, bord de soleil à droite
+  const img = M.stack([{ cv: bg, blur: 22, light: 1.35 }, { cv: fg, blur: 0.8, light: 1.0 }]);
+  M.light(img, (u, v) => { const shade = M.smooth(0.82, 0.98, u + (1 - v) * 0.1); const g = 0.62 + 0.6 * shade; return v < 0.45 ? [1, 1, 1] : [g * 1.12, g * 0.92, g * 0.74]; });
+  const coc = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) coc[y * W + X] = y > 1250 ? (y - 1250) / 40 : 0;
+  const img2 = M.dofSmooth(img, coc);
+  const cv = await M.develop(img2, { profile: "day", exposure: 1.0, hdr: 0.55, tilt: -1.5, sat: 1.1 });
+  M.finish(cv);
+});
+</script>
