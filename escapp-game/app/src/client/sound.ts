@@ -19,7 +19,9 @@ export type SfxName =
   | "verdict" | "fail" | "seal"
   // phase 2 (lot 6) : un son par appli, gestes système
   | "sent-wa" | "recv-wa" | "sent-mail" | "notif-insta" | "notif-fb" | "notif-news" | "notif-rappel"
-  | "notif-sys" | "screenshot" | "charge" | "faceid-fail" | "timer" | "timeskip";
+  | "notif-sys" | "screenshot" | "charge" | "faceid-fail" | "timer" | "timeskip"
+  // Médias 3 : tonalité « occupé » (boucle d’1 s) et messagerie vocale
+  | "busy" | "repondeur";
 export type MusicName = "cell" | "court" | "credits" | "dance";
 
 /** Gain par son (le mixage relatif ; les fichiers sont déjà normalisés). */
@@ -29,10 +31,11 @@ const SFX_GAIN: Record<SfxName, number> = {
   hint: 0.85, reveal: 0.9, verdict: 1, fail: 0.9, seal: 0.9,
   "sent-wa": 0.7, "recv-wa": 0.6, "sent-mail": 0.7, "notif-insta": 0.8, "notif-fb": 0.8, "notif-news": 0.8,
   "notif-rappel": 0.8, "notif-sys": 0.75, screenshot: 0.8, charge: 0.75, "faceid-fail": 0.7, timer: 0.85, timeskip: 0.8,
+  busy: 0.6, repondeur: 0.85,
 };
 /** Durée exacte des boucles (s) : on boucle sur cette fenêtre, pas sur le remplissage de l’encodeur. */
 const LOOP_LEN: Partial<Record<SfxName | `music:${MusicName}`, number>> = {
-  "ring-loop": 4.8, dial: 5, timer: 2, "music:cell": 80, "music:court": 60,
+  "ring-loop": 4.8, dial: 5, timer: 2, busy: 1, "music:cell": 80, "music:court": 60,
 };
 const MUSIC_GAIN: Record<MusicName, number> = { cell: 0.55, court: 0.6, credits: 0.85, dance: 0.85 };
 /** Préchargés dès le premier geste (petits fichiers). Le reste se charge à la demande. */
@@ -67,7 +70,9 @@ function loadManifest(): Promise<Manifest | null> {
   return manifestP;
 }
 
+let prefRead = false;
 function readPref() {
+  prefRead = true;
   try {
     enabled = localStorage.getItem("afw:sound") !== "0";
     const v = Number(localStorage.getItem("afw:volume"));
@@ -233,6 +238,7 @@ export function setVolume(v: number) {
   applyMaster();
 }
 export function getVolume() {
+  if (!prefRead) readPref();
   return volume;
 }
 
@@ -424,6 +430,10 @@ const SYNTH: Record<string, (b: AudioNode, t: number) => number> = {
   "faceid-fail": (b, t) => (tone(b, t, 150, 0.07, { gain: 0.18 }), tone(b, t + 0.12, 150, 0.07, { gain: 0.18 }), 0.22),
   // Minuteur terminé : quatre bips rapides, puis un silence.
   timer: (b, t) => ([0, 0.12, 0.24, 0.36].forEach((d) => tone(b, t + d, 1760, 0.08, { type: "square", gain: 0.03 })), 1),
+  // Tonalité « occupé » française : 440 Hz, 0,5 s sur 1 s.
+  busy: (b, t) => (tone(b, t, 440, 0.5, { gain: 0.08 }), 1),
+  // Messagerie : à défaut de la voix enregistrée, le seul bip de début d’enregistrement.
+  repondeur: (b, t) => (tone(b, t + 0.4, 1000, 0.45, { gain: 0.07 }), 1),
   timeskip: (b, t) => (noise(b, t, 1.4, { f: 400, to: 5000, q: 0.9, gain: 0.07, attack: 0.6 }), [1568, 2093, 2637].forEach((f, i) => tone(b, t + 0.9 + i * 0.09, f, 0.6, { gain: 0.025 })), 1.6),
 };
 

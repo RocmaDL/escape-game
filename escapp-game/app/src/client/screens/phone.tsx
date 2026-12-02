@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useGame } from "../game";
-import { unlockAudio, vibrate } from "../sound";
+import { startAmbience, stopAmbience, unlockAudio, vibrate } from "../sound";
 import { threadItems } from "../apps/messages";
 import { typo } from "../ui/typo";
 
@@ -22,16 +22,14 @@ export function Prologue({ onDone }: { onDone: () => void }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 2200);
-    const a = new Audio("/ambience/cell.wav");
-    a.loop = true;
-    a.volume = 0.35;
-    const start = () => { void a.play().catch(() => {}); };
+    // Ambiance de cellule par le moteur sonore (public/audio/music/cell, repli synthétisé).
+    const start = () => startAmbience("cell");
     start();
     window.addEventListener("pointerdown", start);
     return () => {
       clearTimeout(t);
       window.removeEventListener("pointerdown", start);
-      a.pause();
+      stopAmbience(1.5);
     };
   }, []);
   return (
