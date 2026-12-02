@@ -25,3 +25,10 @@ alter table public.afw_rate enable row level security;
 
 -- Ménage : parties inactives depuis 7 jours (à brancher sur pg_cron).
 -- select cron.schedule('afw-menage', '17 4 * * *', $$delete from public.afw_games where updated_at < now() - interval '7 days'$$);
+
+-- Horloge des notifications quand tous les écrans sont fermés (à lancer une fois, après le déploiement,
+-- en remplaçant l’URL et le jeton ; le jeton est aussi AFW_TICK_SECRET côté Vercel) :
+-- create extension if not exists pg_cron; create extension if not exists pg_net;
+-- select cron.schedule('afw-tick', '* * * * *', $$
+--   select net.http_post(url := 'https://<domaine>/api/tick', headers := jsonb_build_object('x-afw-tick', '<jeton>'))
+-- $$);

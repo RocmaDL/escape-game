@@ -74,3 +74,9 @@ export async function dbUpdate(game: GameState, prevVersion: number): Promise<bo
   const rows = (await res.json()) as unknown[];
   return rows.length === 1;
 }
+
+/** Parties dont un événement est échu (pour /api/tick, appelé par pg_cron). */
+export async function dbDueCodes(limit = 50): Promise<string[]> {
+  const res = await rest(`${TABLE}?next_due_at=lte.${encodeURIComponent(new Date().toISOString())}&select=code&order=next_due_at.asc&limit=${limit}`);
+  return ((await res.json()) as { code: string }[]).map((r) => r.code);
+}
