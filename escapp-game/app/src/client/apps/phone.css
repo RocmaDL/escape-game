@@ -86,7 +86,7 @@
 .ph-deleted { display: block; margin: 12px auto 160px; color: var(--action); font-size: 15px; min-height: 44px; }
 
 /* Fiche contact */
-.ph-card { position: absolute; inset: 0; z-index: 20; background: #000; display: flex; flex-direction: column; padding-top: calc(var(--safe-t) + 44px); animation: rise .25s var(--ease); }
+.ph-card { position: absolute; inset: 0; z-index: 20; background: #000; display: flex; flex-direction: column; padding-top: 0; animation: rise .25s var(--ease); }
 .ph-cardhero { display: flex; flex-direction: column; align-items: center; padding: 10px 16px 18px; margin-top: -10px; }
 .ph-cardhero h2 { font-size: 30px; font-weight: 600; margin: 14px 0 0; text-align: center; }
 .ph-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 16px 16px; }

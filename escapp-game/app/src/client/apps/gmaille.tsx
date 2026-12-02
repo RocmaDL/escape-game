@@ -623,7 +623,7 @@ function Block({ k, brand }: { k: MailBlock; brand?: string }) {
       const month = /(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/i.exec(k.date)?.[1] ?? "";
       return (
         <div className="gm-hevent">
-          <div className="gm-hcal" aria-hidden><small>{month.slice(0, 4).toUpperCase()}</small><b>{day}</b></div>
+          <div className="gm-hcal" aria-hidden><small>{`${month.slice(0, 3).toUpperCase()}.`}</small><b>{day}</b></div>
           <div className="grow">
             <b>{typo(k.title)}</b>
             <span>{k.date}{k.time ? ` · ${k.time}` : ""}</span>

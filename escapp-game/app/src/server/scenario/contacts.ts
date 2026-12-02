@@ -133,7 +133,7 @@ export const DIRECTORY: ContactDef[] = [
     id: "gardien", name: "Gardien Beffroi (M. Ferreira)", note: "Lundi : poubelles. Jeudi : ascenseur. Tous les jours : l’odeur du hall.", phones: mob("06 39 98 38 05"), email: "gardien@residence-beffroi.fr", color: "#8e8e93",
     greeting: "Ferreira, gardien de la Résidence du Beffroi. Si c’est pour l’odeur du hall, on sait. Si c’est pour l’ascenseur, jeudi. Pour le reste, laissez un message.",
   },
-  { id: "kev", name: "Kev Barbier ✂️", note: "Dégradé court. Le samedi à 10 h, si possible.", phones: mob("06 39 98 77 10"), color: "#ff453a", greeting: "Salut, Kev Barbier ! Je suis en pleine coupe. Laisse un message, ou réserve en ligne." },
+  { id: "kev", name: "Kev Barbier ✂️", note: "Dégradé court. Le samedi à 10 h, si possible.", phones: mob("06 39 98 77 10"), color: "#ff453a", greeting: "Salut, c’est Kev ! Je suis en pleine coupe. Laisse un message, ou réserve en ligne." },
   { id: "kowalski", name: "Plombier Kowalski", note: "Fuite sous l’évier, mars 2025. 90 € la visite. A dit « c’est rien ».", phones: mob("06 39 98 51 51"), color: "#0a84ff", greeting: "Kowalski Plomberie. Si c’est une fuite, coupez l’eau. Si c’est grave, coupez tout. Je rappelle." },
   {
     id: "agence", name: "Agence Deûle Immo", note: "Bail du Beffroi. Loyer 980 € charges comprises, prélevé le 5.", phones: work("03 53 01 65 30"), email: "gestion@deule-immo.fr", color: "#5e5ce6", address: "Valmont-sur-Deûle",

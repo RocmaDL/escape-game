@@ -639,7 +639,7 @@ function ContactCard({ c, history, onClose, onDial }: { c: ContactT; history: bo
         </div>
         {(c.birthday || c.address || c.relation) && (
           <div className="ph-cgroup">
-            {c.relation && <div className="ph-crow2"><small>{c.relation}</small><span>Max Duroc</span></div>}
+            {c.relation && <div className="ph-crow2"><small>lien</small><span>{c.relation} de Max</span></div>}
             {c.birthday && <div className="ph-crow2"><small>anniversaire</small><span>{fmtBirthday(c.birthday)}</span></div>}
             {c.address && <div className="ph-crow2"><small>domicile</small><span className="link">{c.address}</span></div>}
           </div>
