@@ -78,19 +78,22 @@
     cap([0, 4.25], [0, 5.2], 0.56 * k.heavy, 0.66 * k.heavy, "top", 1);
     cap([-0.5 * k.heavy, 5.4], [0.5 * k.heavy, 5.4], 0.42 * k.heavy, null, "top", 1);
     cap([-0.78 * k.heavy, 5.66], [0.78 * k.heavy, 5.66], 0.27, null, "top", 1);
+    // trapèzes : les épaules descendent vers le cou (sans eux, le torse se lit comme un tube de mannequin)
+    for (const sg of [-1, 1]) cap([sg * 0.82 * k.heavy, 5.55], [sg * 0.2, 5.98], 0.3, 0.2, "top", 1);
     if (L.topKind === "dress") cap([0, 1.2], [0, 3.6], 0.95 * k.heavy, 0.62 * k.heavy, "top", 1);
     if (L.topKind === "coat") cap([0, 2.6], [0, 4.6], 0.85, 0.7, "top", 1);
     if (L.vest) { cap([0, 4.3], [0, 5.2], 0.6, 0.68, "vest", 1.5); cap([-0.5, 5.42], [0.5, 5.42], 0.44, null, "vest", 1.5); }
     cap([0, 6.05], [0, 6.45], 0.2, 0.2, "skin", 1);
     if (hk0(L) !== "wig") for (const sgn of [-1, 1]) P.push({ ell: [sgn * 0.37, 6.93, 0.08, 0.14], mat: "skin", layer: 2.05 });
     P.push({ ell: [0, 6.95, 0.37, 0.5], mat: back ? "hair" : "skin", layer: 2 });
+    P.push({ ell: [0, 6.62, 0.28, 0.3], mat: back ? "hair" : "skin", layer: 2 });   // mâchoire : le menton se resserre (pas un œuf)
     // cheveux
     const hk = L.hairKind;
     if (hk === "bun") { P.push({ ell: [0, 7.05, 0.39, 0.5], mat: "hair", layer: 2.1, cut: back ? null : 7.15 }); P.push({ ell: [0, 7.55, 0.23, 0.2], mat: "hair", layer: 2.2 }); }
     else if (hk === "long") P.push({ ell: [0, 6.6, 0.46, 0.95], mat: "hair", layer: back ? 2.1 : 0.5 });
     else if (hk === "wig") P.push({ ell: [0, 6.55, 0.62, 1.05], mat: "hair", layer: back ? 2.1 : 0.5, fuzz: 0.1 });
     else if (hk === "curly" || hk === "curlyShort") P.push({ ell: [0, hk === "curly" ? 7.08 : 7.05, hk === "curly" ? 0.8 : 0.47, hk === "curly" ? 0.78 : 0.52], mat: "hair", layer: 2.1, fuzz: hk === "curly" ? 0.24 : 0.08, curly: true, cut: back ? null : 7.0 });
-    else if (hk !== "bald") P.push({ ell: [0, 7.08, 0.4, 0.47], mat: "hair", layer: 2.1, fuzz: hk === "messy" ? 0.05 : 0.02, cut: back ? null : 7.2 });
+    else if (hk !== "bald") P.push({ ell: [0, 7.08, 0.4, 0.47], mat: "hair", layer: 2.1, fuzz: hk === "messy" ? 0.05 : 0.02, cut: back ? null : 7.02 });
     // bras (couche 0 = derrière le torse si le bras est baissé et vu de dos ? on garde devant, plus lisible)
     for (const side of [k.L, k.R]) {
       const [s, e, w] = side;
@@ -163,7 +166,7 @@
       {
         const front = o.view === "front", hx = lx / 0.37, hy = (ly - 6.95) / 0.5;
         if (m === "skin" && ly > 6.35) {
-          shade *= 1 - 0.34 * M.clamp((hy - 0.1) / 0.8);                     // l’ombre des cheveux au front
+          shade *= 1 - 0.46 * M.clamp((hy - 0.05) / 0.8);                     // l’ombre des cheveux au front
           shade *= 1 - 0.3 * M.clamp((-0.4 - hy) / 0.6);                      // sous le menton
           const blob = (cx, cy, sx, sy, k) => k * Math.exp(-(((hx - cx) / sx) ** 2 + ((hy - cy) / sy) ** 2));
           if (front) { shade *= 1 - blob(-0.42, 0.1, 0.3, 0.2, 0.3) - blob(0.42, 0.1, 0.3, 0.2, 0.3) - blob(0, -0.38, 0.3, 0.14, 0.2); alb = [alb[0] * (1 + 0.1 * Math.exp(-(hx * hx + hy * hy) * 1.6)), alb[1], alb[2] * 0.96]; }
@@ -177,7 +180,7 @@
           if (look.topKind === "shirt" && Math.abs(lx) < 0.014 && ly > 3.95 && ly < 5.8) shade *= 0.72;   // patte de boutonnage
           if (look.topKind === "shirt") for (const by of [5.5, 5.1, 4.7, 4.3]) if (Math.hypot(lx, ly - by) < 0.04) { alb = alb.map((v) => Math.min(1, v * 1.25 + 0.05)); shade *= 0.9; }
         }
-        if ((m === "bottom" || m === "top") && ly > 3.88 && ly < 4.08 && front && look.topKind !== "dress") { alb = lin([46, 34, 26]); if (Math.abs(lx) < 0.07) { alb = lin([190, 170, 120]); spec = 1; } }   // ceinture
+        if ((m === "bottom" || m === "top") && ly > 3.88 && ly < 4.08 && Math.abs(lx) < 0.6 * (look.heavy || 1) && front && look.topKind !== "dress") { alb = lin([46, 34, 26]); if (Math.abs(lx) < 0.07) { alb = lin([190, 170, 120]); spec = 1; } }   // ceinture
         if (m === "top" || m === "bottom") shade *= 0.93 + 0.14 * PH.fbm(n1, lx * 26 + 9, ly * 26, 2);    // trame de l’étoffe
         if (m === "bottom" && Math.abs(Math.abs(lx) - 0.3) < 0.012 && ly < 3.7) shade *= 0.85;             // pli du pantalon
       }
