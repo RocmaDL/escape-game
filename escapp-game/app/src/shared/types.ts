@@ -65,8 +65,9 @@ export interface MsgItem extends BaseItem {
   tag?: "hint" | "trial" | "reply" | "question";
   /** Joueur qui a écrit ce message « au nom du héros » (fils partagés). */
   by?: string;
-  /** Message vocal : le fichier est servi par /media/audio:<id du message>. */
-  voice?: { duration: string; transcript: string };
+  /** Message vocal : le fichier est servi par /media/audio:<id du message>.
+   * `offline` (phase 2, communication) : fichier jamais téléchargé sur ce jPhone (stockage saturé). */
+  voice?: { duration: string; transcript: string; offline?: boolean };
   // ——— Champs facultatifs prévus pour la phase 2 (audit 02, P1-2), tous rétrocompatibles.
   /** Non lu au déverrouillage (nuit passée sans toucher au téléphone). */
   unread?: boolean;
@@ -119,7 +120,31 @@ export interface MailItem extends BaseItem {
   /** Échanges précédents du fil (repliés). */
   thread?: { from: string; fromAddr: string; at: string; body: string[] }[];
   layout?: "plain" | "newsletter" | "receipt" | "invite" | "notif";
+  // ——— Phase 2, communication : mails HTML (rendus par gmaille.tsx), facultatif.
+  /** Bandeau de marque d’un mail HTML (couleur, mot-logo en texte). */
+  brand?: { name: string; color: string; fg?: string; mark?: string };
+  /** Corps mis en page (remplace `body` à l’écran ; `body` sert à l’aperçu et à la recherche). */
+  blocks?: MailBlock[];
+  /** Pièces jointes de décor (nom et poids), sans contenu à ouvrir. */
+  files?: { name: string; size: string }[];
+  cc?: string;
 }
+
+/** Bloc d’un mail HTML (phase 2, communication). */
+export type MailBlock =
+  | { k: "hero"; title: string; sub?: string; bg?: string; fg?: string; emoji?: string; media?: string }
+  | { k: "h"; text: string }
+  | { k: "p"; text: string }
+  | { k: "small"; text: string }
+  | { k: "btn"; label: string; color?: string }
+  | { k: "kv"; rows: [string, string][] }
+  | { k: "items"; items: { name: string; detail?: string; price: string; emoji?: string }[]; total?: [string, string] }
+  | { k: "event"; title: string; date: string; time?: string; place?: string; rsvp?: "oui" | "non" | "peut-être" }
+  | { k: "card"; initials: string; color: string; title: string; text: string; media?: string }
+  | { k: "code"; text: string }
+  | { k: "quote"; text: string; from?: string }
+  | { k: "list"; items: string[] }
+  | { k: "hr" };
 
 export interface StoryFrame {
   media: string;
@@ -482,6 +507,9 @@ export interface Contact {
   /** Phase 2 : fiche complète (date « AAAA-MM-JJ », adresse postale). */
   birthday?: string;
   address?: string;
+  /** Phase 2, communication : société ou service, relation (« mère »). */
+  company?: string;
+  relation?: string;
 }
 
 export interface FictionNotif {

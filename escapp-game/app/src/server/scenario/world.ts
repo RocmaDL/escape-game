@@ -3,19 +3,51 @@ import type { AppId, Contact, InstaProfile, LockScreenNotif, Thread } from "@/sh
 import { DIRECTORY, publicContact } from "./contacts";
 
 // ——— Conversations
+// Phase 2, communication (audit 02 §6, bible §6.1) : `sms` = bulles vertes sans accusé de
+// lecture ; `noReply` = expéditeur alphanumérique ; `filter` et `unknown` = filtres iOS ;
+// `pinned`, `muted`, `archived` = état des listes. Le fil de Gaëtan reste vide jusqu’à
+// l’enveloppe 6 (document : « pour la première fois »).
+const SENDER = "#8e8e93";
 export const THREADS: Thread[] = [
-  { id: "t-avocat", app: "messages", title: "Maître Lacombe-Fontaine", initials: "HL", color: "#6e6e73", contact: "avocat" },
-  { id: "t-maman", app: "messages", title: "Maman 🙏", initials: "M", color: "#cc79a7", contact: "maman" },
-  { id: "t-spam", app: "messages", title: "LASAGNES-PROMO", initials: "LP", color: "#8e8e93" },
-  { id: "t-yannick", app: "messages", title: "Yannick · Proxi d’en bas", initials: "YP", color: "#34c759", contact: "yannick" },
-  { id: "t-josette", app: "messages", title: "Mamie Josette", initials: "J", color: "#ff9f0a", contact: "josette" },
-  { id: "w-camille", app: "whatsup", title: "❤️ Camille", initials: "C", color: "#ff6b81", contact: "camille" },
-  { id: "w-jojo", app: "whatsup", title: "Jojo le Boss", initials: "J", color: "#ffb340", contact: "jojo" },
-  { id: "w-disco", app: "whatsup", title: "Synergie Disco Night 🕺", initials: "SD", color: "#bf5af2", group: true, members: "Kelly, Steven, Dédé et 84 autres" },
+  // ——— Messages
+  { id: "t-avocat", app: "messages", title: "Maître Lacombe-Fontaine", initials: "HL", color: "#6e6e73", contact: "avocat", sms: true },
+  { id: "t-maman", app: "messages", title: "Maman 🙏", initials: "M", color: "#cc79a7", contact: "maman", pinned: true },
+  { id: "t-josette", app: "messages", title: "Mamie Josette", initials: "J", color: "#ff9f0a", contact: "josette", pinned: true },
+  { id: "t-spam", app: "messages", title: "LASAGNES-PROMO", initials: "LP", color: SENDER, sms: true, unknown: true, filter: "promotions" },
+  { id: "t-yannick", app: "messages", title: "Yannick · Proxi d’en bas", initials: "YP", color: "#34c759", contact: "yannick", sms: true },
+  { id: "t-martine", app: "messages", title: "Martine (maman de Jojo) 🏠", initials: "M", color: "#ff9f0a", contact: "martine", sms: true },
+  { id: "t-jb", app: "messages", title: "JB (N+1) 📈", initials: "JB", color: "#0a84ff", contact: "jb" },
+  { id: "t-ines", app: "messages", title: "Inès (collègue de Camille)", initials: "I", color: "#64d2ff", contact: "ines", sms: true },
+  { id: "t-ex", app: "messages", title: "⚠️ NE PAS RÉPONDRE", initials: "⚠️", color: SENDER, contact: "laura" },
+  { id: "t-kev", app: "messages", title: "Kev Barbier ✂️", initials: "KB", color: "#ff453a", contact: "kev", sms: true },
+  { id: "t-bank", app: "messages", title: "CREDITNORD", initials: "CN", color: SENDER, sms: true, noReply: true, filter: "transactions" },
+  { id: "t-op", app: "messages", title: "Orangina", initials: "O", color: SENDER, sms: true, noReply: true, filter: "transactions" },
+  { id: "t-docto", app: "messages", title: "Doctoliste", initials: "D", color: SENDER, sms: true, noReply: true, filter: "transactions" },
+  { id: "t-wizh", app: "messages", title: "WIZH", initials: "W", color: SENDER, sms: true, noReply: true, filter: "transactions" },
+  { id: "t-ubair", app: "messages", title: "UBAIR EATS", initials: "UE", color: SENDER, sms: true, noReply: true, filter: "transactions" },
+  { id: "t-garage", app: "messages", title: "DEULE AUTO", initials: "DA", color: SENDER, sms: true, noReply: true, filter: "transactions" },
+  { id: "t-veto", app: "messages", title: "4PATTES", initials: "4P", color: SENDER, sms: true, noReply: true, filter: "transactions" },
+  { id: "t-pharma", app: "messages", title: "PHARMABEFFROI", initials: "PB", color: SENDER, sms: true, noReply: true, filter: "transactions" },
+  { id: "t-nuage", app: "messages", title: "Nuage+", initials: "N+", color: SENDER, sms: true, noReply: true, filter: "transactions" },
+  { id: "t-hyper", app: "messages", title: "HYPERNORDIS", initials: "HN", color: SENDER, sms: true, noReply: true, filter: "promotions" },
+  { id: "t-arnaque", app: "messages", title: "+33 6 39 98 90 41", initials: "", color: SENDER, sms: true, unknown: true, filter: "indesirables" },
+  // ——— WhatsUp
+  { id: "w-camille", app: "whatsup", title: "❤️ Camille", initials: "C", color: "#ff6b81", contact: "camille", pinned: true },
+  { id: "w-jojo", app: "whatsup", title: "Jojo le Boss", initials: "J", color: "#ffb340", contact: "jojo", pinned: true },
+  { id: "w-disco", app: "whatsup", title: "Synergie Disco Night 🕺", initials: "SD", color: "#bf5af2", group: true, members: "Kelly, Steven, Dédé et 84 autres", muted: true },
   { id: "w-synergies", app: "whatsup", title: "Les Synergies 🔥", initials: "LS", color: "#ff9f0a", group: true, members: "Kelly, Steven, vous" },
   { id: "w-gaetan", app: "whatsup", title: "Gaëtan", initials: "G", color: "#64d2ff", contact: "gaetan" },
-  { id: "w-nadege", app: "whatsup", title: "Nadège · RH", initials: "N", color: "#5e5ce6", contact: "nadege" },
-  { id: "w-voisins", app: "whatsup", title: "Résidence du Beffroi – Bât. B", initials: "RB", color: "#30d158", group: true, members: "Mme Khelifi, Yannick, M. Vercruysse, vous" },
+  { id: "w-duroc", app: "whatsup", title: "Famille Duroc 🙏", initials: "FD", color: "#cc79a7", group: true, members: "Maman, Tonton Fred, Mamie Josette, vous" },
+  { id: "w-delattre", app: "whatsup", title: "Famille Delattre 🌷", initials: "FD", color: "#ff6b81", group: true, members: "Danièle, Francis, Camille, Gaëtan, vous" },
+  { id: "w-kelly", app: "whatsup", title: "Kelly Compta 😂", initials: "KC", color: "#ff9f0a", contact: "kelly" },
+  { id: "w-steven", app: "whatsup", title: "Steven (stagiaire)", initials: "S", color: "#30d158", contact: "steven" },
+  { id: "w-daniele", app: "whatsup", title: "Danièle 🌷", initials: "D", color: "#ff6b81", contact: "daniele" },
+  { id: "w-rachid", app: "whatsup", title: "Rachid ex-Synergex 🌱", initials: "R", color: "#34c759", contact: "rachid" },
+  { id: "w-seb", app: "whatsup", title: "Seb Five ⚽", initials: "SF", color: "#30d158", contact: "seb" },
+  { id: "w-promo", app: "whatsup", title: "Promo 2017 🍻 Les Légendes", initials: "P", color: "#ffd60a", group: true, members: "Baptiste, Hugo, Clémence et 10 autres", muted: true },
+  { id: "w-five", app: "whatsup", title: "Five du jeudi ⚽", initials: "5", color: "#30d158", group: true, members: "Seb et 11 autres", muted: true, archived: true },
+  { id: "w-nadege", app: "whatsup", title: "Nadège · RH", initials: "N", color: "#5e5ce6", contact: "nadege", archived: true },
+  { id: "w-voisins", app: "whatsup", title: "Résidence du Beffroi – Bât. B", initials: "RB", color: "#30d158", group: true, members: "Mme Khelifi, Yannick, M. Vercruysse, vous", muted: true, archived: true },
 ];
 
 // ——— Contacts : l’annuaire unique vit dans ./contacts.ts (bible §11.1). Chaque fiche y est
@@ -396,4 +428,17 @@ export const AUTOREPLY: Record<string, { from: string; lines: string[] } | null>
   "w-disco": { from: "Kelly", lines: ["😂😂", "Max est vivant ?? 😂😂😂"] },
   "w-synergies": { from: "Steven", lines: ["Je peux mettre ton message sur LinkedIn ?", "Kelly dit 😂"] },
   "w-gaetan": null,
+  // Phase 2, communication [Proposition] : le reste du répertoire répond aussi, sans rien sur l’enquête.
+  "t-josette": { from: "Mamie Josette", lines: ["QUI EST CE ?", "MAXIME ? TU VIENS DEMAIN ? LE CAKE EST FAIT. BISOUS. MAMIE."] },
+  "t-yannick": { from: "Yannick", lines: ["Je vous lis entre deux clients. Votre mère a encore sonné.", "Bien reçu. Le gratin, lui, attend toujours au frais."] },
+  "t-martine": { from: "Martine", lines: ["Maxime tu as des nouvelles de Jordan ? Bises", "Je note. Dis-lui de rentrer. Bises"] },
+  "t-jb": { from: "JB", lines: ["Je suis en comité. On se fait un quick call plus tard ?", "Bien noté. C’est un sujet."] },
+  "t-ex": { from: "Laura", lines: ["Oh ! Coucou toi 🙂 Ça fait longtemps !"] },
+  "w-duroc": { from: "Maman", lines: ["Mon loulou !!! 🙏🙏", "Dimanche 11 h chez Mamie, n’oublie pas 🙏 Tu manges bien au moins ?"] },
+  "w-kelly": { from: "Kelly", lines: ["😂😂😂", "Max t’es vivant ?? 😂😂"] },
+  "w-steven": { from: "Steven", lines: ["Top ! Je peux le partager sur LinkedOut ? 🚀", "Agree ? 🚀"] },
+  "w-daniele": { from: "Danièle", lines: ["Je pense bien à toi Max ❤️", "Camille m’a dit de ne pas te déranger. Je te fais des bisous quand même 🌷"] },
+  "w-rachid": { from: "Rachid", lines: ["Courage frère. Ici les poireaux te saluent 🌱"] },
+  "w-seb": { from: "Seb", lines: ["Ça veut dire que t’es chaud jeudi ?"] },
+  "w-nadege": { from: "Nadège", lines: ["Je ne traite plus les demandes par WhatsUp. Merci de passer par le portail RH."] },
 };

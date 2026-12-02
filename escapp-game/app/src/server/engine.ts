@@ -2,7 +2,7 @@ import "server-only";
 import { END_CLOCK_MIN, fictionMinutes, fmtClock, TRIAL_CLOCK } from "@/shared/clock";
 import { clampText, normalizeAddress, normalizeCode, normalizeTime } from "@/shared/normalize";
 import type { ActionResult, AppId, ClientAction, JournalEntry, SearchResult } from "@/shared/types";
-import { CONTACT_NAMES, onChoose, onConnect, onInput, type CallCtx, type DialogueResult } from "./scenario/calls";
+import { CONTACT_NAMES, onChoose, onConnect, onInput, ringMs, type CallCtx, type DialogueResult } from "./scenario/calls";
 import { ITEM_BY_ID, type ItemDef } from "./scenario/content";
 import { TRIGGERS, UNSCALED_TRIGGERS, type Effect } from "./scenario/events";
 import {
@@ -366,7 +366,8 @@ function callCtx(game: GameState, direction: "in" | "out"): CallCtx {
 }
 
 function applyDialogue(game: GameState, ctx: EngineCtx, call: CallState, r: DialogueResult, by: string | null) {
-  let t = ctx.now;
+  // Appel sortant qui sonne encore (SYS-80) : les répliques datent du décroché.
+  let t = Math.max(ctx.now, call.answeredAt ?? ctx.now);
   for (const l of r.lines) {
     call.lines.push({ id: nextId(game, "l"), who: l.who, text: l.text, t });
     t += 1;
@@ -394,12 +395,18 @@ function finishCall(game: GameState, ctx: EngineCtx, call: CallState, reason: Ca
   if (call.state === "ended") return;
   const wasActive = call.state === "active";
   call.state = "ended";
-  call.endedAt = ctx.now;
+  // Messagerie ou refus pendant la sonnerie (SYS-80) : l’appel dure le temps de la sonnerie
+  // et de l’annonce, puis se termine ; raccrocher reste immédiat.
+  const answered = call.answeredAt ?? ctx.now;
+  const talk = call.lines.filter((l) => l.t >= answered).reduce((a, l) => a + 900 + l.text.length * 45, 0);
+  call.endedAt = reason === "done" && answered > ctx.now ? answered + Math.min(14_000, talk) + 1200 : ctx.now;
   call.endedReason = reason;
   call.options = [];
   call.input = null;
   const name = CONTACT_NAMES[call.contact] ?? call.contact;
-  game.callLog.push({ id: call.id, contact: call.contact, contactName: name, direction: call.direction, missed: false, t: ctx.now });
+  const secs = Math.round((call.endedAt - answered) / 1000);
+  const dur = wasActive && secs > 0 ? (secs < 60 ? `${secs} s` : `${Math.round(secs / 60)} min`) : undefined;
+  game.callLog.push({ id: call.id, contact: call.contact, contactName: name, direction: call.direction, missed: false, t: ctx.now, dur });
   if (wasActive) {
     const dur = Math.max(1, Math.round((ctx.now - (call.answeredAt ?? call.startedAt)) / 1000));
     const said = call.lines.filter((l) => l.who === "them").map((l) => l.text);
@@ -778,7 +785,8 @@ export function applyAction(game: GameState, ctx: EngineCtx, playerId: string, a
         state: "active",
         leaderId: me.id,
         startedAt: ctx.now,
-        answeredAt: ctx.now,
+        // Ça sonne avant que le correspondant (ou sa messagerie) décroche (SYS-80).
+        answeredAt: ctx.now + ringMs(action.contact, callCtx(game, "out")),
         lines: [],
         options: [],
         turn: 0,
@@ -919,6 +927,8 @@ export function allowedMedia(game: GameState): Set<string> {
     if (d.kind === "post" && d.media) out.add(d.media);
     if (d.kind === "article" && d.media) out.add(d.media);
     if ((d.kind === "msg" || d.kind === "mail") && d.att) for (const a of d.att) if (a.type === "image") out.add(a.media);
+    if (d.kind === "msg" && d.link?.media) out.add(d.link.media);
+    if (d.kind === "mail" && d.blocks) for (const b of d.blocks) if ((b.k === "hero" || b.k === "card") && b.media) out.add(b.media);
   }
   // Photos de contact de l’annuaire : publiques, servies une fois le téléphone ouvert.
   if (game.phoneUnlocked) for (const c of CONTACTS) if (c.avatar) out.add(c.avatar);
