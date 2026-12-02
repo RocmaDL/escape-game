@@ -38,7 +38,7 @@
  *
  *   // Petit panneau éphémère (1,6 s) en haut de l’écran : pictogramme + une ligne.
  *   hud({ icon: "check", text: "Copié" });
- *   hud({ icon: "🔕", text: "Silencieux", sub: "Désactivé", style: "center", duration: 1200 });
+ *   hud({ icon: "bell", text: "Silencieux", sub: "Désactivé", style: "center", duration: 1200 });
  *
  * Essai en développement : `window.__afwAlert.sysAlert({ title: "…" })` dans la console.
  *
@@ -319,11 +319,15 @@ function SysGlyph({ name, size }: { name: string; size: number }) {
       return <svg {...p}><rect x="5" y="3" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="9" y="11" width="14" height="10" rx="2" fill="currentColor" /></svg>;
     case "speaker":
       return <svg {...p}><path fill="currentColor" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15 8.5a5 5 0 010 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;
+    case "mic":
+      return <svg {...p}><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor" /><path d="M5 11a7 7 0 0014 0M12 18v3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;
+    case "star":
+      return <svg {...p}><path fill="currentColor" d="M12 2.8l2.8 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3-4.6-4.4 6.3-.8z" /></svg>;
     default:
       return null;
   }
 }
-const SYS_GLYPHS = new Set(["plane", "moon", "bluetooth", "screen", "speaker"]);
+const SYS_GLYPHS = new Set(["plane", "moon", "bluetooth", "screen", "speaker", "star", "mic"]);
 
 function HudView({ o }: { o: HudOptions & { key: number } }) {
   const size = o.style === "center" ? 54 : 20;

@@ -15,6 +15,7 @@ import { StatusBar } from "../ui/common";
 import { actionSheet, hud, sysAlert } from "../ui/alert";
 import { AvatarImg, colorOf, fmtCount, fmtFb, hashOf, SafeImg, Sheet, SIco, T, TextSlide, useLocal, useNowMin, useToggles, whenKey } from "./social-ui";
 import "./facebouc.css";
+import { Sym } from "../ui/sym";
 
 const ME = "Max Duroc";
 const MAGNOLIAS = "Voisins Vigilants – Les Magnolias";
@@ -385,7 +386,7 @@ function Post({ p, onComments, detail }: { p: PostItem; onComments: (p: PostItem
       <PostText text={p.text} full={detail} />
       {p.life && (
         <div className="fb-life">
-          <span className="ico" aria-hidden>❤️</span>
+          <span className="ico" aria-hidden><Sym name="heart" size={22} /></span>
           <b>{p.life}</b>
           <small>{fmtFb(p.at, nowMin)}</small>
         </div>
@@ -555,7 +556,7 @@ function CreatePost() {
         </header>
         <div className="fb-full-who">
           <Av name={ME} size={44} />
-          <div><b>{ME}</b><span className="fb-chips"><span>🌐 Public ⌄</span><span>＋ Album ⌄</span></span></div>
+          <div><b>{ME}</b><span className="fb-chips"><span><Sym name="globe" size={13} /> Public ⌄</span><span>＋ Album ⌄</span></span></div>
         </div>
         <textarea className="fb-ta" autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder="Exprimez-vous, Max…" aria-label="Votre publication" maxLength={400} />
         <div className="fb-full-opts">
@@ -845,7 +846,7 @@ function GroupPage({ g }: { g: Group }) {
         {tab === "disc" && (
           <>
             {g.member !== false && <Composer compact />}
-            <div className="fb-pinned"><b>📌 À la une</b><span>Règles du groupe : merci de les relire avant de publier.</span><button className="fb-link" onClick={() => setTab("about")}>Voir</button></div>
+            <div className="fb-pinned"><b><Sym name="pushpin" size={14} /> À la une</b><span>Règles du groupe : merci de les relire avant de publier.</span><button className="fb-link" onClick={() => setTab("about")}>Voir</button></div>
             {posts.length === 0 && <div className="fb-empty"><b>Aucune publication récente</b><span>Revenez plus tard.</span></div>}
             {posts.map((p) => <Post key={p.id} p={p} onComments={setCmt} />)}
           </>
@@ -1058,7 +1059,7 @@ function Marketplace() {
       <SubHeader title="Marketplace" onBack={() => close("#/facebouc/menu")} end={<button className="fb-round" aria-label="Rechercher" onClick={() => go("#/facebouc/recherche")}><SIco name="search" size={20} stroke={2.4} /></button>} />
       <div className="scroll fb-scroll">
         <div className="fb-chiprow"><button>✎ Vendre</button><button>☰ Catégories</button></div>
-        <h3 className="fb-h3">Sélection du jour <span className="loc">📍 Valmont · 60 km</span></h3>
+        <h3 className="fb-h3">Sélection du jour <span className="loc"><Sym name="pin" size={14} /> Valmont · 60 km</span></h3>
         <div className="fb-mkt">
           {LISTINGS.map(([e, t, p, bg, where]) => (
             <button key={t} className="fb-mkt-i" onClick={() => void actionSheet({ title: t, message: `${p} · ${where}`, actions: [{ id: "ask", label: "Est-ce toujours disponible ?" }, { id: "save", label: "Enregistrer" }] }).then((r) => r && hud({ icon: r === "ask" ? "send" : "check", text: r === "ask" ? "Message envoyé" : "Enregistré" }))}>

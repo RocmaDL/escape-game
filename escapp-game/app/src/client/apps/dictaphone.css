@@ -1,7 +1,7 @@
 /* Dictaphone (préfixe dc-) : liste dépliable, lecteur, bouton rouge d’enregistrement. */
 .dc { background: #000; }
 .dc .ios-nav .back { color: #ff453a; }
-.dc-fic { width: 28px; text-align: center; color: #ff453a; font-size: 18px; }
+.dc-fic { width: 28px; display: grid; place-items: center; color: #ff453a; }
 .dc-list { margin-left: 16px; }
 .dc-row { border-bottom: .5px solid var(--line); }
 .dc-row.open { background: #1c1c1e; margin-left: -16px; padding-left: 16px; }
@@ -9,8 +9,8 @@
 .dc-head b { font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dc-meta { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--text2); }
 .dc-dur { margin-left: auto; }
-.dc-cloud { font-size: 13px; }
-.dc-fav { color: #ff453a; font-size: 13px; }
+.dc-cloud { display: inline-flex; color: #8e8e93; }
+.dc-fav { display: inline-flex; color: #ff453a; }
 .dc-player { padding: 0 16px 14px 0; }
 .dc-scrub { height: 4px; border-radius: 2px; background: #3a3a3c; overflow: hidden; margin-top: 4px; }
 .dc-scrub i { display: block; height: 100%; background: #8e8e93; }

@@ -20,13 +20,33 @@ export function useRoute(): string[] {
   return parts;
 }
 
-let stack = 0;
+// Chaque entrée poussée par `go` retient, dans son état d’historique, l’écran d’où l’on vient
+// (`afwFrom`). `close` y revient : un simple compteur se désynchronisait (retour du navigateur,
+// remplacements d’entrée) et renvoyait parfois sur une tout autre appli.
+type AfwState = { afwFrom?: string; __NA?: boolean } | null;
+const cur = () => window.location.hash || "#/";
+// État interne du routeur Next.js (`__NA` et son arbre). Une entrée d’historique sans `__NA`
+// ferait recharger la page au retour (popstate) : on le recopie sur chaque entrée marquée.
+// Toutes les vues du téléphone sont la même page, donc le même arbre.
+let nextBase: Record<string, unknown> | null = null;
+function rememberNext() {
+  const st = window.history.state as Record<string, unknown> | null;
+  if (st?.__NA) nextBase = { __NA: st.__NA, __PRIVATE_NEXTJS_INTERNALS_TREE: st.__PRIVATE_NEXTJS_INTERNALS_TREE };
+}
 
 export function go(path: string) {
   const h = path.startsWith("#") ? path : `#/${path.replace(/^\//, "")}`;
   if (window.location.hash === h || (h === "#/" && !window.location.hash)) return;
-  stack++;
+  rememberNext();
+  const from = cur();
   window.location.hash = h;
+  if (!nextBase) return;
+  try {
+    // Sans URL : Next.js n’y voit pas de navigation ; `__NA` présent, il laisse passer tel quel.
+    window.history.replaceState({ ...(window.history.state ?? {}), ...nextBase, afwFrom: from }, "");
+  } catch {
+    /* historique indisponible : `close` prendra le repli */
+  }
 }
 
 function toHash(p: string) {
@@ -38,13 +58,27 @@ export function back(parent: string) {
   window.location.replace(toHash(parent));
 }
 
-/** Fermer une vue ouverte par-dessus (pièce, visionneuse) : revient d’où l’on vient. */
-export function close(fallback = "#/") {
-  if (stack > 0) {
-    stack--;
-    window.history.back();
-  } else {
-    window.location.replace(toHash(fallback));
-  }
+/** Écran d’où l’on a ouvert l’écran courant (null s’il n’a pas été ouvert par `go`). */
+export function openerOf(): string | null {
+  const from = (window.history.state as AfwState)?.afwFrom;
+  return typeof from === "string" ? from : null;
 }
 
+/**
+ * Fermer une vue ouverte par-dessus (pièce, visionneuse) : revient d’où l’on vient. Si l’entrée
+ * précédente n’est pas celle attendue (historique modifié entre-temps), on la corrige ; sans
+ * origine connue, on va au repli.
+ */
+export function close(fallback = "#/") {
+  const from = openerOf();
+  if (!from) {
+    window.location.replace(toHash(fallback));
+    return;
+  }
+  const check = () => {
+    window.removeEventListener("popstate", check);
+    if (cur() !== from) window.location.replace(from);
+  };
+  window.addEventListener("popstate", check);
+  window.history.back();
+}

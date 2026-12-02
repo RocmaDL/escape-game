@@ -4,7 +4,7 @@
 // Étapes : lobby, lock, home (env1), env2, env3, video, env4, env5, env6, deposition, trial, ended
 // Astuce : --keep écrit l’identité (code/token) pour réutiliser la même partie (plus rapide).
 import puppeteer from "puppeteer-core";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, arr) => (a.startsWith("--") ? [...acc, [a.slice(2), arr[i + 1]?.startsWith("--") || arr[i + 1] === undefined ? "1" : arr[i + 1]]] : acc), []));
 const BASE = args.base ?? "http://localhost:3210";

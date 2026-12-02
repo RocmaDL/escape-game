@@ -16,6 +16,7 @@ import { actionSheet, sysAlert } from "../ui/alert";
 import { Paper } from "../ui/media";
 import { IosPage, SearchField, TabBar } from "../ui/ios";
 import { persoItem, plural } from "./perso-kit";
+import { Sym } from "../ui/sym";
 
 type File = FilesItem["files"][number];
 type Tab = "recents" | "partages" | "parcourir";
@@ -87,17 +88,17 @@ function Browse({ data, bar }: { data: FilesItem; bar: React.ReactNode }) {
       <h3 className="fi-h">Emplacements</h3>
       <div className="group">
         <button className="cell chev" onClick={() => go(`#/fichiers/dossier/${encodeURIComponent("Nuage Drive+")}`)}>
-          <span className="fi-loc" style={{ background: "#0a84ff" }}>☁︎</span>
+          <span className="fi-loc" style={{ background: "#0a84ff" }}><Sym name="cloud" size={17} /></span>
           <span className="grow"><span className="t">Nuage Drive+</span><span className="s">{data.quota}</span></span>
           <span className="muted num">{count("nuage")}</span>
         </button>
         <button className="cell chev" onClick={() => go(`#/fichiers/dossier/${encodeURIComponent("Sur mon jPhone")}`)}>
-          <span className="fi-loc" style={{ background: "#48484a" }}>▯</span>
+          <span className="fi-loc" style={{ background: "#48484a" }}><Sym name="iphone" size={17} /></span>
           <span className="grow t">Sur mon jPhone</span>
           <span className="muted num">{count("local")}</span>
         </button>
         <button className="cell chev" onClick={() => go(`#/fichiers/dossier/${encodeURIComponent("Supprimés récemment")}`)}>
-          <span className="fi-loc" style={{ background: "#48484a" }}>🗑</span>
+          <span className="fi-loc" style={{ background: "#48484a" }}><Sym name="trash" size={17} /></span>
           <span className="grow t">Supprimés récemment</span>
         </button>
       </div>

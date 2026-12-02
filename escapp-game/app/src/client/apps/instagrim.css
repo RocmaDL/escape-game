@@ -147,11 +147,12 @@
 /* ——— explorer / recherche */
 .ig-searchbar { display: flex; align-items: center; gap: 10px; padding: 6px 12px; flex: none; }
 .ig-searchbar.in { padding: 8px 14px; }
-.ig-search { flex: 1; display: flex; align-items: center; gap: 8px; height: 38px; border-radius: 10px; background: #262626; padding: 0 12px; color: #a8a8a8; }
+/* min-width: 0 : le champ rétrécit pour laisser « Annuler » entier, même sur un écran étroit. */
+.ig-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 38px; border-radius: 10px; background: #262626; padding: 0 12px; color: #a8a8a8; }
 .ig-search input { flex: 1; background: transparent; border: 0; outline: none; color: #f5f5f5; font-size: 16px; min-width: 0; }
 .ig-search input::placeholder { color: #a8a8a8; }
 .ig-clear { width: 20px; height: 20px; border-radius: 50%; background: #a8a8a8; color: #262626; font-weight: 800; line-height: 1; display: grid; place-items: center; font-size: 15px; }
-.ig-cancel { color: #f5f5f5; font-size: 16px; min-height: 44px; }
+.ig-cancel { flex: none; white-space: nowrap; padding: 0 2px; color: #f5f5f5; font-size: 16px; min-height: 44px; }
 .ig-sec-h { display: flex; justify-content: space-between; align-items: center; padding: 4px 16px; font-size: 16px; min-height: 44px; color: #f5f5f5; }
 .ig-sec-h span { color: #a8a8a8; font-size: 14px; }
 .ig-sec-h span b { color: #f5f5f5; }

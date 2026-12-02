@@ -12,6 +12,7 @@ import { useGame } from "../game";
 import { go } from "../router";
 import { IosPage, Segmented } from "../ui/ios";
 import { typo } from "../ui/typo";
+import { Sym } from "../ui/sym";
 import { fmtInt } from "./perso-kit";
 
 const INITIALS = ["D", "L", "M", "M", "J", "V", "S"];
@@ -55,15 +56,15 @@ function Summary({ h }: { h: HealthItem }) {
     <IosPage title="Résumé" end={avatar} className="hs">
       <div className="hs-sech"><h2>Favoris</h2></div>
       <button className="hs-card hs-tap" onClick={() => go("#/sante/pas")}>
-        <div className="hs-head"><span className="hs-ico" aria-hidden>🔥</span><b>Pas</b><small>Aujourd’hui</small></div>
+        <div className="hs-head"><span className="hs-ico" aria-hidden><Sym name="flame" size={16} /></span><b>Pas</b><small>Aujourd’hui</small></div>
         <div className="hs-big num">{fmtInt(today?.steps ?? 0)}<small> pas</small></div>
       </button>
       <button className="hs-card hs-tap" onClick={() => go("#/sante/pas")}>
-        <div className="hs-head"><span className="hs-ico" aria-hidden>🔥</span><b>Distance (marche et course)</b><small>Aujourd’hui</small></div>
+        <div className="hs-head"><span className="hs-ico" aria-hidden><Sym name="flame" size={16} /></span><b>Distance (marche et course)</b><small>Aujourd’hui</small></div>
         <div className="hs-big num">{(today?.km ?? 0).toLocaleString("fr-FR")}<small> km</small></div>
       </button>
       <button className="hs-card hs-tap" onClick={() => go("#/sante/sommeil")}>
-        <div className="hs-head" style={{ color: "#5e5ce6" }}><span className="hs-ico" aria-hidden>🛏</span><b>Sommeil</b><small>Cette nuit</small></div>
+        <div className="hs-head" style={{ color: "#5e5ce6" }}><span className="hs-ico" aria-hidden><Sym name="bed" size={16} /></span><b>Sommeil</b><small>Cette nuit</small></div>
         <div className="hs-val">{lastNight?.total ?? typo(row(/sommeil/i)?.value ?? "Aucune donnée")}</div>
       </button>
       {others.map((r) => (
@@ -75,7 +76,7 @@ function Summary({ h }: { h: HealthItem }) {
 
       <div className="hs-sech"><h2>Tendances</h2></div>
       <button className="hs-card hs-tap" onClick={() => go("#/sante/pas")}>
-        <div className="hs-head"><span className="hs-ico" aria-hidden>🔥</span><b>Pas</b>{yest && <small className="num">Hier : {fmtInt(yest.steps)}</small>}</div>
+        <div className="hs-head"><span className="hs-ico" aria-hidden><Sym name="flame" size={16} /></span><b>Pas</b>{yest && <small className="num">Hier : {fmtInt(yest.steps)}</small>}</div>
         <p className="hs-trend">{typo(h.comment)}</p>
       </button>
 
@@ -88,7 +89,7 @@ function Summary({ h }: { h: HealthItem }) {
               const c = { y: Number(d.slice(0, 4)), mo: Number(d.slice(5, 7)), d: Number(d.slice(8, 10)) };
               return (
                 <div key={w.date} className="cell">
-                  <span className="hs-wk" aria-hidden>{/course/i.test(w.kind) ? "🏃" : /cano/i.test(w.kind) ? "🛶" : "🚶"}</span>
+                  <span className="hs-wk" aria-hidden><Sym name={/course/i.test(w.kind) ? "run" : /cano/i.test(w.kind) ? "kayak" : "walk"} size={18} /></span>
                   <span className="grow"><span className="t">{w.kind}</span><span className="s">{typo(w.detail)}</span></span>
                   <span className="muted small num">{String(c.d).padStart(2, "0")}/{String(c.mo).padStart(2, "0")}/{c.y}</span>
                 </div>
@@ -162,7 +163,7 @@ function Steps({ h }: { h: HealthItem }) {
         </div>
       )}
       <div className="hs-sech"><h2>Faits marquants</h2></div>
-      <div className="hs-card"><div className="hs-head"><span className="hs-ico" aria-hidden>🔥</span><b>Pas</b></div><p className="hs-trend">{typo(h.comment)}</p></div>
+      <div className="hs-card"><div className="hs-head"><span className="hs-ico" aria-hidden><Sym name="flame" size={16} /></span><b>Pas</b></div><p className="hs-trend">{typo(h.comment)}</p></div>
       <div className="group" style={{ marginTop: 20 }}>
         <div className="cell"><span className="grow t">Source des données</span><span className="muted">jPhone de Max 🕺</span></div>
         <div className="cell"><span className="grow t">jMontre de Max</span><span className="muted">Non connectée</span></div>

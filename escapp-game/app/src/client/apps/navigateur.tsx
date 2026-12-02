@@ -19,6 +19,7 @@ import { StatusBar } from "../ui/common";
 import { actionSheet, hud, sysAlert } from "../ui/alert";
 import { fmtCount, hashOf, SafeImg, SIco, T, useLocal, whenKey } from "./social-ui";
 import "./navigateur.css";
+import { Sym } from "../ui/sym";
 
 // ————————————————————————————————— modèle
 
@@ -349,7 +350,7 @@ function StartPage({ api, onOpen, onSearch }: { api: NavApi; onOpen: (e: Entry, 
       <div className="nv-card nv-list">
         {reading.map((r) => (
           <button key={r.title} className="nv-row" onClick={() => onOpen(r.e, r.title)}>
-            <span className="glyph" aria-hidden>👓</span>
+            <span className="glyph" aria-hidden><Sym name="glasses" size={20} /></span>
             <span className="grow"><b>{T(r.title)}</b><small>{r.site}</small></span>
           </button>
         ))}
@@ -622,7 +623,8 @@ function WebPage({ id, api, onOpen }: { id: string; api: NavApi; onOpen: (e: Ent
 
 const STAR = (n: number) => "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n);
 
-function Block({ b }: { b: WebBlock }): ReactNode {
+/** Bloc d’une page web structurée (aussi utilisé par ArticleView, ui/media.tsx). */
+export function Block({ b }: { b: WebBlock }): ReactNode {
   const { media } = useGame();
   switch (b.k) {
     case "h": return <h2 className="nv-bh">{T(b.text)}</h2>;
@@ -713,7 +715,7 @@ function BooksView({ api, onClose, onOpen, onSearch }: { api: NavApi; onClose: (
       <header className="nv-books-hd">
         <div className="seg" role="tablist" aria-label="Signets">
           <button role="tab" aria-selected={seg === "book"} aria-label="Signets" onClick={() => setSeg("book")}><SIco name="book" size={20} /></button>
-          <button role="tab" aria-selected={seg === "read"} aria-label="Liste de lecture" onClick={() => setSeg("read")}><span aria-hidden>👓</span></button>
+          <button role="tab" aria-selected={seg === "read"} aria-label="Liste de lecture" onClick={() => setSeg("read")}><Sym name="glasses" size={20} /></button>
           <button role="tab" aria-selected={seg === "hist"} aria-label="Historique" onClick={() => setSeg("hist")}><SIco name="clock" size={20} /></button>
         </div>
         <button className="ok" onClick={onClose}>OK</button>
@@ -723,13 +725,13 @@ function BooksView({ api, onClose, onOpen, onSearch }: { api: NavApi; onClose: (
           <>
             <h1>Signets</h1>
             <div className="nv-card nv-list">
-              <div className="nv-row folder"><span className="glyph" aria-hidden>★</span><span className="grow"><b>Favoris</b></span><small>{FAVS.length}</small></div>
+              <div className="nv-row folder"><span className="glyph" aria-hidden><Sym name="star" size={20} /></span><span className="grow"><b>Favoris</b></span><small>{FAVS.length}</small></div>
               {FAVS.map((f) => (
                 <button key={f.label} className="nv-row sub" onClick={() => (f.search ? onOpen({ k: "start" }) : f.app ? go(`#/${f.app}`) : f.e && onOpen(f.e, f.label))}>
                   <span className="fav" style={{ background: f.color }}>{f.glyph}</span><span className="grow"><b>{f.label}</b></span>
                 </button>
               ))}
-              <button className="nv-row" onClick={() => onOpen({ k: "page", id: "web-carrieres" }, "Synergex Carrières")}><span className="glyph" aria-hidden>📁</span><span className="grow"><b>Synergex — à garder</b><small>1 signet</small></span></button>
+              <button className="nv-row" onClick={() => onOpen({ k: "page", id: "web-carrieres" }, "Synergex Carrières")}><span className="glyph" aria-hidden><Sym name="folder" size={20} /></span><span className="grow"><b>Synergex — à garder</b><small>1 signet</small></span></button>
             </div>
           </>
         )}
@@ -738,7 +740,7 @@ function BooksView({ api, onClose, onOpen, onSearch }: { api: NavApi; onClose: (
             <h1>Liste de lecture</h1>
             <div className="nv-card nv-list">
               {[...api.reading, ...READING].map((r) => (
-                <button key={r.title} className="nv-row" onClick={() => onOpen(r.e, r.title)}><span className="glyph" aria-hidden>👓</span><span className="grow"><b>{T(r.title)}</b><small>{r.site}</small></span></button>
+                <button key={r.title} className="nv-row" onClick={() => onOpen(r.e, r.title)}><span className="glyph" aria-hidden><Sym name="glasses" size={20} /></span><span className="grow"><b>{T(r.title)}</b><small>{r.site}</small></span></button>
               ))}
             </div>
           </>

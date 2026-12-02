@@ -152,7 +152,7 @@ export default function BonRecoinDecor({ args = [] }: DecorProps) {
       {tab === "favoris" && (
         <>
           <h1 className="dc-h1">Favoris</h1>
-          <div className="dc-seg"><button aria-selected="true">Annonces</button><button aria-selected="false" onClick={() => setTab("rechercher")}>Recherches</button></div>
+          <div className="dc-seg"><button aria-pressed="true">Annonces</button><button aria-pressed="false" onClick={() => setTab("rechercher")}>Recherches</button></div>
           <div className="br-list">{FAVS.map((a) => <AdRow key={a.id} a={a} onOpen={setAd} />)}</div>
         </>
       )}
@@ -198,7 +198,7 @@ export default function BonRecoinDecor({ args = [] }: DecorProps) {
             <span className="br-badge"><Glyph name="info" size={14} color="#30d158" />Pièce d’identité vérifiée</span>
             <small>Membre depuis mai 2019 · Répond généralement dans la journée</small>
           </div>
-          <div className="dc-seg">{(["annonces", "transactions", "avis"] as const).map((k) => <button key={k} aria-selected={acct === k} onClick={() => setAcct(k)}>{k === "annonces" ? "Annonces" : k === "transactions" ? "Transactions" : "Avis"}</button>)}</div>
+          <div className="dc-seg">{(["annonces", "transactions", "avis"] as const).map((k) => <button key={k} aria-pressed={acct === k} onClick={() => setAcct(k)}>{k === "annonces" ? "Annonces" : k === "transactions" ? "Transactions" : "Avis"}</button>)}</div>
           {acct === "annonces" && <><div className="br-list"><AdRow a={mine} onOpen={setAd} /></div><p className="dc-note">{t("1 annonce en ligne · expire le 14 janvier.")}</p></>}
           {acct === "transactions" && (
             <div className="dc-group">

@@ -12,6 +12,7 @@ import { back, go } from "../router";
 import { hud, sysAlert } from "../ui/alert";
 import { TabBar, Toggle } from "../ui/ios";
 import { StatusBar } from "../ui/common";
+import { Sym, symOf } from "../ui/sym";
 import { persoItem } from "./perso-kit";
 
 type Tab = "personnes" | "appareils" | "objets" | "moi";
@@ -72,7 +73,7 @@ function OtMap({ data, pins, sel, tab }: { data?: FindItem; pins: Spot[]; sel?: 
           onClick={() => go(`#/outes/${tab}/${p.id}`)}
           aria-label={p.name}
         >
-          <span>{p.icon}</span>
+          <span><SpotIcon icon={p.icon} size={18} /></span>
         </button>
       ))}
       {tab === "moi" && <span className="ot-me" style={{ left: `${ME.x}%`, top: `${ME.y}%` }} aria-hidden />}
@@ -87,7 +88,7 @@ function List({ list, tab }: { list: Spot[]; tab: Tab }) {
       <div className="ot-list">
         {list.map((s) => (
           <button key={s.id} className="ot-row" onClick={() => go(`#/outes/${tab}/${s.id}`)}>
-            <span className="ot-av" style={{ background: s.color ?? "#3a3a3c" }}>{s.icon}</span>
+            <span className="ot-av" style={{ background: s.color ?? "#3a3a3c" }}><SpotIcon icon={s.icon} size={22} /></span>
             <span className="grow">
               <b>{s.name}</b>
               <small>{s.where}</small>
@@ -114,20 +115,20 @@ function Detail({ s, tab }: { s: Spot; tab: Tab }) {
   return (
     <>
       <div className="ot-dhead">
-        <span className="ot-av big" style={{ background: s.color ?? "#3a3a3c" }}>{s.icon}</span>
+        <span className="ot-av big" style={{ background: s.color ?? "#3a3a3c" }}><SpotIcon icon={s.icon} size={28} /></span>
         <div className="grow">
           <h1>{s.name}</h1>
           <small>{s.where}</small>
           <small className="ot-when">{s.offline ? "Hors ligne · " : ""}{when(s)}{s.note ? ` · ${s.note}` : ""}</small>
         </div>
-        <button className="ot-x" onClick={() => back(`#/outes/${tab}`)} aria-label="Fermer">✕</button>
+        <button className="ot-x" onClick={() => back(`#/outes/${tab}`)} aria-label="Fermer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
       </div>
       <div className="ot-acts">
-        <button onClick={() => go("#/mapz")}><b>🧭</b>Itinéraire<small>{dist(s)}</small></button>
+        <button onClick={() => go("#/mapz")}><b><Sym name="car" size={20} /></b>Itinéraire<small>{dist(s)}</small></button>
         {tab === "personnes" ? (
-          <button onClick={() => void sysAlert({ title: "Notifications", message: `Vous serez averti quand ${s.name} quitte ce lieu.` })}><b>🔔</b>M’avertir<small>Ajouter</small></button>
+          <button onClick={() => void sysAlert({ title: "Notifications", message: `Vous serez averti quand ${s.name} quitte ce lieu.` })}><b><Sym name="bell" size={20} /></b>M’avertir<small>Ajouter</small></button>
         ) : (
-          <button onClick={sound}><b>🔊</b>Faire sonner<small>{s.offline ? "Hors ligne" : "Désactivé"}</small></button>
+          <button onClick={sound}><b><Sym name="speaker" size={20} /></b>Faire sonner<small>{s.offline ? "Hors ligne" : "Désactivé"}</small></button>
         )}
       </div>
       {s.battery !== undefined && (
@@ -176,4 +177,9 @@ const TAB_D: Record<Tab, string> = {
 };
 function TabIc({ t }: { t: Tab }) {
   return <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden><path d={TAB_D[t]} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
+/** Initiale d’une personne en texte ; l’emoji d’un appareil ou d’un objet devient un pictogramme. */
+function SpotIcon({ icon, size }: { icon: string; size: number }) {
+  return /\p{Extended_Pictographic}/u.test(icon) ? <Sym name={symOf(icon)} size={size} /> : <>{icon}</>;
 }

@@ -58,6 +58,17 @@ export function TeamSheet({ initialTab, onClose }: { initialTab: "journal" | "me
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
   }, [onClose]);
+  // Dialogue modal : le focus entre dans la feuille à l’ouverture et revient à la pastille (ou à
+  // l’élément d’origine) à la fermeture ; la feuille démontée ne laisse rien dans l’arbre.
+  const sheetRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    sheetRef.current?.focus({ preventScroll: true });
+    return () => {
+      const back = opener?.isConnected ? opener : document.querySelector<HTMLElement>(".teamx");
+      back?.focus({ preventScroll: true });
+    };
+  }, []);
 
   const rows: Row[] = useMemo(() => {
     const j = state.journal.filter((e) => filter === "all" || e.kind === filter).map((e) => ({ kind: "j" as const, e }));
@@ -90,8 +101,8 @@ export function TeamSheet({ initialTab, onClose }: { initialTab: "journal" | "me
 
   return (
     <>
-      <div className="sheet-bg" onClick={onClose} />
-      <section className="sheet" role="dialog" aria-label="Partie" aria-modal="true">
+      <div className="sheet-bg" onClick={onClose} aria-hidden />
+      <section ref={sheetRef} tabIndex={-1} className="sheet" role="dialog" aria-label={`Partie ${state.code}`} aria-modal="true">
         <div className="grab" />
         <div className="nav">
           <button className="link" style={{ justifySelf: "start", paddingLeft: 8 }} onClick={share}><Ico name="share" size={18} /> Inviter</button>
@@ -294,7 +305,7 @@ export function PeerToasts() {
       seenIds.current.add(m.id);
       if (m.t < mountedAt || m.by === identity.playerId) continue;
       const p = playerById(state, m.by);
-      toast({ text: `💬 ${p?.name ?? "?"} : ${m.text.slice(0, 80)}`, tone: "info", link: "#/equipe/messages" });
+      toast({ text: `${p?.name ?? "?"} : ${m.text.slice(0, 80)}`, tone: "info", link: "#/equipe/messages" });
       playTeam();
     }
   }, [state.journal, state.chat, state, toast, mountedAt, identity.playerId]);

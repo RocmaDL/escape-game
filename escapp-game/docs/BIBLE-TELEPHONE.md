@@ -848,7 +848,9 @@ Faits fixés par les agents de décor, désormais canon. Toute nouvelle appli s�
 - **Agenda** : Kev Barbier le samedi 21 nov. à 10:00 (SMS de Kev le 19) ; vaccin de Biscotte le mardi 6 oct. à 18:15 (68 €) ; dentiste du 26 maintenu.
 - **OùT’es** : clés au commissariat, vues à 7:02 ; balise sur le collier de Biscotte ; jMontre de Max déchargée depuis mardi.
 
-Reste à aligner (décor, sans enjeu d’énigme) : soldes cités par les SMS CREDITNORD de novembre, date du prélèvement Orangina (10 ou 20), capacité Nuage+ (5, 15 ou 50 Go), livreur du 23 nov. (Mehdi ou Nadia), commandes « pour deux » des soirs de garde de Camille.
+Alignés le 2 déc. (finitions) : SMS CREDITNORD du 5 nov. « Solde : 262,73 EUR » (après le loyer, avant le self) et du ven. 27 à 16:05 « compte débiteur (−299,93 EUR) », tirés du relevé ; Orangina prélevé le **20** ; Nuage+ = offre **50 Go** à 0,99 € (celle du relevé), saturée (49,7 Go le 1er nov., 50 Go au jeu), l’offre proposée devient 200 Go à 2,99 € ; livreur du lun. 23 nov. : **Nadia** (récupère à 20:03, livre à 20:22, 14,40 € pourboire compris). Le quota Gmaille (15 Go) est un autre compte.
+
+Reste à aligner (décor, sans enjeu d’énigme) : commandes « pour deux » des soirs de garde de Camille.
 
 ### 11.1 Annuaire
 

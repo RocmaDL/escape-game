@@ -8,6 +8,7 @@ import { close, go } from "../router";
 import { NavBar, StatusBar } from "./common";
 import { Ico } from "./icons";
 import { typo } from "./typo";
+import { Block } from "../apps/navigateur";
 
 export function Paper({ doc }: { doc: DocItem }) {
   return (
@@ -187,7 +188,7 @@ export function ArticleView({ a }: { a: ArticleItem }) {
           {a.mediaCaption && <figcaption>{a.mediaCaption}</figcaption>}
         </figure>
       )}
-      {a.body.map((p, i) => <p key={i}>{p}</p>)}
+      {a.blocks?.length ? <div className="nv-art">{a.blocks.map((b, i) => <Block key={i} b={b} />)}</div> : a.body.map((p, i) => <p key={i}>{p}</p>)}
       {also.length > 0 && (
         <section className="also" aria-label="À lire aussi">
           <h2>À lire aussi</h2>
@@ -306,10 +307,13 @@ export function ItemViewer({ refId }: { refId: string }) {
   }
   if (it.kind === "photo") return <ImageViewer src={media(it.media)} alt={it.title} title={it.title} onClose={() => close()} />;
   if (it.kind === "doc") {
+    // Sans origine connue (lien direct, rechargement), Retour mène au mail qui porte la pièce.
+    const mail = Object.values(state.items).find((m) => m.kind === "mail" && (m as { att?: { type: string; doc?: string }[] }).att?.some((a) => a.type === "doc" && a.doc === it.id));
+    const docBack = () => close(mail ? `#/gmaille/${mail.id}` : "#/");
     return (
       <div className="screen" style={{ background: "#111" }}>
         <StatusBar />
-        <NavBar title="Pièce" onBack={() => close()} backLabel="Retour" />
+        <NavBar title="Pièce" onBack={docBack} backLabel="Retour" />
         <div className="scroll" style={{ paddingTop: 8 }}>
           <Paper doc={it} />
         </div>
