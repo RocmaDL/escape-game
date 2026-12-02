@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>mem-30ans-laser</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/figure.js"></script><script src="kit/mem-soiree.js"></script>
+<script>
+// Sam. 16 mars 2024, 21 h 10 — la surprise de Jojo pour les 30 ans de Max : le vestiaire du laser game,
+// gilets lumineux suspendus, fumée violette, deux silhouettes de dos qui s’équipent.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 1603);
+  const bg = M.cv(), b = M.cx(bg);
+  b.fillStyle = "#07050c"; b.fillRect(0, 0, W, H);
+  b.fillStyle = "#15121e"; b.fillRect(0, 0, W, H * 0.6);
+  // néons UV au plafond
+  for (const x0 of [W * 0.1, W * 0.6]) { b.fillStyle = "#c8a8ff"; b.fillRect(x0, 40, 360, 12); M.glow(b, x0 + 180, 46, 300, [150, 90, 255], 0.8, "lighter"); }
+  // portant et gilets lumineux (plastron noir, LED vertes/rouges/bleues)
+  const vests = M.cv(), v = M.cx(vests);
+  v.strokeStyle = "#555"; v.lineWidth = 10; v.beginPath(); v.moveTo(0, H * 0.18); v.lineTo(W, H * 0.16); v.stroke();
+  for (let k = 0; k < 8; k++) {
+    const x0 = 40 + k * 135, y0 = H * 0.18 - k * 2.5, col = [[60, 255, 120], [255, 60, 60], [60, 160, 255], [255, 60, 60]][k % 4];
+    v.save(); v.translate(x0, y0); v.rotate((k % 3 - 1) * 0.05);
+    v.strokeStyle = "#333"; v.lineWidth = 5; v.beginPath(); v.moveTo(50, 0); v.lineTo(50, 40); v.stroke();
+    v.fillStyle = "#121216"; v.beginPath(); v.roundRect(0, 40, 105, 300, 20); v.fill(); v.fillStyle = "#1c1c22"; v.fillRect(10, 60, 85, 120);
+    for (const [px, py] of [[52, 110], [20, 230], [84, 230], [52, 300]]) { v.fillStyle = M.rgba(col); v.beginPath(); v.arc(px, py, 12, 0, 7); v.fill(); M.glow(v, px, py, 60, col, 0.7); }
+    v.restore();
+  }
+  // deux silhouettes de dos qui enfilent un gilet (bustes), rim violet
+  const crowd = M.cv(), c = M.cx(crowd);
+  for (const [cx, w, hair, seed] of [[W * 0.32, 620, "messy", 4], [W * 0.75, 560, "curly", 9]]) { const bu = FIG.bust({ w, hair, fill: [10, 8, 14], rim: [170, 110, 255], rimWidth: 8, seed }); c.drawImage(bu, cx - w / 2, H * 1.02 - bu.height); }
+  const img = M.stack([{ cv: bg, blur: 6 }, { cv: vests, blur: 4.5, light: 1.1 }, { cv: SOIREE.brume(W, H, [110, 50, 160], 7, 0.65), blur: 14, add: true }, { cv: crowd, blur: 3, light: 1.0 }]);
+  const cv = await M.develop(img, { profile: "night", iso: 4000, exposure: 1.1, bloom: 0.45, bloomT: 0.5, tilt: -2.4, sat: 1.15 });
+  M.finish(cv);
+});
+</script>

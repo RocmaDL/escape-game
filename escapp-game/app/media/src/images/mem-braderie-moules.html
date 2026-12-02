@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>mem-braderie-moules</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/figure.js"></script>
+<script>
+// Sam. 5 sept. 2026, 15 h 40 — Braderie de Lille avec Jojo : la montagne de coquilles de moules vides
+// devant la vitrine d’un restaurant, la foule floue qui passe. Fin d’été, lumière douce.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 905);
+  const bg = M.cv(), b = M.cx(bg), r = PH.rng(6);
+  // vitrine du restaurant : reflets de la rue, enseigne
+  b.fillStyle = "#3a3a3e"; b.fillRect(0, 0, W, H);
+  const gl = b.createLinearGradient(0, 0, W, H * 0.6); gl.addColorStop(0, "#8a96a4"); gl.addColorStop(1, "#4a525c"); b.fillStyle = gl; b.fillRect(40, 140, W - 80, H * 0.6);
+  b.fillStyle = "#1a3a2a"; b.fillRect(0, 0, W, 140); M.text(b, "AU BON MOULE · ESTAMINET", W / 2, 95, { size: 56, weight: 800, color: [236, 214, 150], align: "center", ls: 3 });
+  for (let k = 0; k < 6; k++) { b.fillStyle = "rgba(255,255,255,.12)"; b.fillRect(80 + k * 180, 160, 40, H * 0.55); }
+  // foule floue (passants) : bustes colorés devant la vitrine
+  const crowd = M.cv(), c = M.cx(crowd);
+  const cols = [[60, 90, 140], [200, 80, 60], [230, 220, 200], [50, 50, 60], [120, 160, 90], [240, 180, 60]];
+  for (let k = 0; k < 9; k++) { const w = 300 + r() * 200, bu = FIG.bust({ w, hair: ["short", "long", "bun", "messy"][k % 4], fill: cols[k % cols.length].map((v) => v * 0.8), seed: k * 7 + 1, turn: r() * 2 - 1 }); c.globalAlpha = 0.95; c.drawImage(bu, r() * W - w / 2, H * 0.7 - bu.height + r() * 80); }
+  // tas de coquilles de moules : centaines de valves noir-bleuté, nacre à l’intérieur
+  const pile = M.cv(), p = M.cx(pile);
+  p.fillStyle = "rgba(0,0,0,.5)"; p.filter = "blur(20px)"; p.beginPath(); p.ellipse(W / 2, H * 0.96, 520, 80, 0, 0, 7); p.fill(); p.filter = "none";
+  const N = 1600;
+  for (let i = 0; i < N; i++) {
+    const t = i / N, u = r(), X = W / 2 + (u - 0.5) * 1000 * (1 - t * 0.6), top = H * 0.62 + Math.pow(Math.abs(u - 0.5) * 2, 1.6) * H * 0.25, Y = top + r() * (H * 0.98 - top), a = r() * 6.28, s = 26 + r() * 22;
+    p.save(); p.translate(X, Y); p.rotate(a);
+    const inside = r() < 0.45, g = p.createLinearGradient(-s, 0, s, 0);
+    if (inside) { g.addColorStop(0, "#2a2e3a"); g.addColorStop(0.25, "#c8ccd8"); g.addColorStop(0.6, "#8a90a8"); g.addColorStop(1, "#1a1c24"); }
+    else { g.addColorStop(0, "#0e1018"); g.addColorStop(0.5, "#2a3048"); g.addColorStop(1, "#08090e"); }
+    p.fillStyle = g; p.beginPath(); p.moveTo(-s, 0); p.quadraticCurveTo(-s * 0.2, -s * 0.62, s, -s * 0.08); p.quadraticCurveTo(-s * 0.1, s * 0.5, -s, 0); p.fill();
+    if (!inside) { p.strokeStyle = "rgba(140,150,190,.35)"; p.lineWidth = 1.5; p.beginPath(); p.moveTo(-s * 0.7, -s * 0.1); p.quadraticCurveTo(0, -s * 0.4, s * 0.8, -s * 0.06); p.stroke(); }
+    p.restore();
+  }
+  // seau et barquette de frites vide au pied du tas
+  p.fillStyle = "#c8c8cc"; p.beginPath(); p.moveTo(820, H * 0.86); p.lineTo(990, H * 0.86); p.lineTo(960, H * 1.0); p.lineTo(850, H * 1.0); p.fill();
+  const img = M.stack([{ cv: bg, blur: 9, light: 1.0 }, { cv: crowd, blur: 12, light: 1.0, shake: { dx: 40, dy: 0, steps: 10 } }, { cv: pile, blur: 0.8, light: 1.0 }]);
+  M.light(img, (u, v) => [1.06, 1.02, 0.94]);
+  const cv = await M.develop(img, { profile: "day", exposure: 1.05, hdr: 0.4, tilt: -2.6, iso: 80 });
+  M.finish(cv);
+});
+</script>

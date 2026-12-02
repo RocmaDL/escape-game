@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><title>mem-fdlm24-garage</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/figure.js"></script><script src="kit/mem-soiree.js"></script>
+<script>
+// Ven. 21 juin 2024, 23 h 18 — Fête de la musique, 31 rue Jean-Jaurès : la porte du garage de Martine relevée,
+// guirlande, platines sur l’établi, petite boule à facettes pendue à l’ampoule, silhouettes de dos sur le trottoir.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2106);
+  const bg = M.cv(), b = M.cx(bg);
+  b.fillStyle = "#0b0c14"; b.fillRect(0, 0, W, H); // nuit
+  // façade de briques autour de la porte (éclairée par le garage)
+  b.drawImage(M.T.brick({ w: 1080, h: 900, bw: 70, bh: 24, c1: [90, 50, 40], c2: [70, 38, 30], mc: [90, 80, 72] }), 0, 0, W, H * 0.62);
+  // intérieur du garage : lumière chaude, étagères, outils, établi
+  const gx = W * 0.14, gw = W * 0.72, gy = H * 0.12, gh = H * 0.5;
+  const ig = b.createLinearGradient(0, gy, 0, gy + gh); ig.addColorStop(0, "#5a4430"); ig.addColorStop(1, "#2a1e16"); b.fillStyle = ig; b.fillRect(gx, gy, gw, gh);
+  b.fillStyle = "#3a2c20"; for (let k = 0; k < 3; k++) b.fillRect(gx + 20, gy + 60 + k * 90, gw * 0.35, 10);
+  for (let k = 0; k < 14; k++) { b.fillStyle = ["#8a3a2a", "#2a5a8a", "#c8a040", "#4a6a3a"][k % 4]; b.fillRect(gx + 30 + k * 22, gy + 30 + (k % 3) * 90, 18, 30); }
+  b.fillStyle = "#6a4a2a"; b.fillRect(gx + gw * 0.25, gy + gh * 0.62, gw * 0.55, 30); // établi
+  b.fillStyle = "#111"; b.fillRect(gx + gw * 0.3, gy + gh * 0.56, 120, 40); b.fillRect(gx + gw * 0.58, gy + gh * 0.56, 120, 40); // platines
+  b.fillStyle = "#2a2a2a"; b.beginPath(); b.ellipse(gx + gw * 0.3 + 60, gy + gh * 0.56, 50, 10, 0, 0, 7); b.fill(); b.beginPath(); b.ellipse(gx + gw * 0.58 + 60, gy + gh * 0.56, 50, 10, 0, 0, 7); b.fill();
+  M.glow(b, W * 0.5, gy + 40, 380, [255, 210, 150], 0.9, "lighter");
+  SOIREE.faisceaux(b, W * 0.5, gy + 60, [[1.2, [255, 70, 200], 0.08], [1.9, [80, 130, 255], 0.08], [1.55, [255, 220, 90], 0.05]], 900);
+  // porte sectionnelle relevée (bord), trottoir
+  b.fillStyle = "#b8b8b0"; b.fillRect(gx - 10, gy - 30, gw + 20, 40);
+  b.fillStyle = "#2a2a30"; b.fillRect(0, H * 0.62, W, H); const tro = M.T.noise({ w: 256, h: 256, c1: [40, 40, 46], c2: [70, 70, 76], scale: 0.05, seed: 3, fine: 0.3 }); M.warp(b, tro, [[-200, H * 0.62], [W + 200, H * 0.62], [W + 900, H + 60], [-900, H + 60]]);
+  // reflet chaud du garage sur le trottoir
+  M.glow(b, W * 0.5, H * 0.66, 500, [255, 170, 110], 0.35, "lighter");
+  // guirlande en travers de l’ouverture, boule à facettes
+  const fx = M.cv(), f = M.cx(fx);
+  SOIREE.guirlande(f, [gx - 40, gy + 10], [gx + gw + 40, gy + 30], { sag: 50, n: 18, colors: [[255, 80, 80], [255, 210, 80], [80, 200, 255], [120, 255, 120]], seed: 3 });
+  f.strokeStyle = "#333"; f.lineWidth = 3; f.beginPath(); f.moveTo(W * 0.5, gy); f.lineTo(W * 0.5, gy + 140); f.stroke(); SOIREE.boule(f, W * 0.5, gy + 170, 34, { seed: 2 });
+  // silhouettes de dos sur le trottoir (contre-jour)
+  const crowd = M.cv(), c = M.cx(crowd);
+  SOIREE.foule(c, W, { n: 9, y0: H * 0.78, y1: H * 1.05, rim: [255, 190, 130], fill: [14, 12, 16], armsUp: 0.25, seed: 7, scale: 0.9 });
+  const img = M.stack([{ cv: bg, blur: 3, light: 1.0 }, { cv: fx, blur: 2.5, light: 1.2 }, { cv: crowd, blur: 3.5, light: 1.0, shake: { dx: 8, dy: 3, steps: 6 } }]);
+  const cv = await M.develop(img, { profile: "night", iso: 3200, exposure: 1.1, bloom: 0.4, bloomT: 0.55, tilt: 3.2, hdr: 0.35 });
+  M.finish(cv);
+});
+</script>

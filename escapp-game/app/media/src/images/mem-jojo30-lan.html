@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>mem-jojo30-lan</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-lieux.js"></script>
+<script>
+// Dim. 7 juil. 2024, 0 h 40 — les 30 ans de Jojo, LAN dans le garage de Martine : quatre écrans allumés
+// sur des tables pliantes, câbles partout, canettes, une part de gâteau posée sur un clavier.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 707);
+  const S = M.scene({ w: W, h: H, fov: 70, cam: { pos: [0.1, 1.35, -0.6], yaw: 6, pitch: -26, roll: 2 }, lights: [
+    { type: "amb", color: [0.6, 0.7, 1.0], power: 0.04 },
+    { type: "point", pos: [-0.6, 1.0, 1.0], color: [0.6, 0.75, 1.0], power: 0.35 }, { type: "point", pos: [0.6, 1.0, 1.0], color: [0.8, 0.6, 1.0], power: 0.35 },
+    { type: "point", pos: [0, 2.4, 0.6], color: [1, 0.85, 0.6], power: 0.25 },
+  ] });
+  const conc = M.T.noise({ w: 256, h: 256, c1: [60, 60, 62], c2: [96, 96, 98], scale: 0.04, seed: 3, fine: 0.2 });
+  S.quad([-4, 0, -2], [4, 0, -2], [-4, 0, 6], { tex: conc, rep: [8, 8] });
+  S.quad([-4, 0, 2.4], [4, 0, 2.4], [-4, 2.6, 2.4], { tex: M.T.noise({ w: 256, h: 256, c1: [70, 70, 74], c2: [96, 96, 100], scale: 0.03, seed: 4 }), rep: [4, 2] });
+  // tables pliantes (plateau blanc, pieds) en L
+  const table = M.T.noise({ w: 256, h: 256, c1: [200, 200, 196], c2: [222, 222, 218], scale: 0.05, seed: 5, fine: 0.1 });
+  S.box([-0.45, 0.72, 0.55], [1.2, 0.03, 0.7], { all: { tex: table, spec: 0.2 } }); S.box([0.85, 0.72, 0.55], [1.2, 0.03, 0.7], { all: { tex: table, spec: 0.2 } });
+  // écrans allumés (jeux : herbe verte, ciel, interface)
+  const game = (seed, sky, ground) => { const c = M.cv(640, 384), x = M.cx(c), r = PH.rng(seed); const g = x.createLinearGradient(0, 0, 0, 384); g.addColorStop(0, M.rgba(sky)); g.addColorStop(0.55, M.rgba(sky.map((v) => v * 0.7))); g.addColorStop(0.56, M.rgba(ground)); g.addColorStop(1, M.rgba(ground.map((v) => v * 0.6))); x.fillStyle = g; x.fillRect(0, 0, 640, 384); for (let i = 0; i < 30; i++) { x.fillStyle = `rgba(0,0,0,${0.2 + r() * 0.3})`; x.fillRect(r() * 640, 150 + r() * 120, 20 + r() * 60, 30 + r() * 80); } x.fillStyle = "rgba(255,255,255,.85)"; x.fillRect(300, 180, 40, 4); x.fillRect(318, 162, 4, 40); x.fillStyle = "rgba(0,0,0,.5)"; x.fillRect(0, 344, 640, 40); x.fillStyle = "#e84a4a"; x.fillRect(20, 356, 160, 14); return c; };
+  const screens = [[-0.75, 0.78, 0.8, [90, 140, 220], [70, 120, 50]], [-0.2, 0.78, 0.82, [240, 150, 90], [110, 80, 50]], [0.55, 0.78, 0.82, [40, 40, 70], [40, 60, 90]], [1.1, 0.78, 0.8, [120, 200, 240], [200, 190, 150]]];
+  screens.forEach(([x0, y0, z0, sk, gr], i) => { S.box([x0, y0, z0 + 0.03], [0.5, 0.32, 0.03], { all: { color: [20, 20, 24] } }); S.quad([x0 - 0.23, y0 + 0.3, z0], [x0 + 0.23, y0 + 0.3, z0], [x0 - 0.23, y0 + 0.03, z0], { tex: game(i + 3, sk, gr), emissive: 1.1 }); S.box([x0, 0.75, z0 + 0.04], [0.06, 0.05, 0.06], { all: { color: [30, 30, 34] } }); });
+  // claviers RGB, canettes, part de gâteau sur un clavier
+  for (const [x0, z0] of [[-0.75, 0.42], [-0.2, 0.45], [0.55, 0.45], [1.1, 0.42]]) { const kb = M.cv(440, 150), k = M.cx(kb); k.fillStyle = "#16161a"; k.fillRect(0, 0, 440, 150); for (let r0 = 0; r0 < 5; r0++) for (let c0 = 0; c0 < 15; c0++) { const hue = (c0 * 24 + r0 * 10 + x0 * 100) % 360; k.fillStyle = `hsl(${hue},90%,${55}%)`; k.fillRect(6 + c0 * 28.5, 6 + r0 * 28, 24, 24); } S.box([x0, 0.735, z0], [0.42, 0.02, 0.14], { all: { color: [20, 20, 24] }, top: { tex: kb, emissive: 0.6 } }); }
+  const can = (col) => { const c = M.cv(200, 360), x = M.cx(c); const lab = M.cv(512, 256), l = M.cx(lab); l.fillStyle = M.rgba(col); l.fillRect(0, 0, 512, 256); l.fillStyle = "rgba(255,255,255,.8)"; l.fillRect(0, 100, 512, 20); M.cylinder(x, { cx: 100, y0: 60, y1: 330, r0: 70, r1: 70, ell: 0.45, color: col, tex: lab, spec: 0.8, shin: 30, inner: [180, 180, 185], rim: 6, rimColor: [200, 200, 205] }); return c; };
+  S.sprite(can([200, 30, 40]), [-0.5, 0.735, 0.7], 0.07); S.sprite(can([30, 120, 60]), [0.25, 0.735, 0.68], 0.07); S.sprite(can([230, 200, 40]), [0.9, 0.735, 0.3], 0.07); S.sprite(can([200, 30, 40]), [1.3, 0.735, 0.65], 0.07);
+  const cake = M.cv(400, 300), ck = M.cx(cake); ck.fillStyle = "#f2f0ea"; ck.beginPath(); ck.ellipse(200, 230, 180, 50, 0, 0, 7); ck.fill(); ck.fillStyle = "#4a2a18"; ck.beginPath(); ck.moveTo(80, 220); ck.lineTo(320, 200); ck.lineTo(290, 90); ck.lineTo(110, 110); ck.closePath(); ck.fill(); ck.fillStyle = "#f6f2ea"; ck.fillRect(110, 100, 180, 20); ck.fillStyle = "#e84a8a"; ck.beginPath(); ck.arc(200, 95, 14, 0, 7); ck.fill();
+  S.sprite(cake, [-0.2, 0.75, 0.45], 0.16);
+  // câbles au sol
+  S.paint((x, S) => { x.strokeStyle = "rgba(10,10,12,.9)"; x.lineWidth = 5; for (let k = 0; k < 9; k++) { const a = S.project([-1 + k * 0.3, 0, 0.6]), b = S.project([-0.5 + k * 0.2, 0, -0.3]); x.beginPath(); x.moveTo(a[0], a[1]); x.bezierCurveTo(a[0] + 100, a[1] + 200, b[0] - 100, b[1] - 100, b[0], b[1]); x.stroke(); } }, 0.0001, { noDepth: true });
+  const img = M.dof(S.image(), { focus: S.project([-0.2, 0.8, 0.45])[2], blur: 10, nearK: 0.6 });
+  const cv = await M.develop(img, { profile: "night", iso: 3200, exposure: 1.25, bloom: 0.35, bloomT: 0.55, tilt: 2.5 });
+  M.finish(cv);
+});
+</script>

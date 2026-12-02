@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>mem-somme-velos</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-paysages.js"></script>
+<script>
+// Dim. 24 mai 2026, 11 h 15 — baie de Somme : deux vélos de location appuyés contre une barrière en bois,
+// un K-way plié dans le panier, les prés salés et le ciel gris derrière.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2405);
+  const bg = M.cv(), b = M.cx(bg), hz = H * 0.42;
+  PAYS.ciel(b, W, hz, { top: [140, 150, 160], bottom: [205, 208, 210], couvert: 0.85, seed: 51 });
+  b.fillStyle = "#9aa294"; b.fillRect(0, hz - 6, W, 14); // baie lointaine
+  b.drawImage(M.T.foliage({ w: 512, h: 256, c1: [80, 96, 60], c2: [150, 160, 110], scale: 0.02, seed: 7 }), 0, hz, W, H * 0.6); // prés salés
+  // chemin de terre et barrière en bois
+  const fg = M.cv(), f = M.cx(fg);
+  f.fillStyle = "#b0a080"; f.beginPath(); f.moveTo(0, H * 0.78); f.lineTo(W, H * 0.72); f.lineTo(W, H); f.lineTo(0, H); f.fill();
+  f.drawImage(M.T.noise({ w: 256, h: 128, c1: [140, 124, 96], c2: [190, 176, 146], scale: 0.06, seed: 3, fine: 0.3 }), 0, H * 0.74, W, H * 0.26);
+  const wood = (x0, y0, x1, y1, w) => { const g = f.createLinearGradient(x0, y0 - w, x0, y0 + w); g.addColorStop(0, "#9a8468"); g.addColorStop(0.5, "#7a6248"); g.addColorStop(1, "#4a3a28"); f.strokeStyle = g; f.lineWidth = w; f.lineCap = "butt"; f.beginPath(); f.moveTo(x0, y0); f.lineTo(x1, y1); f.stroke(); };
+  for (const px of [80, 420, 760, 1060]) wood(px, H * 0.42, px + 6, H * 0.8, 46);
+  wood(0, H * 0.5, W, H * 0.47, 40); wood(0, H * 0.64, W, H * 0.61, 40);
+  // vélos (cadres blancs, roues sombres, paniers)
+  const bike = (ox, oy, s, col) => { f.save(); f.translate(ox, oy); f.scale(s, s);
+    f.strokeStyle = "#1a1a1c"; f.lineWidth = 14; for (const wx of [-230, 230]) { f.beginPath(); f.arc(wx, 0, 170, 0, 7); f.stroke(); f.strokeStyle = "rgba(200,200,205,.5)"; f.lineWidth = 2; for (let k = 0; k < 16; k++) { f.beginPath(); f.moveTo(wx, 0); f.lineTo(wx + Math.cos(k / 16 * 6.28) * 165, Math.sin(k / 16 * 6.28) * 165); f.stroke(); } f.strokeStyle = "#1a1a1c"; f.lineWidth = 14; }
+    f.strokeStyle = M.rgba(col); f.lineWidth = 22; f.lineJoin = "round"; f.beginPath(); f.moveTo(-230, 0); f.lineTo(-30, -10); f.lineTo(140, -230); f.lineTo(230, 0); f.moveTo(-30, -10); f.lineTo(-90, -260); f.lineTo(140, -230); f.stroke();
+    f.fillStyle = "#222"; f.beginPath(); f.ellipse(-100, -275, 60, 16, 0, 0, 7); f.fill(); f.strokeStyle = "#444"; f.lineWidth = 12; f.beginPath(); f.moveTo(140, -230); f.lineTo(170, -330); f.lineTo(110, -350); f.stroke();
+    f.fillStyle = "#6a5030"; f.fillRect(160, -330, 150, 100); f.strokeStyle = "#4a3820"; f.lineWidth = 3; for (let k = 0; k < 6; k++) { f.beginPath(); f.moveTo(160 + k * 30, -330); f.lineTo(160 + k * 30, -230); f.stroke(); }
+    f.restore(); };
+  bike(380, H * 0.8, 0.95, [236, 236, 232]); bike(690, H * 0.83, 1.0, [236, 236, 232]);
+  // K-way rouge plié dans le panier du second vélo
+  f.fillStyle = "#d82a2a"; f.beginPath(); f.roundRect(690 + 160, H * 0.83 - 360, 140, 60, 14); f.fill(); f.fillStyle = "rgba(255,255,255,.3)"; f.fillRect(690 + 170, H * 0.83 - 352, 120, 8);
+  M.text(f, "VÉLOS BAIE · 12", 690 + 40, H * 0.83 - 120, { size: 24, weight: 800, color: [30, 30, 30], alpha: 0.7 });
+  const img = M.stack([{ cv: bg, blur: 5 }, { cv: fg, blur: 1 }]);
+  const cv = await M.develop(img, { profile: "overcast", exposure: 1.05, hdr: 0.4, tilt: -1.8, iso: 100, sat: 0.95 });
+  M.finish(cv);
+});
+</script>

@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>mem-wimereux-gaufre</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-paysages.js"></script>
+<script>
+// Ven. 10 mai 2024, 17 h 05 — Wimereux : la gaufre au sucre glace dans sa serviette en papier, posée sur
+// le garde-corps mouillé de la digue, le sucre détrempé par les gouttes. Mer grise floue derrière.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 1005);
+  const bg = M.cv(), b = M.cx(bg), hz = H * 0.3;
+  PAYS.ciel(b, W, hz, { top: [120, 128, 136], bottom: [186, 190, 194], couvert: 1, seed: 61 });
+  PAYS.mer(b, W, hz, H * 0.7, { c1: [60, 72, 80], c2: [118, 128, 134], seed: 62 });
+  // rambarde (main courante blanche mouillée) en diagonale au premier plan
+  const rail = M.cv(), rl = M.cx(rail);
+  rl.save(); rl.translate(0, H * 0.72); rl.rotate(-0.08);
+  const rg = rl.createLinearGradient(0, -80, 0, 120); rg.addColorStop(0, "#f4f4f2"); rg.addColorStop(0.4, "#d8dadc"); rg.addColorStop(1, "#8a8e92"); rl.fillStyle = rg; rl.fillRect(-100, -80, W + 300, 200); rl.fillStyle = "#5a5e64"; rl.fillRect(-100, 120, W + 300, 600);
+  const r = PH.rng(4); for (let i = 0; i < 400; i++) { rl.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.5})`; rl.beginPath(); rl.ellipse(r() * W, -70 + r() * 180, 2 + r() * 6, 2 + r() * 4, 0, 0, 7); rl.fill(); }
+  rl.restore();
+  // serviette en papier blanche, gaufre (alvéoles), sucre glace mouillé
+  const gf = M.cv(), g = M.cx(gf);
+  g.save(); g.translate(560, H * 0.62); g.rotate(-0.12);
+  g.fillStyle = "rgba(0,0,0,.4)"; g.filter = "blur(16px)"; g.fillRect(-300, -120, 620, 300); g.filter = "none";
+  g.fillStyle = "#f6f6f2"; g.beginPath(); g.moveTo(-320, -60); g.lineTo(330, -90); g.lineTo(300, 170); g.lineTo(-300, 190); g.closePath(); g.fill();
+  g.strokeStyle = "rgba(0,0,0,.06)"; g.lineWidth = 2; for (let k = 0; k < 8; k++) { g.beginPath(); g.moveTo(-300 + k * 80, -70); g.lineTo(-290 + k * 78, 185); g.stroke(); }
+  const waf = new Path2D(); waf.roundRect(-250, -230, 480, 340, 26);
+  const wg = g.createLinearGradient(-250, -230, 230, 110); wg.addColorStop(0, "#e8b060"); wg.addColorStop(1, "#b8782a"); g.fillStyle = wg; g.fill(waf);
+  g.save(); g.clip(waf); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const cx = -215 + i * 80, cy = -195 + j * 80; g.fillStyle = "rgba(120,60,10,.55)"; g.fillRect(cx, cy, 62, 62); g.fillStyle = "rgba(255,220,150,.3)"; g.fillRect(cx, cy, 62, 8); }
+  for (let i = 0; i < 2600; i++) { const X = -250 + r() * 480, Y = -230 + r() * 340; g.fillStyle = `rgba(255,255,255,${r() < 0.7 ? 0.85 : 0.35})`; g.fillRect(X, Y, 3, 3); }
+  for (let i = 0; i < 26; i++) { const X = -230 + r() * 440, Y = -210 + r() * 300; g.fillStyle = "rgba(200,150,90,.6)"; g.beginPath(); g.arc(X, Y, 8 + r() * 10, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.arc(X - 3, Y - 3, 3, 0, 7); g.fill(); } // gouttes qui ont fait fondre le sucre
+  g.restore(); g.restore();
+  const img = M.stack([{ cv: bg, blur: 20, light: 1.0 }, { cv: rail, blur: 2.5, light: 0.9 }, { cv: gf, blur: 0.8, light: 0.95 }, { cv: PAYS.averse(W, H, { n: 400, alpha: 0.12, angle: 0.25 }), blur: 2, add: true }]);
+  const cv = await M.develop(img, { profile: "overcast", exposure: 1.05, hdr: 0.45, tilt: -2.4, iso: 160 });
+  M.finish(cv);
+});
+</script>

@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>mem-bruges-frites</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script>
+<script>
+// Sam. 24 mai 2025, 13 h 20 — Bruges : le cornet de frites mayonnaise posé sur un muret de briques,
+// la place floue derrière, bruine. Petite fourchette en bois plantée.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2413);
+  const bg = M.cv(), b = M.cx(bg);
+  b.fillStyle = "#8a8e92"; b.fillRect(0, 0, W, H);
+  // façades floues et parapluies derrière
+  const r = PH.rng(5); for (let k = 0; k < 7; k++) { b.fillStyle = M.rgba([140 + r() * 40, 70 + r() * 30, 50 + r() * 20]); b.fillRect(k * 170 - 20, H * 0.05, 160, H * 0.5); b.fillStyle = "#e8e4dc"; for (let j = 0; j < 3; j++) b.fillRect(k * 170 + 30, H * 0.12 + j * 160, 50, 90); }
+  for (let k = 0; k < 9; k++) { b.fillStyle = ["#1a2a4a", "#c83a2a", "#2a2a2a", "#3a6a3a"][k % 4]; b.beginPath(); b.ellipse(r() * W, H * (0.5 + r() * 0.05), 90, 40, 0, Math.PI, 0); b.fill(); }
+  b.fillStyle = "#6a6e72"; b.fillRect(0, H * 0.55, W, H);
+  // muret de briques (premier plan), dessus en perspective
+  const wall = M.cv(), w = M.cx(wall);
+  const brick = M.T.brick({ w: 1080, h: 600, bw: 120, bh: 40, mortar: 6, c1: [150, 70, 50], c2: [110, 52, 40], mc: [180, 170, 156], seed: 3 });
+  M.warp(w, brick, [[-200, H * 0.66], [W + 200, H * 0.66], [W + 600, H * 1.05], [-600, H * 1.05]]);
+  w.fillStyle = "rgba(255,255,255,.08)"; w.fillRect(0, H * 0.66, W, 10);
+  // cornet de frites (papier blanc conique), frites, mayonnaise
+  const cone = M.cv(), c = M.cx(cone);
+  c.fillStyle = "rgba(0,0,0,.45)"; c.filter = "blur(18px)"; c.beginPath(); c.ellipse(580, 1150, 230, 50, 0, 0, 7); c.fill(); c.filter = "none";
+  for (let i = 0; i < 46; i++) { const a = -0.7 + r() * 1.4, l = 160 + r() * 140, x0 = 540 + (r() - 0.5) * 200, y0 = 640; c.save(); c.translate(x0, y0); c.rotate(a * 0.5); const fg = c.createLinearGradient(-14, 0, 14, 0); fg.addColorStop(0, "#c88a2a"); fg.addColorStop(0.5, "#f2c860"); fg.addColorStop(1, "#b8781a"); c.fillStyle = fg; c.fillRect(-14, -l, 28, l); c.fillStyle = "rgba(120,60,10,.6)"; c.fillRect(-14, -l, 28, 10); c.restore(); }
+  c.fillStyle = "#f8f2d8"; c.beginPath(); c.moveTo(430, 600); c.quadraticCurveTo(540, 520, 660, 560); c.quadraticCurveTo(600, 620, 520, 640); c.fill(); c.fillStyle = "rgba(255,255,255,.6)"; c.beginPath(); c.ellipse(520, 570, 40, 12, -0.3, 0, 7); c.fill();
+  const pg = c.createLinearGradient(380, 0, 720, 0); pg.addColorStop(0, "#d8d4c8"); pg.addColorStop(0.4, "#ffffff"); pg.addColorStop(1, "#bcb8ac");
+  c.fillStyle = pg; c.beginPath(); c.moveTo(360, 620); c.lineTo(720, 600); c.lineTo(580, 1150); c.closePath(); c.fill();
+  c.fillStyle = "rgba(200,40,40,.85)"; c.beginPath(); c.moveTo(410, 760); c.lineTo(680, 745); c.lineTo(665, 800); c.lineTo(425, 812); c.fill(); M.text(c, "FRITKOT", 545, 792, { size: 40, weight: 900, color: [255, 255, 255], align: "center", rot: -0.05 });
+  c.fillStyle = "rgba(230,180,60,.25)"; c.beginPath(); c.ellipse(560, 900, 60, 90, 0, 0, 7); c.fill(); // tache de gras
+  c.fillStyle = "#d8b880"; c.save(); c.translate(600, 560); c.rotate(0.35); c.fillRect(-8, -140, 16, 150); c.fillRect(-14, -150, 28, 30); c.restore(); // fourchette en bois
+  const img = M.stack([{ cv: bg, blur: 22, light: 1.0 }, { cv: wall, blur: 1.5, light: 0.85 }, { cv: cone, blur: 0.7, light: 0.9 }]);
+  const cv = await M.develop(img, { profile: "overcast", exposure: 1.05, hdr: 0.4, tilt: 2.4, iso: 160 });
+  M.finish(cv);
+});
+</script>

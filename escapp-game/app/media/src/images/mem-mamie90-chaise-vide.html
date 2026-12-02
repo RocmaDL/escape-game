@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>mem-mamie90-chaise-vide</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script>
+<script>
+// Ven. 29 nov. 2024, 20 h 10 — photo envoyée par Maman (WhatsUp) : les 90 ans de Mamie Josette à la salle des fêtes,
+// nappes en papier, ballons « 90 », et une chaise vide avec un carton « Maxime ». Néons de salle des fêtes.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2911);
+  const S = M.scene({ w: W, h: H, fov: 66, cam: { pos: [0.3, 1.45, -0.9], yaw: -8, pitch: -22, roll: -3 }, lights: [
+    { type: "amb", color: [1, 1, 0.95], power: 0.18 },
+    ...[[-1, 3.2, 1], [1.5, 3.2, 1], [-1, 3.2, 4], [1.5, 3.2, 4]].map((p) => ({ type: "point", pos: p, color: [1, 0.98, 0.92], power: 2.4 })),
+  ] });
+  const floor = M.T.tiles({ w: 512, h: 512, tile: 128, grout: 2, c1: [176, 160, 136], c2: [160, 146, 124], gc: [120, 110, 96] });
+  S.quad([-5, 0, -3], [5, 0, -3], [-5, 0, 9], { tex: floor, rep: [10, 12], spec: 0.25, shin: 30 });
+  const wall = M.T.noise({ w: 256, h: 256, c1: [220, 214, 196], c2: [236, 232, 218], scale: 0.03, seed: 4 });
+  S.quad([-5, 0, 7], [5, 0, 7], [-5, 3.4, 7], { tex: wall, rep: [4, 1] }); S.quad([-3.5, 0, -3], [-3.5, 0, 9], [-3.5, 3.4, -3], { tex: wall, rep: [4, 1] });
+  for (const z of [0.6, 2.4, 4.2]) S.quad([-3, 3.39, z], [3, 3.39, z], [-3, 3.39, z + 0.2], { color: [255, 255, 245], emissive: 5 });
+  // tables nappées de papier blanc, gobelets, assiettes
+  const nappe = M.T.paper({ w: 512, h: 256, base: [248, 248, 246], fiber: 0.03 });
+  for (const [x0, z0] of [[0, 1.0], [0, 3.2], [-2.2, 2.2]]) { S.box([x0, 0, z0], [2.4, 0.76, 0.9], { all: { tex: nappe, rep: [2, 1] }, front: { tex: nappe, rep: [3, 1], light: 0.85 } });
+    for (let k = 0; k < 5; k++) { S.paint((x, S) => { const p = S.project([x0 - 0.9 + k * 0.45, 0.76, z0 - 0.2]); x.fillStyle = "rgba(0,0,0,.08)"; x.beginPath(); x.ellipse(p[0], p[1], 40, 12, 0, 0, 7); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.ellipse(p[0], p[1] - 3, 36, 10, 0, 0, 7); x.fill(); }, 0.0001, { noDepth: true }); } }
+  // ballons « 9 » et « 0 » dorés au-dessus de la table du fond, ballons ronds
+  const bal = M.cv(600, 900), b = M.cx(bal); b.font = "900 420px Inter, Arial"; const gg = b.createLinearGradient(0, 100, 600, 500); gg.addColorStop(0, "#fff0b0"); gg.addColorStop(0.4, "#d8a83a"); gg.addColorStop(1, "#8a6018"); b.fillStyle = gg; b.fillText("90", 20, 440); b.strokeStyle = "rgba(255,255,255,.5)"; b.lineWidth = 6; b.strokeText("90", 20, 440); b.strokeStyle = "#ccc"; b.lineWidth = 2; b.beginPath(); b.moveTo(160, 440); b.lineTo(200, 900); b.moveTo(420, 440); b.lineTo(380, 900); b.stroke();
+  S.sprite(bal, [0.2, 1.3, 3.6], 1.0);
+  for (const [bx, by, col] of [[-1.4, 2.0, [230, 60, 120]], [1.6, 2.2, [80, 160, 230]], [-0.6, 2.4, [240, 200, 60]], [1.0, 2.0, [230, 60, 120]]]) { const c = M.cv(200, 260), x = M.cx(c); const g = x.createRadialGradient(70, 70, 10, 100, 110, 110); g.addColorStop(0, "#fff"); g.addColorStop(0.2, M.rgba(col)); g.addColorStop(1, M.rgba(col.map((v) => v * 0.6))); x.fillStyle = g; x.beginPath(); x.ellipse(100, 110, 90, 105, 0, 0, 7); x.fill(); x.strokeStyle = "#ddd"; x.beginPath(); x.moveTo(100, 215); x.lineTo(110, 260); x.stroke(); S.sprite(c, [bx, by, 4.0], 0.35); }
+  // chaise vide au premier plan, carton « Maxime » posé sur l’assiette
+  const chair = M.cv(500, 900), c = M.cx(chair); const cg = c.createLinearGradient(0, 0, 500, 0); cg.addColorStop(0, "#5a5e66"); cg.addColorStop(0.5, "#8a8e96"); cg.addColorStop(1, "#4a4e56");
+  c.fillStyle = cg; c.beginPath(); c.roundRect(60, 0, 380, 360, 30); c.fill(); c.fillStyle = "#3a3e46"; c.fillRect(70, 360, 20, 520); c.fillRect(410, 360, 20, 520); c.fillStyle = "#6a6e76"; c.beginPath(); c.roundRect(40, 400, 420, 80, 20); c.fill();
+  S.sprite(chair, [0.35, 0, 0.42], 0.45, { anchor: [0.5, 0.98] });
+  const card = M.cv(300, 140), k = M.cx(card); k.fillStyle = "#fffdf6"; k.fillRect(0, 0, 300, 140); k.strokeStyle = "#c8a040"; k.lineWidth = 4; k.strokeRect(8, 8, 284, 124); M.hand(k, "MAXIME", 40, 98, 54, { color: [30, 40, 110], width: 0.11, seed: 3 });
+  S.sprite(card, [0.35, 0.76, 0.55], 0.16, { anchor: [0.5, 0.95] });
+  const img = M.dof(S.image(), { focus: S.project([0.35, 0.8, 0.55])[2], blur: 8, nearK: 0.6 });
+  const cv = await M.develop(img, { profile: "indoor", iso: 800, exposure: 1.0, wb: [1.02, 1.0, 0.94], tilt: -2, shake: { dx: 3, dy: 2, steps: 4 }, whatsup: true });
+  M.finish(cv);
+});
+</script>

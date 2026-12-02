@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>mem-fdlm26</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/figure.js"></script><script src="kit/mem-soiree.js"></script>
+<script>
+// Dim. 21 juin 2026, 23 h 47 — Fête de la musique, rue Jean-Jaurès : la rue la nuit, guirlandes entre les façades,
+// une enceinte posée sur un rebord de fenêtre, un voisin en peignoir de dos (Jojo passe le même tube pour la 11e fois).
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2126);
+  const bg = M.cv(), b = M.cx(bg);
+  const sky = b.createLinearGradient(0, 0, 0, H * 0.3); sky.addColorStop(0, "#0c1430"); sky.addColorStop(1, "#24305a"); b.fillStyle = sky; b.fillRect(0, 0, W, H);
+  // façades en perspective (gauche et droite), fenêtres éclairées
+  const brick = M.T.brick({ w: 600, h: 900, bw: 60, bh: 20, c1: [80, 46, 38], c2: [60, 34, 28], mc: [70, 62, 56] });
+  M.warp(b, brick, [[-60, 0], [W * 0.36, H * 0.22], [W * 0.36, H * 0.66], [-60, H * 1.05]]);
+  M.warp(b, brick, [[W * 0.62, H * 0.22], [W + 60, -40], [W + 60, H * 1.05], [W * 0.62, H * 0.66]]);
+  const win = (pts, lit) => { b.fillStyle = lit ? "rgba(255,200,130,.95)" : "rgba(20,24,36,.95)"; b.beginPath(); pts.forEach((p, i) => (i ? b.lineTo(...p) : b.moveTo(...p))); b.closePath(); b.fill(); };
+  for (let k = 0; k < 3; k++) { win([[60, 200 + k * 300], [230, 260 + k * 250], [230, 420 + k * 220], [60, 400 + k * 280]], k === 1); win([[W - 60, 200 + k * 300], [W - 230, 260 + k * 250], [W - 230, 420 + k * 220], [W - 60, 400 + k * 280]], k !== 1); }
+  // fond de rue : lampadaire au sodium, voitures garées
+  M.glow(b, W * 0.5, H * 0.34, 260, [255, 170, 80], 0.9, "lighter");
+  b.fillStyle = "#1a1a22"; b.fillRect(W * 0.36, H * 0.5, W * 0.26, H * 0.16);
+  const road = M.T.noise({ w: 256, h: 256, c1: [30, 30, 36], c2: [58, 58, 64], scale: 0.05, seed: 5, fine: 0.3 }); M.warp(b, road, [[W * 0.36, H * 0.62], [W * 0.62, H * 0.62], [W + 900, H + 40], [-900, H + 40]]);
+  // guirlandes entre les façades
+  const fx = M.cv(), f = M.cx(fx);
+  for (const [y1, y2, s] of [[H * 0.18, H * 0.2, 1], [H * 0.3, H * 0.31, 0.7], [H * 0.38, H * 0.385, 0.5]]) SOIREE.guirlande(f, [W * 0.36 - (1 - s) * -200 - 300 * s, y1], [W * 0.62 + 300 * s, y2], { sag: 30 * s, n: 14, size: s, colors: [[255, 200, 120]], seed: (y1 | 0) });
+  // enceinte sur le rebord de fenêtre (à droite, au 1er), LED bleue
+  f.fillStyle = "#16161a"; f.fillRect(W - 300, H * 0.44, 150, 210); f.fillStyle = "#26262c"; f.beginPath(); f.arc(W - 225, H * 0.44 + 140, 50, 0, 7); f.fill(); f.beginPath(); f.arc(W - 225, H * 0.44 + 50, 26, 0, 7); f.fill(); M.glow(f, W - 170, H * 0.44 + 20, 30, [80, 140, 255], 1);
+  // voisin en peignoir de dos, au milieu de la rue ; quelques danseurs au fond
+  const crowd = M.cv(), c = M.cx(crowd);
+  SOIREE.foule(c, W, { n: 7, y0: H * 0.62, y1: H * 0.7, rim: [255, 170, 90], fill: [12, 12, 16], armsUp: 0.4, seed: 4, scale: 0.45 });
+  const voisin = FIG.person({ look: { skin: [220, 180, 150], hair: [150, 150, 150], hairKind: "short", top: [120, 150, 190], topKind: "coat", bottom: [70, 70, 80] }, pose: "stand", view: "back", h: 640, seed: 21, light: { key: [0.5, 0.6, 0.4], keyColor: [255, 180, 110], amb: 0.35, ambColor: [110, 120, 170], rim: [255, 170, 90], rimSide: 1, rimPow: 2, rimWidth: 3 } });
+  c.drawImage(voisin, W * 0.42 - voisin.width / 2, H * 0.98 - voisin.height);
+  const img = M.stack([{ cv: bg, blur: 2.5 }, { cv: fx, blur: 3 }, { cv: crowd, blur: 3, shake: { dx: 6, dy: 2, steps: 5 } }]);
+  const cv = await M.develop(img, { profile: "night", iso: 4000, exposure: 1.1, bloom: 0.4, bloomT: 0.55, tilt: -3.5 });
+  M.finish(cv);
+});
+</script>

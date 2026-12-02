@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>mem-max-dort-reveillon</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script>
+<script>
+// Lun. 1er janv. 2024, 0 h 01 — chez Martine, photo de Jojo reçue sur WhatsUp : deux pieds en chaussettes
+// dépassent d’un plaid sur le canapé à fleurs, un chapeau pointu en carton posé sur les orteils, la télé floue au fond.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 101);
+  const bg = M.cv(), b = M.cx(bg);
+  b.fillStyle = "#2a2018"; b.fillRect(0, 0, W, H);
+  // télé au fond (compte à rebours, feux d’artifice)
+  b.fillStyle = "#0a0a0c"; b.fillRect(W * 0.35, H * 0.06, 520, 320); const tv = b.createLinearGradient(0, H * 0.08, 0, H * 0.08 + 290); tv.addColorStop(0, "#1a2a6a"); tv.addColorStop(1, "#6a2a5a"); b.fillStyle = tv; b.fillRect(W * 0.35 + 14, H * 0.08, 492, 290);
+  for (let k = 0; k < 6; k++) M.glow(b, W * 0.4 + k * 80, H * 0.1 + (k % 3) * 60, 60, [[255, 200, 80], [255, 80, 160], [120, 220, 255]][k % 3], 0.9);
+  M.text(b, "2024", W * 0.35 + 260, H * 0.08 + 230, { size: 90, weight: 900, color: [255, 255, 255], align: "center" });
+  // canapé à fleurs (velours bordeaux, motif)
+  const sofa = M.cv(), s = M.cx(sofa);
+  const flow = M.cv(256, 256), fl = M.cx(flow); fl.fillStyle = "#7a2a2e"; fl.fillRect(0, 0, 256, 256); const r = PH.rng(4); for (let i = 0; i < 18; i++) { const X = r() * 256, Y = r() * 256; for (let k = 0; k < 6; k++) { const a = k * 1.05; fl.fillStyle = "#d89a6a"; fl.beginPath(); fl.ellipse(X + Math.cos(a) * 12, Y + Math.sin(a) * 12, 12, 6, a, 0, 7); fl.fill(); } fl.fillStyle = "#3a6a3a"; fl.beginPath(); fl.ellipse(X + 20, Y + 16, 14, 5, 0.7, 0, 7); fl.fill(); }
+  s.save(); s.beginPath(); s.roundRect(-40, H * 0.42, W + 80, H, 60); s.clip(); M.fillPattern(s, flow, 1.6, 0.1); s.fillStyle = "rgba(0,0,0,.25)"; s.fillRect(0, H * 0.42, W, 60); s.restore();
+  // plaid tricoté beige qui couvre tout sauf les pieds
+  const plaid = M.T.knit({ w: 512, h: 512, base: [200, 180, 150], cw: 14, ch: 16, seed: 5 });
+  const pl = new Path2D(); pl.moveTo(-40, H * 0.55); pl.bezierCurveTo(300, H * 0.5, 520, H * 0.58, 600, H * 0.62); pl.bezierCurveTo(640, H * 0.7, 560, H * 0.85, 420, H * 1.05); pl.lineTo(-40, H * 1.05); pl.closePath();
+  s.save(); s.clip(pl); M.fillPattern(s, plaid, 1.5, 0.3); for (let k = 0; k < 6; k++) { const g = s.createLinearGradient(0, H * 0.55 + k * 90, 300, H * 0.6 + k * 90); g.addColorStop(0, "rgba(0,0,0,.0)"); g.addColorStop(0.5, "rgba(0,0,0,.22)"); g.addColorStop(1, "rgba(0,0,0,0)"); s.fillStyle = g; s.fillRect(0, H * 0.55 + k * 90, W, 90); } s.restore();
+  // deux pieds en chaussettes grises (rayures rouges aux orteils)
+  const feet = M.cv(), f = M.cx(feet);
+  for (const [fx, fy, a] of [[700, 760, -0.25], [780, 880, -0.05]]) { f.save(); f.translate(fx, fy); f.rotate(a); const g = f.createLinearGradient(0, -70, 0, 70); g.addColorStop(0, "#a8a8b0"); g.addColorStop(0.5, "#7a7a84"); g.addColorStop(1, "#4a4a52"); f.fillStyle = g; f.beginPath(); f.moveTo(-120, -55); f.bezierCurveTo(60, -90, 230, -80, 250, 0); f.bezierCurveTo(230, 80, 60, 80, -120, 55); f.closePath(); f.fill(); f.fillStyle = "rgba(180,30,40,.85)"; f.beginPath(); f.moveTo(170, -66); f.bezierCurveTo(230, -60, 260, 0, 230, 60); f.lineTo(180, 64); f.bezierCurveTo(200, 20, 200, -30, 170, -66); f.fill(); f.restore(); }
+  // chapeau pointu en carton sur les orteils
+  f.save(); f.translate(960, 760); f.rotate(0.9); f.fillStyle = "#2a7ad0"; f.beginPath(); f.moveTo(-80, 60); f.lineTo(0, -170); f.lineTo(80, 60); f.closePath(); f.fill(); f.fillStyle = "#ffd24a"; for (let k = 0; k < 5; k++) { f.beginPath(); f.arc(-30 + (k % 2) * 50, 30 - k * 36, 10, 0, 7); f.fill(); } f.fillStyle = "#e8e8ea"; f.beginPath(); f.arc(0, -172, 18, 0, 7); f.fill(); f.restore();
+  const img = M.stack([{ cv: bg, blur: 18, light: 1 }, { cv: sofa, blur: 2, light: 0.8 }, { cv: feet, blur: 1.2, light: 0.9 }]);
+  M.light(img, (u, v) => { const g = 0.4 + 0.6 * Math.exp(-((u - 0.6) ** 2 + (v - 0.15) ** 2) * 2); return [g * 1.05, g * 0.95, g * 1.05]; });
+  const cv = await M.develop(img, { profile: "flash", flash: { cx: 0.6, cy: 0.6, power: 0.8, falloff: 2 }, exposure: 0.95, wb: [1.08, 1.0, 0.9], iso: 800, tilt: -5, whatsup: true });
+  M.finish(cv);
+});
+</script>

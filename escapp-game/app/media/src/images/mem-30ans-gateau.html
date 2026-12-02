@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>mem-30ans-gateau</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-plats.js"></script>
+<script>
+// Jeu. 14 mars 2024, 19 h 40 — les 30 ans de Max (studio rue de Lille) : un gâteau en forme de gobelet de café géant,
+// bougies « 3 » et « 0 », en contre-jour devant la fenêtre, des mains floues qui applaudissent au premier plan.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 1403);
+  const bg = M.cv(), b = M.cx(bg);
+  // fenêtre au crépuscule de mars (bleu), rideau
+  const sky = b.createLinearGradient(0, 0, 0, H * 0.6); sky.addColorStop(0, "#3a5a90"); sky.addColorStop(1, "#c89a8a"); b.fillStyle = "#2a2420"; b.fillRect(0, 0, W, H); b.fillStyle = sky; b.fillRect(W * 0.15, 0, W * 0.7, H * 0.6);
+  b.fillStyle = "#2a2420"; b.fillRect(W * 0.48, 0, 30, H * 0.6); b.fillStyle = "rgba(40,30,30,.8)"; for (let k = 0; k < 6; k++) b.fillRect(W * 0.18 + k * 120, H * 0.45, 90, H * 0.15);
+  b.fillStyle = "#e8dcc8"; b.fillRect(0, 0, W * 0.15, H); b.fillStyle = "rgba(0,0,0,.2)"; for (let k = 0; k < 5; k++) b.fillRect(k * 30, 0, 12, H);
+  b.fillStyle = "#6a5444"; b.fillRect(0, H * 0.6, W, H); // table
+  // gâteau en gobelet géant (cylindre, glaçage blanc, bande marron, couvercle)
+  const ck = M.cv(), c = M.cx(ck);
+  const lab = M.cv(1024, 512), l = M.cx(lab); l.fillStyle = "#f6f2ea"; l.fillRect(0, 0, 1024, 512); l.fillStyle = "#6a3a1e"; l.fillRect(0, 200, 1024, 140); M.text(l, "COFFEE", 512, 300, { size: 90, weight: 900, color: [246, 238, 220], align: "center", ls: 8 });
+  c.fillStyle = "rgba(0,0,0,.5)"; c.filter = "blur(20px)"; c.beginPath(); c.ellipse(540, 1120, 300, 60, 0, 0, 7); c.fill(); c.filter = "none";
+  M.cylinder(c, { cx: 540, y0: 640, y1: 1100, r0: 260, r1: 200, ell: 0.3, color: [246, 242, 234], tex: lab, light: [0.2, -0.6], amb: 0.35, kd: 0.5, open: false });
+  c.fillStyle = "#e8e2d6"; c.beginPath(); c.ellipse(540, 640, 270, 80, 0, 0, 7); c.fill(); c.fillStyle = "#d8d0c0"; c.beginPath(); c.ellipse(540, 620, 240, 66, 0, 0, 7); c.fill();
+  const flames = [];
+  for (const [ch, bx, col] of [["3", 470, [90, 160, 230]], ["0", 610, [90, 160, 230]]]) { c.font = "900 150px Inter, Arial"; c.textAlign = "center"; c.fillStyle = M.rgba(col); c.fillText(ch, bx, 620); c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 3; c.strokeText(ch, bx, 620); flames.push([bx, 490]); }
+  for (const [fx, fy] of flames) { c.fillStyle = "#333"; c.fillRect(fx - 2, fy, 4, 16); PLATS.flame(c, fx, fy + 4, 1.8); }
+  // mains floues qui applaudissent au premier plan (bas)
+  const hands = M.cv(), h = M.cx(hands);
+  for (const [hx, hy, a] of [[260, 1380, 0.4], [420, 1420, -0.3], [800, 1360, -0.5]]) { h.save(); h.translate(hx, hy); h.rotate(a); const g = h.createLinearGradient(-90, 0, 90, 0); g.addColorStop(0, "#7a4a36"); g.addColorStop(0.5, "#d8a088"); g.addColorStop(1, "#8a5640"); h.fillStyle = g; h.beginPath(); h.ellipse(0, 0, 95, 150, 0, 0, 7); h.fill(); h.restore(); }
+  const img = M.stack([{ cv: bg, blur: 16, light: 1.1 }, { cv: ck, blur: 0.8, light: 0.65 }, { cv: hands, blur: 30, light: 0.6, shake: { dx: 30, dy: 20, steps: 9 } }]);
+  const cv = await M.develop(img, { profile: "indoor", iso: 2000, exposure: 1.15, bloom: 0.35, bloomT: 0.5, tilt: 3.5, hdr: 0.55 });
+  M.finish(cv);
+});
+</script>

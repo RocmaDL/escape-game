@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>mem-biarritz-soleil</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-paysages.js"></script>
+<script>
+// Ven. 18 juil. 2025, 16 h 30 — Biarritz, le seul jour de soleil : deux paires de pieds dans le sable,
+// une crème solaire jamais ouverte (opercule intact), la mer bleue au fond.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 1807);
+  const f = M.cv(), x = M.cx(f);
+  PAYS.sable(x, W, 0, H, { c1: [214, 190, 150], c2: [238, 220, 186], seed: 9 });
+  const r = PH.rng(3); for (let i = 0; i < 2500; i++) { x.fillStyle = `rgba(${120 + r() * 60},${100 + r() * 50},${70 + r() * 40},${0.3 + r() * 0.4})`; x.fillRect(r() * W, r() * H, 2, 2); }
+  // petites ombres de creux dans le sable
+  for (let i = 0; i < 40; i++) { x.fillStyle = "rgba(120,90,50,.18)"; x.beginPath(); x.ellipse(r() * W, r() * H, 30 + r() * 60, 10 + r() * 20, r() * 3, 0, 7); x.fill(); }
+  // la mer et l’écume en haut du cadre
+  const sg = x.createLinearGradient(0, 0, 0, 240); sg.addColorStop(0, "#1e6aa8"); sg.addColorStop(0.7, "#5aa8d8"); sg.addColorStop(1, "rgba(240,246,250,.9)"); x.fillStyle = sg; x.fillRect(0, 0, W, 250);
+  // deux paires de pieds (à moitié enfouis), peau bronzée/rougie, ongles
+  const foot = (fx, fy, a, s, skin, nail) => { x.save(); x.translate(fx, fy); x.rotate(a); x.scale(s, s);
+    x.fillStyle = "rgba(90,60,30,.35)"; x.beginPath(); x.ellipse(30, 40, 140, 70, 0, 0, 7); x.fill();
+    const g = x.createLinearGradient(-60, 0, 60, 0); g.addColorStop(0, M.rgba(skin.map((v) => v * 0.7))); g.addColorStop(0.5, M.rgba(skin)); g.addColorStop(1, M.rgba(skin.map((v) => v * 0.75)));
+    x.fillStyle = g; x.beginPath(); x.moveTo(-60, 260); x.bezierCurveTo(-80, 60, -70, -60, 0, -70); x.bezierCurveTo(70, -60, 80, 60, 60, 260); x.fill();
+    for (let k = 0; k < 5; k++) { const tx = -46 + k * 23, ty = -70 + Math.abs(k - 1) * 9; x.fillStyle = M.rgba(skin); x.beginPath(); x.ellipse(tx, ty, k === 0 ? 17 : 12, 18, 0, 0, 7); x.fill(); x.fillStyle = nail; x.beginPath(); x.ellipse(tx, ty - 5, k === 0 ? 9 : 6, 7, 0, 0, 7); x.fill(); }
+    x.fillStyle = "rgba(214,190,150,.9)"; x.beginPath(); x.ellipse(0, 230, 110, 60, 0, 0, 7); x.fill(); // sable sur le pied
+    x.restore(); };
+  foot(330, 720, 0.15, 1.1, [230, 170, 140], "rgba(255,230,220,.9)"); foot(500, 760, -0.08, 1.1, [236, 176, 146], "rgba(255,230,220,.9)");
+  foot(690, 640, 0.1, 0.9, [222, 168, 136], "rgba(200,40,70,.9)"); foot(820, 670, -0.15, 0.9, [226, 170, 140], "rgba(200,40,70,.9)");
+  // tube de crème solaire jamais ouvert (blanc et orange, opercule)
+  x.save(); x.translate(300, 1150); x.rotate(-0.5);
+  const tub = new Path2D(); tub.moveTo(-200, -60); tub.lineTo(170, -50); tub.quadraticCurveTo(200, 0, 170, 50); tub.lineTo(-200, 60); tub.closePath(); M.dropShadow(x, tub, { dx: 12, dy: 18, blur: 14, alpha: 0.45 });
+  const tg = x.createLinearGradient(0, -60, 0, 60); tg.addColorStop(0, "#ffffff"); tg.addColorStop(0.5, "#f2f0ea"); tg.addColorStop(1, "#c8c4ba"); x.fillStyle = tg; x.fill(tub);
+  x.fillStyle = "#f28a1a"; x.fillRect(-120, -55, 160, 110); M.text(x, "SPF 50", -40, 14, { size: 34, weight: 900, color: [255, 255, 255], align: "center" });
+  x.fillStyle = "#e8e8ea"; x.beginPath(); x.roundRect(170, -42, 70, 84, 10); x.fill(); x.fillStyle = "rgba(0,0,0,.15)"; x.fillRect(172, -40, 4, 80);
+  x.restore();
+  const img = M.flatlay(f, { tilt: 0.18, blur: 12, focus: 0.55 });
+  M.light(img, (u, v) => [1.14, 1.06, 0.94]);
+  const cv = await M.develop(img, { profile: "day", exposure: 1.15, hdr: 0.3, tilt: 2, iso: 32, sat: 1.05 });
+  M.finish(cv);
+});
+</script>

@@ -204,7 +204,10 @@
     body.bezierCurveTo(cx + sw * 0.92, h - w * 0.5, cx + sw, h - w * 0.32, cx + sw + w * 0.04, h + 5);
     body.closePath();
     body.moveTo(cx + hr * 0.92, hy); body.ellipse(cx, hy, hr * 0.92, hr * 1.18, 0, 0, 7);
-    if (o.arms === "up") { for (const sgn of [-1, 1]) { body.moveTo(cx + sgn * sw * 0.7, h - w * 0.5); body.bezierCurveTo(cx + sgn * sw * 1.05, h - w * 0.9, cx + sgn * sw * 0.95, h - w * 1.25, cx + sgn * sw * 0.75, h - w * 1.6); body.lineTo(cx + sgn * sw * 0.62, h - w * 1.58); body.bezierCurveTo(cx + sgn * sw * 0.78, h - w * 1.2, cx + sgn * sw * 0.8, h - w * 0.9, cx + sgn * sw * 0.45, h - w * 0.52); body.closePath(); } }
+    if (o.arms === "up") { for (const sgn of [-1, 1]) { const ex = cx + sgn * sw * 1.0, ey = h - w * 0.95, hx = cx + sgn * sw * 0.78, hyy = h - w * 1.42;
+      body.moveTo(cx + sgn * sw * 0.95, h - w * 0.48); body.quadraticCurveTo(cx + sgn * sw * 1.25, h - w * 0.75, ex + sgn * w * 0.07, ey); body.quadraticCurveTo(hx + sgn * w * 0.12, h - w * 1.15, hx + sgn * w * 0.06, hyy);
+      body.lineTo(hx - sgn * w * 0.06, hyy); body.quadraticCurveTo(hx - sgn * w * 0.02, h - w * 1.15, ex - sgn * w * 0.07, ey); body.quadraticCurveTo(cx + sgn * sw * 0.8, h - w * 0.7, cx + sgn * sw * 0.45, h - w * 0.5); body.closePath();
+      body.moveTo(hx + w * 0.075, hyy - w * 0.02); body.ellipse(hx, hyy - w * 0.03, w * 0.075, w * 0.09, 0, 0, 7); } }
     // cheveux : contour bosselé (boucles) ou lisse
     const hair = new Path2D(), kind = o.hair || "short";
     const HR = kind === "curly" || kind === "wig" ? hr * 1.55 : kind === "long" ? hr * 1.25 : hr * 1.08;
