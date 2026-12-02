@@ -163,6 +163,61 @@ export function NotifCard({ onInstall }: { onInstall: () => void }) {
   );
 }
 
+/**
+ * Mode d’emploi du téléphone (audit 01, SYS-71) : les gestes ne s’apprennent plus par une
+ * bulle dans le téléphone, mais ici, au salon (couche application), et dans la feuille Équipe.
+ */
+const GESTURES: { zone: "tl" | "tr" | "bottom" | "hold" | "left" | "mid"; t: string; s: string }[] = [
+  { zone: "tl", t: "Notifications", s: "Glisser vers le bas depuis le haut, à gauche." },
+  { zone: "tr", t: "Centre de contrôle", s: "Glisser vers le bas depuis le haut, à droite." },
+  { zone: "bottom", t: "Écran d’accueil", s: "Glisser vers le haut depuis la barre du bas." },
+  { zone: "hold", t: "Applis ouvertes", s: "Glisser vers le haut et maintenir. Sur ordinateur : toucher deux fois la barre." },
+  { zone: "left", t: "Retour", s: "Glisser depuis le bord gauche." },
+  { zone: "mid", t: "Rechercher", s: "Sur l’écran d’accueil, glisser vers le bas au milieu." },
+];
+
+function GestureGlyph({ zone }: { zone: (typeof GESTURES)[number]["zone"] }) {
+  // Un téléphone stylisé, la zone du geste en couleur et une flèche.
+  const arrow: Record<string, string> = {
+    tl: "M11 7v9m-3-3l3 3 3-3",
+    tr: "M23 7v9m-3-3l3 3 3-3",
+    bottom: "M17 39v-9m-3 3l3-3 3 3",
+    hold: "M17 39v-11m-3 3l3-3 3 3",
+    left: "M6 22h9m-3-3l3 3-3 3",
+    mid: "M17 15v10m-3-3l3 3 3-3",
+  };
+  const hot: Record<string, string> = { tl: "M6 4h11v3H6z", tr: "M17 4h11v3H17z", bottom: "M11 40h12v2H11z", hold: "M11 40h12v2H11z", left: "M4 12h2v20H4z", mid: "M9 14h16v12H9z" };
+  return (
+    <svg width="34" height="46" viewBox="0 0 34 46" aria-hidden>
+      <rect x="3" y="2" width="28" height="42" rx="6" fill="none" stroke="currentColor" strokeWidth="1.6" opacity=".55" />
+      <path d={hot[zone]} fill="#0a84ff" opacity=".45" />
+      <path d={arrow[zone]} fill="none" stroke="#4da3ff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      {zone === "hold" && <circle cx="17" cy="26" r="2.4" fill="#4da3ff" />}
+    </svg>
+  );
+}
+
+export function PhoneGuide() {
+  return (
+    <div className="group guide">
+      {GESTURES.map((g) => (
+        <div key={g.zone} className="cell">
+          <span className="guide-ic"><GestureGlyph zone={g.zone} /></span>
+          <span className="grow"><span className="t">{g.t}</span><span className="s wrap">{g.s}</span></span>
+        </div>
+      ))}
+      <div className="cell">
+        <span className="guide-ic guide-team"><span className="pill-mini" aria-hidden>●●</span></span>
+        <span className="grow"><span className="t">Pastille Équipe</span><span className="s wrap">En bas à gauche : le journal de l’enquête et les messages du groupe.</span></span>
+      </div>
+      <div className="cell">
+        <span className="guide-ic"><Ico name="phone" /></span>
+        <span className="grow"><span className="t">Appels</span><span className="s wrap">Le téléphone sonne chez tout le monde. Le premier qui décroche parle pour l’équipe, les autres écoutent.</span></span>
+      </div>
+    </div>
+  );
+}
+
 export function InstallHelp({ onClose }: { onClose: () => void }) {
   return (
     <div className="screen app-layer" style={{ zIndex: 80 }} role="dialog" aria-label="Installer l’appli">
@@ -266,6 +321,8 @@ export function Lobby({ onInstall, onLeave }: { onInstall: () => void; onLeave: 
             <div key={i} className="cell"><span className="av empty">+</span><span className="grow t muted">Place libre</span></div>
           ))}
         </div>
+        <h2 className="sec">Mode d’emploi du téléphone</h2>
+        <PhoneGuide />
         <p className="note" style={{ marginTop: 14 }}>Pas de chrono, pas de pénalité. Une heure environ. On peut aussi arriver après le début.</p>
       </div>
       <div className="foot">
