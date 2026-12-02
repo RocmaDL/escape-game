@@ -27,7 +27,13 @@ self.addEventListener("push", (e) => {
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
       // Appli au premier plan : la bannière dans l’appli suffit.
-      if (clients.some((c) => c.visibilityState === "visible" && c.focused)) return;
+      if (clients.some((c) => c.visibilityState === "visible" && c.focused)) {
+        self.__afwBadge = 0; // l’appli est ouverte : elle tient sa pastille elle-même
+        return;
+      }
+      // Pastille de l’icône (iOS : la page en arrière-plan ne reçoit plus rien du serveur).
+      self.__afwBadge = (self.__afwBadge || 0) + 1;
+      navigator.setAppBadge?.(self.__afwBadge).catch(() => {});
       return self.registration.showNotification(data.title, {
         body: data.body,
         tag: data.tag,
@@ -43,6 +49,8 @@ self.addEventListener("push", (e) => {
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
+  self.__afwBadge = 0;
+  navigator.clearAppBadge?.().catch(() => {});
   const url = new URL(e.notification.data?.url || "/", self.location.origin).href;
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
