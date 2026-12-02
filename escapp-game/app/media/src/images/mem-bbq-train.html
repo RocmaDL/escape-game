@@ -1,0 +1,67 @@
+<!doctype html><meta charset="utf-8"><title>mem-bbq-train</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-paysages.js"></script>
+<script>
+// Sam. 17 août 2024, 16 h 40 — barbecue chez Gaëtan (Clos des Mésanges) : le petit train de jardin passe entre les
+// pieds de tomates, au ras du sol ; le barbecue et ses saucisses, flous, au fond. Plein soleil d’août.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2417);
+  const r = PH.rng(17);
+  const S = M.scene({ w: W, h: H, fov: 62, cam: { pos: [0.12, 0.26, 0], yaw: -4, pitch: -8, roll: 1.5 }, lights: [
+    { type: "amb", color: [0.75, 0.82, 1.0], power: 0.35 }, { type: "dir", dir: [0.5, -0.8, 0.35], color: [1.0, 0.94, 0.82], power: 1.25 } ] });
+  // sol : terre sèche et paillis
+  const sol = M.T.noise({ w: 1024, h: 1024, c1: [104, 80, 56], c2: [140, 112, 80], scale: 0.012, seed: 3, fine: 0.25 });
+  { const sx = M.cx(sol), rs = PH.rng(4); for (let k = 0; k < 2600; k++) { const px = rs() * 1024, py = rs() * 1024, s = 1 + rs() * 4; sx.fillStyle = rs() < 0.5 ? `rgba(70,50,32,${0.4 + rs() * 0.4})` : `rgba(190,170,140,${0.3 + rs() * 0.4})`; sx.beginPath(); sx.ellipse(px, py, s * 1.6, s, rs() * 3, 0, 7); sx.fill(); } }
+  S.quad([-6, 0, -1], [6, 0, -1], [-6, 0, 14], { tex: sol, rep: [6, 7] });
+  // voie (écartement 45 mm) : traverses et rails en laiton, légèrement en biais
+  const ang = 1.3, along = (t) => [-1.3 + Math.sin(ang) * t, 0, 0.78 + Math.cos(ang) * t];
+  const bois = M.T.wood({ w: 128, h: 64, base: [100, 70, 46], dark: [60, 40, 26], seed: 5 });
+  for (let t = 0; t < 7; t += 0.07) { const p = along(t); S.box(p, [0.11, 0.012, 0.02], { all: { tex: bois } }, (ang * 180) / Math.PI); }
+  for (const dx of [-0.0225, 0.0225]) { const p0 = along(0), p1 = along(7); S.quad([p0[0] + dx, 0.022, p0[2]], [p0[0] + dx + 0.004, 0.022, p0[2]], [p1[0] + dx, 0.022, p1[2]], { color: [200, 170, 90], spec: 1.2, shin: 40 }); S.quad([p0[0] + dx, 0.012, p0[2]], [p0[0] + dx, 0.022, p0[2]], [p1[0] + dx, 0.012, p1[2]], { color: [130, 104, 50] }); }
+  // haie et cabanon au fond, ciel
+  const haie = M.T.foliage({ w: 512, h: 256, c1: [24, 46, 22], c2: [96, 130, 60], seed: 6 });
+  S.quad([-8, 0, 12], [8, 0, 12], [-8, 2.2, 12], { tex: haie, rep: [5, 1], light: 1.1 });
+  // barbecue (bouilloire noire sur pieds), saucisses, fumée : sprite au fond
+  const bbq = M.cv(600, 900), q = M.cx(bbq);
+  q.strokeStyle = "#202022"; q.lineWidth = 16; q.beginPath(); q.moveTo(180, 520); q.lineTo(120, 900); q.moveTo(420, 520); q.lineTo(480, 900); q.moveTo(300, 560); q.lineTo(300, 900); q.stroke();
+  const kg = q.createLinearGradient(40, 0, 560, 0); kg.addColorStop(0, "#0c0c0e"); kg.addColorStop(0.3, "#3a3a40"); kg.addColorStop(1, "#08080a"); q.fillStyle = kg; q.beginPath(); q.ellipse(300, 430, 260, 160, 0, 0, Math.PI); q.fill();
+  q.fillStyle = "#2a2a2e"; q.beginPath(); q.ellipse(300, 430, 262, 50, 0, 0, 7); q.fill();
+  for (let k = 0; k < 7; k++) { const sx = 110 + k * 55; q.fillStyle = "#6a2e18"; q.beginPath(); q.roundRect(sx, 395 + (k % 2) * 16, 46, 120 * 0.3, 16); q.fill(); q.fillStyle = "rgba(255,170,110,.35)"; q.fillRect(sx + 6, 398 + (k % 2) * 16, 30, 6); }
+  M.glow(q, 300, 430, 200, [255, 110, 40], 0.35);
+  for (let k = 0; k < 40; k++) { q.fillStyle = `rgba(220,220,224,${0.05 + r() * 0.05})`; q.beginPath(); q.arc(300 + (r() - 0.5) * 160 + k * 3, 360 - k * 9, 40 + k * 2, 0, 7); q.fill(); }
+  S.sprite(bbq, [-0.2, 0, 7.5], 0.75);
+  // pieds de tomates : tuteur, tiges, feuilles composées, tomates rouges et vertes
+  const tomate = (seed, h = 1300) => {
+    const c = M.cv(700, h), t = M.cx(c), rr = PH.rng(seed);
+    t.fillStyle = "#8a6a40"; t.fillRect(340, 0, 18, h); t.fillStyle = "rgba(255,240,200,.3)"; t.fillRect(342, 0, 5, h);
+    t.strokeStyle = "#4a6a2a"; t.lineWidth = 10; t.beginPath(); t.moveTo(350, h); for (let y = h; y > 60; y -= 80) t.lineTo(350 + Math.sin(y * 0.02) * 30, y); t.stroke();
+    for (let k = 0; k < 60; k++) { const y = 80 + rr() * (h - 160), sx = 350 + Math.sin(y * 0.02) * 30, dir = rr() < 0.5 ? -1 : 1, L = 120 + rr() * 170;
+      t.strokeStyle = "#4e7230"; t.lineWidth = 5; t.beginPath(); t.moveTo(sx, y); t.quadraticCurveTo(sx + dir * L * 0.5, y - 40, sx + dir * L, y + 30); t.stroke();
+      for (let f = 0; f < 5; f++) { const u = 0.3 + f * 0.17, fx = sx + dir * L * u, fy = y - 20 + u * 40, sz = 30 + rr() * 22, sh = 0.6 + rr() * 0.5;
+        t.fillStyle = M.rgba([58 * sh, 104 * sh, 40 * sh]); t.save(); t.translate(fx, fy); t.rotate(dir * (0.4 + rr())); t.beginPath(); for (let a = 0; a < 6.283; a += 0.3) { const rad = sz * (0.55 + 0.45 * Math.abs(Math.cos(a))) * (1 + Math.sin(a * 7) * 0.12); t.lineTo(Math.cos(a) * rad, Math.sin(a) * rad * 0.55); } t.fill();
+        t.strokeStyle = "rgba(200,230,150,.35)"; t.lineWidth = 2; t.beginPath(); t.moveTo(-sz, 0); t.lineTo(sz, 0); t.stroke(); t.restore(); } }
+    for (let k = 0; k < 9; k++) { const tx = 260 + rr() * 200, ty = 300 + rr() * (h - 600), R = 30 + rr() * 22, ripe = rr() < 0.65;
+      const g = t.createRadialGradient(tx - R * 0.35, ty - R * 0.4, 2, tx, ty, R); g.addColorStop(0, ripe ? "#ffb0a0" : "#d8f0a0"); g.addColorStop(0.3, ripe ? "#e0301c" : "#8ab040"); g.addColorStop(1, ripe ? "#801408" : "#4a6a20");
+      t.fillStyle = g; t.beginPath(); t.arc(tx, ty, R, 0, 7); t.fill(); t.fillStyle = "#3a5a1e"; for (let s = 0; s < 5; s++) { const a = (s / 5) * 6.283; t.beginPath(); t.ellipse(tx + Math.cos(a) * 8, ty - R * 0.85 + Math.sin(a) * 4, 10, 3, a, 0, 7); t.fill(); } }
+    return c;
+  };
+  for (const [px, pz, s] of [[-0.62, 0.62, 1], [0.6, 0.66, 2], [-0.35, 1.75, 3], [0.3, 1.95, 4], [0.95, 2.3, 8], [-0.9, 2.6, 5], [0.0, 3.4, 6], [-0.6, 4.4, 7]]) S.sprite(tomate(s * 13), [px, 0, pz], 0.7);
+  // locomotive à vapeur de jardin (rouge et verte) qui arrive vers l’objectif, de trois quarts
+  const loco = M.cv(800, 600), l = M.cx(loco);
+  l.fillStyle = "rgba(0,0,0,.35)"; l.beginPath(); l.ellipse(420, 580, 380, 26, 0, 0, 7); l.fill();
+  for (const [wx, wr] of [[230, 70], [400, 70], [600, 52]]) { l.fillStyle = "#1a1a1c"; l.beginPath(); l.arc(wx, 520, wr, 0, 7); l.fill(); l.fillStyle = "#a81c1c"; l.beginPath(); l.arc(wx, 520, wr * 0.75, 0, 7); l.fill(); l.strokeStyle = "#e0e0e0"; l.lineWidth = 4; for (let a = 0; a < 6.28; a += 0.78) { l.beginPath(); l.moveTo(wx, 520); l.lineTo(wx + Math.cos(a) * wr * 0.72, 520 + Math.sin(a) * wr * 0.72); l.stroke(); } }
+  l.strokeStyle = "#c8c8cc"; l.lineWidth = 10; l.beginPath(); l.moveTo(230, 540); l.lineTo(400, 540); l.stroke();
+  const bg2 = l.createLinearGradient(0, 260, 0, 460); bg2.addColorStop(0, "#3a7a46"); bg2.addColorStop(0.4, "#1e5a2c"); bg2.addColorStop(1, "#0c2a14"); l.fillStyle = bg2; l.beginPath(); l.roundRect(260, 270, 480, 190, 90); l.fill();
+  l.fillStyle = "#b02a1e"; l.fillRect(80, 200, 220, 270); l.fillStyle = "#7a1810"; l.fillRect(60, 180, 260, 34); l.fillStyle = "#f0e8c0"; l.fillRect(120, 240, 120, 90); l.fillStyle = "rgba(0,0,0,.4)"; l.fillRect(120, 300, 120, 30);
+  l.fillStyle = "#c8a040"; for (const bx0 of [380, 520, 640]) { l.fillRect(bx0, 262, 14, 206); }
+  l.fillStyle = "#151517"; l.fillRect(640, 150, 46, 130); l.fillRect(628, 140, 70, 22); l.fillStyle = "#d8b050"; l.beginPath(); l.ellipse(500, 262, 40, 26, 0, Math.PI, 0); l.fill();
+  l.fillStyle = "#b02a1e"; l.fillRect(735, 430, 50, 60); l.fillStyle = "rgba(255,255,255,.35)"; l.fillRect(280, 285, 440, 18);
+  M.glow(l, 760, 330, 30, [255, 250, 220], 0.9);
+  S.sprite(loco, along(1.4), 0.36);
+  S.background((X, Y) => { const t = Y / H; return [0.55 + 0.3 * (1 - t), 0.7 + 0.2 * (1 - t), 0.95]; });
+  const focus = S.project(along(1.4))[2];
+  const img = M.dof(S.image(), { focus, blur: 16, nearK: 0.9, max: 48 });
+  M.matter(img, { amount: 0.05, seed: 3 });
+  const cv = await M.develop(img, { profile: "day", exposure: 1.05, hdr: 0.45, tilt: 2, sat: 1.15, bloom: 0.1 });
+  M.finish(cv);
+});
+</script>

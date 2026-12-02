@@ -161,4 +161,31 @@
     }
     ctx.restore();
   };
+  // Assiette de coquillettes au beurre (vue en perspective, ry/rx = aplatissement) : petits coudes dorés, brillants,
+  // un morceau de beurre qui fond, la fourchette en option.
+  H.pates = (ctx, cx, cy, rx, ry, { seed = 5, fork = true, light = 1 } = {}) => {
+    const r = PH.rng(seed);
+    M.plate(ctx, cx, cy, rx, ry, { color: [244, 242, 236], shadow: 0.45 });
+    const pile = [];
+    for (let k = 0; k < Math.round(rx * 2.2); k++) { const a = r() * 6.283, d = Math.sqrt(r()) * 0.62; pile.push([cx + Math.cos(a) * d * rx, cy + Math.sin(a) * d * ry - (1 - d) * ry * 0.35, r()]); }
+    pile.sort((a, b) => a[1] - b[1]);
+    const s = rx / 18;
+    ctx.save(); ctx.lineCap = "round";
+    for (const [px, py, q] of pile) {
+      const a0 = q * 6.283, sh = (0.75 + 0.3 * r()) * light;
+      ctx.strokeStyle = M.rgba([150 * sh, 112 * sh, 44 * sh]); ctx.lineWidth = s * 1.15; ctx.beginPath(); ctx.arc(px, py, s * 0.9, a0, a0 + 2.2); ctx.stroke();
+      ctx.strokeStyle = M.rgba([236 * sh, 200 * sh, 110 * sh]); ctx.lineWidth = s * 0.8; ctx.beginPath(); ctx.arc(px, py, s * 0.9, a0 + 0.05, a0 + 2.15); ctx.stroke();
+      if (r() < 0.5) { ctx.strokeStyle = "rgba(255,250,220,.8)"; ctx.lineWidth = s * 0.2; ctx.beginPath(); ctx.arc(px, py, s * 0.75, a0 + 0.5, a0 + 1.3); ctx.stroke(); }
+    }
+    // noisette de beurre qui fond
+    const bx = cx + rx * 0.08, by = cy - ry * 0.25; ctx.fillStyle = "rgba(255,236,150,.55)"; ctx.beginPath(); ctx.ellipse(bx, by + s, s * 3.2, s * 1.6, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#f6e08a"; ctx.beginPath(); ctx.roundRect(bx - s * 1.6, by - s * 1.4, s * 3.2, s * 2.2, s * 0.6); ctx.fill(); ctx.fillStyle = "rgba(255,255,240,.8)"; ctx.fillRect(bx - s * 1.2, by - s * 1.2, s * 1.4, s * 0.4);
+    if (fork) {
+      ctx.save(); ctx.translate(cx + rx * 0.55, cy + ry * 0.2); ctx.rotate(-0.5);
+      const fg = ctx.createLinearGradient(0, -s, 0, s); fg.addColorStop(0, "#f0f0f4"); fg.addColorStop(0.5, "#8a8c94"); fg.addColorStop(1, "#d0d2d8"); ctx.fillStyle = fg;
+      ctx.beginPath(); ctx.roundRect(0, -s * 0.55, rx * 0.9, s * 1.1, s * 0.5); ctx.fill(); ctx.beginPath(); ctx.roundRect(-s * 5, -s * 1.3, s * 5.2, s * 2.6, s * 0.6); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  };
 })();

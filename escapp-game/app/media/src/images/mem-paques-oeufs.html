@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><title>mem-paques-oeufs</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script>
+<script>
+// Dim. 5 avril 2026, 12 h 15 — Pâques chez Maman : elle cache encore des œufs pour Max. Œufs en chocolat (papier alu
+// de couleur) dans la jardinière de géraniums du balcon, rambarde blanche, immeuble de briques en face. Soleil d’avril.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2605);
+  const r = PH.rng(26);
+  // fond : rue et immeuble d’en face (briques, fenêtres, balcons), ciel pâle
+  const bg = M.cv(), b = M.cx(bg);
+  b.fillStyle = "#c8d6e4"; b.fillRect(0, 0, W, 120);
+  b.drawImage(M.T.brick({ w: 512, h: 512, bw: 40, bh: 14, mortar: 3, c1: [160, 84, 60], c2: [130, 66, 48], mc: [200, 190, 175], seed: 2 }), 0, 90, W, 700);
+  for (let j = 0; j < 3; j++) for (let k = 0; k < 4; k++) { const wx = 60 + k * 260, wy = 150 + j * 210; b.fillStyle = "#e8e4dc"; b.fillRect(wx - 10, wy - 10, 170, 170); b.fillStyle = "#3a4450"; b.fillRect(wx, wy, 150, 150); b.fillStyle = "rgba(200,220,240,.35)"; b.fillRect(wx, wy, 70, 150); b.fillStyle = "#e8e8e4"; b.fillRect(wx - 20, wy + 140, 190, 14); }
+  b.fillStyle = "#6a6a66"; b.fillRect(0, 790, W, 30); b.fillStyle = "#4a4c50"; b.fillRect(0, 820, W, 400);
+  // rambarde blanche : main courante et barreaux
+  const ram = M.cv(), q = M.cx(ram);
+  for (let k = 0; k < 13; k++) { const bx = 20 + k * 86; const g = q.createLinearGradient(bx, 0, bx + 16, 0); g.addColorStop(0, "#c8c8c4"); g.addColorStop(0.4, "#ffffff"); g.addColorStop(1, "#a8a8a4"); q.fillStyle = g; q.fillRect(bx, 380, 16, 700); }
+  const mg = q.createLinearGradient(0, 340, 0, 400); mg.addColorStop(0, "#ffffff"); mg.addColorStop(1, "#b8b8b4"); q.fillStyle = mg; q.fillRect(0, 340, W, 56); q.fillStyle = "rgba(0,0,0,.25)"; q.fillRect(0, 396, W, 8);
+  // jardinière (plastique terre cuite) accrochée à l’intérieur, terre, géraniums, œufs
+  const fg = M.cv(), x = M.cx(fg);
+  const jg = x.createLinearGradient(0, 640, 0, 1440); jg.addColorStop(0, "#b45e38"); jg.addColorStop(0.5, "#9a4e2e"); jg.addColorStop(1, "#6a3420"); x.fillStyle = jg; x.beginPath(); x.moveTo(-40, 700); x.lineTo(1120, 640); x.lineTo(1120, 1440); x.lineTo(-40, 1440); x.fill();
+  x.fillStyle = "#d87a4c"; x.beginPath(); x.moveTo(-40, 700); x.lineTo(1120, 640); x.lineTo(1120, 668); x.lineTo(-40, 730); x.fill();
+  x.fillStyle = "#3a2a1e"; x.beginPath(); x.moveTo(-20, 730); x.lineTo(1100, 668); x.lineTo(1100, 1000); x.lineTo(-20, 1060); x.fill();
+  for (let k = 0; k < 900; k++) { x.fillStyle = `rgba(${40 + r() * 50},${28 + r() * 30},${18 + r() * 20},.9)`; x.fillRect(r() * W, 700 + r() * 330, 3, 3); }
+  // œufs en papier alu : posés dans la terre, entre les tiges
+  const egg = (ex, ey, s, col, rot) => { x.save(); x.translate(ex, ey); x.rotate(rot); M.blob(x, 6, 18 * s, 40 * s, 14 * s, 0.6, 6);
+    const g = x.createRadialGradient(-12 * s, -18 * s, 2, 0, 0, 48 * s); g.addColorStop(0, "#ffffff"); g.addColorStop(0.18, M.rgba(col.map((v) => Math.min(255, v + 80)))); g.addColorStop(0.6, M.rgba(col)); g.addColorStop(1, M.rgba(col.map((v) => v * 0.35)));
+    x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, 32 * s, 42 * s, 0, 0, 7); x.fill();
+    x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = 1.2; for (let k = 0; k < 12; k++) { x.beginPath(); const a = r() * 6.283; x.moveTo(Math.cos(a) * 26 * s, Math.sin(a) * 34 * s); x.lineTo(Math.cos(a + 0.5) * 12 * s, Math.sin(a + 0.4) * 18 * s); x.stroke(); }
+    x.strokeStyle = "rgba(0,0,0,.25)"; for (let k = 0; k < 8; k++) { x.beginPath(); const a = r() * 6.283; x.moveTo(Math.cos(a) * 30 * s, Math.sin(a) * 38 * s); x.lineTo(Math.cos(a + 0.3) * 18 * s, Math.sin(a + 0.2) * 24 * s); x.stroke(); }
+    x.restore(); };
+  // géraniums : feuilles rondes festonnées (zone sombre), ombelles rouges
+  const leaf = (lx, ly, R, a) => { const sh = 0.6 + r() * 0.5; x.save(); x.translate(lx, ly); x.rotate(a); x.scale(1, 0.5 + r() * 0.4);
+    M.blob(x, 6, 10, R, R * 0.9, 0.35, 8);
+    const g = x.createRadialGradient(-R * 0.2, -R * 0.3, R * 0.1, 0, 0, R * 1.05); g.addColorStop(0, M.rgba([96 * sh, 150 * sh, 64 * sh])); g.addColorStop(0.7, M.rgba([52 * sh, 98 * sh, 36 * sh])); g.addColorStop(1, M.rgba([30 * sh, 60 * sh, 22 * sh]));
+    x.fillStyle = g; x.beginPath(); for (let k = 0; k <= 60; k++) { const t = (k / 60) * 6.283, rr = R * (1 + Math.sin(t * 11 + a) * 0.05 + (r() - 0.5) * 0.04); x.lineTo(Math.cos(t) * rr, Math.sin(t) * rr); } x.fill();
+    x.strokeStyle = `rgba(70,50,25,${0.12 + r() * 0.12})`; x.lineWidth = R * 0.16; x.filter = "blur(3px)"; x.beginPath(); x.arc(0, 0, R * 0.55, 0, 7); x.stroke(); x.filter = "none";
+    x.strokeStyle = "rgba(170,210,130,.18)"; x.lineWidth = 1.2; for (let k = 0; k < 7; k++) { const t = (k / 7) * 6.283 + r() * 0.3; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(Math.cos(t + 0.2) * R * 0.5, Math.sin(t + 0.2) * R * 0.5, Math.cos(t) * R * 0.85, Math.sin(t) * R * 0.85); x.stroke(); } x.restore(); };
+  const ombelle = (ox, oy, R) => { for (let k = 0; k < 26; k++) { const a = r() * 6.283, d = Math.sqrt(r()) * R, px = ox + Math.cos(a) * d, py = oy + Math.sin(a) * d * 0.8; for (let p = 0; p < 5; p++) { const pa = (p / 5) * 6.283 + r(); x.fillStyle = `rgb(${200 + r() * 40},${20 + r() * 30},${30 + r() * 20})`; x.beginPath(); x.ellipse(px + Math.cos(pa) * 9, py + Math.sin(pa) * 9, 9, 6, pa, 0, 7); x.fill(); } x.fillStyle = "#f8e0e0"; x.beginPath(); x.arc(px, py, 2, 0, 7); x.fill(); } };
+  const eggs = [[210, 900, 1.15, [200, 30, 40], 0.3], [560, 860, 1.0, [220, 170, 40], -0.4], [830, 930, 1.25, [40, 80, 180], 0.6], [400, 980, 0.95, [30, 140, 70], -0.2]];
+  for (let k = 0; k < 70; k++) { const lx = 20 + r() * 1040, ly = 640 + r() * 330; if (eggs.some((e) => Math.hypot(e[0] - lx, (e[1] - ly) * 1.3) < 95)) continue; leaf(lx, ly, 46 + r() * 40, r() * 3); }
+  for (const [ex, ey, s, col, rot] of eggs) egg(ex, ey, s, col, rot);
+  x.strokeStyle = "#4a7a2e"; x.lineWidth = 7; for (const [sx, sy, tx, ty] of [[300, 780, 260, 380], [620, 760, 660, 330], [880, 760, 900, 420]]) { x.beginPath(); x.moveTo(sx, sy); x.quadraticCurveTo((sx + tx) / 2 + 30, (sy + ty) / 2, tx, ty); x.stroke(); }
+  for (const [ox, oy, R] of [[260, 380, 80], [660, 330, 90], [900, 420, 72]]) ombelle(ox, oy, R);
+  for (let k = 0; k < 6; k++) leaf(60 + r() * 960, 1000 + r() * 60, 40 + r() * 26, r() * 3);
+  for (let k = 0; k < 5; k++) { x.fillStyle = "rgba(255,200,160,.12)"; x.fillRect(-40, 1120 + k * 64, 1160, 6); x.fillStyle = "rgba(60,20,10,.18)"; x.fillRect(-40, 1126 + k * 64, 1160, 4); }
+  for (let k = 0; k < 40; k++) { x.fillStyle = `rgba(60,40,30,${r() * 0.15})`; x.beginPath(); x.ellipse(r() * W, 1080 + r() * 360, 10 + r() * 40, 4 + r() * 10, 0, 0, 7); x.fill(); }
+  const img = M.stack([{ cv: bg, blur: 20, light: 1.0 }, { cv: ram, blur: 4, light: 1.0 }, { cv: fg, blur: 0.8, light: 1.0 }]);
+  const coc = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) coc[y * W + X] = y > 1100 ? (y - 1100) / 30 : 0;
+  const img2 = M.dofSmooth(img, coc);
+  M.light(img2, (u, v) => { const g = 0.85 + 0.35 * (1 - v) + 0.2 * u; return [g * 1.04, g, g * 0.94]; });
+  M.matter(img2, { amount: 0.05, seed: 5 });
+  const cv = await M.develop(img2, { profile: "day", exposure: 1.0, hdr: 0.5, tilt: -3, sat: 1.12 });
+  M.finish(cv);
+});
+</script>

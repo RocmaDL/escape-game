@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><title>mem-valentin25-biscotte</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-plats.js"></script><script src="kit/figure.js"></script><script src="kit/mem-maison.js"></script>
+<script>
+// Ven. 14 févr. 2025, 21 h 20 — Saint-Valentin, Camille de garde : dîner aux chandelles avec Biscotte. Table pour deux,
+// deux assiettes de coquillettes au beurre, une bougie ; la chatte rousse assise sur la chaise d’en face, de dos.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2502);
+  const r = PH.rng(25);
+  // fond : mur du séjour, fenêtre de nuit (lumières de Valmont), lampe sur pied à gauche
+  const bg = M.cv(), b = M.cx(bg);
+  b.fillStyle = "#4a3a30"; b.fillRect(0, 0, W, H);
+  b.fillStyle = "#121a2a"; b.fillRect(560, 60, 420, 520); b.fillStyle = "#2a2420"; b.fillRect(760, 60, 20, 520); b.fillRect(560, 300, 420, 16);
+  for (let k = 0; k < 40; k++) M.glow(b, 580 + r() * 380, 200 + r() * 360, 10 + r() * 14, [255, 190 + r() * 40, 120], 0.8);
+  b.fillStyle = "#8a6a54"; b.fillRect(540, 50, 460, 14);
+  M.glow(b, 160, 240, 420, [255, 180, 110], 0.55); b.fillStyle = "#e8c090"; b.beginPath(); b.moveTo(90, 150); b.lineTo(230, 150); b.lineTo(260, 330); b.lineTo(60, 330); b.fill();
+  // dossier de la chaise d’en face (bois)
+  const chaise = M.cv(), c = M.cx(chaise);
+  c.fillStyle = "#5a3a24"; c.fillRect(330, 300, 30, 420); c.fillRect(700, 300, 30, 420); c.beginPath(); c.roundRect(310, 270, 440, 70, 18); c.fill();
+  c.fillStyle = "rgba(255,200,150,.2)"; c.fillRect(310, 274, 440, 10);
+  // Biscotte assise de dos, la tête et le dos dépassent de la table
+  const cat = FIG.cat({ pose: "sitBack", h: 920, view: "back", seed: 52, furDensity: 4, light: { key: [-0.4, 0.3, 0.85], keyColor: [255, 200, 140], amb: 0.4, ambColor: [150, 120, 100] } });
+  c.drawImage(cat, 560 - cat.width / 2, 250);
+  // table : nappe blanche en perspective, bougie, assiettes, verres
+  const fg = M.cv(), x = M.cx(fg);
+  const nappe = M.T.fabric({ w: 512, h: 512, base: [236, 232, 224], seed: 7, weave: 2, fuzz: 0.06 });
+  M.warp(x, nappe, [[-80, 660], [1160, 660], [1620, 1500], [-540, 1500]]);
+  x.fillStyle = "rgba(255,255,255,.4)"; x.fillRect(-80, 656, 1240, 6);
+  // assiette d’en face (pour Biscotte) et la mienne au premier plan
+  MAISON.pates(x, 545, 760, 160, 46, { seed: 3, fork: false });
+  MAISON.pates(x, 520, 1250, 380, 150, { seed: 8 });
+  // verres d’eau
+  for (const [gx, gy, s] of [[790, 740, 0.6], [900, 1000, 1]]) { x.fillStyle = "rgba(220,230,240,.18)"; x.beginPath(); x.roundRect(gx - 40 * s, gy - 130 * s, 80 * s, 140 * s, 10 * s); x.fill(); x.strokeStyle = "rgba(255,255,255,.5)"; x.lineWidth = 3 * s; x.stroke(); x.fillStyle = "rgba(255,230,200,.6)"; x.fillRect(gx - 30 * s, gy - 120 * s, 6 * s, 110 * s); }
+  // bougie dans un bougeoir en verre, entre les deux assiettes
+  const bx = 360, by = 860;
+  x.fillStyle = "rgba(200,210,220,.35)"; x.beginPath(); x.ellipse(bx, by + 10, 60, 18, 0, 0, 7); x.fill();
+  const cg = x.createLinearGradient(bx - 26, 0, bx + 26, 0); cg.addColorStop(0, "#d8d0c0"); cg.addColorStop(0.4, "#fff8ec"); cg.addColorStop(1, "#c8bca8"); x.fillStyle = cg; x.fillRect(bx - 26, by - 220, 52, 230);
+  x.fillStyle = "#fffaf0"; x.beginPath(); x.ellipse(bx, by - 220, 26, 7, 0, 0, 7); x.fill();
+  x.fillStyle = "rgba(255,240,220,.7)"; x.beginPath(); x.moveTo(bx + 20, by - 220); x.quadraticCurveTo(bx + 30, by - 170, bx + 22, by - 140); x.lineTo(bx + 16, by - 200); x.fill();
+  PLATS.flame(x, bx, by - 224, 2.2);
+  const img = M.stack([{ cv: bg, blur: 26, light: 0.9 }, { cv: chaise, blur: 3, light: 0.9 }, { cv: fg, blur: 0.8, light: 1.0 }]);
+  const coc = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) coc[y * W + X] = y > 1050 ? (y - 1050) / 26 : 0;
+  const img2 = M.dofSmooth(img, coc);
+  // lumière : la bougie (chaude, forte près d’elle), la lampe au fond
+  M.light(img2, (u, v) => { const d = Math.hypot(u - 0.33, (v - 0.55) * 0.75), g = 0.28 + 1.2 * Math.exp(-d * d * 9); return [g * 1.2, g * 0.92, g * 0.66]; });
+  const cv = await M.develop(img2, { profile: "night", iso: 3200, exposure: 1.0, bloom: 0.4, bloomT: 0.5, tilt: -2.5, hdr: 0.5 });
+  M.finish(cv);
+});
+</script>

@@ -1,0 +1,74 @@
+<!doctype html><meta charset="utf-8"><title>mem-salon-train-prix</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script>
+<script>
+// Sam. 20 sept. 2025, 16 h 05 — salon du modélisme ferroviaire de Valmont (salle des sports) : la maquette de Gaëtan,
+// petite gare « VALMONT-SUR-DEÛLE 1958 » sous une vitrine, la rosette « 3e PRIX — HO » posée sur le quai miniature.
+// Reflets des néons sur le plexiglas.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2520);
+  const r = PH.rng(20);
+  // fond : salle des sports (néons, visiteurs flous, autres tables)
+  const bg = M.cv(), b = M.cx(bg);
+  b.fillStyle = "#6a6e70"; b.fillRect(0, 0, W, H); b.fillStyle = "#8a8678"; b.fillRect(0, 0, W, 180);
+  for (let k = 0; k < 4; k++) { b.fillStyle = "#f4fbff"; b.fillRect(80 + k * 270, 40, 170, 16); M.glow(b, 165 + k * 270, 48, 160, [230, 245, 255], 0.5); }
+  for (let k = 0; k < 7; k++) { const px = 40 + k * 150 + r() * 40, col = [[60, 70, 110], [140, 60, 50], [70, 90, 70], [180, 170, 150]][k % 4]; b.fillStyle = M.rgba(col); b.beginPath(); b.roundRect(px, 150 + r() * 30, 90, 300, 40); b.fill(); b.fillStyle = "#d8b8a0"; b.beginPath(); b.arc(px + 45, 140 + r() * 20, 34, 0, 7); b.fill(); }
+  b.fillStyle = "#3a5a3a"; b.fillRect(0, 380, W, 80);
+  // maquette (vue plongeante) : socle, herbe floquée, ballast, voies, quai, gare en briques, lampadaire, arbres
+  const m = M.cv(), x = M.cx(m);
+  x.fillStyle = "#2c2a28"; x.fillRect(0, 420, W, H);
+  x.drawImage(M.T.noise({ w: 270, h: 260, c1: [70, 96, 46], c2: [120, 140, 70], scale: 0.08, seed: 3, fine: 0.6 }), 0, 440, W, 1000);
+  // voie : ballast gris, traverses, rails
+  x.fillStyle = "#8a847a"; x.beginPath(); x.moveTo(0, 1080); x.lineTo(W, 980); x.lineTo(W, 1180); x.lineTo(0, 1300); x.fill();
+  for (let k = 0; k < 600; k++) { x.fillStyle = `rgba(${60 + r() * 120},${60 + r() * 110},${55 + r() * 100},.8)`; const t = r(), u = r(); x.fillRect(t * W, 1080 - t * 100 + u * 210, 3, 3); }
+  for (let k = 0; k < 40; k++) { const t = k / 40; x.save(); x.translate(t * W, 1140 - t * 100 + 50); x.rotate(-0.09); x.fillStyle = "#4a3a2e"; x.fillRect(-7, -60, 14, 120); x.restore(); }
+  for (const d of [-36, 36]) { x.strokeStyle = "#5a5652"; x.lineWidth = 6; x.beginPath(); x.moveTo(0, 1190 + d); x.lineTo(W, 1090 + d); x.stroke(); x.strokeStyle = "#d8d4ce"; x.lineWidth = 2; x.beginPath(); x.moveTo(0, 1187 + d); x.lineTo(W, 1087 + d); x.stroke(); }
+  // quai (bordure blanche) en avant de la gare
+  x.fillStyle = "#b0aca4"; x.beginPath(); x.moveTo(0, 900); x.lineTo(W, 810); x.lineTo(W, 955); x.lineTo(0, 1050); x.fill();
+  x.fillStyle = "#f0ece4"; x.beginPath(); x.moveTo(0, 1040); x.lineTo(W, 945); x.lineTo(W, 958); x.lineTo(0, 1054); x.fill();
+  x.fillStyle = "#6a665e"; x.beginPath(); x.moveTo(0, 1054); x.lineTo(W, 958); x.lineTo(W, 980); x.lineTo(0, 1080); x.fill();
+  // gare : boîte en briques vue de trois quarts (façade, pignon, toit d’ardoise)
+  const brique = M.T.brick({ w: 512, h: 256, bw: 26, bh: 10, mortar: 2, c1: [150, 70, 50], c2: [118, 52, 38], mc: [190, 180, 164], seed: 4 });
+  const quad = (src, q, alpha = 1) => M.warp(x, src, q, { alpha });
+  const fa = [[200, 560], [820, 505], [820, 820], [200, 880]];
+  quad(brique, fa);
+  const pignon = M.cv(256, 256), pg = M.cx(pignon); pg.drawImage(brique, 0, 0); pg.fillStyle = "rgba(0,0,0,.3)"; pg.fillRect(0, 0, 256, 256);
+  quad(pignon, [[820, 505], [930, 545], [930, 840], [820, 820]]);
+  // toit d’ardoise (deux pans)
+  const ardoise = M.T.tiles({ w: 256, h: 256, tile: 16, grout: 1, c1: [70, 74, 84], c2: [60, 64, 74], gc: [40, 42, 48], seed: 6 });
+  quad(ardoise, [[170, 450], [790, 395], [840, 505], [190, 562]]);
+  quad(ardoise, [[790, 395], [880, 380], [960, 545], [840, 505]]);
+  x.fillStyle = "#3a3c44"; x.beginPath(); x.moveTo(170, 450); x.lineTo(790, 395); x.lineTo(880, 380); x.lineTo(870, 372); x.lineTo(782, 386); x.lineTo(165, 442); x.fill();
+  // portes et fenêtres (vert wagon), marquise, enseigne
+  for (let k = 0; k < 5; k++) { const t = 0.08 + k * 0.19, px = 200 + t * 620, py0 = 560 - t * 55 + 120; x.fillStyle = "#1e3a2a"; x.fillRect(px, py0, 70, k === 2 ? 190 : 120); x.fillStyle = "rgba(255,230,160,.85)"; x.fillRect(px + 8, py0 + 8, 54, k === 2 ? 70 : 60); }
+  x.fillStyle = "#e8e2d4"; x.save(); x.translate(330, 640); x.rotate(-0.088); x.fillRect(0, 0, 380, 46); M.text(x, "VALMONT-SUR-DEÛLE", 190, 34, { size: 30, weight: 800, color: [30, 40, 60], align: "center" }); x.restore();
+  x.save(); x.translate(860, 600); x.transform(1, 0.36, 0, 1, 0, 0); x.fillStyle = "#e8e2d4"; x.fillRect(0, 0, 60, 30); M.text(x, "1958", 30, 23, { size: 20, weight: 800, color: [30, 40, 60], align: "center" }); x.restore();
+  x.fillStyle = "rgba(40,30,20,.7)"; x.beginPath(); x.moveTo(170, 870); x.lineTo(860, 808); x.lineTo(880, 840); x.lineTo(150, 905); x.fill(); // marquise (ombre)
+  // lampadaire et petits voyageurs (figurines HO, 2 cm : de simples taches de couleur)
+  x.fillStyle = "#222"; x.fillRect(930, 760, 6, 140); x.fillStyle = "#fff4c0"; x.beginPath(); x.arc(933, 758, 9, 0, 7); x.fill();
+  for (const [fx, fy, col] of [[300, 960, [180, 40, 40]], [340, 958, [40, 60, 120]], [640, 925, [90, 90, 90]]]) { x.fillStyle = M.rgba(col); x.fillRect(fx, fy - 34, 12, 34); x.fillStyle = "#e0b090"; x.beginPath(); x.arc(fx + 6, fy - 40, 6, 0, 7); x.fill(); }
+  // arbres en mousse à droite
+  for (let k = 0; k < 4; k++) { const tx = 960 + (k % 2) * 60, ty = 560 + k * 60; x.fillStyle = "#2a4a22"; x.beginPath(); x.arc(tx, ty, 60, 0, 7); x.fill(); x.fillStyle = "rgba(140,170,80,.5)"; for (let q = 0; q < 50; q++) { x.beginPath(); x.arc(tx + (r() - 0.5) * 90, ty + (r() - 0.5) * 90, 5, 0, 7); x.fill(); } }
+  // rosette « 3e PRIX — HO » posée à plat sur le quai (énorme à l’échelle HO)
+  const rx0 = 520, ry0 = 960;
+  x.save(); x.translate(rx0, ry0); x.scale(1, 0.62); x.rotate(-0.15);
+  for (const [a, col] of [[0.5, "#2a6a3a"], [-0.4, "#2a6a3a"]]) { x.save(); x.rotate(a); x.fillStyle = col; x.beginPath(); x.moveTo(-36, 60); x.lineTo(36, 60); x.lineTo(40, 290); x.lineTo(0, 250); x.lineTo(-40, 290); x.fill(); x.fillStyle = "rgba(255,255,255,.18)"; x.fillRect(-30, 70, 10, 200); x.restore(); }
+  for (let k = 0; k < 44; k++) { const a = (k / 44) * 6.283; x.fillStyle = k % 2 ? "#2f7a44" : "#256a38"; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * 170, Math.sin(a) * 170); x.lineTo(Math.cos(a + 0.16) * 170, Math.sin(a + 0.16) * 170); x.fill(); }
+  x.fillStyle = "#f2ead0"; x.beginPath(); x.arc(0, 0, 102, 0, 7); x.fill(); x.strokeStyle = "#c8a040"; x.lineWidth = 8; x.stroke();
+  M.text(x, "3e PRIX", 0, -6, { size: 48, weight: 900, color: [30, 60, 40], align: "center" }); M.text(x, "— HO —", 0, 46, { size: 34, weight: 700, color: [30, 60, 40], align: "center" });
+  x.restore();
+  // carton du concurrent au bord de la vitrine
+  x.save(); x.translate(80, 1300); x.rotate(-0.06); x.fillStyle = "#faf8f0"; x.fillRect(0, 0, 420, 110); M.text(x, "N° 14 · VALMONT-SUR-DEÛLE 1958", 18, 44, { size: 24, weight: 700, color: [30, 30, 40] }); M.text(x, "G. Delattre · échelle HO 1/87", 18, 84, { size: 22, color: [60, 60, 70] }); x.restore();
+  // vitrine : arêtes en aluminium, reflets des néons (additifs) et voile
+  const v = M.cv(), g = M.cx(v);
+  g.fillStyle = "rgba(200,210,220,.06)"; g.fillRect(0, 420, W, H);
+  g.fillStyle = "#c8ccd2"; g.fillRect(0, 410, W, 14); g.fillStyle = "#8a8e96"; g.fillRect(0, 424, W, 6);
+  g.save(); g.globalCompositeOperation = "lighter";
+  for (const [x0, w0, a] of [[120, 70, 0.55], [430, 46, 0.4], [760, 80, 0.5]]) { g.save(); g.translate(x0, 420); g.rotate(0.42); const lg = g.createLinearGradient(-w0, 0, w0, 0); lg.addColorStop(0, "rgba(230,245,255,0)"); lg.addColorStop(0.5, `rgba(235,248,255,${a})`); lg.addColorStop(1, "rgba(230,245,255,0)"); g.fillStyle = lg; g.fillRect(-w0, 0, w0 * 2, 1400); g.restore(); }
+  g.restore();
+  const img = M.stack([{ cv: bg, blur: 24, light: 1.0 }, { cv: m, blur: 0.8, light: 0.95 }, { cv: v, blur: 6, light: 1.0, add: false }]);
+  const coc = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) coc[y * W + X] = y < 420 ? 0 : y < 650 ? (650 - y) / 50 : y > 1150 ? (y - 1150) / 40 : 0;
+  const img2 = M.dofSmooth(img, coc);
+  const cv = await M.develop(img2, { profile: "indoor", iso: 800, exposure: 1.05, hdr: 0.45, tilt: 2, wb: [0.98, 1.0, 1.02] });
+  M.finish(cv);
+});
+</script>

@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><title>mem-ete-plateau-tele</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/figure.js"></script><script src="kit/mem-maison.js"></script>
+<script>
+// Jeu. 16 juill. 2026, 21 h 40 — Max seul (Camille à Marseille) : plateau-repas sur les genoux devant la télé,
+// coquillettes au beurre ; Biscotte installée à la place de Camille sur le canapé, couchée en boule de face, les yeux
+// mi-clos. Fin de jour bleutée par la fenêtre, lueur de la télé.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2716);
+  const r = PH.rng(28);
+  // fond : meuble télé, écran allumé (émission de cuisine, flou), fenêtre au crépuscule, lampe
+  const bg = M.cv(), b = M.cx(bg);
+  b.fillStyle = "#2a2a30"; b.fillRect(0, 0, W, H);
+  b.fillStyle = "#3a4a6a"; b.fillRect(700, 40, 340, 420); b.fillStyle = "#6a7aa0"; b.fillRect(720, 60, 300, 160); b.fillStyle = "#1e2028"; b.fillRect(860, 40, 14, 420);
+  b.fillStyle = "#0c0c0e"; b.fillRect(110, 150, 560, 330);
+  const tv = b.createLinearGradient(130, 170, 650, 460); tv.addColorStop(0, "#d8a060"); tv.addColorStop(0.5, "#f0e0c0"); tv.addColorStop(1, "#7a5038"); b.fillStyle = tv; b.fillRect(126, 166, 528, 298);
+  b.fillStyle = "#c83a2a"; b.beginPath(); b.arc(300, 360, 70, 0, 7); b.fill(); b.fillStyle = "#e8e0d0"; b.fillRect(430, 220, 160, 220); b.fillStyle = "#30303a"; b.fillRect(126, 420, 528, 44);
+  M.glow(b, 390, 315, 520, [200, 210, 255], 0.35);
+  b.fillStyle = "#4a3a2e"; b.fillRect(60, 480, 680, 120); b.fillStyle = "#2a201a"; b.fillRect(60, 600, 680, 20);
+  M.glow(b, 980, 560, 200, [255, 190, 120], 0.5);
+  // canapé : assise et coussin de droite (tissu gris), Biscotte couchée dessus
+  const sofa = M.cv(), s = M.cx(sofa);
+  s.save(); s.beginPath(); s.moveTo(520, 760); s.quadraticCurveTo(800, 700, 1120, 720); s.lineTo(1120, 1440); s.lineTo(560, 1440); s.closePath(); s.clip();
+  s.drawImage(M.T.fabric({ w: 512, h: 512, base: [118, 118, 124], seed: 5, weave: 3, fuzz: 0.2 }), 500, 680, 640, 780);
+  const sg = s.createLinearGradient(0, 700, 0, 1440); sg.addColorStop(0, "rgba(255,255,255,.12)"); sg.addColorStop(0.3, "rgba(0,0,0,0)"); sg.addColorStop(1, "rgba(0,0,0,.4)"); s.fillStyle = sg; s.fillRect(500, 680, 640, 780);
+  s.restore();
+  s.fillStyle = "#5a5a60"; s.beginPath(); s.moveTo(560, 700); s.quadraticCurveTo(820, 620, 1100, 640); s.lineTo(1100, 720); s.quadraticCurveTo(800, 700, 540, 770); s.fill(); // dossier
+  const cat = FIG.cat({ pose: "curl", h: 430, seed: 61, furDensity: 4, light: { key: [-0.7, 0.5, 0.6], keyColor: [190, 205, 255], amb: 0.3, ambColor: [255, 190, 130] } });
+  s.drawImage(cat, 860 - cat.width / 2, 860 - cat.height * 0.82);
+  // plateau sur les genoux (premier plan) : jean des genoux, plateau noir, assiette, verre, télécommande
+  const fg = M.cv(), x = M.cx(fg);
+  for (const kx of [-40, 640]) { const g = x.createRadialGradient(kx + 220, 1500, 40, kx + 220, 1500, 420); g.addColorStop(0, "#3a4a6a"); g.addColorStop(1, "#1c2232"); x.fillStyle = g; x.beginPath(); x.ellipse(kx + 220, 1480, 320, 200, 0, 0, 7); x.fill(); }
+  const tray = new Path2D(); tray.moveTo(30, 960); tray.lineTo(820, 930); tray.lineTo(900, 1440); tray.lineTo(-60, 1440); tray.closePath();
+  M.dropShadow(x, tray, { dx: 0, dy: 14, blur: 18, alpha: 0.5 });
+  const tg = x.createLinearGradient(0, 930, 0, 1440); tg.addColorStop(0, "#2a2826"); tg.addColorStop(1, "#141312"); x.fillStyle = tg; x.fill(tray);
+  x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 6; x.beginPath(); x.moveTo(30, 960); x.lineTo(820, 930); x.stroke();
+  MAISON.pates(x, 420, 1170, 300, 120, { seed: 12 });
+  x.fillStyle = "rgba(220,230,240,.2)"; x.beginPath(); x.roundRect(700, 960, 90, 150, 10); x.fill(); x.strokeStyle = "rgba(255,255,255,.45)"; x.lineWidth = 3; x.stroke(); x.fillStyle = "rgba(160,180,220,.25)"; x.fillRect(704, 1010, 82, 96);
+  x.save(); x.translate(160, 1380); x.rotate(-0.3); x.fillStyle = "#101012"; x.beginPath(); x.roundRect(-30, -150, 60, 230, 20); x.fill(); x.fillStyle = "#c82a2a"; x.beginPath(); x.arc(0, -120, 8, 0, 7); x.fill(); x.fillStyle = "#3a3a40"; for (let k = 0; k < 6; k++) x.fillRect(-16, -90 + k * 22, 32, 10); x.restore();
+  const img = M.stack([{ cv: bg, blur: 16, light: 0.85 }, { cv: sofa, blur: 3, light: 0.85 }, { cv: fg, blur: 1.2, light: 0.9 }]);
+  const coc = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) coc[y * W + X] = y > 1280 ? (y - 1280) / 22 : 0;
+  const img2 = M.dofSmooth(img, coc);
+  M.light(img2, (u, v) => { const tvl = Math.exp(-((u - 0.35) ** 2 + (v - 0.2) ** 2) * 2.5), lamp = Math.exp(-((u - 0.95) ** 2 + (v - 0.4) ** 2) * 4); return [0.35 + tvl * 0.6 + lamp * 0.6, 0.36 + tvl * 0.65 + lamp * 0.42, 0.42 + tvl * 0.8 + lamp * 0.25]; });
+  const cv = await M.develop(img2, { profile: "night", iso: 2500, exposure: 1.35, bloom: 0.3, tilt: 3.5, hdr: 0.55 });
+  M.finish(cv);
+});
+</script>
