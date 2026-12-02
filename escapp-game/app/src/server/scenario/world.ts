@@ -35,7 +35,7 @@ export const THREADS: Thread[] = [
   { id: "w-camille", app: "whatsup", title: "❤️ Camille", initials: "C", color: "#ff6b81", contact: "camille", pinned: true },
   { id: "w-jojo", app: "whatsup", title: "Jojo le Boss", initials: "J", color: "#ffb340", contact: "jojo", pinned: true },
   { id: "w-disco", app: "whatsup", title: "Synergie Disco Night 🕺", initials: "SD", color: "#bf5af2", group: true, members: "Kelly, Steven, Dédé et 84 autres", muted: true },
-  { id: "w-synergies", app: "whatsup", title: "Les Synergies 🔥", initials: "LS", color: "#ff9f0a", group: true, members: "Kelly, Steven, vous" },
+  { id: "w-synergies", app: "whatsup", title: "Les Synergiques 🔥", initials: "LS", color: "#ff9f0a", group: true, members: "Kelly, Steven, vous" },
   { id: "w-gaetan", app: "whatsup", title: "Gaëtan", initials: "G", color: "#64d2ff", contact: "gaetan" },
   { id: "w-duroc", app: "whatsup", title: "Famille Duroc 🙏", initials: "FD", color: "#cc79a7", group: true, members: "Maman, Tonton Fred, Mamie Josette, vous" },
   { id: "w-delattre", app: "whatsup", title: "Famille Delattre 🌷", initials: "FD", color: "#ff6b81", group: true, members: "Danièle, Francis, Camille, Gaëtan, vous" },

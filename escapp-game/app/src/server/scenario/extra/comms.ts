@@ -294,7 +294,7 @@ const DISCO = conv("w-disco", "hdis", [
 ]);
 
 const SYNERGIES = conv("w-synergies", "hsyn", [
-  sys("2026-09-07 9:30", "Kelly a créé le groupe « Les Synergies 🔥 »"),
+  sys("2026-09-07 9:30", "Kelly a créé le groupe « Les Synergiques 🔥 »"),
   sys("2026-09-07 9:30", "Kelly vous a ajouté"),
   ["2026-09-07 9:31", "Kelly", "Bienvenue au stagiaire 😂😂"],
   ["2026-09-07 9:33", "Steven", "Ravi de rejoindre cette aventure humaine 🚀 #onboarding"],

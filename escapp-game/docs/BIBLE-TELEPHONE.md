@@ -260,7 +260,7 @@ Avec les 8 contacts de §4.1, le répertoire compte **34 fiches**.
 | Maître Lacombe-Fontaine | Messages | — | Depuis 7:02 | [Jeu] |
 | Gaëtan | WhatsUp | — | **Vide jusqu’à l’enveloppe 6** | [Document] |
 | Synergie Disco Night 🕺 | WhatsUp | Kelly (admin) et 86 invités, dont Steven et Dédé | Créé le 12 nov. 2026 par Kelly. Flyer, vidéo du micro, Dédé à 0:41 | [Document] ; [Jeu] |
-| Les Synergiques 🔥 | WhatsUp | Kelly, Steven, Max | Créé par Kelly le 7 sept. 2026 | nom [Document, PDF] ; [Jeu] l’appelle « Les Synergies » (à trancher) |
+| Les Synergiques 🔥 | WhatsUp | Kelly, Steven, Max | Créé par Kelly le 7 sept. 2026 | nom [Document, PDF] ; tranché le 2 déc. 2026 : « Les Synergiques » partout, et « Jeudis Synergie » dans la lettre |
 | Famille Delattre 🌷 [Ajout] | WhatsUp | Danièle (admin), Francis, Camille, Gaëtan, Max. **Pas Julie** | Fêtes, photos de trains, météo de Francis | [Ajout] |
 | Famille Duroc 🙏 [Ajout] | WhatsUp | Brigitte (admin), Tonton Fred, Max ; Mamie Josette depuis le 22 nov. | Chaînes, prières, photos de gratin | [Ajout] |
 | Promo 2017 🍻 Les Légendes [Ajout] | WhatsUp | Baptiste, Hugo, Clémence, Max et 9 autres | Bébés, mariages, Dubaï, nostalgie de Max | [Ajout] |

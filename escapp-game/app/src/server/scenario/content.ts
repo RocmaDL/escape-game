@@ -175,7 +175,7 @@ export const ITEMS: ItemDef[] = [
     body: [
       "Monsieur Duroc,",
       "Nous avons le regret de vous informer de notre décision de mettre fin à votre contrat de Chargé de synergie transverse junior, poste que vous occupiez depuis neuf ans.",
-      "Motifs : consommation excessive de café (47 gobelets par jour en moyenne), refus répété de participer aux Jeudis Synergy, impression de cartes Pokémon sur l’imprimante couleur de la direction.",
+      "Motifs : consommation excessive de café (47 gobelets par jour en moyenne), refus répété de participer aux Jeudis Synergie, impression de cartes Pokémon sur l’imprimante couleur de la direction.",
       "Nous vous souhaitons de réussir, ailleurs, au-delà du possible.",
     ],
     signature: "Philippe-Henri Vanderbeck, Président-directeur général, Synergex",
