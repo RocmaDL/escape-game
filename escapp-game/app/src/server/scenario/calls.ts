@@ -42,7 +42,10 @@ const JOJO_GENERIC = "Moi je peux tout pirater, frangin, mais faut me donner un 
 
 function jojoOptions(ctx: CallCtx) {
   const opts: { id: string; label: string }[] = [];
-  if (ctx.isOpen(5) && !ctx.flags.deblurred) opts.push({ id: "radar", label: "La photo du radar, tu peux la déflouter ?" });
+  if (ctx.isOpen(5) && !ctx.flags.deblurred) {
+    opts.push({ id: "radar", label: "La photo du radar, tu peux la déflouter ?" });
+    opts.push({ id: "radar-aide", label: "Je sais pas qui ça peut être…" });
+  }
   if (ctx.isOpen(3) && !ctx.flags.videoHacked) opts.push({ id: "camera", label: "Tu peux pirater une caméra ?" });
   opts.push({ id: "pirate", label: "Faut que tu me pirates un truc" });
   opts.push({ id: "nuit", label: "Raconte-moi ta nuit" });
@@ -108,6 +111,51 @@ const SIMPLE: Record<string, (ctx: CallCtx) => DialogueResult> = {
     end: true,
   }),
 };
+
+/**
+ * Appel entrant refusé ou laissé sonner (bible §2.6 et §4.1, ton de chaque personnage) :
+ * l’appelant tombe sur la messagerie de Max. Il y laisse un message vocal, écrit souvent dans
+ * la foulée, et Jojo rappelle une fois quand l’appel était important (photo du radar).
+ */
+export interface Unanswered {
+  /** Nom affiché dans Téléphone › Messagerie. */
+  from: string;
+  voicemail: { duration: string; transcript: string };
+  /** Message écrit après le vocal. */
+  msg?: { thread: string; from: string; text: string };
+  /** Rappel automatique, en secondes (mises à l’échelle du jeu). */
+  recall?: number;
+}
+
+export function onUnanswered(contact: string, ctx: CallCtx, reason: "declined" | "missed"): Unanswered | null {
+  const declined = reason === "declined";
+  if (contact === "maman") {
+    return {
+      from: "Maman 🙏",
+      voicemail: {
+        duration: "0:12",
+        transcript: declined
+          ? "Mon loulou, tu m’as raccroché au nez ? C’est ta mère. Bon. C’est peut-être la police qui t’oblige. Je voulais juste savoir si tu manges. Rappelle ta mère. Bisous."
+          : "Mon loulou, c’est maman. Tu décroches pas, c’est pas grave, j’ai l’habitude. Je voulais te dire que je pense à toi. Et que le gratin est prêt. Rappelle ta mère.",
+      },
+      msg: { thread: "t-maman", from: "Maman", text: declined ? "Tu m’as raccroché au nez mon loulou 😱🙏 Rappelle ta mère. Tu manges bien au moins ?" : "Je t’ai laissé un message 🙏 Écoute-le. Tu manges bien au moins ?" },
+    };
+  }
+  if (contact === "jojo") {
+    const radar = ctx.isOpen(5) && !ctx.flags.deblurred;
+    return {
+      from: "Jojo le Boss",
+      voicemail: radar
+        ? { duration: "0:13", transcript: "Frérot, décroche ! Ton avocat m’a envoyé une photo de radar toute floue. Je peux la déflouter, mais il me faut un nom pour comparer avec ta galerie. Rappelle-moi. Bruno te fait des bisous. Enfin, elle te fait signe." }
+        : { duration: "0:07", transcript: "Frérot, c’est Jojo. T’es sur messagerie, t’es nul. Rappelle-moi. Ou pas. Si, rappelle." },
+      msg: radar
+        ? { thread: "w-jojo", from: "Jojo", text: declined ? "Frérot tu me raccroches au nez ?? 😤 C’est pour la photo du radar ! Appelle-moi 📞" : "Frérot décroche 📞 C’est pour la photo du radar, il me faut un nom" }
+        : undefined,
+      recall: radar && !ctx.flags.jojoRecall ? 90 : undefined,
+    };
+  }
+  return null;
+}
 
 /**
  * Durée de sonnerie d’un appel sortant (ms), avant que le correspondant décroche ou que la
@@ -257,11 +305,55 @@ export function onChoose(contact: string, option: string, ctx: CallCtx, turn: nu
         input: { placeholder: "Un nom pour comparer" },
       };
     }
+    if (option === "radar-aide") {
+      // Aide sans l’avocat (audit 07, blocage n° 3) : Jojo raisonne, sans donner le nom.
+      return {
+        lines: [
+          { who: "me", text: "Je sais pas qui ça peut être…" },
+          { who: "them", text: "Réfléchis frérot. Le fils du PDG, à l’hôpital, il répète ce que criait le conducteur : « Pourquoi elle m’a fait ça, Julie ?! ». Donc c’est un mec, et une Julie lui a fait un sale coup. T’as lu le prénom Julie où, dans ton tél ? Cherche dans tes messages d’hier soir. Après tu me donnes le nom de son mec, je compare avec ta galerie." },
+        ],
+        options: jojoOptions(ctx),
+        input: { placeholder: "Un nom pour comparer" },
+      };
+    }
     if (option === "pirate") {
       return { lines: [{ who: "me", text: "Faut que tu me pirates un truc." }, { who: "them", text: JOJO_GENERIC }], options: jojoOptions(ctx), input: { placeholder: "Donner une info à Jojo" } };
     }
   }
   return { lines: [], end: true };
+}
+
+/**
+ * Défloutage du radar, mauvais nom (audit 07, blocage n° 3). Jojo distingue trois cas :
+ *  - quelqu’un qui a des photos dans la galerie de Max, mais ce n’est pas le conducteur ;
+ *  - quelqu’un qu’on connaît, mais sans photo à comparer (il dit pourquoi ce n’est pas lui) ;
+ *  - un nom qu’il ne trouve nulle part dans la galerie.
+ * Aucune réplique ne nomme Gaëtan ni ne relie Julie à Synergex (bible §10.1).
+ */
+const RADAR_WRONG: [RegExp, string][] = [
+  [/^(MAMAN|BRIGITTE|BRIGITTEDUROC|MERE|SAMERE|TAMERE|MAMERE)$/, "J’ai comparé avec ta mère. C’est pas ta mère. Heureusement."],
+  [/CAMILLE/, "Camille ? Elle était de garde à l’hôpital toute la nuit, frérot. Et j’ai comparé : c’est pas elle. C’est un mec, au volant."],
+  [/JOSETTE|MAMIE/, "Mamie Josette, à 1 h du mat, au volant d’un SUV jaune ? J’ai comparé avec la photo de son anniv. Non. Même si elle aurait la classe."],
+  [/^(JOJO|JORDAN|JORDANVASSEUR|TOI)$/, "Moi ? J’ai comparé, par acquit de conscience. C’est pas moi : à cette heure-là je dansais avec Bruno."],
+  [/^(MAX|MAXIME|MAXDUROC|MAXIMEDUROC|DUROC|MOI)$/, "Toi ? Toi t’étais perdu dans ta Clio, frérot. J’ai comparé : c’est pas toi."],
+  [/BRUNO|BRUNA/, "Bruno ? Elle était avec moi toute la nuit. Et j’ai comparé : c’est pas elle. Elle, on la reconnaîtrait même floue."],
+  [/BISCOTTE/, "J’ai comparé avec Biscotte. C’est pas Biscotte. Elle conduit pas, elle juge."],
+  [/KELLY/, "Kelly ? Elle filmait le parking. Et j’ai comparé avec ta galerie : c’est pas elle."],
+  [/STEVEN/, "Steven ? Il cherchait sa chaussure dans la fontaine à chocolat. J’ai comparé : c’est pas lui."],
+  [/ENZO/, "Enzo, c’est celui qui a sauté de la voiture, frérot. Le passager. Moi je cherche le conducteur."],
+  [/MARIECHRISTINE|VANDERBECK|VEUVE|HENNEQUIN/, "La femme du PDG ? Sur la vidéo de la caméra elle sort de chez elle à 1 h 36, en robe de chambre. Elle était pas au Burger Titan. Et j’ai pas sa tête dans ta galerie."],
+  [/^DELATTRE$/, "Delattre ? Y en a plusieurs dans ta galerie, frérot. Donne-moi un prénom."],
+  [/^JULIE/, "Julie ? J’ai aucune Julie dans ta galerie. Et réfléchis : celui qui crie « Julie », c’est le conducteur. Un mec à qui une Julie a fait un sale coup. Il me faut lui."],
+  [/DEDE|ANDRE/, "Dédé ? Il cherchait la voiture, il l’avait pas. Et j’ai pas sa tête dans ta galerie."],
+  [/LUCA|TOTO|CORLEONI/, "Les Corleoni ? J’ai pas leur tête dans ta galerie. Donne-moi quelqu’un que t’as en photo, frérot."],
+  [/MOREL/, "Le commandant Morel ? J’ai pas sa tête dans ta galerie. Et je pirate pas la police, frérot. J’ai des principes. Peu, mais j’en ai."],
+  [/GERARD|LEMOINE/, "Gérard, le monsieur de la caméra ? J’ai pas sa tête dans ta galerie. Et un SUV jaune, à son âge, il saurait même pas l’ouvrir."],
+  [/PHILIPPE|PDG/, "Le PDG, c’est la victime, frérot. Et j’ai pas sa tête dans ta galerie. Donne-moi quelqu’un que t’as en photo."],
+];
+
+function radarReply(v: string, value: string): string {
+  for (const [re, line] of RADAR_WRONG) if (re.test(v)) return line;
+  return `« ${value} » ? Y a personne de ce nom dans ta galerie, frérot. Il me faut quelqu’un que t’as en photo dans ton tél, sinon je compare avec quoi ?`;
 }
 
 export function onInput(contact: string, raw: string, ctx: CallCtx): DialogueResult {
@@ -286,8 +378,8 @@ export function onInput(contact: string, raw: string, ctx: CallCtx): DialogueRes
     return { lines: [me, { who: "them", text: "Une DingDong Cam ? Je peux, mais pour quoi faire ? Ton avocat t’a demandé quelque chose ? Reviens quand t’as une raison, j’suis en plein brunch." }], options: opts() };
   }
 
-  // Défloutage du radar
-  if (PUZZLES.env6.answers.includes(v)) {
+  // Défloutage du radar (« Gaëtan la Tisane » compte aussi)
+  if (PUZZLES.env6.answers.includes(v) || v.includes("GAETAN")) {
     if (mode === "radar") {
       return {
         lines: [me, { who: "sys", text: "Un long silence." }, { who: "them", text: "…Frérot. Assieds-toi." }],
@@ -301,7 +393,7 @@ export function onInput(contact: string, raw: string, ctx: CallCtx): DialogueRes
 
   if (mode === "radar") {
     return {
-      lines: [me, { who: "them", text: "J’ai comparé avec ta mère. C’est pas ta mère. Heureusement." }],
+      lines: [me, { who: "them", text: radarReply(v, value) }],
       options: opts(),
       input: { placeholder: "Un autre nom" },
       attempt: { puzzle: "env6", value, ok: false, label: "Jojo" },

@@ -226,7 +226,9 @@ const IG_STORIES: StoryDef[] = [
   { kind: "story", id: "st-max", account: MAX, at: "Hier 20:06", notify: false, frames: [{ media: "selfie-tablier", caption: "On s’incruste 🕺", sticker: "📍 Domaine de la Colombière" }] },
   { kind: "story", id: "st-kelly-1", account: "kelly.compta", at: "Hier 20:02", notify: false, frames: [slide("💅🪩", "Perruque ✅ Paillettes ✅ Dignité ❌", "#c2407a")] },
   { kind: "story", id: "st-kelly-2", account: "kelly.compta", at: "Hier 20:48", notify: false, frames: [slide("🎤", "Le discours du Président (son coupé, merci la compta)", "#3a1d6e")] },
-  { kind: "story", id: "st-kelly-3", account: "kelly.compta", at: "Hier 22:16", notify: false, frames: [slide("🪩😂", "Boney M pour la 3e fois. Quelqu’un arrête le DJ", "#6e2a8c")] },
+  // Bible §8.2 : « Boney M pour la 4e fois » à 23:12 ; la story suit d’une minute. Avec 23:37,
+  // 0:28 et 0:30, ce sont les « 4 stories en 2 heures » du mail Instagrim de 0:31.
+  { kind: "story", id: "st-kelly-3", account: "kelly.compta", at: "Hier 23:13", notify: false, frames: [slide("🪩😂", "Boney M pour la 4e fois. Quelqu’un arrête le DJ", "#6e2a8c")] },
   { kind: "story", id: "st-kelly-4", account: "kelly.compta", at: "Hier 23:37", notify: false, frames: [slide("🍫👟", "Steven a perdu une chaussure dans la fontaine à chocolat", "#5c3a1e")] },
   { kind: "story", id: "st-steven-1", account: "steven.stagiaire", at: "Hier 20:45", notify: false, frames: [slide("🎤🚀", "En direct du discours #leadership", "#0a6cff")] },
   { kind: "story", id: "st-steven-2", account: "steven.stagiaire", at: "Hier 23:10", notify: false, frames: [slide("🕺🤝", "Networking sur le dancefloor (12 cartes de visite distribuées)", "#2d2a6e")] },

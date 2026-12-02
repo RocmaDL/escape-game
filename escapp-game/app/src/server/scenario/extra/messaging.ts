@@ -58,8 +58,9 @@ export const ITEMS: ItemDef[] = [
   { kind: "msg", id: "a-cam-v1c", thread: "w-camille", from: "Camille", at: "Lun. 23:53", notify: false, text: "Je te raconte dans un vocal 😘" },
   { kind: "msg", id: "a-cam-v1d", thread: "w-camille", from: "me", at: "Lun. 23:53", notify: false, text: "Non." },
   {
+    // Durée de la bible (§8.1 : 3 min 47). Le fichier audio:a-cam-v2 doit suivre (agent Médias).
     kind: "msg", id: "a-cam-v2", thread: "w-camille", from: "Camille", at: "Hier 7:58", notify: false,
-    voice: { duration: "0:20", transcript: "Coucou c’est moi, je sors de garde, je suis morte, donc je fais court. Ce soir je suis de nuit encore, donc tu manges sans moi, il reste des pâtes. Pas celles du haut, celles du haut c’est pour Biscotte…" },
+    voice: { duration: "3:47", transcript: "Coucou c’est moi, je sors de garde, je suis morte, donc je fais court. Ce soir je suis de nuit encore, donc tu manges sans moi, il reste des pâtes. Pas celles du haut, celles du haut c’est pour Biscotte…" },
   },
   {
     kind: "msg", id: "a-jo-v1", thread: "w-jojo", from: "Jojo", at: "Hier 19:15", notify: false,

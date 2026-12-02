@@ -168,23 +168,25 @@ export const PUZZLES: Record<string, PuzzleDef> = {
   env3: {
     id: "env3", label: "La plaque du SUV", answers: ["GZ777LB"], normalizer: "code",
     hints: [
-      "Cette voiture jaune ne vous rappelle rien ?",
-      "Les stories de votre collègue Kelly sont très instructives.",
-      "La story du parking, à 0 h 28 : la plaque est lisible.",
+      // Blocage n° 1 du joueur à l’aveugle (audit 07) : la deuxième aide dit où chercher.
+      "Cette voiture jaune, vous l’avez croisée hier soir. Vos collègues filment tout.",
+      "Les stories Instagrim de vos collègues, pendant la soirée. Kelly en a publié jusque sur le parking, en fin de nuit.",
+      "La story du parking de Kelly, à 0 h 28 : la plaque est à l’arrière du SUV jaune. Deux lettres, trois chiffres, deux lettres.",
     ],
   },
   video: {
     id: "video", label: "La vidéo du voisin", answers: ["DINGDONGCAM14"], normalizer: "code",
     hints: [
-      "Un voisin a peut-être tout vu.",
-      "Ce monsieur parle d’une marque de caméra. Votre ami informaticien saura quoi en faire.",
-      "Les réseaux Wi-Fi captés par votre téléphone : cherchez la marque, puis appelez Jojo.",
+      // Blocage n° 2 (audit 07) : l’étape est un appel, pas une réponse à l’avocat.
+      "Un voisin a peut-être tout filmé. Cette fois, je n’attends pas de réponse de votre part : il faut téléphoner à quelqu’un.",
+      "Ce monsieur parle d’une marque de caméra. Appelez votre ami informaticien, il saura quoi en faire.",
+      "Réglages, Wi-Fi : trouvez le réseau qui porte la marque de la caméra. Puis appelez Jojo et donnez-lui ce nom.",
     ],
   },
   env4: {
     id: "env4", label: "Le propriétaire du SUV", answers: ["ENZOVANDERBECK", "VANDERBECKENZO"], normalizer: "code",
     hints: [
-      "Qui se cache derrière @labestia ?",
+      "Qui se cache derrière @labestia ? Le pseudo est collé sur la vitre arrière du SUV, dans la vidéo.",
       "Cherchez ce compte dans Instagrim, et regardez qui il suit.",
       "Le nom de famille vous est familier : il est sur votre lettre de licenciement.",
     ],
@@ -200,8 +202,9 @@ export const PUZZLES: Record<string, PuzzleDef> = {
   env6: {
     id: "env6", label: "Le visage du conducteur", answers: ["GAETAN", "GAETANDELATTRE", "DELATTREGAETAN"], normalizer: "code",
     hints: [
-      "Ce prénom, Julie, vous l’avez déjà lu quelque part.",
-      "Relisez vos tout premiers messages de la soirée.",
+      // Blocage n° 3 (audit 07) : le conducteur parle de Julie, ce n’est pas Julie.
+      "À l’hôpital, c’est le conducteur qui crie « Julie ». Cherchez l’homme à qui une Julie a fait du tort.",
+      "Ce prénom, Julie, vous l’avez lu hier soir, dans un message de Camille, vers 19 h.",
       "Le message de Camille à 19 h 20. Qui est le mari de Julie ? Donnez son prénom à Jojo.",
     ],
   },

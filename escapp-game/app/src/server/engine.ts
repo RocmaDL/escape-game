@@ -2,7 +2,7 @@ import "server-only";
 import { END_CLOCK_MIN, fictionMinutes, fmtClock, TRIAL_CLOCK } from "@/shared/clock";
 import { clampText, normalizeAddress, normalizeCode, normalizeTime } from "@/shared/normalize";
 import type { ActionResult, AppId, ClientAction, JournalEntry, SearchResult } from "@/shared/types";
-import { CONTACT_NAMES, onChoose, onConnect, onInput, ringMs, type CallCtx, type DialogueResult } from "./scenario/calls";
+import { CONTACT_NAMES, onChoose, onConnect, onInput, onUnanswered, ringMs, type CallCtx, type DialogueResult } from "./scenario/calls";
 import { ITEM_BY_ID, type ItemDef } from "./scenario/content";
 import { TRIGGERS, UNSCALED_TRIGGERS, type Effect } from "./scenario/events";
 import {
@@ -325,6 +325,11 @@ export function processDue(game: GameState, ctx: EngineCtx): boolean {
       changed = true;
       continue;
     }
+    if (s.trigger === "__vm" && s.dyn) {
+      deliverVoicemail(game, ctx, s.dyn);
+      changed = true;
+      continue;
+    }
     if (s.dyn) {
       deliverDyn(game, ctx, s);
       changed = true;
@@ -343,6 +348,7 @@ export function processDue(game: GameState, ctx: EngineCtx): boolean {
       call.endedReason = "missed";
       game.callLog.push({ id: call.id, contact: call.contact, contactName: CONTACT_NAMES[call.contact] ?? call.contact, direction: "in", missed: true, t: ctx.now });
       addJournal(game, ctx.now, { kind: "call", text: `Appel manqué de ${CONTACT_NAMES[call.contact]}. On peut rappeler depuis Téléphone.`, link: "#/telephone" });
+      unanswered(game, ctx, call.contact, "missed");
       changed = true;
     }
     if (call.state === "active" && call.leaderId && !ctx.isConnected(call.leaderId)) {
@@ -426,6 +432,8 @@ function finishCall(game: GameState, ctx: EngineCtx, call: CallState, reason: Ca
 }
 
 function startIncomingCall(game: GameState, ctx: EngineCtx, contact: string) {
+  // Le rappel de Jojo n’a plus d’objet une fois la photo défloutée.
+  if (contact === "jojo" && game.flags.deblurred) return;
   if (game.call && game.call.state !== "ended") {
     // Ligne occupée : on retente dans 30 s.
     game.scheduled.push({ id: nextId(game, "s"), at: ctx.now + 30_000, trigger: `__call:${contact}`, step: 0 });
@@ -444,6 +452,32 @@ function startIncomingCall(game: GameState, ctx: EngineCtx, contact: string) {
     turn: 0,
   };
   ctx.push({ title: `Appel de ${CONTACT_NAMES[contact]}`, body: "Toucher pour répondre (le premier qui décroche mène l’appel)", link: "#/call", tag: "call" });
+}
+
+/**
+ * Appel refusé ou manqué : l’appelant tombe sur la messagerie (scenario/calls.ts, onUnanswered).
+ * Le message vocal arrive quelques secondes plus tard dans Téléphone › Messagerie, puis le
+ * message écrit ; un rappel éventuel passe par le pseudo-déclencheur « __call:<contact> ».
+ */
+function unanswered(game: GameState, ctx: EngineCtx, contact: string, reason: "declined" | "missed") {
+  const u = onUnanswered(contact, callCtx(game, "in"), reason);
+  if (!u) return;
+  const id = nextId(game, "vm");
+  const at = ctx.now + 6000;
+  game.scheduled.push({
+    id: nextId(game, "s"), at, trigger: "__vm", step: 0,
+    dyn: { kind: "msg", id, thread: "voicemail", from: u.from, at: "", t: at, voice: { ...u.voicemail, offline: true } },
+  });
+  if (u.msg) scheduleReply(game, ctx, u.msg.thread, u.msg.from, u.msg.text, 9000);
+  if (u.recall) {
+    if (contact === "jojo") game.flags.jojoRecall = ctx.now;
+    game.scheduled.push({ id: nextId(game, "s"), at: ctx.now + u.recall * 1000 * TIME_SCALE, trigger: `__call:${contact}`, step: 0 });
+  }
+}
+
+function deliverVoicemail(game: GameState, ctx: EngineCtx, m: MsgItem) {
+  game.dynItems[m.id] = { ...m, t: ctx.now };
+  addNotif(game, ctx.now, { app: "telephone", title: "Nouveau message vocal", body: `${m.from} · ${m.voice?.duration ?? ""}`, link: "#/telephone/messagerie" });
 }
 
 // Les rappels « ligne occupée » passent par un pseudo-déclencheur.
@@ -777,6 +811,7 @@ export function applyAction(game: GameState, ctx: EngineCtx, playerId: string, a
       call.endedReason = "declined";
       game.callLog.push({ id: call.id, contact: call.contact, contactName: CONTACT_NAMES[call.contact], direction: "in", missed: true, t: ctx.now, label: "refusé" });
       addJournal(game, ctx.now, { kind: "call", by: me.id, text: `a refusé l’appel de ${CONTACT_NAMES[call.contact]}. On peut rappeler depuis Téléphone.` });
+      unanswered(game, ctx, call.contact, "declined");
       return { ok: true };
     }
 
