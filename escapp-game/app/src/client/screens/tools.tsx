@@ -1,9 +1,10 @@
 "use client";
 
 // Minuteur et calculatrice du centre de contrôle. Rien à résoudre ici.
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useGame, useTicker } from "../game";
-import { vibrate } from "../sound";
+import { haptic } from "../sound";
+import { setSys, useSys } from "../ui/ios";
 
 function pad(n: number) {
   return String(n).padStart(2, "0");
@@ -18,19 +19,23 @@ function custody(startedAt: number | null, now: number) {
   return { text: `${h}:${pad(m)}:${pad(s)}`, done: left <= 0 };
 }
 
+/**
+ * Minuteur : un compte à rebours tenu par l’état système (ui/ios.tsx, `timerEnd`). Il continue
+ * dans la Dynamic Island une fois le centre de contrôle fermé, et sonne même dans une appli
+ * (system.tsx, TimerWatcher). Au-dessus, le temps de garde à vue restant (48 h).
+ */
 export function TimerSheet({ onClose }: { onClose: () => void }) {
   const { state, now } = useGame();
+  const { timerEnd } = useSys();
   useTicker(1000);
   const left = custody(state.startedAt, now());
-  const [end, setEnd] = useState<number | null>(null);
-  const rang = useRef(false);
-  const remain = end ? Math.max(0, Math.ceil((end - Date.now()) / 1000)) : null;
-  useEffect(() => {
-    if (remain === 0 && end && !rang.current) {
-      rang.current = true;
-      vibrate([80, 60, 80, 60, 120]);
-    }
-  }, [remain, end]);
+  const remain = timerEnd ? Math.max(0, Math.ceil((timerEnd - Date.now()) / 1000)) : null;
+  const start = (m: number) => {
+    haptic("tap");
+    setSys({ timerEnd: Date.now() + m * 60000, timerRinging: false });
+    onClose();
+    setSys({ cc: false });
+  };
   return (
     <section className="cc-tool" aria-label="Minuteur">
       <header>
@@ -40,18 +45,23 @@ export function TimerSheet({ onClose }: { onClose: () => void }) {
       </header>
       <p className="tool-k">Garde à vue</p>
       <p className="tool-big num">{left.text}</p>
-      <p className="tool-sub">{left.done ? "Les 48 h sont passées." : "Il reste ça avant la fin des 48 h."}</p>
-      <div className="tool-row">
-        {[1, 5, 15].map((m) => (
-          <button key={m} type="button" onClick={() => { rang.current = false; setEnd(Date.now() + m * 60000); }}>
-            {m} min
-          </button>
-        ))}
-      </div>
-      {remain !== null && (
-        <p className="tool-sub" role="status">
-          {remain > 0 ? `Sonnerie dans ${Math.floor(remain / 60)}:${pad(remain % 60)}` : "Ça sonne. Personne ne vient."}
-        </p>
+      <p className="tool-sub">{left.done ? "Les 48 h sont passées." : "Avant la fin des 48 h de garde à vue."}</p>
+      {remain !== null ? (
+        <>
+          <p className="tool-k">Minuteur</p>
+          <p className="tool-big num orange">{Math.floor(remain / 60)}:{pad(remain % 60)}</p>
+          <div className="tool-row">
+            <button type="button" onClick={() => setSys({ timerEnd: null })}>Annuler</button>
+          </div>
+        </>
+      ) : (
+        <div className="tool-row">
+          {[1, 5, 15].map((m) => (
+            <button key={m} type="button" className="go" onClick={() => start(m)}>
+              {m} min
+            </button>
+          ))}
+        </div>
       )}
     </section>
   );

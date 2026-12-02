@@ -1,13 +1,21 @@
 "use client";
 
+// Couche « jeu » et bannières de la fiction (Système B) : pastille et feuille Équipe, bannières
+// iOS des notifications (SYS-52), toasts des autres joueurs (seule bulle de la couche jeu),
+// bandeau de connexion, carte de fin « La vérité » (SYS-121). L’audience et l’épilogue se
+// jouent sur l’écran verrouillé (timeskip.tsx).
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ChatMsg, FictionNotif, JournalEntry, MsgItem } from "@/shared/types";
+import type { ChatMsg, FictionNotif, JournalEntry } from "@/shared/types";
 import { playerById, useGame } from "../game";
 import { go } from "../router";
-import { playPing, stopMusic, vibrate } from "../sound";
-import { Avatar, PlayerStack, rel, StatusBar } from "../ui/common";
+import { haptic, playMusic, playNotif, playTeam, stopMusic } from "../sound";
+import { Avatar, PlayerStack, rel } from "../ui/common";
 import { AppIcon, Ico } from "../ui/icons";
-import { useSys } from "../ui/ios";
+import { Toggle, useSys } from "../ui/ios";
+import { typo } from "../ui/typo";
+import { PhoneGuide } from "./session";
+import { launch } from "./system";
+import { autoLockOn, setAutoLock } from "./timeskip";
 
 // ————————————————————————————————— Pastille et feuille « Équipe »
 
@@ -34,6 +42,8 @@ export function TeamSheet({ initialTab, onClose }: { initialTab: "journal" | "me
   const [filter, setFilter] = useState<"all" | "code" | "discovery" | "lawyer">("all");
   const endRef = useRef<HTMLDivElement>(null);
   const [showLink, setShowLink] = useState(false);
+  const [help, setHelp] = useState(false);
+  const [autolock, setAutolock] = useState(autoLockOn);
   const chatUnread = state.chat.filter((m) => m.by !== state.you.id && m.t > (seen.chat ?? 0)).length;
   const jUnread = state.journal.filter((j) => j.by !== state.you.id && j.t > (seen.journal ?? 0)).length;
 
@@ -98,6 +108,14 @@ export function TeamSheet({ initialTab, onClose }: { initialTab: "journal" | "me
             </span>
           ))}
         </div>
+        <div className="team-tools">
+          <button className="link" aria-expanded={help} onClick={() => setHelp(!help)}>{help ? "Masquer les gestes" : "Gestes du téléphone"}</button>
+          <label className="team-auto">
+            <span>Veille automatique</span>
+            <Toggle on={autolock} label="Veille automatique du téléphone" onChange={(v) => { setAutolock(v); setAutoLock(v); }} />
+          </label>
+        </div>
+        {help && <div className="team-guide"><PhoneGuide /></div>}
         <div className="seg" role="tablist">
           <button role="tab" aria-selected={tab === "journal"} onClick={() => setTab("journal")}>Journal{jUnread > 0 && tab !== "journal" && <span className="app-badge inline">{jUnread}</span>}</button>
           <button role="tab" aria-selected={tab === "messages"} onClick={() => setTab("messages")}>Messages{chatUnread > 0 && tab !== "messages" && <span className="app-badge inline">{chatUnread}</span>}</button>
@@ -185,44 +203,72 @@ function ChatRow({ m, compact }: { m: ChatMsg; compact?: boolean }) {
 
 // ————————————————————————————————— Bannières de la fiction et toasts
 
+/**
+ * Bannières des notifications de la fiction (SYS-52) : une seule à la fois, la plus récente,
+ * avec une petite pile dessous quand d’autres sont arrivées avec elle ; le son de son appli.
+ * Glisser vers le haut la range, tirer vers le bas l’agrandit, toucher ouvre l’appli depuis
+ * la bannière. Rien sur un écran verrouillé posé par-dessus (il affiche ses propres
+ * notifications), ni en mode Concentration.
+ */
 export function FictionBanners({ currentHash }: { currentHash: string }) {
   const { state, mountedAt } = useGame();
-  const { dnd } = useSys();
+  const { dnd, cover, asleep } = useSys();
   const shownRef = useRef<Set<string>>(new Set());
-  const [queue, setQueue] = useState<FictionNotif[]>([]);
+  const [cur, setCur] = useState<(FictionNotif & { more: number; key: number }) | null>(null);
+  const [big, setBig] = useState(false);
   useEffect(() => {
     const fresh = state.notifications.filter((n) => !n.silent && n.t > mountedAt - 3000 && !shownRef.current.has(n.id));
     if (!fresh.length) return;
     fresh.forEach((n) => shownRef.current.add(n.id));
     const visible = fresh.filter((n) => n.link !== currentHash);
-    if (!visible.length || dnd) return;
-    // Plusieurs messages du même fil arrivés ensemble : une seule bannière.
-    const merged: FictionNotif[] = [];
-    for (const n of visible) {
-      const same = merged.find((m) => m.title === n.title);
-      if (same) same.body = `${same.body.startsWith("(") ? same.body.replace(/^\((\d+)/, (_, k) => `(${Number(k) + 1}`) : `(2 messages) ${same.body}`}`;
-      else merged.push({ ...n });
-    }
-    playPing();
-    vibrate(25);
-    setQueue((q) => [...q.filter((x) => !merged.some((m) => m.title === x.title)), ...merged].slice(-2));
-    for (const n of merged) setTimeout(() => setQueue((q) => q.filter((x) => x.id !== n.id)), 4500);
-  }, [state.notifications, mountedAt, currentHash, dnd]);
-  if (!queue.length) return null;
+    if (!visible.length || dnd || cover || asleep) return;
+    const latest = visible[visible.length - 1];
+    playNotif(latest.app);
+    haptic("notif");
+    setBig(false);
+    setCur((c) => ({ ...latest, more: visible.length - 1 + (c && c.title === latest.title ? 1 : 0), key: Date.now() }));
+  }, [state.notifications, mountedAt, currentHash, dnd, cover, asleep]);
+  useEffect(() => {
+    if (!cur || big) return;
+    const t = setTimeout(() => setCur((c) => (c?.key === cur.key ? null : c)), 5000);
+    return () => clearTimeout(t);
+  }, [cur, big]);
+  if (!cur || cover || asleep) return null;
   return (
     <div className="banners" aria-live="polite">
-      {queue.map((n) => (
-        <button key={n.id} className="notif"
-          onPointerDown={(e) => { (e.currentTarget as HTMLElement).dataset.y = String(e.clientY); }}
-          onPointerUp={(e) => { const y0 = Number((e.currentTarget as HTMLElement).dataset.y); if (y0 - e.clientY > 24) { (e.currentTarget as HTMLElement).dataset.swiped = "1"; setQueue((q) => q.filter((x) => x.id !== n.id)); } }}
-          onClick={(e) => { if ((e.currentTarget as HTMLElement).dataset.swiped) return; setQueue((q) => q.filter((x) => x.id !== n.id)); go(n.link); }}>
-          <span className="ic"><AppIcon id={n.app === "systeme" ? "app" : n.app} /></span>
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span className="h">{n.title}<small>maintenant</small></span>
-            <span className="b clamp">{n.body}</span>
-          </span>
-        </button>
-      ))}
+      <button
+        key={cur.key}
+        className={`notif${big ? " big" : ""}${cur.more ? " stacked" : ""}`}
+        onPointerDown={(e) => { (e.currentTarget as HTMLElement).dataset.y = String(e.clientY); }}
+        onPointerUp={(e) => {
+          const el = e.currentTarget as HTMLElement;
+          const dy = e.clientY - Number(el.dataset.y);
+          if (dy < -24) {
+            el.dataset.swiped = "1";
+            setCur(null);
+          } else if (dy > 24) {
+            el.dataset.swiped = "1";
+            setBig(true);
+          }
+        }}
+        onClick={(e) => {
+          const el = e.currentTarget as HTMLElement;
+          if (el.dataset.swiped) {
+            delete el.dataset.swiped;
+            return;
+          }
+          setCur(null);
+          const app = cur.link.replace(/^#\/?/, "").split("/")[0];
+          if (app) launch(app, el, cur.link);
+          else go(cur.link);
+        }}
+      >
+        <span className="ic"><AppIcon id={cur.app === "systeme" ? "systeme" : cur.app} /></span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span className="h">{typo(cur.title)}<small>maintenant</small></span>
+          <span className={`b${big ? "" : " clamp"}`}>{typo(cur.body)}</span>
+        </span>
+      </button>
     </div>
   );
 }
@@ -249,7 +295,7 @@ export function PeerToasts() {
       if (m.t < mountedAt || m.by === identity.playerId) continue;
       const p = playerById(state, m.by);
       toast({ text: `💬 ${p?.name ?? "?"} : ${m.text.slice(0, 80)}`, tone: "info", link: "#/equipe/messages" });
-      playPing();
+      playTeam();
     }
   }, [state.journal, state.chat, state, toast, mountedAt, identity.playerId]);
   return null;
@@ -295,82 +341,58 @@ export function ConnBanner({ onJournal }: { onJournal: () => void }) {
   return null;
 }
 
-// ————————————————————————————————— Audience, fin
+// ————————————————————————————————— Fin : « La vérité »
 
-export function TrialScreen() {
-  const { state } = useGame();
-  const msgs = Object.values(state.items).filter((i): i is MsgItem => i.kind === "msg" && i.tag === "trial").sort((a, b) => a.t - b.t);
-  const endRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    stopMusic(0.4);
-    const a = new Audio("/ambience/court.wav");
-    a.loop = true;
-    a.volume = 0.22;
-    void a.play().catch(() => {});
-    return () => a.pause();
-  }, []);
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-    if (msgs.length) {
-      playPing();
-      vibrate(20);
-    }
-  }, [msgs.length]);
-  return (
-    <div className="screen" style={{ zIndex: 70, background: "linear-gradient(#1a1406, #000 60%)" }}>
-      <StatusBar />
-      <div className="pad" style={{ textAlign: "center", marginTop: 6 }}>
-        <span className="live">Audience en direct</span>
-        <h1 className="t1" style={{ marginTop: 8 }}>Tribunal de Valmont</h1>
-        <p className="small">Maître Lacombe-Fontaine commente pour vous, par SMS.</p>
-      </div>
-      <div className="scroll conv" aria-live="polite" style={{ paddingTop: 16 }}>
-        {msgs.map((m) => (
-          <div key={m.id} className="bub in" style={{ maxWidth: "92%" }}>{m.text}</div>
-        ))}
-        <div className="bub in" style={{ opacity: 0.6 }} aria-hidden>…</div>
-        <div ref={endRef} />
-      </div>
-    </div>
-  );
-}
-
+/**
+ * Carte de fin (couche application, SYS-121) : elle monte par-dessus le téléphone flouté,
+ * sans fausse barre d’état, avec la musique du générique. « Revenir au téléphone » la range ;
+ * l’activité « Libre » de la Dynamic Island la rouvre (SYS-05).
+ */
 export function EndScreen({ onPhone, onJournal, onNew }: { onPhone: () => void; onJournal: () => void; onNew: () => void }) {
   const { state } = useGame();
   const e = state.ending!;
+  const [out, setOut] = useState(false);
+  useEffect(() => {
+    playMusic("credits", { fade: 1.5 });
+  }, []);
+  const leave = (then: () => void) => {
+    setOut(true);
+    setTimeout(then, 320);
+  };
   const colors = ["#ffd60a", "#ff4fb3", "#30d158", "#0a84ff", "#bf5af2"];
+  const confetti = useMemo(() => Array.from({ length: 24 }).map((_, i) => ({ left: `${(i * 37) % 100}%`, background: colors[i % 5], animationDuration: `${4 + (i % 5)}s`, animationDelay: `${(i % 7) * 0.5}s` })), []);
   return (
-    <div className="screen end-scr" style={{ zIndex: 70 }}>
+    <div className={`end-veil${out ? " out" : ""}`} role="dialog" aria-modal="true" aria-label="La vérité">
       <div className="confetti" aria-hidden>
-        {Array.from({ length: 36 }).map((_, i) => (
-          <i key={i} style={{ left: `${(i * 37) % 100}%`, background: colors[i % 5], animationDuration: `${3 + (i % 5)}s`, animationDelay: `${(i % 7) * 0.4}s` }} />
-        ))}
+        {confetti.map((st, i) => <i key={i} style={st} />)}
       </div>
-      <StatusBar />
-      <div className="scroll" style={{ position: "relative", zIndex: 1, paddingBottom: 30 }}>
-        <div className="band" aria-hidden><span>LIBÉRÉ · LIBÉRÉ · LIBÉRÉ · LIBÉRÉ · LIBÉRÉ · LIBÉRÉ</span></div>
-        <div className="pad">
-          <h1 className="hero-title" style={{ margin: "10px 0 6px", fontSize: 40 }}>La vérité.</h1>
-          <p style={{ fontSize: 18, lineHeight: 1.45 }}>{e.summary}</p>
+      <section className="end-card">
+        <div className="grab" aria-hidden />
+        <div className="scroll">
+          <div className="band" aria-hidden><span>LIBÉRÉ · LIBÉRÉ · LIBÉRÉ · LIBÉRÉ · LIBÉRÉ · LIBÉRÉ</span></div>
+          <div className="pad">
+            <h1 className="end-title">La vérité.</h1>
+            <p className="end-sum">{typo(e.summary)}</p>
+          </div>
+          <div className="stat">
+            <div><b>{e.stats.durationMin}</b><span>minutes</span></div>
+            <div><b>{e.stats.codesTried}</b><span>codes tentés</span></div>
+            <div><b>{e.stats.hintsUsed}</b><span>indices</span></div>
+            <div><b>{e.stats.calls}</b><span>appels</span></div>
+            <div><b>{e.stats.discoveries}</b><span>pièces vues</span></div>
+            <div><b>{e.stats.players}</b><span>enquêteurs</span></div>
+          </div>
+          <h2 className="sec">Épilogue</h2>
+          <div className="group">
+            {e.epilogue.map((l, i) => <div key={i} className="cell"><span className="s wrap" style={{ color: "#fff", fontSize: 15 }}>{typo(l)}</span></div>)}
+          </div>
+          <div className="foot" style={{ marginTop: 16 }}>
+            <button className="btn" onClick={() => leave(onPhone)}>Revenir au téléphone</button>
+            <button className="btn sec2" onClick={() => leave(onJournal)}>Relire le journal</button>
+            <button className="btn sec2" onClick={() => { stopMusic(1); onNew(); }}>Nouvelle partie</button>
+          </div>
         </div>
-        <div className="stat">
-          <div><b>{e.stats.durationMin}</b><span>minutes</span></div>
-          <div><b>{e.stats.codesTried}</b><span>codes tentés</span></div>
-          <div><b>{e.stats.hintsUsed}</b><span>indices</span></div>
-          <div><b>{e.stats.calls}</b><span>appels</span></div>
-          <div><b>{e.stats.discoveries}</b><span>pièces vues</span></div>
-          <div><b>{e.stats.players}</b><span>enquêteurs</span></div>
-        </div>
-        <h2 className="sec">Épilogue</h2>
-        <div className="group">
-          {e.epilogue.map((l, i) => <div key={i} className="cell"><span className="s wrap" style={{ color: "#fff", fontSize: 15 }}>{l}</span></div>)}
-        </div>
-        <div className="foot" style={{ marginTop: 16 }}>
-          <button className="btn" onClick={onJournal}>Relire le journal</button>
-          <button className="btn sec2" onClick={onPhone}>Revenir au téléphone</button>
-          <button className="btn sec2" onClick={onNew}>Nouvelle partie</button>
-        </div>
-      </div>
+      </section>
     </div>
   );
 }

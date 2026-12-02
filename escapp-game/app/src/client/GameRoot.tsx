@@ -8,8 +8,12 @@ import { preloadApps, renderApp } from "./apps/registry";
 import { GameProvider, useGame } from "./game";
 import { api, clearIdentity, getRecent, getSessionIdentity, readSession, setIdentity, subscribeSession, type Identity } from "./identity";
 import { go, useRoute } from "./router";
-import { ConnBanner, EndScreen, FictionBanners, PeerToasts, TeamPill, TeamSheet, Toasts, TrialScreen } from "./screens/overlays";
-import { ControlCenter, DynamicIsland, HomeBar, NotificationCenter, PhoneStage, SystemGestures } from "./screens/system";
+import { ConnBanner, EndScreen, FictionBanners, PeerToasts, TeamPill, TeamSheet, Toasts } from "./screens/overlays";
+import { ControlCenter, DeviceButtons, DynamicIsland, HomeBar, NotificationCenter, PhoneStage, ScreenshotLayer, SystemGestures, TimerWatcher, VolumeHud } from "./screens/system";
+import { Spotlight } from "./screens/spotlight";
+import { AppSwitcher } from "./screens/switcher";
+import { EpilogueCover, pressSide, SleepLayer, TrialCover } from "./screens/timeskip";
+import { SfxBridge } from "./sfx-bridge";
 import { PhoneHome } from "./screens/home";
 import { CameraView, LockScreen } from "./screens/lock";
 import { Prologue } from "./screens/phone";
@@ -18,7 +22,7 @@ import { Spinner } from "./ui/common";
 import { ItemViewer } from "./ui/media";
 import { AlertHost } from "./ui/alert";
 import { getSys, setSys, useSys } from "./ui/ios";
-import { currentMusic, stopMusic } from "./sound";
+import { currentMusic, getVolume, stopMusic } from "./sound";
 
 type Phase =
   | { k: "loading" }
@@ -98,9 +102,13 @@ export function GameRoot({ code: rawCode }: { code: string }) {
     }
   };
 
+  // Sur ordinateur, le téléphone a ses boutons sur la tranche (volume, bouton latéral).
   const shell = (child: React.ReactNode) => (
     <div className="stage">
-      <main className="device">{child}</main>
+      <div className="device-wrap">
+        <main className="device">{child}</main>
+        <DeviceButtons onSide={pressSide} />
+      </div>
       <p className="stage-note">L’Afterwork se joue sur téléphone. Sur ordinateur, il s’affiche dans un cadre de téléphone.</p>
     </div>
   );
@@ -206,12 +214,40 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
   // Un appel entrant réapparaît même si on avait réduit le précédent.
   const call = state.call;
   const callVisible = !!call && (call.state === "ringing" || callMin !== call.id);
+  // Le curseur de volume du centre de contrôle part du volume réel (enregistré par sound.ts).
+  useEffect(() => {
+    setSys({ volume: getVolume() });
+  }, []);
+  // Un appel passe devant la recherche, le sélecteur et les centres.
+  useEffect(() => {
+    if (callVisible) setSys({ spotlight: false, switcher: false, nc: false, cc: false });
+  }, [callVisible]);
   useEffect(() => {
     if (call && call.state !== "ended") {
       if (currentMusic() === "dance") stopMusic(0.3);
       setSys({ cam: false });
     }
   }, [call]);
+
+  // Audience et fin vécues en direct : le téléphone se verrouille (saut dans le temps), puis
+  // l’épilogue passe sur l’écran verrouillé avant la carte « La vérité » (timeskip.tsx).
+  const prevStatus = useRef<string | null>(null);
+  const [trialAnimate, setTrialAnimate] = useState(false);
+  const [epiDone, setEpiDone] = useState(() => state.status === "ended");
+  useEffect(() => {
+    const p = prevStatus.current;
+    prevStatus.current = state.status;
+    const calm = { nc: false, cc: false, spotlight: false, switcher: false, asleep: false, idle: false, cam: false };
+    if (state.status === "trial" && p !== "trial") {
+      setTrialAnimate(p === "playing");
+      setSys({ ...calm, cover: "trial" });
+    } else if (state.status === "ended" && p !== "ended") {
+      if (p === "trial" || p === "playing") {
+        setEpiDone(false);
+        setSys({ ...calm, cover: "epilogue" });
+      } else setEpiDone(true);
+    }
+  }, [state.status]);
 
   const leave = async () => {
     await g.act({ type: "leave" });
@@ -270,7 +306,10 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
   const inApp = unlocked && route.length > 0 && route[0] !== "call";
   // Visionneuses plein écran (pièce, vidéo, story) : pas de pastille ni de barre par-dessus.
   const fullView = unlocked && (route[0] === "view" || (route[0] === "instagrim" && route[1] === "story"));
-  const overlayOpen = !!team || callVisible || state.status === "trial" || (state.status === "ended" && !endHidden);
+  const showEnd = state.status === "ended" && epiDone && !endHidden;
+  const covered = sys.cover !== null || sys.asleep;
+  const overlayOpen = !!team || callVisible || showEnd || covered;
+  const onHome = unlocked && !inApp && !overlayOpen && route[0] !== "call";
 
   return (
     <>
@@ -280,31 +319,35 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
           <LockScreen leaving={unlocked} />
         </div>
       )}
-      <DynamicIsland hidden={callVisible || fullView || state.status === "trial"} unlocking={unlockAnim} onOpenCall={() => { setCallMin(null); go("#/call"); }} />
-      <SystemGestures inApp={inApp && !fullView && !overlayOpen} allowTop={!fullView && !overlayOpen} unlocked={unlocked} />
+      <DynamicIsland
+        hidden={callVisible || fullView}
+        unlocking={unlockAnim}
+        showVerdict={state.status === "ended" && endHidden}
+        onOpenEnd={() => setEndHidden(false)}
+        onOpenCall={() => { setCallMin(null); go("#/call"); }}
+      />
+      <SystemGestures inApp={inApp && !fullView && !overlayOpen} allowTop={!fullView && !overlayOpen} unlocked={unlocked} onHome={onHome} />
       {inApp && !fullView && !overlayOpen && <HomeBar />}
       {lateBanner && (
         <button className="toast late-banner" onClick={() => { setLateBanner(false); sessionStorage.setItem(prologueKey, "1"); setTeam("journal"); }}>
           Tu arrives en cours de partie. <b style={{ color: "#ffd60a" }}>Voir le journal</b>
         </button>
       )}
-      {!team && !callVisible && !fullView && <TeamPill onOpen={() => setTeam("journal")} />}
+      {!team && !callVisible && !fullView && !covered && <TeamPill onOpen={() => setTeam("journal")} />}
       {callVisible && <CallScreen onMinimize={() => { setCallMin(call!.id); if (route[0] === "call") window.location.replace("#/telephone"); }} />}
-      {state.status === "trial" && <TrialScreen />}
-      {state.status === "ended" && !endHidden && (
+      {sys.cover === "trial" && state.status === "trial" && <TrialCover animate={trialAnimate} />}
+      {sys.cover === "epilogue" && state.status === "ended" && <EpilogueCover onDone={() => setEpiDone(true)} />}
+      {showEnd && (
         <EndScreen
-          onPhone={() => setEndHidden(true)}
-          onJournal={() => { setEndHidden(true); setTeam("journal"); }}
+          onPhone={() => { setEndHidden(true); setSys({ cover: null }); }}
+          onJournal={() => { setEndHidden(true); setSys({ cover: null }); setTeam("journal"); }}
           onNew={() => { window.location.href = "/?nouvelle=1"; }}
         />
       )}
-      {state.status === "ended" && endHidden && !team && !callVisible && !fullView && (
-        <button className="endpill" onClick={() => setEndHidden(false)} aria-label="Verdict : Max est libre. Revoir la fin">
-          <span className="pill">⚖️ Verdict</span>
-        </button>
-      )}
       {team && <TeamSheet initialTab={team} onClose={() => setTeam(null)} />}
       {unlocked && <FictionBanners currentHash={hash} />}
+      {unlocked && <Spotlight />}
+      {unlocked && <AppSwitcher currentApp={inApp ? route[0] : ""} />}
       <NotificationCenter />
       <ControlCenter />
       {sys.cam && (
@@ -312,10 +355,15 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
           <CameraView onClose={() => setSys({ cam: false })} />
         </div>
       )}
+      <SleepLayer active={state.status === "playing" || (state.status === "ended" && endHidden)} />
       {sys.brightness < 0.99 && <div className="dimmer" style={{ opacity: (1 - sys.brightness) * 0.85 }} aria-hidden />}
       {sys.torch && unlocked && <div className="torch-glow" aria-hidden />}
+      <ScreenshotLayer />
+      <VolumeHud />
       {/* Alertes, feuilles d’actions et HUD de la fiction (ui/alert.tsx). */}
       <AlertHost />
+      <TimerWatcher />
+      <SfxBridge />
       <PeerToasts />
       <Toasts />
       <ConnBanner onJournal={() => setTeam("journal")} />

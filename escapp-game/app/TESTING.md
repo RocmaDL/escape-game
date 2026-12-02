@@ -23,7 +23,7 @@ Fausses fins : choisir la veuve, Enzo, les Corleoni ou « Moi-même » au volant
 1. Accueil → Nouvelle partie → pseudo → Salon (code, QR, copier le lien, notifications, Modifier, Quitter).
 2. Deuxième onglet sur `/p/CODE` → rejoindre (pseudo déjà pris → proposition ; couleur prise grisée).
 3. Commencer → prologue chez tous → Allumer le téléphone → notifications → code faux (message neutre, journal) → « Besoin d’aide ? » → bon code : déverrouillé chez tous + cinématique Enveloppe 1.
-4. Chaque appli depuis l’écran d’accueil, retour « ‹ Accueil », bouton retour du navigateur.
+4. Chaque appli depuis l’écran d’accueil (elle grandit depuis son icône et y revient), retour « ‹ Accueil », bouton retour du navigateur.
 5. Pièces du Dossier → visionneuses (papier, photo, vidéo, story) → les pastilles « vu par » se remplissent.
 6. Appel : un onglet appelle Jojo (meneur) ; l’autre voit « tu suis l’appel » sans pouvoir agir ; « Quitter l’écran d’appel » → barre verte « Suivre ».
 7. Appel entrant : sonne partout ; le premier qui décroche mène ; refuser → appel manqué dans Téléphone › Récents.
@@ -31,7 +31,19 @@ Fausses fins : choisir la veuve, Enzo, les Corleoni ou « Moi-même » au volant
 9. Couper le serveur quelques secondes → bandeau orange, puis vert « N événements manqués ».
 10. Fermer un onglet puis rouvrir `/p/CODE` dans un nouvel onglet → reprise automatique de la place ; si la place est occupée → nouveau joueur ou « Je suis … ».
 11. 5ᵉ joueur → « Partie complète ».
-12. Fin : audience en direct, écran « La vérité », épilogue, statistiques, Relire le journal, Nouvelle partie.
+12. Fin : après la bonne déposition, le téléphone se verrouille chez tous (écran noir, bruit de verrou), l’heure défile jusqu’à 9:00, la batterie se recharge, légende « Deux heures plus tard ». L’audience se suit sur l’écran verrouillé (SMS de l’avocat un à un, activité en direct « Tribunal de Valmont ») ; glisser vers le haut déverrouille et l’activité passe dans la Dynamic Island (toucher pour l’agrandir). Au verdict, les messages de la fin arrivent un à un sur l’écran verrouillé, puis la carte « La vérité » monte (statistiques, épilogue, musique). « Revenir au téléphone » la range ; l’île affiche « Libre » et la rouvre. Relire le journal, Nouvelle partie. Recharger pendant l’audience : arrivée directe au direct, sans rejouer le saut.
+
+## Couche système
+
+13. Mode d’emploi : au salon et dans la feuille Équipe (« Gestes du téléphone »). Plus aucune bulle « Glissez vers le haut » dans le téléphone.
+14. Centre de notifications (glisser vers le bas depuis le haut, à gauche) : notifications de la partie, puis l’historique de la nuit. Rien entre 23 h et 2 h 30 hormis les trois alertes système de la bible §8. Toucher une notification ouvre son appli ; « Effacer » demande confirmation.
+15. Centre de contrôle (haut, à droite) : mode Avion, données, Wi-Fi (ouvre Réglages), Bluetooth, Concentration (plus de bannières), luminosité et volume, lampe, minuteur, calculatrice, appareil photo, orientation, capture d’écran (flash, vignette). Chaque réglage répond par un petit panneau iOS. Minuteur 1 min : le compte à rebours passe dans la Dynamic Island et sonne même dans une appli.
+16. Recherche (sur l’accueil, glisser vers le bas au milieu) : « maman », « wifi », un mot d’un message déjà reçu → applis, contacts, messages, mails, notes (titre seul si verrouillée), réglages. Un mot qui n’existe que dans une enveloppe fermée ne donne que « Rechercher sur le Web » (ex. « foch » avant l’enveloppe 5).
+17. Sélecteur d’applis (dans une appli : glisser depuis la barre du bas et maintenir ; sur ordinateur, toucher deux fois la barre) : une carte par appli ouverte, avec son dernier écran. Toucher ouvre, glisser une carte vers le haut la ferme.
+18. Dynamic Island : pendant un appel réduit, durée et ondes ; toucher l’agrandit (Raccrocher, Ouvrir l’appel). Minuteur en cours, audience en direct, « Libre » après la fin.
+19. Bannières : une seule à la fois, avec le son de son appli ; glisser vers le haut la range, tirer vers le bas l’agrandit, toucher ouvre l’appli. Aucune en Concentration.
+20. Veille : 90 s sans toucher → écran assombri ; 3 min → écran éteint. Un appel ou une notification le rallume ; toucher → écran verrouillé avec ce qui est arrivé entre-temps, glisser vers le haut pour revenir. Désactivable dans la feuille Équipe (« Veille automatique »). Sur ordinateur, les boutons du cadre : latéral (veille et réveil), volume (HUD le long du bord gauche), Action.
+21. Sons : réception propre à chaque appli, envoi, tonalité d’appel sortant, sonnerie, verrouillage et déverrouillage, clic du clavier, capture d’écran. Fichiers dans `public/audio/` ; s’il en manque un, le son est synthétisé.
 
 Monkey testing : cliquer partout, double-cliquer les boutons d’envoi, taper n’importe quoi dans les champs,
 recharger la page à tout moment, naviguer en arrière/en avant, ouvrir des URL inventées (`#/n-importe-quoi`, `/p/XXXXXX`).
