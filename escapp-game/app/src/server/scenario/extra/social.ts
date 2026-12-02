@@ -335,6 +335,17 @@ export const ITEMS: ItemDef[] = [
   },
 
   // ————————————————————————————————— [A2 Social] LA VOIX DE VALMONT : articles d’ambiance
+  // Notifié sur l’écran verrouillé à 6:47 (world.ts, LOCK_NOTIFS) : coup de pouce pour le code du téléphone.
+  {
+    kind: "article", id: "art-codes", site: "La Voix de Valmont", section: "Société", date: "Aujourd’hui", url: "lavoixdevalmont.fr/societe/code-date-de-naissance", notify: false,
+    title: "Une personne sur trois utilise sa date de naissance comme code de téléphone",
+    lead: "Selon un sondage maison réalisé au marché de la République, entre les endives et le café.",
+    body: [
+      "Jour, mois, année : six chiffres, et le téléphone s’ouvre. « C’est le premier code qu’on essaie », soupire un serrurier valmontois, qui préfère rester anonyme « parce que mes clients aussi lisent La Voix ».",
+      "Les autres ? 123456, 000000, et un irréductible qui a choisi le code postal de sa belle-mère. « Comme ça, je ne l’oublie jamais. Elle non plus. »",
+      "Nos conseils : changez de code. Et si vous gardez votre date de naissance, ne l’écrivez pas en toutes lettres dans vos messages.",
+    ],
+  },
   {
     kind: "article", id: "art-pompon", site: "La Voix de Valmont", section: "Chiens perdus", date: "Hier", url: "lavoixdevalmont.fr/chiens-perdus/pompon", notify: false,
     title: "Chien perdu : Pompon, caniche abricot, répond à « Pompon » ou à « fromage »",
@@ -381,7 +392,7 @@ export const BASE: string[] = [
   "fb-monique", "fb-paulette", "fb-jeanmarc", "fb-synergex-fontaine", "fb-video-lasagnes", "fb-video-chat", "fb-video-burger",
   "ig-jojo", "ig-kelly-tablier", "ig-steven-buffet", "ig-valmont-memes", "ig-compta-memes", "ig-synergex", "ig-famiglia",
   "ig-burgertitan", "ig-biscotte", "ig-reel-steven", "ig-reel-tram", "ig-reel-chat",
-  "art-pompon", "art-pluie", "art-fontaine", "art-pigeon", "art-tram", "art-levain", "art-meteo", "art-self", "art-veto",
+  "art-pompon", "art-pluie", "art-fontaine", "art-pigeon", "art-tram", "art-levain", "art-meteo", "art-self", "art-veto", "art-codes",
 ];
 
 export const STEPS: Record<string, Step[]> = {

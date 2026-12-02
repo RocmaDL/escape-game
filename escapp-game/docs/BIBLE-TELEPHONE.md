@@ -677,6 +677,7 @@ Ce que dit le document [Document], et ce que chaque appli doit montrer. « **au
 | 6:31 | Brigitte vous a identifié (mail Facebouc) | Gmaille | [Jeu] |
 | 6:31 → 6:58 | 14 appels manqués de Maman ; messages vocaux à 6:44 et 6:57 ; SMS à 6:51, 6:52 (« Je t’ai appelé 11 fois ») et 6:58 | Téléphone, Messages | [Document] (14 appels) [Jeu] |
 | 6:40-6:41 | Jojo : « Frérot j’ai trouvé l’amour 😍😍😍 » (vocal), puis un appel manqué | WhatsUp, Téléphone | [Document] [Jeu] |
+| 6:47 | La Voix de Valmont (notification, écran verrouillé) : « Une personne sur trois utilise sa date de naissance comme code de téléphone » (chiffre d’un « sondage maison », parodique). Article dans La Voix, rubrique Société | La Voix | [Jeu] |
 | 7:00 | Max se réveille en cellule | — | [Document] |
 | 7:02 | « Numéro inconnu » : Maître Lacombe-Fontaine | Écran verrouillé | [Document] [Jeu] |
 

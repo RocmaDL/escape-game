@@ -62,6 +62,8 @@ export const LOCK_NOTIFS: LockScreenNotif[] = [
   { id: "ln-avocat", app: "messages", from: "+33 6 39 98 00 64", text: "Êtes-vous bien Monsieur Maxime Duroc, né à Roubaix le 14 mars 1994 ? Je me présente : Maître Hubert Lacombe-Fontaine, votre avocat commis d’office. Votre situation me semble profondément injuste, et j’ai appris par des voies que je ne saurais dévoiler que vous aviez conservé votre téléphone. Veuillez agréer…", at: "7:02", link: "#/messages/t-avocat" },
   { id: "ln-maman-sms", app: "messages", from: "Maman 🙏", text: "Ta copine dit que tu es pas rentré !!! 😱😱 Réponds à ta mère", at: "6:58", link: "#/messages/t-maman" },
   { id: "ln-maman", app: "telephone", from: "Maman 🙏", text: "14 appels manqués", at: "6:58", link: "#/telephone" },
+  // Coup de pouce pour le code du téléphone (bible §8.2, 6:47) : la date de naissance est dans le SMS de l’avocat.
+  { id: "ln-voix-codes", app: "lavoix", from: "La Voix de Valmont", text: "Une personne sur trois utilise sa date de naissance comme code de téléphone. Les cambrioleurs disent merci.", at: "6:47", link: "#/navigateur/art-codes" },
   { id: "ln-jojo", app: "whatsup", from: "Jojo le Boss", text: "Frérot j’ai trouvé l’amour 😍😍😍", at: "6:40", link: "#/whatsup/w-jojo" },
   { id: "ln-camille", app: "whatsup", from: "❤️ Camille", text: "T’es rentré ? Réponds stp", at: "2:14", link: "#/whatsup/w-camille" },
 ];
@@ -626,7 +628,7 @@ export const PLACES: PlaceDef[] = [
 // [Social 2] La recherche ne livre rien : l’action « open » livre la page qu’on ouvre (engine.ts).
 export const ALWAYS_SEARCHABLE_ARTICLES = [
   "art-synergex", "art-cafe", "art-dingdong", "art-horoscope", "art-rodeo", "art-tram", "art-levain", "art-meteo", "art-self", "art-veto",
-  "art-pompon", "art-pluie", "art-fontaine", "art-pigeon",
+  "art-pompon", "art-pluie", "art-fontaine", "art-pigeon", "art-codes",
   "web-forum", "web-disco", "web-demission", "web-wiki", "web-intranet", "web-carrieres", "web-gav", "web-burger", "web-wizh", "web-bonrecoin", "web-mutuelle",
 ];
 
@@ -646,6 +648,7 @@ export const ARTICLE_KEYWORDS: Record<string, string[]> = {
   "art-meteo": ["meteo", "pluie", "vent", "temps"],
   "art-self": ["self", "menu", "cantine", "frites", "vendredi"],
   "art-veto": ["veterinaire", "veto", "chat", "biscotte", "pattes", "vomit"],
+  "art-codes": ["code", "telephone", "naissance", "date", "sondage", "cambrioleur"],
   "art-pompon": ["pompon", "chien", "perdu", "caniche", "fromage"],
   "art-pluie": ["pluie", "toit", "mairie", "preau", "conseil"],
   "art-fontaine": ["fontaine", "chocolat", "colombiere", "afterwork", "disco"],
