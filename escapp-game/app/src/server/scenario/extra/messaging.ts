@@ -1,6 +1,7 @@
 import "server-only";
 import type { ItemDef } from "../content";
 import type { Step } from "../events";
+import type { WaStatus } from "@/shared/types";
 
 // [Proposition] Vie déjà dans le téléphone au déverrouillage.
 // Préfixe « a- » : à date égale, ces messages se rangent avant ceux de l’enquête.
@@ -241,6 +242,16 @@ export const BASE: string[] = [
   "a-cam-v1", "a-cam-v1b", "a-cam-v1c", "a-cam-v1d", "a-cam-v2", "a-jo-v1", "a-disco-v1",
   "vm-maman-1", "vm-maman-657", "vm-jojo", "vm-synergex", "vm-camille", "vm-dentiste", "vm-josette",
   "mail-disco-costumes", "mail-capsules", "mail-facebouc", "mail-linkedout", "mail-instagrim", "mail-camille-planning", "mail-josette", "mail-mutuelle-flandres",
+];
+
+// WhatsUp › Actus : statuts du jour (servis par projection.ts, plus codés côté client).
+// Bible §8.2 : statut de Kelly à 23:58. Sa photo n’est pas la vidéo Boney M., filmée avec le
+// téléphone de Max (bible §8.2, 23:40) : son statut est un texte. Aucun indice.
+export const WA_STATUS: WaStatus[] = [
+  { who: "Kelly Compta 😂", color: "#ff9f0a", bg: "#c2185b", text: "Afterwork de l’année 😂😂 Je dis rien mais tout est dans mes stories", at: "Hier 23:58" },
+  { who: "Steven (stagiaire)", color: "#30d158", bg: "#1565c0", text: "Networking & lasagnes 🤌 #mindset", at: "Hier 22:10", media: "buffet" },
+  { who: "Maman 🙏", color: "#cc79a7", bg: "#6a1b9a", text: "Bon samedi 🌹🙏 Il pleut à Valmont mais pas dans nos cœurs", at: "6:30" },
+  { who: "Jojo le Boss", color: "#ffb340", bg: "#00796b", text: "AMOUREUX 😍 (ne pas me déranger sauf urgence ou lasagnes)", at: "6:41" },
 ];
 
 const VOICEMAIL_NOTIF = (body: string) => ({ notify: { app: "telephone" as const, title: "Nouveau message vocal", body, link: "#/telephone/messagerie" } });

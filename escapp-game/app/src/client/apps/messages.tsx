@@ -2,7 +2,7 @@
 
 import "./messages.css";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { Item, MsgItem, RequestItem, Thread } from "@/shared/types";
+import type { Item, MsgItem, RequestItem, Thread, WaStatus } from "@/shared/types";
 import { playerById, useGame, useTicker, useView } from "../game";
 import { back, go } from "../router";
 import { Contact, StatusBar } from "../ui/common";
@@ -1433,15 +1433,8 @@ function WaChats({ rows }: { rows: ReturnType<typeof useWaThreads> }) {
   );
 }
 
-// Statuts du jour : texte ou photo (médias déjà livrés au déverrouillage), sans indice.
-const WA_STATUS: { who: string; color: string; bg: string; text: string; at: string; media?: string }[] = [
-  { who: "Kelly Compta 😂", color: "#ff9f0a", bg: "#c2185b", text: "Afterwork de l’année 😂😂 Je dis rien mais je dis tout", at: "Hier 23:58", media: "dance-1" },
-  { who: "Steven (stagiaire)", color: "#30d158", bg: "#1565c0", text: "Networking & lasagnes 🤌 #mindset", at: "Hier 22:10", media: "buffet" },
-  { who: "Maman 🙏", color: "#cc79a7", bg: "#6a1b9a", text: "Bon samedi 🌹🙏 Il pleut à Valmont mais pas dans nos cœurs", at: "6:30" },
-  { who: "Jojo le Boss", color: "#ffb340", bg: "#00796b", text: "AMOUREUX 😍 (ne pas me déranger sauf urgence ou lasagnes)", at: "6:41" },
-];
-
-function StatusThumb({ s }: { s: (typeof WA_STATUS)[number] }) {
+// Statuts du jour : servis par le serveur (server/scenario/extra/messaging.ts, WA_STATUS).
+function StatusThumb({ s }: { s: WaStatus }) {
   const { media } = useGame();
   const [broken, setBroken] = useState(false);
   if (s.media && !broken) return <img className="wa-status-thumb img" src={media(s.media)} alt="" onError={() => setBroken(true)} />;
@@ -1449,9 +1442,10 @@ function StatusThumb({ s }: { s: (typeof WA_STATUS)[number] }) {
 }
 
 function WaUpdates() {
-  const { media } = useGame();
+  const { state, media } = useGame();
+  const statuses = state.waStatus ?? [];
   const [open, setOpen] = useState<number | null>(null);
-  const s = open !== null ? WA_STATUS[open] : null;
+  const s = open !== null ? statuses[open] ?? null : null;
   return (
     <>
       <header className="wa-top small">
@@ -1466,7 +1460,7 @@ function WaUpdates() {
             <span className="wa-ring off"><Contact initials="M" color="#56b4e9" size={60} /><b>+</b></span>
             <span>Ajouter un statut</span>
           </div>
-          {WA_STATUS.map((x, i) => (
+          {statuses.map((x, i) => (
             <button key={x.who} className="wa-status" onClick={() => setOpen(i)} aria-label={`Statut de ${x.who}`}>
               <span className="wa-ring"><StatusThumb s={x} /></span>
               <span>{x.who.replace(/ [^\p{L}]+$/u, "")}</span>
