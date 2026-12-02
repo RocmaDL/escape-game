@@ -8,17 +8,19 @@ import { renderMedia } from "@/server/media";
 export const dynamic = "force-dynamic";
 
 // Médias privés : un fichier n’est servi que si la pièce qui le contient a été livrée.
-// Ordre : fichier produit (media/out) → illustration SVG de secours (server/media.ts).
+// Ordre : fichier produit (media/out, images fixes des vidéos en premier) → illustration SVG de secours (server/media.ts).
 const OUT = path.join(process.cwd(), "media", "out");
-const TYPES: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".wav": "audio/wav" };
+const TYPES: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".wav": "audio/wav", ".vtt": "text/vtt; charset=utf-8" };
 
 function findFile(name: string): string | null {
   const safe = name.replace(/[^a-z0-9:_-]/gi, "");
   const [kind, id] = safe.includes(":") ? safe.split(":") : ["", safe];
   const cands =
     kind === "video" ? [path.join(OUT, "video", `${id}.mp4`)]
+    : kind === "vtt" ? [path.join(OUT, "video", `${id}.vtt`)]
     : kind === "audio" ? [".m4a", ".mp3", ".wav"].map((e) => path.join(OUT, "audio", `${id}${e}`))
-    : [".webp", ".png", ".jpg"].map((e) => path.join(OUT, `${id}${e}`));
+    : // Images fixes tirées des vidéos (media/out/video/stills) d’abord, puis les images seules.
+      [path.join(OUT, "video", "stills", `${id}.webp`), ...[".webp", ".png", ".jpg"].map((e) => path.join(OUT, `${id}${e}`))];
   return cands.find((f) => existsSync(/*turbopackIgnore: true*/ f)) ?? null;
 }
 

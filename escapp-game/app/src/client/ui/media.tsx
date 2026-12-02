@@ -43,7 +43,9 @@ export function VideoPlayer({ video, autoPlay = false }: { video: VideoItem; aut
   useView(video.id);
   if (video.mp4 && !broken) {
     return (
-      <video className="vreal" src={media(`video:${video.id}`)} poster={media(video.poster)} controls playsInline autoPlay={autoPlay} preload="metadata" aria-label={`Vidéo : ${video.title}`} onError={() => setBroken(true)} />
+      <video className="vreal" src={media(`video:${video.id}`)} poster={media(video.poster)} controls playsInline autoPlay={autoPlay} preload="metadata" aria-label={`Vidéo : ${video.title}`} onError={() => setBroken(true)}>
+        <track kind="captions" srcLang="fr" label="Français" default src={media(`vtt:${video.id}`)} />
+      </video>
     );
   }
   return <FramePlayer video={video} autoPlay={autoPlay} />;

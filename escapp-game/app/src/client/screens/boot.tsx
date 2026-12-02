@@ -7,7 +7,7 @@
 // SMS de l’avocat en direct (lock.tsx, `isFreshBoot()`).
 import "./boot.css";
 import { useEffect, useState } from "react";
-import { vibrate } from "../sound";
+import { playSfx, vibrate } from "../sound";
 import { reducedMotion } from "../ui/ios";
 
 // ————————————————————————————————— Passage de relais à l’écran verrouillé
@@ -70,8 +70,10 @@ export function BootSequence({ onDone }: { onDone: () => void }) {
         setTimeout(() => {
           setStep(s);
           // Le câble entre dans la prise : petite vibration, comme un vrai branchement.
-          // TODO(fusion) : playSfx("charge") ici (son de Médias 3, 0,95 s) dès que Système B l’ajoute à SfxName.
-          if (s === "charge") vibrate(30);
+          if (s === "charge") {
+            vibrate(30);
+            playSfx("charge");
+          }
         }, at),
       );
       at += ms * k;

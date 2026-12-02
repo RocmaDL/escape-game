@@ -296,12 +296,12 @@ export const PROFILES: ProfileDef[] = [
   },
   {
     handle: "lafamiglia.corleoni", name: "La Famiglia Corleoni", bio: "Traiteur depuis 1987 🤌 Lasagnes à la façon de Nonna. Rien d’autre.", followers: 4021, followingCount: 3, following: ["labestia", "burgertitan.valmont"], color: "#d70015", avatar: "av-famiglia",
-    posts: [{ media: "buffet", caption: "Ce soir on régale Synergex 🍝", at: "Hier 18:30" }, { media: "rodeo", caption: "Les voitures du personnel. Rien à voir.", at: "Il y a 2 sem." }], stories: [],
+    posts: [{ media: "buffet-2", caption: "Ce soir on régale Synergex 🍝", at: "Hier 18:30" }, { media: "rodeo-2", caption: "Les voitures du personnel. Rien à voir.", at: "Il y a 2 sem." }], stories: [],
   },
   {
     // Aucune légende ne relie le Burger Titan à un feu ni à un radar avant l’article de Maman (env. 4).
     handle: "burgertitan.valmont", name: "Burger Titan Valmont 🍔", bio: "Le plus grand burger du Nord (6 m, sur le toit). Ouvert jusqu’à 4 h. On ne juge pas, on sert.", followers: 2890, followingCount: 12, following: [], color: "#ff453a", avatar: "av-burgertitan",
-    posts: [{ media: "burger-titan", caption: "Notre statue a survécu à une nouvelle semaine de pluie. 🍔☔", at: "Il y a 1 sem." }], stories: [],
+    posts: [{ media: "burger-titan-2", caption: "Notre statue a survécu à une nouvelle semaine de pluie. 🍔☔", at: "Il y a 1 sem." }], stories: [],
   },
   {
     // 212 abonnés : chiffre du document (synthèse de l’audit).

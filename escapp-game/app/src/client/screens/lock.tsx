@@ -183,7 +183,7 @@ export function LockScreen({ leaving = false }: { leaving?: boolean }) {
     const t1 = setTimeout(() => {
       setFaceFail(true);
       vibrate([30, 50, 30]);
-      // TODO(fusion) : playSfx("faceid-fail") (son de Médias 3, 0,32 s) dès que Système B l’ajoute à SfxName.
+      playSfx("faceid-fail");
       setLockShake(true);
     }, 900);
     const t2 = setTimeout(() => {

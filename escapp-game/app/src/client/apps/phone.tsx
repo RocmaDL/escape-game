@@ -6,7 +6,7 @@ import type { CallLine, CallLogEntry, ClientCall, Contact as ContactT, MsgItem }
 import { dateKey, fmtDetail, fmtList } from "@/shared/fiction-date";
 import { playerById, useGame } from "../game";
 import { go, useRoute } from "../router";
-import { getVolume, playHangup, playRing, soundOn, startDialTone, stopDialTone, vibrate } from "../sound";
+import { getVolume, playHangup, playRing, playSfx, soundOn, startDialTone, stopDialTone, vibrate } from "../sound";
 import { actionSheet, hud, sysAlert, sysPrompt } from "../ui/alert";
 import { Avatar, Contact, StatusBar } from "../ui/common";
 import { Ico } from "../ui/icons";
@@ -1047,6 +1047,16 @@ function LocalCall({ c, onClose }: { c: LocalCallT; onClose: () => void }) {
     setHiss(answered && !over && c.kind === "hold" ? (speaker ? 0.045 : 0.022) : 0);
   }, [answered, over, speaker, c.kind]);
   useEffect(() => () => setHiss(0), []);
+  // Appel impossible : tonalité « occupé » trois secondes, comme le réseau.
+  useEffect(() => {
+    if (c.kind !== "fail") return;
+    const tone = playSfx("busy", { loop: true });
+    const t = setTimeout(() => tone.stop(0.05), 3000);
+    return () => {
+      clearTimeout(t);
+      tone.stop(0.05);
+    };
+  }, [c.kind]);
   useEffect(() => {
     if (!over || c.kind === "fail") return;
     playHangup();

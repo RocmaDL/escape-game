@@ -115,7 +115,7 @@ export const ITEMS: ItemDef[] = [
   },
   {
     kind: "post", id: "fb-brigitte-gratin", author: "Brigitte Duroc", at: "Il y a 5 j", notify: false,
-    slides: [{ emoji: "🥔🧀", text: "Mon gratin du dimanche", bg: "#8a5a1e" }],
+    media: "brigitte-gratin",
     text: "Mon gratin dauphinois 😋 La recette est dans les commentaires. Le secret : beaucoup de crème, et ne JAMAIS écouter les conseils de Josette.",
     likes: 27, commentsCount: 3, reactions: ["❤️", "👍", "😆"], shares: 5,
     comments: [
@@ -126,7 +126,7 @@ export const ITEMS: ItemDef[] = [
   },
   {
     kind: "post", id: "fb-brigitte-bonjour", author: "Brigitte Duroc", at: "Hier 7:01", notify: false,
-    slides: [{ emoji: "☕🌸", text: "Bonne journée à tous mes amis ! Que Dieu bénisse votre café", bg: "#c2407a" }],
+    media: "brigitte-bonjour",
     text: "Bonjour à tous 🌸☕🙏",
     likes: 18, commentsCount: 1, reactions: ["❤️", "🥰"], shares: 3,
     comments: [{ author: "Sylvie Carpentier", text: "Bonne journée Brigitte 🌸 (il est 7 h, on dort)", at: "Hier" }],
@@ -184,19 +184,19 @@ export const ITEMS: ItemDef[] = [
     ],
   },
   {
-    kind: "post", id: "fb-video-lasagnes", author: "La Famiglia Corleoni", at: "Il y a 4 j", notify: false, reel: true, media: "buffet",
+    kind: "post", id: "fb-video-lasagnes", author: "La Famiglia Corleoni", at: "Il y a 4 j", notify: false, reel: true, media: "buffet-4",
     text: "Les lasagnes de Nonna en 60 secondes 🍝 (la recette complète reste dans la famille. Pour toujours.)",
     likes: 312, commentsCount: 1, reactions: ["❤️", "😮"], shares: 88,
     comments: [{ author: "Brigitte Duroc", text: "Il manque la crème 🙏", at: "4 j", likes: 3 }],
   },
   {
     kind: "post", id: "fb-video-chat", author: "Chats Qui Jugent", at: "Il y a 1 sem.", notify: false, reel: true,
-    slides: [{ emoji: "🐈🎹", text: "Ce chat joue du piano. Mal. Mais avec conviction.", bg: "#2d3a55" }],
+    media: "chat-piano",
     text: "Le talent n’attend pas le nombre de pattes 🎹",
     likes: 18400, commentsCount: 0, reactions: ["😆", "❤️", "😮"], shares: 2300, comments: [],
   },
   {
-    kind: "post", id: "fb-video-burger", author: "Burger Titan Valmont", at: "Il y a 2 sem.", notify: false, reel: true, media: "burger-titan",
+    kind: "post", id: "fb-video-burger", author: "Burger Titan Valmont", at: "Il y a 2 sem.", notify: false, reel: true, media: "burger-titan-2",
     text: "Nettoyage annuel de notre burger de 6 m 🍔🚿 Il faut 3 heures, 2 nacelles et 1 stagiaire courageux.",
     likes: 940, commentsCount: 0, reactions: ["😮", "👍"], shares: 51, comments: [],
   },
@@ -213,7 +213,7 @@ export const ITEMS: ItemDef[] = [
   },
   {
     kind: "post", id: "fb-brigitte-cierges", author: "Brigitte Duroc", at: "", notify: false,
-    slides: [{ emoji: "🕯️🕯️🕯️", text: "3e cierge allumé", bg: "#4a2a10" }],
+    media: "brigitte-cierges",
     text: "Troisième cierge 🙏🙏🙏 Le monsieur de l’église m’a fait une carte de fidélité. Au dixième, le onzième est offert.",
     likes: 29, commentsCount: 1, reactions: ["🥰", "😆"],
     comments: [{ author: "Josette Duroc", text: "Prends-en un pour moi", at: "à l’instant" }],
@@ -258,11 +258,7 @@ export const ITEMS: ItemDef[] = [
   {
     kind: "post", id: "ig-steven-buffet", app: "instagrim", handle: "steven.stagiaire", author: "Steven | Growth Mindset 🚀", at: "Hier 22:12", rank: 85, notify: false, media: "buffet",
     location: "Domaine de la Colombière",
-    slides: [
-      { text: "Leçon n° 1 : le buffet, c’est du réseau.", emoji: "🍝", bg: "#0a6cff" },
-      { text: "Leçon n° 2 : le réseau, c’est du buffet.", emoji: "🤝", bg: "#2d2a6e" },
-      { text: "Leçon n° 3 : je suis stagiaire et j’ai mangé 4 parts.", emoji: "🚀", bg: "#6e2a5c" },
-    ],
+    slides: [{ media: "steven-lecon-1" }, { media: "steven-lecon-2" }, { media: "steven-lecon-3" }],
     text: "Ce que les lasagnes m’ont appris sur le leadership 🚀 Swipe ➡️ #growthmindset #networking #lasagnes #stagiaireMaisPasQue",
     likes: 23, commentsCount: 2,
     comments: [
@@ -272,11 +268,8 @@ export const ITEMS: ItemDef[] = [
   },
   {
     kind: "post", id: "ig-valmont-memes", app: "instagrim", handle: "valmont.memes", author: "Valmont Memes", at: "Il y a 5 h", rank: 80, notify: false, likedBy: "kelly.compta",
-    slides: [
-      { text: "Valmont en novembre", emoji: "🌧️", bg: "#34495e" },
-      { text: "Valmont en juillet", emoji: "🌧️", bg: "#4d6b3c" },
-      { text: "Valmont le jour de ton mariage", emoji: "⛈️", bg: "#2c2c3a" },
-    ],
+    media: "memes-valmont-1",
+    slides: [{ media: "memes-valmont-2" }, { media: "memes-valmont-3" }],
     text: "280 jours de pluie par an et on dit encore « il va faire beau cet après-midi » 😤 #valmont #nord #onYCroit",
     likes: 1204, commentsCount: 2,
     comments: [
@@ -286,31 +279,28 @@ export const ITEMS: ItemDef[] = [
   },
   {
     kind: "post", id: "ig-compta-memes", app: "instagrim", handle: "comptables.en.detresse", author: "Comptables en détresse", at: "Il y a 8 h", rank: 75, notify: false, likedBy: "kelly.compta",
-    slides: [{ text: "Quand le tableur affiche #REF! un vendredi à 17 h 59", emoji: "😐", bg: "#1d6b3a" }],
+    media: "compta-ref",
     text: "Taguez votre collègue de la compta 😂 #compta #excel #vendredi",
     likes: 8402, commentsCount: 1,
     comments: [{ author: "kelly.compta", text: "C’est moi 😂😂 c’est littéralement moi", at: "7 h", likes: 3 }],
   },
   {
     kind: "post", id: "ig-synergex", app: "instagrim", handle: "synergex_officiel", author: "Synergex", at: "Hier 9:00", rank: 70, notify: false,
-    slides: [
-      { text: "10 conseils pour être mieux", emoji: "✨", bg: "#0a6cff" },
-      { text: "Conseil n° 7 : ne soyez pas bien.", emoji: "🙅", bg: "#0050c8" },
-      { text: "Conseil n° 8 : soyez mieux.", emoji: "📈", bg: "#003a91" },
-    ],
+    media: "synergex-1",
+    slides: [{ media: "synergex-2" }, { media: "synergex-3" }],
     text: "Notre newsletter en 3 slides ✨ Ensemble, au-delà du possible. #synergie #transverse #mieux",
     likes: 31, commentsCount: 1,
     comments: [{ author: "steven.stagiaire", text: "Le conseil n° 7 a changé ma vie 🙏", at: "Hier" }],
   },
   {
     kind: "post", id: "ig-famiglia", app: "instagrim", handle: "lafamiglia.corleoni", author: "La Famiglia Corleoni", at: "Hier 11:00", rank: 65, notify: false,
-    slides: [{ text: "La lasagne de Nonna. Recette secrète. Vraiment secrète. Ne demandez pas.", emoji: "🍝🤌", bg: "#6d1b24" }],
+    media: "famiglia-lasagne",
     text: "Rien d’autre. 🍝 #traiteur #depuis1987 #rienDAutre",
     likes: 402, commentsCount: 1,
     comments: [{ author: "steven.stagiaire", text: "Je peux avoir la recette pour mon LinkedOut ?", at: "Hier" }],
   },
   {
-    kind: "post", id: "ig-burgertitan", app: "instagrim", handle: "burgertitan.valmont", author: "Burger Titan Valmont 🍔", at: "Il y a 2 j", rank: 60, notify: false, media: "burger-titan",
+    kind: "post", id: "ig-burgertitan", app: "instagrim", handle: "burgertitan.valmont", author: "Burger Titan Valmont 🍔", at: "Il y a 2 j", rank: 60, notify: false, media: "burger-titan-2",
     text: "Menu XXL à 4 h du matin : on ne juge pas, on sert. 🍔 #burgertitan #6metres #insomnie",
     likes: 288, commentsCount: 1,
     comments: [{ author: "valmont.memes", text: "Le seul monument de Valmont 🙏", at: "2 j", likes: 12 }],
@@ -330,14 +320,14 @@ export const ITEMS: ItemDef[] = [
   },
   {
     kind: "post", id: "ig-reel-tram", app: "instagrim", handle: "valmont.memes", author: "Valmont Memes", at: "Il y a 1 j", rank: 49, notify: false, reel: true,
-    slides: [{ text: "Moi quand le tram A passe toutes les 12 minutes au lieu de 6", emoji: "🚋🧍", bg: "#4a3a6e" }],
+    media: "tram-12min",
     location: "Musique originale · valmont.memes",
     text: "Vivre à Valmont, c’est apprendre la patience 🧘 #valmont #tram",
     likes: 3302, commentsCount: 0, comments: [],
   },
   {
     kind: "post", id: "ig-reel-chat", app: "instagrim", handle: "chats.qui.jugent", author: "Chats Qui Jugent", at: "Il y a 3 j", rank: 48, notify: false, reel: true,
-    slides: [{ text: "Le chat de ta copine quand tu rentres à 7 h du matin", emoji: "🐈😾", bg: "#5c3a1e" }],
+    media: "chat-7h",
     location: "Son original · chats.qui.jugent",
     text: "Il sait. Il sait toujours. #chat #jugement",
     likes: 51200, commentsCount: 1,
