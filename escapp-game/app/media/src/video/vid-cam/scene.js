@@ -965,12 +965,12 @@ void main() {
     // moitié haute (v ∈ [0,5 ; 1]) : l’autocollant, en vinyle blanc, en haut de la lunette
     x.fillStyle = "#f00";
     x.save();
-    x.translate(512, 118);
+    x.translate(512, 186);
     x.font = "italic 900 178px 'DejaVu Sans', 'Inter', sans-serif";
     x.textAlign = "center"; x.textBaseline = "middle";
     const w = x.measureText("@labestia").width;
     x.scale(Math.min(1, 940 / w), 1);
-    x.strokeStyle = "#f00"; x.lineWidth = 14; x.lineJoin = "round";
+    x.strokeStyle = "#f00"; x.lineWidth = 8; x.lineJoin = "round";
     x.strokeText("@labestia", 0, 0);
     x.fillText("@labestia", 0, 0);
     x.restore();
