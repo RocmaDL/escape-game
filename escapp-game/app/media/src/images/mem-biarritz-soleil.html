@@ -13,15 +13,32 @@ M.run(async () => {
   // la mer et l’écume en haut du cadre
   const sg = x.createLinearGradient(0, 0, 0, 240); sg.addColorStop(0, "#1e6aa8"); sg.addColorStop(0.7, "#5aa8d8"); sg.addColorStop(1, "rgba(240,246,250,.9)"); x.fillStyle = sg; x.fillRect(0, 0, W, 250);
   // deux paires de pieds (à moitié enfouis), peau bronzée/rougie, ongles
-  const foot = (fx, fy, a, s, skin, nail) => { x.save(); x.translate(fx, fy); x.rotate(a); x.scale(s, s);
-    x.fillStyle = "rgba(90,60,30,.35)"; x.beginPath(); x.ellipse(30, 40, 140, 70, 0, 0, 7); x.fill();
-    const g = x.createLinearGradient(-60, 0, 60, 0); g.addColorStop(0, M.rgba(skin.map((v) => v * 0.7))); g.addColorStop(0.5, M.rgba(skin)); g.addColorStop(1, M.rgba(skin.map((v) => v * 0.75)));
-    x.fillStyle = g; x.beginPath(); x.moveTo(-60, 260); x.bezierCurveTo(-80, 60, -70, -60, 0, -70); x.bezierCurveTo(70, -60, 80, 60, 60, 260); x.fill();
-    for (let k = 0; k < 5; k++) { const tx = -46 + k * 23, ty = -70 + Math.abs(k - 1) * 9; x.fillStyle = M.rgba(skin); x.beginPath(); x.ellipse(tx, ty, k === 0 ? 17 : 12, 18, 0, 0, 7); x.fill(); x.fillStyle = nail; x.beginPath(); x.ellipse(tx, ty - 5, k === 0 ? 9 : 6, 7, 0, 0, 7); x.fill(); }
-    x.fillStyle = "rgba(214,190,150,.9)"; x.beginPath(); x.ellipse(0, 230, 110, 60, 0, 0, 7); x.fill(); // sable sur le pied
+  // pied vu de dessus, orteils vers la mer : voûte, orteils dégradés (le gros orteil large), malléoles, marque de sandale,
+  // sable collé sur la peau et talon enfoui. `side` : −1 pied gauche, 1 pied droit.
+  const foot = (fx, fy, a, s, skin, nail, side = 1) => { x.save(); x.translate(fx, fy); x.rotate(a); x.scale(s * side, s);
+    x.fillStyle = "rgba(90,60,30,.35)"; x.beginPath(); x.ellipse(36, 50, 150, 80, 0, 0, 7); x.fill();
+    const g = x.createLinearGradient(-70, 0, 70, 0); g.addColorStop(0, M.rgba(skin.map((v) => v * 0.68))); g.addColorStop(0.45, M.rgba(skin.map((v) => Math.min(255, v * 1.04)))); g.addColorStop(1, M.rgba(skin.map((v) => v * 0.74)));
+    x.fillStyle = g; x.beginPath(); x.moveTo(-34, 300);
+    x.bezierCurveTo(-58, 200, -66, 120, -70, 40);          // bord extérieur jusqu’au petit orteil
+    x.bezierCurveTo(-76, -20, -56, -50, -30, -52); x.lineTo(40, -62);
+    x.bezierCurveTo(78, -66, 90, -20, 80, 40);            // bord intérieur, base du gros orteil
+    x.bezierCurveTo(60, 140, 46, 210, 40, 300); x.closePath(); x.fill();
+    // orteils, du plus gros au plus petit
+    [[52, -78, 24, 28], [14, -66, 15, 20], [-14, -60, 13, 18], [-38, -52, 12, 16], [-58, -40, 10, 13]].forEach(([tx, ty, rx, ry], k) => {
+      x.fillStyle = g; x.beginPath(); x.ellipse(tx, ty, rx, ry, (k - 1) * 0.08, 0, 7); x.fill();
+      x.fillStyle = "rgba(120,70,50,.25)"; x.beginPath(); x.ellipse(tx, ty + ry * 0.55, rx * 0.8, 3, 0, 0, 7); x.fill();
+      x.fillStyle = nail; x.beginPath(); x.ellipse(tx, ty - ry * 0.45, rx * 0.5, ry * 0.32, 0, 0, 7); x.fill(); });
+    // marque de sandale (peau plus claire) et veines/tendons de la voûte
+    x.fillStyle = "rgba(255,236,220,.38)"; x.beginPath(); x.moveTo(-66, 90); x.lineTo(70, 70); x.lineTo(66, 104); x.lineTo(-62, 126); x.closePath(); x.fill();
+    x.strokeStyle = "rgba(120,60,50,.22)"; x.lineWidth = 3; for (let k = 0; k < 3; k++) { x.beginPath(); x.moveTo(-10 + k * 16, -20); x.quadraticCurveTo(-6 + k * 14, 70, 4 + k * 10, 160); x.stroke(); }
+    // cheville
+    x.fillStyle = M.rgba(skin.map((v) => v * 0.92)); x.beginPath(); x.ellipse(0, 250, 54, 46, 0, 0, 7); x.fill();
+    // sable collé et sable qui recouvre le talon
+    const q = PH.rng(Math.round(fx)); for (let k = 0; k < 220; k++) { x.fillStyle = `rgba(${210 + q() * 30},${186 + q() * 30},${146 + q() * 30},${0.5 + q() * 0.4})`; x.fillRect(-60 + q() * 130, -40 + q() * 300, 2 + q() * 3, 2 + q() * 3); }
+    const sg = x.createLinearGradient(0, 150, 0, 260); sg.addColorStop(0, "rgba(214,190,150,0)"); sg.addColorStop(0.5, "rgba(214,190,150,.95)"); sg.addColorStop(1, "rgba(214,190,150,1)"); x.fillStyle = sg; x.beginPath(); x.ellipse(0, 240, 120, 90, 0, 0, 7); x.fill();
     x.restore(); };
-  foot(330, 720, 0.15, 1.1, [230, 170, 140], "rgba(255,230,220,.9)"); foot(500, 760, -0.08, 1.1, [236, 176, 146], "rgba(255,230,220,.9)");
-  foot(690, 640, 0.1, 0.9, [222, 168, 136], "rgba(200,40,70,.9)"); foot(820, 670, -0.15, 0.9, [226, 170, 140], "rgba(200,40,70,.9)");
+  foot(330, 700, 0.15, 1.15, [232, 172, 142], "rgba(255,232,222,.9)", -1); foot(520, 740, -0.08, 1.15, [238, 178, 148], "rgba(255,232,222,.9)", 1);
+  foot(690, 620, 0.1, 0.95, [214, 150, 120], "rgba(200,40,70,.9)", -1); foot(830, 660, -0.15, 0.95, [218, 154, 124], "rgba(200,40,70,.9)", 1);
   // tube de crème solaire jamais ouvert (blanc et orange, opercule)
   x.save(); x.translate(300, 1150); x.rotate(-0.5);
   const tub = new Path2D(); tub.moveTo(-200, -60); tub.lineTo(170, -50); tub.quadraticCurveTo(200, 0, 170, 50); tub.lineTo(-200, 60); tub.closePath(); M.dropShadow(x, tub, { dx: 12, dy: 18, blur: 14, alpha: 0.45 });

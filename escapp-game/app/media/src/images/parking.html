@@ -41,10 +41,14 @@ setEnv(car, envFromScene(st, [0.35, 1.4, -7.3], { hide: [car] }), 1.4);
 const envBg = envFromScene(st, [0, 1.4, -8], { hide: [car, ...set.cars] });
 for (const c of set.cars) setEnv(c, envBg, 1.2);
 
+// Éclairage de la plaque : le lampadaire du parking et les feux de jour la lavent d’un reflet chaud (plaque rétroréfléchissante)
+const plateF = car.getObjectByName("plateF"); const pp = new THREE.Vector3(); plateF.getWorldPosition(pp);
+const plateL = new THREE.PointLight("#fff2dc", 1.1, 2.6, 2); plateL.position.copy(pp).add(new THREE.Vector3(-0.2, 0.55, 0.9)); scene.add(plateL);
+
 // Caméra : téléphone de Kelly, à hauteur de poitrine, un peu penché
 // (assez près pour que la plaque se lise en plein écran : c’est la réponse de l’enveloppe 3)
-camera.position.set(0.25, 1.4, -2.2);
-camera.lookAt(0.9, 1.04, -5.5);
+camera.position.set(0.3, 1.32, -1.75);
+camera.lookAt(0.8, 0.9, -5.5);
 camera.rotateZ(-0.045);
 camera.updateMatrixWorld();
 

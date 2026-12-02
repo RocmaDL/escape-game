@@ -704,6 +704,14 @@ export function applyAction(game: GameState, ctx: EngineCtx, playerId: string, a
         }
         return { ok: true };
       }
+      // Demande chiffrée et message sans aucun chiffre (« Oui c’est moi ») : ce n’est pas un essai.
+      if (pending.input.kind === "digits" && !/[0-9]/.test(text)) {
+        if (ctx.now - (game.lastAutoReply[th.id] ?? 0) > 15_000) {
+          game.lastAutoReply[th.id] = ctx.now;
+          scheduleReply(game, ctx, th.id, LAWYER_NAME, `J’ai besoin de ${pending.input.length} chiffres, Monsieur Duroc. Rien d’autre.`, 1800);
+        }
+        return { ok: true };
+      }
       const ok = check(PUZZLES[pending.puzzle], text);
       game.stats.codesTried++;
       if (!ok) game.stats.codesWrong++;

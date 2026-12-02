@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
   serverExternalPackages: ["web-push"],
+  // Les médias privés sont lus sur disque par la route média : sur Vercel, ils doivent
+  // être embarqués dans sa fonction (sinon le dossier n’existe pas à l’exécution).
+  outputFileTracingIncludes: {
+    "/api/games/[code]/media/[id]": ["./media/out/**/*"],
+  },
   async headers() {
     return [
       {

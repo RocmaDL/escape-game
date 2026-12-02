@@ -159,6 +159,52 @@
     };
   }
 
+  // ——— sous-titres « façon LinkedIn » incrustés dans l’image : gros texte blanc sur fond, mot par mot
+  // (le texte vient de assets/cues.js ; la piste WebVTT reste produite à part par build.mjs)
+  function captions(t) {
+    const cues = window.CUES || [];
+    const c = cues.find((q) => q.text && t >= q.t0 && t <= Math.max(q.t1, q.t0 + 1.2) + 0.25);
+    if (!c) return;
+    const clean = c.text.replace(/…/g, "…");
+    const words = clean.split(/\s+/);
+    const span = Math.max(c.t1, c.t0 + 1.2) - c.t0;
+    const n = Math.min(words.length, Math.floor(((t - c.t0) / (span * 0.9)) * words.length) + 1);
+    const shown = words.slice(0, n);
+    octx.save();
+    const fs = 46;
+    octx.font = `800 ${fs}px Inter, "Helvetica Neue", Arial, sans-serif`;
+    octx.textBaseline = "middle";
+    const maxW = W - 56;
+    const lines = [[]];
+    let cur = 0;
+    for (let i = 0; i < words.length; i++) {
+      // la mise en page est calculée sur la phrase entière : les mots ne sautent pas de ligne en apparaissant
+      const w = octx.measureText(words[i] + " ").width;
+      if (cur + w > maxW && lines[lines.length - 1].length) { lines.push([]); cur = 0; }
+      lines[lines.length - 1].push(i); cur += w;
+    }
+    const lh = fs + 18, y0 = 640 - ((lines.length - 1) * lh) / 2;
+    lines.forEach((idxs, li) => {
+      const vis = idxs.filter((i) => i < n);
+      if (!vis.length) return;
+      const lw = octx.measureText(idxs.map((i) => words[i]).join(" ")).width;
+      let x = (W - lw) / 2;
+      const y = y0 + li * lh;
+      octx.fillStyle = "rgba(10,10,12,0.78)";
+      const vw = octx.measureText(vis.map((i) => words[i]).join(" ")).width;
+      octx.beginPath(); octx.roundRect((W - lw) / 2 - 14, y - lh / 2 + 2, vw + 28, lh - 4, 10); octx.fill();
+      for (const i of idxs) {
+        const ww = octx.measureText(words[i]).width;
+        if (i < n) {
+          if (i === n - 1) { octx.fillStyle = "#0a66c2"; octx.beginPath(); octx.roundRect(x - 6, y - fs / 2 - 3, ww + 12, fs + 6, 8); octx.fill(); }
+          octx.fillStyle = "#ffffff"; octx.textAlign = "left"; octx.fillText(words[i], x, y + 1);
+        }
+        x += ww + octx.measureText(" ").width;
+      }
+    });
+    octx.restore();
+  }
+
   window.SCENE = {
     w: W, h: H, fps: FPS, duration: D,
     async setup() {
@@ -180,6 +226,7 @@
         sharp: 0.55, vig: 0.3, lift: 0.015, thr: 1.2, wb: [1.0, 0.96, 1.04], flareTilt: 0.01 * Math.sin(t),
       });
       octx.drawImage(cv, 0, 0);
+      captions(t);
       return out;
     },
   };

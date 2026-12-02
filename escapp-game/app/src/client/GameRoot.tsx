@@ -17,7 +17,10 @@ import { SfxBridge } from "./sfx-bridge";
 import { PhoneHome } from "./screens/home";
 import { CameraView, LockScreen } from "./screens/lock";
 import { Prologue } from "./screens/phone";
-import { fetchInfo, FullScreen, InstallHelp, Lobby, ProfileForm, ReclaimList, type PublicInfo } from "./screens/session";
+import { fetchInfo, FullScreen, Lobby, ProfileForm, ReclaimList, type PublicInfo } from "./screens/session";
+import { InstallScreen, shouldOfferInstall, useGameManifest } from "./install";
+import { keepScreenOn, setIconBadge } from "./push";
+import { startTutorial, Tutorial, tutorialPending } from "./screens/tutorial";
 import { Spinner } from "./ui/common";
 import { ItemViewer } from "./ui/media";
 import { AlertHost } from "./ui/alert";
@@ -58,13 +61,39 @@ export function GameRoot({ code: rawCode }: { code: string }) {
       setPhase({ k: "in", id: recent });
       return;
     }
+    // Appli tout juste installée depuis Safari (iPhone) : elle n’a pas le stockage de Safari,
+    // mais le manifeste de la partie lui a passé l’id du joueur (install.tsx). On reprend sa
+    // place dès qu’elle est libre, c’est-à-dire une fois l’onglet Safari fermé.
+    const moi = new URLSearchParams(location.search).get("moi");
+    const mine = moi ? info.players.find((p) => p.id === moi) : undefined;
+    if (mine && !mine.connected) {
+      const r = await api<{ playerId: string; token: string }>(`/api/games/${code}/reclaim`, { method: "POST", body: JSON.stringify({ playerId: mine.id }) });
+      if (r.ok) {
+        const id = { code, playerId: r.playerId, token: r.token, name: mine.name, color: mine.color };
+        setIdentity(id);
+        window.history.replaceState(null, "", `/p/${code}${location.hash}`);
+        setPhase({ k: "in", id });
+        return;
+      }
+    }
+    if (mine && mine.connected && !info.full) {
+      setPhase({ k: "join", info, error: `${mine.name} est encore ouvert dans le navigateur. Ferme cet onglet : ta place se libère en quelques secondes.` });
+      window.setTimeout(() => void resolveRef.current(), 5000);
+      return;
+    }
     if (info.full) setPhase({ k: "full", info });
     else setPhase({ k: "join", info });
   }, [code]);
 
+  const resolveRef = useRef(resolve);
+  resolveRef.current = resolve;
   useEffect(() => {
     void resolve();
   }, [resolve]);
+
+  // Onglet de navigateur sur téléphone : l’écran d’installation passe avant le profil.
+  const [installGate, setInstallGate] = useState(false);
+  useEffect(() => setInstallGate(shouldOfferInstall()), []);
 
   // setState pendant l’hydratation peut rester en file. On le rejoue juste
   // après, en forçant la peinture, pour quitter « Connexion à la partie ».
@@ -83,6 +112,8 @@ export function GameRoot({ code: rawCode }: { code: string }) {
   // setState restait coincé et l’écran ne quittait plus « Connexion à la partie ».
   const session = useSyncExternalStore(subscribeSession, () => readSession(code), () => null);
   const shown: Phase = phase.k === "loading" && session ? { k: "in", id: session } : phase;
+  // Le manifeste de la page pointe sur cette partie : l’appli installée d’ici s’ouvrira dessus.
+  useGameManifest(code, shown.k === "in" ? shown.id.playerId : undefined);
 
   const onUnauthorized = useCallback(() => {
     clearIdentity(code);
@@ -114,6 +145,7 @@ export function GameRoot({ code: rawCode }: { code: string }) {
   );
 
   if (shown.k === "loading") return shell(<Spinner label="Connexion à la partie…" />);
+  if (shown.k === "join" && installGate) return shell(<InstallScreen code={code} onSkip={() => setInstallGate(false)} />);
   if (shown.k === "notfound") {
     return shell(
       <div className="screen app-layer">
@@ -200,6 +232,16 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
       return false;
     }
   });
+  // Tutoriel accompagné (audit 08, §2) : lancé au déverrouillage vu en direct, jamais pour un
+  // joueur arrivé en retard ; repris après un rechargement de la page.
+  const late = useRef(lateBanner);
+  const [tuto, setTuto] = useState(() => {
+    try {
+      return tutorialPending(identity.code, identity.playerId);
+    } catch {
+      return false;
+    }
+  });
 
   // Les routes « équipe » et « appel » sont des surcouches pilotées par le hash.
   useEffect(() => {
@@ -271,6 +313,7 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
         setSys({ pending: null });
       }
       setUnlockAnim(true);
+      if (!late.current && state.status === "playing" && startTutorial(identity.code, identity.playerId)) setTuto(true);
       const t = setTimeout(() => setUnlockAnim(false), 1100);
       wasUnlocked.current = true;
       return () => clearTimeout(t);
@@ -278,11 +321,44 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
     wasUnlocked.current = state.phoneUnlocked;
   }, [state.phoneUnlocked]);
 
+  // Écran réel toujours allumé pendant la partie (audit 08, §3).
+  const live = state.status !== "lobby" && state.status !== "ended";
+  useEffect(() => (live ? keepScreenOn() : undefined), [live]);
+
+  // Pastille de l’icône (audit 08, §3) : ce qui est arrivé pendant que l’appli était en
+  // arrière-plan (notifications de la fiction qui sonnent, messages du groupe). Les pastilles
+  // « vécues » de la nuit (2 847 mails…) restent dans le faux téléphone : sur l’icône réelle,
+  // elles ne diraient rien. Remise à zéro au retour dans l’appli.
+  const [hiddenAt, setHiddenAt] = useState<number | null>(null);
+  const nowRef = useRef(g.now);
+  nowRef.current = g.now;
+  useEffect(() => {
+    const on = () => setHiddenAt(document.visibilityState === "hidden" ? nowRef.current() : null);
+    document.addEventListener("visibilitychange", on);
+    return () => document.removeEventListener("visibilitychange", on);
+  }, []);
+  const badgeCount = hiddenAt === null ? 0 : state.notifications.filter((n) => !n.silent && n.t > hiddenAt).length + state.chat.filter((m) => m.by !== state.you.id && m.t > hiddenAt).length;
+  useEffect(() => setIconBadge(badgeCount), [badgeCount]);
+  useEffect(() => () => setIconBadge(0), []);
+
+  // Pas de veille simulée pendant un appel (le testeur l’a vue éteindre l’écran en pleine
+  // conversation avec Jojo : l’appel « terminé » côté serveur s’affiche encore jusqu’au bout).
+  // L’écran d’appel rallume tout, et le compteur d’inactivité repart à sa fermeture.
+  useEffect(() => {
+    if (callVisible) {
+      const s = getSys();
+      if (s.asleep || s.idle) setSys({ asleep: false, idle: false });
+      return () => {
+        window.dispatchEvent(new Event("pointerdown"));
+      };
+    }
+  }, [callVisible]);
+
   if (state.status === "lobby") {
     return (
       <>
         <Lobby onInstall={() => setInstall(true)} onLeave={leave} />
-        {install && <InstallHelp onClose={() => setInstall(false)} />}
+        {install && <InstallScreen code={state.code} mode="sheet" onSkip={() => setInstall(false)} />}
         <Toasts />
         <ConnBanner onJournal={() => setTeam("journal")} />
         <PeerToasts />
@@ -345,6 +421,9 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
         />
       )}
       {team && <TeamSheet initialTab={team} onClose={() => setTeam(null)} />}
+      {tuto && unlocked && state.status === "playing" && (
+        <Tutorial teamOpen={!!team} callVisible={callVisible} hidden={fullView || showEnd || unlockAnim} onEnd={() => setTuto(false)} />
+      )}
       {unlocked && <FictionBanners currentHash={hash} />}
       {unlocked && <Spotlight />}
       {unlocked && <AppSwitcher currentApp={inApp ? route[0] : ""} />}
@@ -355,7 +434,7 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
           <CameraView onClose={() => setSys({ cam: false })} />
         </div>
       )}
-      <SleepLayer active={state.status === "playing" || (state.status === "ended" && endHidden)} />
+      <SleepLayer active={(state.status === "playing" || (state.status === "ended" && endHidden)) && !callVisible} />
       {sys.brightness < 0.99 && <div className="dimmer" style={{ opacity: (1 - sys.brightness) * 0.85 }} aria-hidden />}
       {sys.torch && unlocked && <div className="torch-glow" aria-hidden />}
       <ScreenshotLayer />

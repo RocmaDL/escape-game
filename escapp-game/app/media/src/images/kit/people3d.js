@@ -55,6 +55,19 @@ export function figure(look = "invite", pose = {}) {
   if (L.apron) { const ap = new THREE.Mesh(new THREE.CylinderGeometry(0.2 * s, 0.24 * s, 0.75 * s, 24, 1, true, -1.2, 2.4), mat(L.apron, 0.8, { side: THREE.DoubleSide })); ap.scale.z = 0.7; ap.position.set(0, -0.12 * s, 0.03); hips.add(ap); }
   // Jupe ou robe
   if (L.dress) { const sk = new THREE.Mesh(new THREE.CylinderGeometry(0.19 * s, 0.27 * s, 0.62 * s, 28, 1, true), mat(L.dress, 0.8, { side: THREE.DoubleSide })); sk.scale.z = 0.75; sk.position.y = -0.3 * s; hips.add(sk); }
+  // Vêtements : épaules arrondies, col, cravate, ceinture, boutons (pour que le corps ne se lise pas comme un mannequin lisse)
+  if (!L.dress) {
+    const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.178 * s, 0.178 * s, 0.035 * s, 28), mat(L.belt ?? "#2a1d14", 0.5)); belt.scale.z = 0.66; belt.position.y = 0.0; hips.add(belt);
+    const bk = new THREE.Mesh(new THREE.BoxGeometry(0.035 * s, 0.03 * s, 0.01 * s), mat("#b9a56a", 0.3, { metalness: 0.6 })); bk.position.set(0, 0.0, 0.118 * s); hips.add(bk);
+  }
+  const collarC = L.shirt ?? (L.top && L.top.toLowerCase() !== "#000000" && !L.short && !L.dress && !L.apron && L.hairStyle !== "cap" ? L.top : null);
+  if (collarC && !L.dress) {
+    const col = new THREE.Mesh(new THREE.TorusGeometry(0.075 * s, 0.017 * s, 8, 24), mat(L.shirt ?? L.top, 0.8)); col.rotation.x = Math.PI / 2 - 0.22; col.scale.set(1, 0.8, 1); col.position.set(0, 0.58 * s, 0.012 * s); hips.add(col);
+    if (L.shirt) { const v = new THREE.Mesh(new THREE.ConeGeometry(0.055 * s, 0.2 * s, 3), mat(L.shirt, 0.8)); v.rotation.set(Math.PI, 0, 0); v.scale.set(1, 1, 0.25); v.position.set(0, 0.5 * s, 0.123 * s); hips.add(v); }
+    const hex = (c) => new THREE.Color(c).getHSL({ h: 0, s: 0, l: 0 }).l;
+    if (L.tie !== false && !L.female && !L.apron && !L.vest && !L.stripe) { const tc = L.tie ?? (hex(L.top) > 0.8 ? "#a81622" : null); if (tc) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.035 * s, 0.3 * s, 0.01 * s), mat(tc, 0.5)); t.position.set(0, 0.4 * s, 0.128 * s); hips.add(t); const kn = new THREE.Mesh(new THREE.SphereGeometry(0.02 * s, 10, 8), mat(tc, 0.5)); kn.position.set(0, 0.55 * s, 0.123 * s); hips.add(kn); } }
+    for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.006 * s, 6, 4), mat("#d9d6cc", 0.4)); b.position.set(0, (0.34 - i * 0.07) * s, 0.136 * s); hips.add(b); }
+  }
   // Cou et tête
   const neck = new THREE.Group();
   neck.position.y = 0.55 * s;
@@ -82,6 +95,7 @@ export function figure(look = "invite", pose = {}) {
     sh.rotation.x = -(a[0] ?? 0);
     sh.rotation.z = side * (a[1] ?? 0.08);
     hips.add(sh);
+    { const dl = new THREE.Mesh(new THREE.SphereGeometry(0.066 * s, 14, 10), top); dl.position.y = 0.01 * s; sh.add(dl); }
     sh.add(cap(0.058 * s, 0.24 * s, top));
     const el = new THREE.Group();
     el.position.y = -0.3 * s;
@@ -92,6 +106,8 @@ export function figure(look = "invite", pose = {}) {
     hand.scale.set(0.7, 1.3, 0.9);
     hand.position.y = -0.3 * s;
     el.add(hand);
+    const th = new THREE.Mesh(new THREE.SphereGeometry(0.02 * s, 8, 6), skin); th.scale.set(0.6, 1.4, 0.8); th.position.set(side * -0.03 * s, -0.27 * s, 0.025 * s); el.add(th);
+    if (!L.short) { const cf = new THREE.Mesh(new THREE.TorusGeometry(0.043 * s, 0.008 * s, 6, 16), mat(L.shirt ?? L.top, 0.7)); cf.rotation.x = Math.PI / 2; cf.position.y = -0.24 * s; el.add(cf); }
     return { sh, el, hand };
   };
   const leg = (side, a = [0, 0.04, 0]) => {
@@ -106,9 +122,11 @@ export function figure(look = "invite", pose = {}) {
     kn.rotation.x = a[2] ?? 0;
     hp.add(kn);
     kn.add(cap(0.068 * s, 0.38 * s, L.dress ? skin : pants));
-    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.1 * s, 0.07 * s, 0.27 * s), shoes);
-    shoe.position.set(0, -0.49 * s, 0.05 * s);
+    const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.1 * s, 16, 10), shoes); shoe.scale.set(0.55, 0.42, 1.35);
+    shoe.position.set(0, -0.485 * s, 0.07 * s);
     kn.add(shoe);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.1 * s, 0.014 * s, 0.26 * s), mat("#0c0c0c", 0.9)); sole.position.set(0, -0.525 * s, 0.07 * s); kn.add(sole);
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.073 * s, 0.077 * s, 0.03 * s, 14), L.dress ? skin : pants); cuff.position.y = -0.4 * s; kn.add(cuff);
     return { hp, kn };
   };
   const parts = { root, hips, head, neck, armL: arm(1, pose.armL), armR: arm(-1, pose.armR), legL: leg(1, pose.legL), legR: leg(-1, pose.legR) };
@@ -141,6 +159,7 @@ function hair(head, L, s) {
   if (st === "curly") { const r = (i) => Math.sin(i * 12.9898) * 0.5 + 0.5; for (let i = 0; i < 26; i++) { const a = r(i) * Math.PI * 2, b = r(i + 40) * 1.2; add(new THREE.SphereGeometry(0.04, 10, 8), Math.cos(a) * Math.sin(b + 0.3) * 0.095, 0.16 + Math.cos(b + 0.3) * 0.08, Math.sin(a) * Math.sin(b + 0.3) * 0.095 - 0.01); } return; }
   if (st === "slick") { add(new THREE.SphereGeometry(0.112, 24, 16), 0, 0.14, -0.012, 0.95, 1.05, 1.02); return; }
   if (st === "buzz") { add(new THREE.SphereGeometry(0.108, 24, 16), 0, 0.135, -0.008, 0.92, 1.1, 1.0); return; }
+  if (st === "short" || st === "messy" || st === "slick") add(new THREE.SphereGeometry(0.108, 20, 8, 0, Math.PI * 2, 0, Math.PI * 0.32), 0, 0.17, 0.03, 0.96, 0.95, 1.0);   // frange
   // court, en bataille
   const h = add(new THREE.SphereGeometry(0.113, 24, 16), 0, 0.15, -0.012, 0.95, 1.08, 1.04);
   if (st === "messy") for (let i = 0; i < 9; i++) add(new THREE.SphereGeometry(0.03, 8, 6), Math.sin(i * 2.4) * 0.06, 0.25 + Math.cos(i * 1.7) * 0.01, Math.cos(i * 2.4) * 0.06 - 0.01);

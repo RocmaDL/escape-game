@@ -509,7 +509,12 @@ export function playError() {
 // la vibration).
 
 let hapticSwitch: HTMLLabelElement | null = null;
+let lastIosHaptic = 0;
 function iosHaptic() {
+  // Deux bascules rapprochées (geste délégué + vibrate() du même toucher) n’en font qu’une.
+  const t = Date.now();
+  if (t - lastIosHaptic < 60) return;
+  lastIosHaptic = t;
   try {
     if (!hapticSwitch) {
       const label = document.createElement("label");
@@ -568,6 +573,33 @@ export const HAPTIC = {
 export function haptic(kind: keyof typeof HAPTIC) {
   const p = HAPTIC[kind];
   vibrate(typeof p === "number" ? p : [...p]);
+}
+
+// Retour haptique des gestes clés sur iPhone (audit 08, §3). La bascule de la case `switch`
+// ne vibre que dans le traitement d’un geste du joueur : on l’accroche donc ici, au toucher
+// lui-même, sans toucher aux applis. Gestes retenus : touches du code et du clavier
+// téléphonique, décrocher, envoyer (Messages, WhatsUp, fil de l’équipe).
+// Limites assumées : rien pour un appel entrant, une notification ou une bannière (aucun
+// geste, donc aucune vibration possible sur iOS) ; le glisser « pour répondre » n’en a pas
+// non plus (le geste finit par un relâcher, que Safari ne compte pas toujours comme geste).
+// Sur Android, `navigator.vibrate` reste la voie normale (vibrate() plus haut).
+const HAPTIC_TAPS = [
+  ".keypad .key", // code de déverrouillage, appel d’urgence
+  ".ph-key", // clavier du Téléphone, appeler, touches pendant l’appel
+  ".cs-big", // décrocher (écran d’appel)
+  ".cs-bannerbtn.g", // décrocher (bannière d’appel)
+  ".im-send", ".wa-send", ".sendbtn", // envoyer
+  ".qt button", // réponses suggérées
+].join(",");
+if (typeof window !== "undefined" && /iPhone|iPad|iPod/.test(navigator.userAgent) && !("vibrate" in navigator)) {
+  document.addEventListener(
+    "click",
+    (e) => {
+      const el = (e.target as Element | null)?.closest?.(HAPTIC_TAPS);
+      if (el && !(el as HTMLButtonElement).disabled) iosHaptic();
+    },
+    true,
+  );
 }
 
 // ————————————————————————————————— Sons par appli (SYS-52, SYS-91)

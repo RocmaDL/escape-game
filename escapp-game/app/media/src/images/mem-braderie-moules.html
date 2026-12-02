@@ -14,24 +14,37 @@ M.run(async () => {
   // foule floue (passants) : bustes colorés devant la vitrine
   const crowd = M.cv(), c = M.cx(crowd);
   const cols = [[60, 90, 140], [200, 80, 60], [230, 220, 200], [50, 50, 60], [120, 160, 90], [240, 180, 60]];
-  for (let k = 0; k < 9; k++) { const w = 300 + r() * 200, bu = FIG.bust({ w, hair: ["short", "long", "bun", "messy"][k % 4], fill: cols[k % cols.length].map((v) => v * 0.8), seed: k * 7 + 1, turn: r() * 2 - 1 }); c.globalAlpha = 0.95; c.drawImage(bu, r() * W - w / 2, H * 0.7 - bu.height + r() * 80); }
+  for (let k = 0; k < 9; k++) { const w = 300 + r() * 200, bu = FIG.bust({ w, hair: ["short", "long", "bun", "messy"][k % 4], fill: cols[k % cols.length].map((v) => v * 0.8), shirt: cols[k % cols.length], shirtShow: 0.85, hairColor: [[70, 50, 36], [200, 160, 90], [90, 60, 40], [40, 36, 34]][k % 4], hairShow: 0.7, seed: k * 7 + 1, turn: r() * 2 - 1 }); c.globalAlpha = 0.95; c.drawImage(bu, r() * W - w / 2, H * 0.7 - bu.height + r() * 80); }
   // tas de coquilles de moules : centaines de valves noir-bleuté, nacre à l’intérieur
   const pile = M.cv(), p = M.cx(pile);
   p.fillStyle = "rgba(0,0,0,.5)"; p.filter = "blur(20px)"; p.beginPath(); p.ellipse(W / 2, H * 0.96, 520, 80, 0, 0, 7); p.fill(); p.filter = "none";
-  const N = 1600;
+  // masse sombre du tas : les creux entre les valves restent noirs (sinon le tas se lit comme des confettis)
+  const mass = p.createLinearGradient(0, H * 0.6, 0, H); mass.addColorStop(0, "#14182a"); mass.addColorStop(1, "#05060a");
+  p.fillStyle = mass; p.beginPath(); p.moveTo(40, H); p.bezierCurveTo(80, H * 0.8, 260, H * 0.62, W * 0.5, H * 0.6); p.bezierCurveTo(W * 0.78, H * 0.62, W - 70, H * 0.8, W - 30, H); p.fill();
+  const N = 1000, L = [];
   for (let i = 0; i < N; i++) {
-    const t = i / N, u = r(), X = W / 2 + (u - 0.5) * 1000 * (1 - t * 0.6), top = H * 0.62 + Math.pow(Math.abs(u - 0.5) * 2, 1.6) * H * 0.25, Y = top + r() * (H * 0.98 - top), a = r() * 6.28, s = 26 + r() * 22;
+    const u = r(), top = H * 0.62 + Math.pow(Math.abs(u - 0.5) * 2, 1.7) * H * 0.3, Y = top + Math.pow(r(), 0.8) * (H * 1.0 - top);
+    L.push({ X: W / 2 + (u - 0.5) * 1020, Y, a: r() * 6.28, s: 34 + r() * 30 + (Y - H * 0.6) * 0.05, inside: r() < 0.28, k: r() });
+  }
+  L.sort((m, n) => m.Y - n.Y);
+  for (const q of L) {
+    const { X, Y, a, s: sz, inside } = q, lit = 0.55 + 0.6 * Math.max(0, Math.cos(a - 0.9));
     p.save(); p.translate(X, Y); p.rotate(a);
-    const inside = r() < 0.45, g = p.createLinearGradient(-s, 0, s, 0);
-    if (inside) { g.addColorStop(0, "#2a2e3a"); g.addColorStop(0.25, "#c8ccd8"); g.addColorStop(0.6, "#8a90a8"); g.addColorStop(1, "#1a1c24"); }
-    else { g.addColorStop(0, "#0e1018"); g.addColorStop(0.5, "#2a3048"); g.addColorStop(1, "#08090e"); }
-    p.fillStyle = g; p.beginPath(); p.moveTo(-s, 0); p.quadraticCurveTo(-s * 0.2, -s * 0.62, s, -s * 0.08); p.quadraticCurveTo(-s * 0.1, s * 0.5, -s, 0); p.fill();
-    if (!inside) { p.strokeStyle = "rgba(140,150,190,.35)"; p.lineWidth = 1.5; p.beginPath(); p.moveTo(-s * 0.7, -s * 0.1); p.quadraticCurveTo(0, -s * 0.4, s * 0.8, -s * 0.06); p.stroke(); }
+    // ombre portée sous la valve
+    p.fillStyle = "rgba(0,0,0,.45)"; p.beginPath(); p.ellipse(4, 7, sz * 0.9, sz * 0.38, 0, 0, 7); p.fill();
+    const g = p.createLinearGradient(-sz, -sz * 0.4, sz * 0.5, sz * 0.5);
+    if (inside) { g.addColorStop(0, M.rgba([60, 66, 84])); g.addColorStop(0.35, M.rgba([168, 174, 196].map((v) => v * lit))); g.addColorStop(0.7, M.rgba([108, 114, 142].map((v) => v * lit))); g.addColorStop(1, M.rgba([36, 38, 52])); }
+    else { g.addColorStop(0, M.rgba([14, 18, 30])); g.addColorStop(0.5, M.rgba([[40, 50, 82], [52, 62, 96]][q.k < 0.5 ? 0 : 1].map((v) => v * lit))); g.addColorStop(1, "#06080e"); }
+    p.fillStyle = g; p.beginPath(); p.moveTo(-sz, sz * 0.02);                                  // pointe (crochet)
+    p.bezierCurveTo(-sz * 0.5, -sz * 0.55, sz * 0.55, -sz * 0.62, sz * 1.02, -sz * 0.04);   // bord du dos
+    p.bezierCurveTo(sz * 0.7, sz * 0.5, -sz * 0.4, sz * 0.46, -sz, sz * 0.02); p.fill();
+    if (inside) { p.strokeStyle = "rgba(20,22,34,.75)"; p.lineWidth = 4; p.stroke(); p.fillStyle = "rgba(226,214,196,.28)"; p.beginPath(); p.ellipse(sz * 0.1, 0, sz * 0.42, sz * 0.16, 0, 0, 7); p.fill(); }
+    else { p.strokeStyle = "rgba(150,164,210,.4)"; p.lineWidth = 1.6; for (let j = 0; j < 3; j++) { p.beginPath(); p.moveTo(-sz * 0.8, -sz * 0.02 + j * 3); p.quadraticCurveTo(0, -sz * (0.46 - j * 0.1), sz * 0.9, -sz * 0.04); p.stroke(); } }
     p.restore();
   }
   // seau et barquette de frites vide au pied du tas
   p.fillStyle = "#c8c8cc"; p.beginPath(); p.moveTo(820, H * 0.86); p.lineTo(990, H * 0.86); p.lineTo(960, H * 1.0); p.lineTo(850, H * 1.0); p.fill();
-  const img = M.stack([{ cv: bg, blur: 9, light: 1.0 }, { cv: crowd, blur: 12, light: 1.0, shake: { dx: 40, dy: 0, steps: 10 } }, { cv: pile, blur: 0.8, light: 1.0 }]);
+  const img = M.stack([{ cv: bg, blur: 9, light: 1.0 }, { cv: crowd, blur: 9, light: 1.0, shake: { dx: 40, dy: 0, steps: 10 } }, { cv: pile, blur: 0.8, light: 1.0 }]);
   M.light(img, (u, v) => [1.06, 1.02, 0.94]);
   const cv = await M.develop(img, { profile: "day", exposure: 1.05, hdr: 0.4, tilt: -2.6, iso: 80 });
   M.finish(cv);
