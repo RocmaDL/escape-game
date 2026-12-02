@@ -1,23 +1,65 @@
-<!doctype html><meta charset="utf-8"><title>rodeo</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<script>
-// Deux Bestia face à face, traces de pneus. Pas de plaque.
-const W = 720, H = 540;
-let s = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070910"/><stop offset="1" stop-color="#1c2433"/></linearGradient>`;
-s += `<rect width="${W}" height="${H}" fill="url(#sky)"/>`;
-s += `<path d="M-20 250 L80 150 L150 250 L240 120 L340 250 L430 170 L520 250 L640 130 L760 250 V310 H-20Z" fill="#10141c"/>`;
-s += `<rect y="280" width="${W}" height="${H - 280}" fill="#2a2e36"/>`;
-s += K.lamp(90, 470, 250, "#ffb347");
-s += K.lamp(640, 480, 250, "#ffb347");
-s += `<ellipse cx="90" cy="430" rx="160" ry="28" fill="#ffb347" opacity=".16"/>`;
-s += `<ellipse cx="640" cy="440" rx="150" ry="26" fill="#ffb347" opacity=".14"/>`;
-s += `<path d="M40 400 C160 330 280 470 400 360 C500 280 620 450 720 340" stroke="#d9d3c4" stroke-width="7" fill="none" opacity=".45" stroke-linecap="round"/>`;
-s += `<path d="M20 450 C180 390 300 500 460 410 C560 350 660 470 740 400" stroke="#111" stroke-width="16" fill="none" opacity=".35" stroke-linecap="round"/>`;
-s += K.at(210, 470, 0.62, K.suvSide());
-s += K.at(530, 478, 0.58, K.suvSide({ flip: true }));
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["tone", { exposure: 0.96, contrast: 1.08, saturation: 1.02 }],
-  ["vignette", { amount: 0.4 }],
-  ["grain", { amount: 0.045, chroma: 0.25 }],
-]});
+<!doctype html><meta charset="utf-8"><title>rodeo</title>
+<!-- « Photo d’un lecteur » (article de La Voix de Valmont sur les rodéos) : de nuit, depuis la fenêtre d’un premier étage,
+     deux SUV jaunes à bandes violettes face à face (la flotte de La Famiglia, autocollant du chef sur les portières),
+     traces de pneus en cercles sur le bitume, fumée. Reflet de la pièce dans la vitre, montant de fenêtre à gauche.
+     Plaques illisibles (distance, angle, fumée). Appareil : jPhone de nuit, à travers une vitre. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, M, tex, drawCanvas, ground, castAll, envFromScene, setEnv } from "./kit/gl3d.js";
+import { bestia } from "./kit/cars.js";
+import { streetLamp, facade, treeCard } from "./kit/world3d.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["800 40px Inter", "800 26px Inter"]);
+const W = 960, H = 720;
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 48 });
+const { scene, camera } = st;
+scene.background = new THREE.Color("#05060a");
+scene.fog = new THREE.FogExp2("#1a1614", 0.045);
+// Bitume marqué de cercles de gomme (donuts)
+const asph = TX.asphalt({ w: 1024, h: 1024, seed: 21, tone: 1.05 });
+const marks = drawCanvas(1024, 1024, (x) => {
+  x.drawImage(asph, 0, 0);
+  x.lineCap = "round";
+  for (const [cx, cy, r, a0, a1] of [[380, 520, 210, 0.2, 5.6], [380, 520, 236, 1.2, 6.0], [650, 470, 190, 2.4, 8.2], [650, 470, 214, 3.0, 8.0], [520, 700, 260, 3.6, 5.2]]) {
+    for (let k = 0; k < 2; k++) { x.strokeStyle = `rgba(12,12,12,${0.5 + k * 0.2})`; x.lineWidth = 16 - k * 6; x.beginPath(); x.arc(cx, cy, r + k * 3, a0, a1); x.stroke(); }
+  }
+});
+scene.add(ground(200, { map: tex(asph), rough: 0.75, tile: 3 }));
+const mg = ground(24, { map: tex(marks, { wrap: false }), rough: 0.7, tile: 24 }); mg.position.y = 0.004; scene.add(mg);
+// Les deux SUV face à face, phares allumés, autocollant du chef ; plaques blanches illisibles
+const a = castAll(bestia({ lights: "on", chef: true, plate: "" }));
+a.position.set(-2.6, 0, 0.4); a.rotation.y = -0.12;
+const b = castAll(bestia({ lights: "on", chef: true, plate: "" }));
+b.position.set(3.0, 0, -0.6); b.rotation.y = Math.PI + 0.2;
+scene.add(a, b);
+for (const car of [a, b]) for (const z of [0.7, -0.7]) { const l = new THREE.SpotLight("#fff4dc", 350, 30, 0.45, 0.5, 2); l.position.set(2.6, 0.95, z); l.target.position.set(20, 0, z * 2); car.add(l, l.target); }
+// Façades de la rue, lampadaires au sodium, trottoirs
+for (const [x, z, w, h] of [[-14, -9, 12, 9], [-1, -9.5, 10, 11], [9.5, -9, 9, 8]]) { const f = facade({ w, h, color: "#5a5048", windows: [{ x: 1.5, y: 3, w: 1.3, h: 1.6, color: "#ffcf8a", glow: 1.2 }, { x: 5, y: 3, w: 1.3, h: 1.6, color: "#0b0d12" }, { x: 1.5, y: 6, w: 1.3, h: 1.6, color: "#0b0d12" }], roof: "#1a1a1c", roofH: 2, depth: 8 }); f.position.set(x, 0, z); scene.add(f); }
+const sw = new THREE.Mesh(new THREE.BoxGeometry(60, 0.14, 2.5), M.matte("#6a6a66", 0.9)); sw.position.set(0, 0.07, -7.4); scene.add(sw);
+for (const [x, z, r] of [[-6, -6.6, 0], [8, -6.6, 0], [0.6, -6.6, 0]]) { const lp = streetLamp({ h: 6.5, color: "#ffe0b8", power: 1500, angle: 1.05, arm: 2.6, glow: 20, shadow: false }); /* LED blanc chaud */ lp.position.set(x, 0, z); lp.rotation.y = -Math.PI / 2; scene.add(lp); }
+scene.add(new THREE.HemisphereLight("#202838", "#0a0806", 0.6));
+setEnv(a, envFromScene(st, [-2.6, 1.3, 0.4], { hide: [a] }), 1.2);
+setEnv(b, envFromScene(st, [3.0, 1.3, -0.6], { hide: [b] }), 1.2);
+// Le lecteur, à sa fenêtre du premier étage, de l’autre côté de la rue
+camera.position.set(-1.0, 5.6, 11.5);
+camera.lookAt(0.3, 0.6, -0.2);
+camera.rotateZ(0.035);
+camera.updateMatrixWorld();
+window.__clues = { text: "Deux SUV jaunes à bandes violettes face à face, autocollant du chef ; traces de pneus", zones: [clueBox(st, a, "SUV 1", 1.15), clueBox(st, b, "SUV 2", 1.15)] };
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "jphone-nuit", { depth, dof: { focus: 13, aperture: 0.5, max: 4 }, exposure: 0.42, iso: 3200, jpeg: 0.8,
+  // À travers la vitre : reflet de la lampe de la pièce et du montant de la fenêtre
+  post: (c) => {
+    const x = c.getContext("2d");
+    x.globalCompositeOperation = "screen";
+    const g = x.createRadialGradient(W * 0.86, H * 0.2, 4, W * 0.86, H * 0.2, 180); g.addColorStop(0, "rgba(255,214,160,.55)"); g.addColorStop(0.2, "rgba(255,200,140,.18)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = "rgba(90,80,70,.12)"; x.fillRect(W * 0.62, 0, W * 0.38, H * 0.55);
+    x.globalCompositeOperation = "source-over";
+    const fr = x.createLinearGradient(0, 0, 70, 0); fr.addColorStop(0, "rgba(20,18,16,1)"); fr.addColorStop(0.75, "rgba(30,26,22,.95)"); fr.addColorStop(1, "rgba(30,26,22,0)");
+    x.fillStyle = fr; x.fillRect(0, 0, 70, H);
+  } });
+DEV.show(cv);
 </script>

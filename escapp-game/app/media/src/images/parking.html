@@ -14,7 +14,7 @@ import { clueBox } from "./kit/clues.js";
 await FONTS.need(["800 40px Inter", "700 40px Inter"]);
 const W = 720, H = 1280;
 window.__size = { w: W, h: H };
-const st = stage({ w: W, h: H, ss: 2, fov: 62 });
+const st = stage({ w: W, h: H, ss: 2, fov: 66 });
 const { scene, camera } = st;
 const set = colombiere(st);
 
@@ -24,9 +24,10 @@ car.rotation.y = -Math.PI / 2 + 0.24;
 car.position.set(0.35, 0, -7.3);
 scene.add(car);
 
-// Dédé, à côté de l’aile avant droite, casquette, cigarette à la main droite
-const dede = figure("dede", { armR: [1.15, 0.3, 1.95], armL: [0.05, 0.1, 0.15], head: [0.6, 0.15], lean: 0.04 });
-dede.position.set(2.35, 0, -4.7); dede.rotation.y = -1.1;
+// Dédé, debout le long du flanc droit, à hauteur de la portière avant : on le voit au-dessus de l’aile,
+// de trois quarts, casquette, cigarette à la main droite (à 4,7 m, hors de la zone nette : pas de visage lisible).
+const dede = figure("dede", { armR: [1.15, 0.3, 1.95], armL: [0.05, 0.1, 0.15], head: [0.5, 0.12], lean: 0.04 });
+dede.position.set(2.0, 0, -6.9); dede.rotation.y = -0.95;
 scene.add(dede);
 dede.updateMatrixWorld(true);
 const hp = new THREE.Vector3(); dede.userData.parts.armR.hand.getWorldPosition(hp);
@@ -41,8 +42,9 @@ const envBg = envFromScene(st, [0, 1.4, -8], { hide: [car, ...set.cars] });
 for (const c of set.cars) setEnv(c, envBg, 1.2);
 
 // Caméra : téléphone de Kelly, à hauteur de poitrine, un peu penché
-camera.position.set(-0.15, 1.38, -1.1);
-camera.lookAt(0.45, 0.82, -5.3);
+// (assez près pour que la plaque se lise en plein écran : c’est la réponse de l’enveloppe 3)
+camera.position.set(0.25, 1.4, -2.2);
+camera.lookAt(0.9, 1.04, -5.5);
 camera.rotateZ(-0.045);
 camera.updateMatrixWorld();
 
@@ -50,7 +52,7 @@ window.__clues = { text: "Plaque complète GZ-777-LB lisible ; Dédé à côté 
 
 const { im, depth } = renderLinear(st, { depth: true });
 const cv = await DEV.develop(im, "jphone-nuit", {
-  depth, dof: { focus: 4.0, aperture: 0.9, max: 9 },
+  depth, dof: { focus: 3.1, aperture: 0.9, max: 9 },
   exposure: 0.16, wb: [0.92, 0.98, 1.12], iso: 3200, shake: { dx: 2, dy: 1, steps: 4 }, jpeg: 0.82,
 });
 await DEV.recompress(cv, 0.74); // recompression Instagrim

@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>buffet-4</title>
+<!-- Affiche du reel de La Famiglia « Les lasagnes de Nonna en 47 secondes » : la part servie sur l’assiette,
+     couches bien visibles, le plat entamé derrière, plan de travail en chêne de la cuisine. Pas de texte cuit. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, tex, envMap, M, shadowed } from "./kit/gl3d.js";
+import { lasagnaTray, lasagnaTop, lasagnaSide } from "./kit/food.js";
+await FONTS.need(["800 40px Inter"]);
+const W = 1080, H = 1350;
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 38 });
+const { scene, camera } = st;
+scene.environment = envMap(st.renderer, { top: "#d8d0c4", horizon: "#9a8a76", ground: "#4a3a2a", intensity: 1.2, lights: [{ dir: [-0.5, 0.8, -0.4], color: "#fff4e0", intensity: 10, w: 0.5, h: 0.5 }] });
+const wood = TX.wood({ w: 1024, h: 1024, seed: 41, planks: 170, base: [168, 120, 76], dark: [104, 70, 40] });
+const top = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshStandardMaterial({ map: tex(wood, { repeat: [2, 2] }), roughness: 0.6 }));
+top.rotation.x = -Math.PI / 2; top.receiveShadow = true; scene.add(top);
+// Le plat entamé, derrière
+const tray = lasagnaTray({ L: 0.42, W: 0.3, seed: 27, served: 1, burnt: 0.9 }); tray.position.set(-0.05, 0, -0.32); tray.rotation.y = 0.25; scene.add(tray);
+// Assiette blanche et la part : couches de pâte, ragù et béchamel sur les côtés, gratiné dessus, qui s’affaisse un peu
+const plate = new THREE.Mesh(new THREE.LatheGeometry([[0, 0.004], [0.08, 0.004], [0.095, 0.006], [0.11, 0.014], [0.13, 0.02], [0.134, 0.019], [0.12, 0.012], [0.1, 0.0], [0, 0]].map(([r, y]) => new THREE.Vector2(r, y)), 64), new THREE.MeshPhysicalMaterial({ color: "#f8f6f0", roughness: 0.15, clearcoat: 1 }));
+plate.position.set(0.04, 0.0, 0.06); plate.receiveShadow = true; plate.material.side = THREE.DoubleSide; scene.add(plate);
+const sideM = new THREE.MeshStandardMaterial({ map: tex(lasagnaSide({ seed: 7, layers: 4 }), { wrap: false }), roughness: 0.5 });
+const topM = new THREE.MeshStandardMaterial({ map: tex(lasagnaTop({ seed: 31, w: 512, h: 512, burnt: 0.9 }), { wrap: false }), roughness: 0.35 });
+const sl = new THREE.BoxGeometry(0.1, 0.055, 0.075, 12, 6, 10), sp = sl.attributes.position;
+for (let i = 0; i < sp.count; i++) { const x = sp.getX(i), y = sp.getY(i), z = sp.getZ(i), t = (y + 0.0275) / 0.055; sp.setX(i, x * (1 + t * 0.06) + Math.sin(z * 90) * 0.0015); sp.setZ(i, z * (1 + t * 0.05) + Math.sin(x * 80) * 0.0015); sp.setY(i, y - Math.max(0, Math.abs(x) - 0.03) * t * 0.12); }
+sl.computeVertexNormals();
+const slice = new THREE.Mesh(sl, [sideM, sideM, topM, sideM, sideM, sideM]);
+slice.position.set(0.04, 0.033, 0.06); slice.rotation.y = 0.55; slice.castShadow = true; scene.add(slice);
+// Sauce qui a coulé sur l’assiette
+const sg = new THREE.CircleGeometry(0.06, 64), sgp = sg.attributes.position;
+for (let i = 1; i < sgp.count; i++) { const a = Math.atan2(sgp.getY(i), sgp.getX(i)), k = 1 + Math.sin(a * 3 + 1) * 0.25 + Math.sin(a * 7) * 0.1; sgp.setXY(i, sgp.getX(i) * k, sgp.getY(i) * k); }
+const sauce = new THREE.Mesh(sg, new THREE.MeshPhysicalMaterial({ color: "#8a1e0c", roughness: 0.2, clearcoat: 0.6 }));
+sauce.rotation.x = -Math.PI / 2; sauce.scale.set(1.0, 0.7, 1); sauce.position.set(0.07, 0.0085, 0.08); scene.add(sauce);
+
+scene.add(new THREE.HemisphereLight("#fff6ea", "#6a4a2a", 0.8));
+const sun = shadowed(new THREE.DirectionalLight("#fff0dc", 2.6), { area: 0.8, radius: 12 }); sun.position.set(-1.4, 1.6, -0.6); scene.add(sun);
+camera.position.set(0.32, 0.3, 0.46);
+camera.lookAt(0.03, 0.04, 0.02);
+camera.updateMatrixWorld();
+window.__clues = { text: "Part de lasagne servie, couches visibles (affiche du reel)", zones: [] };
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "jphone", { depth, dof: { focus: 0.52, aperture: 22, max: 16 }, exposure: 0.5, sat: 1.1, wb: [1.04, 1.0, 0.93], jpeg: 0.86 });
+DEV.show(cv);
+</script>

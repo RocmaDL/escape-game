@@ -1,20 +1,69 @@
-<!doctype html><meta charset="utf-8"><title>mamie</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<script>
-// Anniversaire de Mamie Josette, 91 ans. Photo de famille un peu jaune.
+<!doctype html><meta charset="utf-8"><title>mamie</title>
+<!-- Galerie « Famille » (ph-mamie) et post de Brigitte : l’anniversaire de Mamie Josette, 91 ans (29 novembre).
+     Pièce éclairée par les bougies, mise au point sur le gâteau ; Mamie (cheveux blancs frisés, lunettes, gilet violet)
+     floue derrière, la famille coupée par le cadre. Le « 91 » est porté par les bougies-chiffres : aucun texte cuit. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, envMap, tex, M, glowSprite, shadowed } from "./kit/gl3d.js";
+import { figure, LOOKS } from "./kit/people3d.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["800 40px Inter"]);
 const W = 720, H = 960;
-let s = `<rect width="${W}" height="${H}" fill="#f3e2c8"/>`;
-s += `<rect y="640" width="${W}" height="${H - 640}" fill="#e7d3b4"/>`;
-s += K.at(210, 500, 0.58, K.person("mamie", { mood: "smile" }));
-s += K.at(510, 510, 0.56, K.person("max", { mood: "smile", outfit: { tie: "none" } }));
-s += `<rect x="230" y="700" width="260" height="36" fill="#fff"/><rect x="230" y="686" width="260" height="18" fill="#ff8fb1"/>`;
-for (let i = 0; i < 5; i++) {
-  s += `<rect x="${258 + i * 46}" y="652" width="6" height="36" fill="#7ec8e3"/>`;
-  s += `<circle cx="${261 + i * 46}" cy="646" r="8" fill="#ffd60a"/>`;
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 55 });
+const { scene, camera } = st;
+scene.environment = envMap(st.renderer, { top: "#1a120c", horizon: "#2a1a10", ground: "#0a0604", intensity: 1, lights: [{ dir: [0, 0.4, 1], color: "#ffb060", intensity: 6, w: 0.3, h: 0.2 }] });
+// Pièce : mur à papier peint, buffet, lampe au loin
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), M.matte("#6a5040", 0.9)); wall.position.set(0, 2, -2.2); scene.add(wall);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshStandardMaterial({ map: tex(TX.wood({ seed: 8, planks: 90 }), { repeat: [6, 6] }), roughness: 0.5 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+// Table et nappe brodée
+const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.02, 1.0), new THREE.MeshStandardMaterial({ map: tex(TX.fabric({ seed: 3, color: [238, 228, 214], weave: 2 }), { repeat: [6, 4] }), roughness: 0.9 }));
+cloth.position.set(0, 0.76, 0); cloth.receiveShadow = true; scene.add(cloth);
+const skirt = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.7, 1.0), M.matte("#e6dccc", 0.9)); skirt.position.set(0, 0.41, 0); scene.add(skirt);
+// Gâteau (génoise, crème, copeaux de chocolat)
+const cake = new THREE.Group(); cake.position.set(0.02, 0.77, 0.12); scene.add(cake);
+const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.16, 0.012, 48), new THREE.MeshPhysicalMaterial({ color: "#f4f2ee", roughness: 0.2, clearcoat: 1 })); plate.position.y = 0.006; cake.add(plate);
+const creamT = TX.canvas(256, 256, (x, y) => { const n = PH.noise(4), v = PH.fbm(n, x * 0.05, y * 0.05, 3) * 18; return [242 + v * 0.3, 226 + v * 0.4, 204 + v]; });
+const body = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.09, 48), new THREE.MeshStandardMaterial({ map: tex(creamT, { repeat: [3, 1] }), roughness: 0.55 })); body.position.y = 0.057; body.castShadow = true; cake.add(body);
+for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2, r = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), M.matte("#f6ead8", 0.5)); r.position.set(Math.cos(a) * 0.115, 0.105, Math.sin(a) * 0.115); cake.add(r); }
+for (let i = 0; i < 40; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.002, 0.004), M.matte("#3a2214", 0.6)); const a = i * 2.4, rr = Math.sqrt((i % 13) / 13) * 0.09; c.position.set(Math.cos(a) * rr, 0.103, Math.sin(a) * rr); c.rotation.y = a; cake.add(c); }
+// Bougies-chiffres « 9 » et « 1 » (cire rose nacrée), avec mèche et flamme
+const shape9 = new THREE.Shape(); shape9.absarc(0, 0.052, 0.022, 0, Math.PI * 2, false);
+const hole9 = new THREE.Path(); hole9.absarc(0, 0.052, 0.009, 0, Math.PI * 2, true); shape9.holes.push(hole9);
+const tail9 = new THREE.Shape([[0.013, 0.05], [0.022, 0.05], [0.018, 0.02], [0.006, 0.0], [-0.006, 0.0], [0.009, 0.024]].map(([x, y]) => new THREE.Vector2(x, y)));
+const shape1 = new THREE.Shape([[-0.006, 0], [0.007, 0], [0.007, 0.074], [-0.002, 0.074], [-0.017, 0.06], [-0.014, 0.054], [-0.006, 0.06]].map(([x, y]) => new THREE.Vector2(x, y)));
+const wax = new THREE.MeshPhysicalMaterial({ color: "#f4b8c8", roughness: 0.35, sheen: 0.6, sheenColor: new THREE.Color("#ffffff"), clearcoat: 0.3 });
+const opt = { depth: 0.01, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 3, curveSegments: 24 };
+const n9 = new THREE.Group(); n9.add(new THREE.Mesh(new THREE.ExtrudeGeometry(shape9, opt), wax), new THREE.Mesh(new THREE.ExtrudeGeometry(tail9, opt), wax));
+const n1 = new THREE.Mesh(new THREE.ExtrudeGeometry(shape1, opt), wax);
+n9.position.set(-0.035, 0.105, 0); n1.position.set(0.03, 0.105, 0); n9.name = "bougie9"; n1.name = "bougie1";
+cake.add(n9, n1);
+const flames = [];
+for (const [x, y] of [[-0.035, 0.105 + 0.074 + 0.004], [0.03 + 0.0005, 0.105 + 0.074 + 0.004]]) {
+  const wick = new THREE.Mesh(new THREE.CylinderGeometry(0.0008, 0.0008, 0.01, 6), M.matte("#111", 0.9)); wick.position.set(x, y, 0.005); cake.add(wick);
+  const fl = new THREE.Mesh(new THREE.SphereGeometry(0.005, 12, 8), M.glow("#ffd08a", 40)); fl.scale.set(1, 2.6, 1); fl.position.set(x, y + 0.016, 0.005); cake.add(fl);
+  const sp = glowSprite("#ffb050", 0.09, 14); sp.position.set(x, y + 0.016, 0.005); cake.add(sp);
+  const l = new THREE.PointLight("#ffa040", 0.9, 4, 2); l.position.set(x, y + 0.02, 0.02); cake.add(l); flames.push(l);
 }
-K.photo({ w: W, h: H, scene: s, overlay: `<div style="position:absolute;left:24px;top:28px;color:#3a2a1a;font:700 28px/1.2 Georgia,serif">Mamie Josette, 91 ans</div>`, fx: [
-  ["tone", { exposure: 1.05, contrast: 0.98, saturation: 0.72, tint: [1.08, 1, 0.86] }],
-  ["vignette", { amount: 0.28 }],
-  ["grain", { amount: 0.05, chroma: 0.2 }],
-]});
+cake.traverse((o) => { if (o.isMesh && !o.material.toneMapped === false) o.castShadow = true; });
+// Mamie Josette derrière le gâteau (assise), et deux convives coupés par le cadre
+const mamie = figure("mamie", { armL: [0.5, 0.18, 1.3], armR: [0.6, 0.15, 1.9], head: [0.1, 0.12], lean: 0.08 });
+mamie.position.set(0.02, -0.42, -0.42); scene.add(mamie);
+const bri = figure({ ...LOOKS.invitee, hair: "#b8452f", top: "#7a5cc2", dress: "#7a5cc2" }, { armL: [0.3, 0.1, 0.6], armR: [0.4, 0.15, 0.9], head: [-0.6, 0.1], lean: 0.25 });
+bri.position.set(-0.92, -0.36, -0.05); bri.rotation.y = 0.9; scene.add(bri);
+const max = figure({ ...LOOKS.max, top: "#3a4a5a" }, { armL: [0.4, 0.15, 0.8], armR: [0.3, 0.1, 0.6], head: [0.5, 0.15], lean: 0.2 });
+max.position.set(0.98, -0.38, -0.05); max.rotation.y = -0.8; scene.add(max);
+// Lampe lointaine très faible (la lumière est éteinte pour les bougies)
+const lamp = new THREE.PointLight("#ff9a50", 0.4, 8, 2); lamp.position.set(-2, 1.6, -1.5); scene.add(lamp);
+scene.add(new THREE.HemisphereLight("#2a1c14", "#0a0604", 0.15));
+// Le téléphone de Brigitte, au-dessus de la table, mise au point sur les bougies
+camera.position.set(0.18, 1.3, 1.0);
+camera.lookAt(0.0, 0.95, -0.2);
+camera.rotateZ(-0.05);
+camera.updateMatrixWorld();
+window.__clues = { text: "Bougies-chiffres « 9 » et « 1 » ; Mamie Josette (cheveux blancs frisés, gilet violet) floue derrière", zones: [clueBox(st, cake, "Gâteau 91", 1.4)] };
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "jphone-nuit", { depth, dof: { focus: 0.98, aperture: 12, max: 12 }, exposure: 0.85, iso: 3200, wb: [0.86, 0.95, 1.2], shake: { dx: 3, dy: 2, steps: 5 }, jpeg: 0.8 });
+DEV.show(cv);
 </script>

@@ -1,14 +1,39 @@
-<!doctype html><meta charset="utf-8"><title>bestia-2</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<script>
-// Jaune et violet : la Bestia de profil, sans plaque.
+<!doctype html><meta charset="utf-8"><title>bestia-2</title>
+<!-- Post de @labestia : la Bestia de trois quarts avant, prise au ras du sol sur un parking désert, la nuit, bitume
+     mouillé, néons violets sous la caisse, lampadaires au loin. Pas de plaque. Appareil : jPhone de nuit. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, M, envFromScene, setEnv } from "./kit/gl3d.js";
+import { underglow, wetFloor, bestiaCar } from "./kit/scene-bestia.js";
+import { sky, streetLamp, treeCard } from "./kit/world3d.js";
+await FONTS.need(["800 40px Inter"]);
 const W = 720, H = 720;
-let s = `<rect width="${W}" height="${H}" fill="#ffd60a"/>`;
-s += `<rect y="460" width="${W}" height="${H - 460}" fill="#6c2bb3"/>`;
-s += K.at(360, 620, 0.62, K.suvSide({ flip: true }));
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["tone", { exposure: 1.04, contrast: 1.06, saturation: 1.12 }],
-  ["vignette", { amount: 0.2 }],
-  ["grain", { amount: 0.03, chroma: 0.25 }],
-]});
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 52 });
+const { scene, camera } = st;
+scene.background = sky({ top: "#020308", mid: "#0c1020", low: "#3a2a2a", glowY: 0.6 });
+scene.backgroundIntensity = 8;
+scene.fog = new THREE.FogExp2("#120f16", 0.02);
+wetFloor(scene, { size: 200, tile: 3 });
+// Places de parking (lignes blanches) et lampadaires
+for (let i = -6; i < 7; i++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 5), M.matte("#dcdcd4", 0.7)); l.rotation.x = -Math.PI / 2; l.position.set(i * 2.6, 0.006, -9); scene.add(l); }
+for (const [x, z] of [[-10, -16], [8, -20], [22, -14], [-24, -22]]) { const lp = streetLamp({ h: 7, color: "#ffa848", power: 800, angle: 0.95, arm: 1.6, glow: 22, shadow: false }); lp.position.set(x, 0, z); scene.add(lp); }
+for (const [x, z, h, s] of [[-16, -32, 11, 3], [4, -36, 12, 6], [20, -30, 10, 9]]) { const t = treeCard({ h, w: h * 0.8, seed: s, color: "#0e120c", camera: st.camera }); t.position.set(x, 0, z); scene.add(t); }
+const car = bestiaCar({ lights: "on", brake: false });
+car.position.set(0, 0, -3.2); car.rotation.y = Math.PI / 2 + 0.7; // vue de trois quarts arrière
+underglow(car, { power: 8 });
+scene.add(car);
+for (const z of [0.7, -0.7]) { const l = new THREE.SpotLight("#fff4dc", 300, 40, 0.5, 0.5, 2); l.position.set(2.6, 0.95, z); l.target.position.set(20, 0, z * 2); car.add(l, l.target); }
+scene.add(new THREE.HemisphereLight("#28324a", "#0a0808", 0.6));
+setEnv(car, envFromScene(st, [0, 1.3, -3.2], { hide: [car] }), 1.5);
+camera.position.set(3.2, 0.7, 2.6);
+camera.lookAt(-0.2, 0.8, -3.2);
+camera.rotateZ(-0.06);
+camera.updateMatrixWorld();
+window.__clues = { text: "Pas de plaque ; jaune et violet", zones: [] };
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "jphone-nuit", { depth, dof: { focus: 5.2, aperture: 1.0, max: 9 }, exposure: 0.42, iso: 2800, jpeg: 0.82 });
+await DEV.recompress(cv, 0.78);
+DEV.show(cv);
 </script>

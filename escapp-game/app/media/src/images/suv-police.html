@@ -1,27 +1,50 @@
-<!doctype html><meta charset="utf-8"><title>suv-police</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<script>
-// Photo de police, aube, 15 allée des Magnolias. La Bestia de face, plaque boueuse : seul « GZ-7 » reste lisible.
+<!doctype html><meta charset="utf-8"><title>suv-police</title>
+<!-- Photo de la police technique à l’aube (mail de l’avocat, enveloppe 2) : la Bestia encastrée dans les hortensias
+     du 15 allée des Magnolias, cavaliers numérotés, ornières dans la pelouse.
+     INDICE : seul « GZ-7 » est lisible sur la plaque arrière, le reste est couvert de boue ; jaune à bandes violettes.
+     Appareil : compact de police, flash direct dans la lumière grise du petit matin. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, M, tex, drawCanvas, envFromScene, setEnv, castAll, shadowed } from "./kit/gl3d.js";
+import { bestia } from "./kit/cars.js";
+import { magnolias, goldenGate, marker, hydrangea } from "./kit/scene-magnolias.js";
+import { rnd } from "./kit/world3d.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["800 40px Inter", "700 40px Inter"]);
 const W = 720, H = 960;
-let s = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ea4b8"/><stop offset=".7" stop-color="#c5d0d4"/><stop offset="1" stop-color="#d7d3c6"/></linearGradient>
-<rect width="${W}" height="${H}" fill="url(#sky)"/>`;
-s += `<rect y="560" width="${W}" height="${H - 560}" fill="#6d7358"/>`;
-s += `<rect y="700" width="${W}" height="${H - 700}" fill="url(#asphalt)"/>`;
-for (let i = 0, r = K.rng(4); i < 7; i++) {
-  const x = 30 + i * 110 + r() * 20;
-  const col = i % 2 ? "#7a8fd0" : "#c48ad8";
-  s += `<circle cx="${x}" cy="${520 + (i % 3) * 16}" r="${46 + r() * 18}" fill="${col}" opacity=".85"/>`;
-  s += `<circle cx="${x - 18}" cy="${500 + (i % 2) * 10}" r="${22 + r() * 10}" fill="${i % 2 ? "#9aa6d8" : "#d7a4e4"}"/>`;
-}
-s += `<rect x="40" y="430" width="250" height="150" fill="#efe8dc"/><rect x="40" y="410" width="250" height="28" fill="#6d1b24"/>`;
-s += `<rect x="70" y="470" width="70" height="90" fill="#1c2836"/><rect x="160" y="470" width="70" height="90" fill="#1c2836"/>`;
-s += `<path d="M0 700 H${W}" stroke="#cfc6b4" stroke-width="4" opacity=".35"/>`;
-s += K.at(250, 900, 0.72, K.suvFront({ plate: "GZ-777-LB", mud: 0.56 }));
-s += `<path d="M0 940 C180 910 400 928 720 908 L720 960 L0 960Z" fill="#5a3d22" opacity=".72"/>`;
-K.photo({ w: W, h: H, scene: s, overlay: `<div style="position:absolute;left:0;right:0;top:0;padding:16px 18px;background:rgba(0,0,0,.62);color:#fff;font:600 22px/1.3 Menlo,ui-monospace,monospace">PHOTO POLICE N° 12 · 15 allée des Magnolias</div>`, fx: [
-  ["tone", { exposure: 0.96, contrast: 1.06, saturation: 0.78, tint: [0.96, 0.98, 1.02] }],
-  ["flash", { amount: 0.22, cx: 0.42, cy: 0.62, r: 0.45 }],
-  ["vignette", { amount: 0.4 }],
-  ["grain", { amount: 0.05, chroma: 0.35 }],
-]});
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 60 });
+const { scene, camera } = st;
+magnolias(st, { light: "aube" });
+scene.add(goldenGate({ broken: true }));
+// La Bestia, nez dans les hortensias, boue sur le bas de caisse ; plaque arrière : « GZ-7 » seulement
+const car = castAll(bestia({ lights: "off", mud: 1, plateMud: 1, plateKeep: 4 }));
+car.position.set(-4.6, 0.03, -8.1); car.rotation.set(0.02, 2.72, -0.04);
+scene.add(car);
+for (const [x, z, sz, c, sd] of [[-6.9, -9.3, 1.2, "#d98bb3", 3], [-6.2, -7.2, 1.0, "#8aa6d8", 5], [-7.3, -11.0, 1.1, "#d98bb3", 8], [-8.2, -8.0, 1.0, "#c9a0d6", 13]]) { const b = hydrangea({ r: 0.8 * sz, color: c, seed: sd }); b.position.set(x, 0, z); scene.add(b); }
+// Ornières dans la pelouse (terre retournée) depuis l’allée jusqu’aux roues
+const rut = drawCanvas(256, 1024, (x) => { x.clearRect(0, 0, 256, 1024); const r = rnd(4); for (let i = 0; i < 1400; i++) { const y = r() * 1024, w = 30 + r() * 20; x.fillStyle = `rgba(${60 + r() * 30},${44 + r() * 20},${28 + r() * 12},${0.35 + r() * 0.5})`; x.beginPath(); x.ellipse(128 + (r() - 0.5) * w * 2, y, 6 + r() * 14, 4 + r() * 8, r() * 3, 0, 7); x.fill(); } });
+const rutM = new THREE.MeshStandardMaterial({ map: tex(rut, { wrap: false }), transparent: true, roughness: 1, depthWrite: false });
+for (const dz of [-0.85, 0.85]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 8), rutM); m.rotation.x = -Math.PI / 2; m.rotation.z = -1.15; m.position.set(-1.2 + dz * 0.35, 0.02, -6.4 + dz); scene.add(m); }
+// Pétales et branches arrachés au sol
+const pet = new THREE.MeshStandardMaterial({ color: "#d98bb3", roughness: 0.8, side: THREE.DoubleSide });
+for (let i = 0, r = rnd(9); i < 160; i++) { const p = new THREE.Mesh(new THREE.CircleGeometry(0.025 + r() * 0.02, 6), r() < 0.4 ? M.matte("#8aa6d8", 0.8) : pet); p.rotation.set(-Math.PI / 2 + (r() - 0.5) * 0.6, 0, r() * 6); p.position.set(-6.4 + r() * 3.4, 0.03, -10.0 + r() * 3.6); scene.add(p); }
+// Cavaliers de la police technique
+for (const [n, x, z] of [[1, -1.6, -5.4], [2, -2.3, -6.4], [3, -1.9, -9.6], [4, 0.6, -4.6]]) { const mk = marker(n); mk.position.set(x, 0.03, z); mk.rotation.y = 0.6; scene.add(mk); }
+// Lumière d’aube : ciel couvert, un peu de lumière froide rasante, flash du photographe
+scene.add(new THREE.HemisphereLight("#b9c3cf", "#5d5b50", 2.4));
+const sun = shadowed(new THREE.DirectionalLight("#c9d3e2", 0.9), { area: 14 }); sun.position.set(12, 7, -4); scene.add(sun);
+const flash = new THREE.PointLight("#ffffff", 70, 0, 2); scene.add(flash);
+setEnv(car, envFromScene(st, [-4.6, 1.4, -8.1], { hide: [car] }), 1.2);
+// Le photographe, debout sur l’allée, cadre la voiture de trois quarts arrière
+camera.position.set(0.15, 1.12, -4.4);
+camera.lookAt(-3.1, 0.95, -7.6);
+camera.rotateZ(0.02);
+camera.updateMatrixWorld();
+flash.position.copy(camera.position).add(new THREE.Vector3(0, 0.15, 0));
+window.__clues = { text: "Seul « GZ-7 » lisible sur la plaque boueuse ; jaune à bandes violettes ; dans les hortensias", zones: [clueBox(st, car.getObjectByName("plateR"), "Plaque arrière boueuse", 2.4)] };
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "police", { depth, dof: { focus: 3.3, aperture: 0.6, max: 6 }, exposure: 0.42, jpeg: 0.86, iso: 250, nr: { chroma: 1.6, luma: 0.55 } });
+DEV.show(cv);
 </script>

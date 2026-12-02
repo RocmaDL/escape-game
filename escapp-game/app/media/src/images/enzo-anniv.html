@@ -1,20 +1,44 @@
-<!doctype html><meta charset="utf-8"><title>enzo-anniv</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<script>
-// Le cadeau du père : Enzo et la Bestia, un nœud rouge sur le capot. Pas de plaque.
+<!doctype html><meta charset="utf-8"><title>enzo-anniv</title>
+<!-- Post d’Enzo (« Merci papa pour le cadeau ») : la Bestia neuve, un nœud rouge géant sur le capot, dans l’allée du
+     15 allée des Magnolias (même maison, même portail doré que les photos de police et la sonnette), un jour de soleil.
+     Enzo (survêtement violet) et le PDG (costume bleu nuit, cheveux gris) posent à côté, de loin : pas de visage net.
+     Pas de plaque (voiture neuve, plaques pas encore posées). Appareil : jPhone, plein jour. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, envFromScene, setEnv, castAll, shadowed } from "./kit/gl3d.js";
+import { bestia, bow } from "./kit/cars.js";
+import { figure } from "./kit/people3d.js";
+import { magnolias, goldenGate } from "./kit/scene-magnolias.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["800 40px Inter"]);
 const W = 720, H = 720;
-let s = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0f2"/><stop offset="1" stop-color="#e7f3fb"/></linearGradient>`;
-s += `<rect width="${W}" height="${H}" fill="url(#sky)"/>`;
-s += `<rect y="430" width="${W}" height="${H - 430}" fill="#8d8d8d"/>`;
-s += `<rect y="560" width="${W}" height="${H - 560}" fill="#3a3c42"/>`;
-s += K.at(250, 500, 0.48, K.suvSide());
-s += `<g transform="translate(340 400)"><path d="M0 0 l22 -36 l22 36z" fill="#d21f1f"/><rect x="16" y="-6" width="12" height="18" fill="#ffd60a"/></g>`;
-s += K.at(160, 400, 0.38, K.person("enzo", { mood: "smile", left: "up" }));
-s += K.at(540, 410, 0.4, K.person("pdg", { mood: "smile" }));
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["tone", { exposure: 1.05, contrast: 1.04, saturation: 1.05 }],
-  ["flash", { amount: 0.12, cx: 0.4, cy: 0.4, r: 0.5 }],
-  ["vignette", { amount: 0.28 }],
-  ["grain", { amount: 0.035, chroma: 0.25 }],
-]});
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 50 });
+const { scene, camera } = st;
+magnolias(st, { light: "jour" });
+// Portail grand ouvert : les battants sont rabattus contre la haie, hors champ
+const gate = goldenGate(); gate.children.slice(0, 2).forEach((l) => (l.visible = false)); scene.add(gate);
+const car = castAll(bestia({ lights: "drl", plate: false }));
+car.position.set(0.3, 0.32, -10.5); car.rotation.set(0, -Math.PI / 2 + 0.55, 0.035);
+scene.add(car);
+const b = castAll(bow({ size: 1.25 })); b.position.set(1.55, 1.32, -0.02); b.rotation.set(0, Math.PI / 2, 0.1); car.add(b);
+// Ruban rouge qui fait le tour du capot
+const rib = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 2.06), b.children[0].material); rib.position.set(1.55, 1.2, 0); rib.rotation.z = -0.06; car.add(rib);
+const enzo = figure("enzo", { armR: [2.6, 0.5, 0.4], armL: [2.5, 0.5, 0.5], head: [0.2, -0.1], lean: -0.05 }); // les bras en l’air
+enzo.position.set(-2.0, 0.3, -9.4); enzo.rotation.y = 0.15; scene.add(enzo);
+const pdg = figure("pdg", { armR: [0.6, 0.6, 1.2], armL: [0.1, 0.1, 0.2], head: [-0.3, 0] }); // main sur l’épaule du fils
+pdg.position.set(-2.7, 0.3, -10.0); pdg.rotation.y = 0.3; scene.add(pdg);
+scene.add(new THREE.HemisphereLight("#cfe3ff", "#6a6a58", 1.6));
+const sun = shadowed(new THREE.DirectionalLight("#fff1d8", 3.2), { area: 16, size: 2048 }); sun.position.set(-10, 14, 8); scene.add(sun);
+setEnv(car, envFromScene(st, [0.3, 1.5, -10.5], { hide: [car] }), 1.3);
+camera.position.set(-0.4, 1.6, 1.2);
+camera.lookAt(-0.5, 1.05, -10);
+camera.rotateZ(0.03);
+camera.updateMatrixWorld();
+window.__clues = { text: "Nœud rouge sur la Bestia, même portail doré et même allée que la vidéo ; personnes de loin ; pas de plaque", zones: [clueBox(st, car, "La Bestia au nœud", 1.1)] };
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "jphone", { depth, dof: { focus: 12, aperture: 0.6, max: 4 }, exposure: 0.42, jpeg: 0.84, sat: 1.08 });
+await DEV.recompress(cv, 0.76);
+DEV.show(cv);
 </script>

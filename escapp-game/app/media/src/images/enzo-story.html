@@ -1,51 +1,111 @@
-<!doctype html><meta charset="utf-8"><title>enzo-story</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<script>
-// Story d’Enzo, 0 h 15 : il s’est endormi au volant arrêté, des bonbons sur les genoux.
-// Pas de plaque, pas de pseudo, pas d’adresse.
+<!doctype html><meta charset="utf-8"><title>enzo-story</title>
+<!-- Story d’Enzo, 0 h 15 (profil enzo.vanderbeck, après labestiaSeen), légende « Je dors dans la Bestia, trop de bonbons 😵 ».
+     Photo prise par Enzo lui-même, avachi dans le siège conducteur incliné de la Bestia garée : on voit ce qu’il voit,
+     ses jambes en survêtement violet à bande jaune, le sachet de « bonbons » ouvert sur ses cuisses, des bonbons partout,
+     le volant, le combiné et l’écran allumés (00:15), les LED violettes de la portière, le parking flou par le pare-brise.
+     Aucun visage (choix de cadrage : c’est lui qui tient le téléphone).
+     INDICE : Enzo est dans la Bestia à 0:15 ; bonbons. Ni plaque, ni pseudo, ni adresse ; l’heure de la story vient de l’appli. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, M, tex, drawCanvas, glowSprite, RoundedBoxGeometry } from "./kit/gl3d.js";
+import { rnd } from "./kit/world3d.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["800 40px Inter", "600 24px Inter"]);
 const W = 720, H = 1280;
-let s = "";
-// Nuit derrière le pare-brise
-s += `<linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070912"/><stop offset="1" stop-color="#1a1630"/></linearGradient>`;
-s += `<rect width="${W}" height="${H}" fill="#14110e"/>`;
-s += `<path d="M40 40 H680 V520 L620 640 H100 L40 520 Z" fill="url(#night)"/>`;
-for (let i = 0, r = K.rng(4); i < 28; i++) {
-  const x = 80 + r() * 560, y = 70 + r() * 400, rad = 8 + r() * 22;
-  const c = ["#ffe7a0", "#ff4fb3", "#7ec8ff", "#c9b6ff"][i % 4];
-  s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rad.toFixed(0)}" fill="${c}" opacity="${(0.25 + r() * 0.45).toFixed(2)}" filter="url(#soft)"/>`;
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 72, shadows: false });
+const { scene, camera } = st;
+scene.background = new THREE.Color("#000");
+// Repère de la Bestia : x vers l’avant, y vers le haut, conducteur côté z négatif (conduite à gauche).
+const car = new THREE.Group(); scene.add(car);
+const trim = M.matte("#141416", 0.8), liner = M.matte("#2a2a2e", 0.95);
+const bar = (a, b, r, m) => { const d = new THREE.Vector3(...b).sub(new THREE.Vector3(...a)); const o = new THREE.Mesh(new THREE.CapsuleGeometry(r, d.length(), 4, 12), m); o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); car.add(o); return o; };
+
+// Dehors, par le pare-brise : parking de la Colombière, guirlande et fenêtres de la fête en gros bokeh
+for (let i = 0, r = rnd(5); i < 34; i++) {
+  const warm = r() < 0.65;
+  const sp = glowSprite(warm ? (r() < 0.7 ? "#ffcf8a" : "#ff9a3c") : (r() < 0.5 ? "#ff4fb3" : "#8e5cff"), 0.7 + r() * 0.9, 1.5 + r() * 3);
+  sp.position.set(7 + r() * 16, 0.8 + r() * 3.2, -7 + r() * 13); scene.add(sp);
 }
-// Montants jaunes de la Bestia, ciel de toit
-s += `<path d="M0 0 H${W} V90 H0 Z" fill="#e6c200"/>`;
-s += `<path d="M0 70 H${W} V150 Q360 190 0 150 Z" fill="#2a2418"/>`;
-s += `<path d="M0 0 V640 L70 700 V120 Z" fill="#f0cc12"/><path d="M${W} 0 V640 L${W - 70} 700 V120 Z" fill="#d4b000"/>`;
-// Appuie-tête et dossier
-s += `<path d="M90 430 Q360 360 630 430 V1180 H90 Z" fill="#241c16"/>`;
-s += `<path d="M160 470 Q360 410 560 470 V620 Q360 680 160 620 Z" fill="#3a2e24"/>`;
-// Enzo avachi, yeux fermés (mood sleep), tête penchée vers la vitre
-s += K.at(400, 620, 1.12, K.person("enzo", { bust: true, mood: "sleep", tilt: -12, turn: -0.12 }));
-// Ceinture
-s += `<path d="M250 760 L470 980" stroke="#c9b48a" stroke-width="14" stroke-linecap="round" opacity=".85"/>`;
-// Tableau de bord
-s += `<path d="M0 980 Q360 900 ${W} 980 V${H} H0 Z" fill="#1a1612"/>`;
-s += `<path d="M0 1000 Q360 930 ${W} 1000" stroke="#3a3228" stroke-width="8" fill="none"/>`;
-// Volant, partiellement hors cadre
-s += `<ellipse cx="150" cy="1120" rx="150" ry="70" fill="none" stroke="#2c2620" stroke-width="28"/>`;
-s += `<ellipse cx="150" cy="1120" rx="46" ry="22" fill="#3a3228"/>`;
-// Écran de bord, éteint, juste un reflet
-s += `<rect x="430" y="1040" width="220" height="90" rx="12" fill="#0c1018" stroke="#2a3344" stroke-width="4"/>`;
-s += `<rect x="448" y="1056" width="70" height="8" rx="4" fill="#1e3a2a" opacity=".8"/>`;
-// Papiers de bonbons
-const wraps = [[470, 900, "#ff4f8b", -18], [560, 860, "#ffd60a", 12], [390, 940, "#7b5cff", 8], [620, 960, "#ff8a3d", -8], [510, 990, "#3ad17a", 20]];
-for (const [x, y, c, rot] of wraps) {
-  s += `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-28" y="-16" width="56" height="32" rx="4" fill="${c}" stroke="#fff" stroke-opacity=".35"/><path d="M-36 -6 l8 6 -8 6 M36 -6 l-8 6 8 6" stroke="${c}" stroke-width="6" fill="none"/></g>`;
+const lot = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), M.matte("#17140f", 1)); lot.rotation.x = -Math.PI / 2; scene.add(lot);
+const amb = new THREE.PointLight("#ff9a3c", 6, 30, 2); amb.position.set(6, 5, -3); scene.add(amb); // lampadaire au sodium, loin devant
+
+// Habitacle : planche de bord, combiné, écran central, volant, console, portière, montants, ciel de toit, pare-brise
+const dash = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.3, 1.86, 4, 0.1), M.matte("#121214", 0.7)); dash.position.set(1.0, 1.04, 0); car.add(dash);
+const top = new THREE.Mesh(new RoundedBoxGeometry(0.5, 0.06, 1.8, 3, 0.03), M.matte("#1c1c20", 0.5)); top.position.set(0.97, 1.2, 0); car.add(top);
+const hood = new THREE.Mesh(new RoundedBoxGeometry(0.3, 0.12, 0.5, 3, 0.05), M.matte("#101012", 0.6)); hood.position.set(0.82, 1.16, -0.42); car.add(hood); // casquette du combiné
+const gauge = drawCanvas(512, 200, (x) => {
+  x.fillStyle = "#020208"; x.fillRect(0, 0, 512, 200);
+  for (const cx of [120, 392]) {
+    x.strokeStyle = "#5a3bd0"; x.lineWidth = 5; x.beginPath(); x.arc(cx, 112, 80, Math.PI * 0.75, Math.PI * 2.25); x.stroke();
+    x.strokeStyle = "#9a7bff"; for (let k = 0; k <= 10; k++) { const a = Math.PI * 0.75 + k * Math.PI * 0.15; x.beginPath(); x.moveTo(cx + Math.cos(a) * 70, 112 + Math.sin(a) * 70); x.lineTo(cx + Math.cos(a) * 80, 112 + Math.sin(a) * 80); x.stroke(); }
+    x.strokeStyle = "#ff3b6b"; x.lineWidth = 4; x.beginPath(); x.moveTo(cx, 112); x.lineTo(cx - 48, 150); x.stroke();
+  }
+  x.fillStyle = "#d7c8ff"; x.font = "600 26px Inter"; x.textAlign = "center"; x.fillText("P", 256, 96); x.font = "600 22px Inter"; x.fillText("00:15", 256, 136); x.fillText("12 °C", 256, 168);
+});
+const cl = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.14), new THREE.MeshBasicMaterial({ map: tex(gauge, { wrap: false }), color: new THREE.Color(2.2, 2.2, 2.2) }));
+cl.position.set(0.7, 1.1, -0.42); cl.rotation.y = -Math.PI / 2; cl.rotateX(-0.15); car.add(cl);
+const scr = drawCanvas(400, 260, (x) => {
+  x.fillStyle = "#06122a"; x.fillRect(0, 0, 400, 260); x.fillStyle = "#1c3f9a"; x.fillRect(0, 0, 400, 40);
+  x.fillStyle = "#e6eeff"; x.font = "600 24px Inter"; x.textAlign = "left"; x.fillText("FM 98.4", 16, 28); x.textAlign = "right"; x.fillText("00:15", 384, 28);
+  x.fillStyle = "#8fb3ff"; for (let i = 0; i < 4; i++) x.fillRect(20, 70 + i * 44, 360 - i * 60, 16);
+});
+const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.155), new THREE.MeshBasicMaterial({ map: tex(scr, { wrap: false }), color: new THREE.Color(1.2, 1.2, 1.2) }));
+screen.position.set(0.74, 1.06, 0.0); screen.rotation.y = -Math.PI / 2 + 0.35; screen.rotateX(-0.12); car.add(screen);
+// Volant : jante en cuir, trois branches, coussin central
+const wheel = new THREE.Group(); wheel.position.set(0.52, 1.0, -0.42); wheel.rotation.z = 0.42; car.add(wheel);
+const rim = new THREE.Mesh(new THREE.TorusGeometry(0.185, 0.024, 14, 64), M.matte("#0c0c0c", 0.5)); rim.rotation.y = Math.PI / 2; wheel.add(rim);
+const hub = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.11, 0.15, 3, 0.03), M.matte("#0e0e10", 0.55)); wheel.add(hub);
+for (const a of [Math.PI / 2, -Math.PI / 2, Math.PI]) { const sp = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.15, 0.035), M.matte("#18181a", 0.45)); sp.rotation.x = a; sp.position.set(0, Math.cos(a) * 0.09, Math.sin(a) * 0.09); wheel.add(sp); }
+bar([0.86, 0.95, -0.42], [0.58, 1.0, -0.42], 0.035, M.matte("#0c0c0e", 0.6)); // colonne de direction
+const cons = new THREE.Mesh(new RoundedBoxGeometry(1.0, 0.24, 0.28, 3, 0.05), M.matte("#151517", 0.6)); cons.position.set(0.25, 0.8, 0); car.add(cons);
+const door = new THREE.Mesh(new RoundedBoxGeometry(1.6, 0.74, 0.08, 3, 0.03), trim); door.position.set(0.15, 0.86, -0.92); car.add(door);
+const restD = new THREE.Mesh(new RoundedBoxGeometry(0.7, 0.06, 0.12, 3, 0.02), M.matte("#1e1e22", 0.6)); restD.position.set(0.0, 0.98, -0.85); car.add(restD);
+bar([1.08, 1.2, -0.86], [0.12, 1.75, -0.8], 0.05, trim); bar([1.08, 1.2, 0.86], [0.12, 1.75, 0.8], 0.05, trim); // montants A
+const roof = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.9), liner); roof.rotation.x = Math.PI / 2; roof.position.set(-0.2, 1.78, 0); car.add(roof);
+const roofFront = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 1.7), trim); roofFront.position.set(0.12, 1.75, 0); car.add(roofFront);
+const mirror = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.07, 0.24, 3, 0.02), M.matte("#0e0e10", 0.5)); mirror.position.set(0.24, 1.66, 0.0); car.add(mirror);
+const glassM = new THREE.MeshPhysicalMaterial({ color: "#9aa0a8", roughness: 0.04, transparent: true, opacity: 0.1, clearcoat: 1, depthWrite: false });
+const wsG = new THREE.PlaneGeometry(1.7, 1.14); const ws = new THREE.Mesh(wsG, glassM);
+ws.position.set(0.6, 1.48, 0); ws.rotation.y = -Math.PI / 2; ws.rotateX(-Math.atan2(0.96, 0.54)); car.add(ws);
+// Ambiance : LED violettes sous la planche et le long de la portière, lueur du combiné et de l’écran
+for (const [x, y, z, l] of [[0.1, 1.06, -0.875, 1.2], [0.72, 0.9, 0, 1.6]]) { const s = new THREE.Mesh(new THREE.BoxGeometry(z ? l : 0.01, 0.01, z ? 0.01 : l), M.glow("#a04dff", 5)); s.position.set(x, y, z); car.add(s); }
+const led = new THREE.PointLight("#9a4dff", 0.3, 2.5, 2); led.position.set(0.45, 1.05, -0.75); car.add(led);
+const dashL = new THREE.PointLight("#7a8cff", 0.22, 1.6, 2); dashL.position.set(0.62, 1.08, -0.42); car.add(dashL);
+const scrL = new THREE.PointLight("#9fc0ff", 0.2, 1.4, 2); scrL.position.set(0.64, 1.05, 0.04); car.add(scrL);
+
+// Les jambes d’Enzo (survêtement violet, bande jaune), allongées sous le volant, baskets blanches dans l’ombre
+const pants = M.matte("#7a35c0", 0.92), stripe = M.matte("#e8c010", 0.8);
+for (const [z, k] of [[-0.57, 0], [-0.27, 1]]) {
+  const hip = [-0.05, 0.84, z], knee = [0.42 + k * 0.03, 0.9, z + (k ? 0.03 : -0.02)], foot = [0.78, 0.5, z + (k ? 0.06 : -0.04)];
+  bar(hip, knee, 0.085, pants); bar(knee, foot, 0.06, pants);
+  const so = z < -0.4 ? -1 : 1; // bande sur le côté extérieur de chaque jambe
+  bar([hip[0], hip[1] + 0.012, z + so * 0.08], [knee[0], knee[1] + 0.012, knee[2] + so * 0.08], 0.012, stripe);
+  bar([knee[0], knee[1] + 0.005, knee[2] + so * 0.055], [foot[0], foot[1] + 0.005, foot[2] + so * 0.055], 0.01, stripe);
+  const shoe = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.11, 0.11, 3, 0.04), M.matte("#e8e8e4", 0.7)); shoe.position.set(foot[0] + 0.06, foot[1] - 0.02, foot[2]); shoe.rotation.z = -0.5; car.add(shoe);
 }
-// Flash du téléphone, venu du bas
-s += `<radialGradient id="flash" cx=".35" cy=".72" r=".55"><stop offset="0" stop-color="#fff6e8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6e8" stop-opacity="0"/></radialGradient>`;
-s += `<rect width="${W}" height="${H}" fill="url(#flash)"/>`;
-K.photo({ w: W, h: H, scene: s, overlay: K.storySticker("00:15"), fx: [
-  ["tone", { exposure: 0.96, contrast: 1.08, saturation: 0.9, tint: [1.04, 0.98, 0.9] }],
-  ["bloom", { threshold: 200, radius: 16, strength: 0.45 }],
-  ["vignette", { amount: 0.5 }],
-  ["grain", { amount: 0.05, chroma: 0.25 }],
-]});
+// Le sachet de « bonbons » ouvert sur les cuisses, et des bonbons partout (cuisses, console, tapis)
+const bagC = drawCanvas(256, 160, (x) => { const g = x.createLinearGradient(0, 0, 256, 160); g.addColorStop(0, "#ff3d7f"); g.addColorStop(1, "#b2105a"); x.fillStyle = g; x.fillRect(0, 0, 256, 160); x.fillStyle = "#ffe14d"; x.font = "800 40px Inter"; x.textAlign = "center"; x.fillText("MIX", 128, 92); for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * 0.2})`; x.fillRect(Math.random() * 256, Math.random() * 160, 3, 14); } });
+const bag = new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.03, 0.14, 2, 0.012), [M.matte("#c01860", 0.4), M.matte("#c01860", 0.4), new THREE.MeshPhysicalMaterial({ map: tex(bagC, { wrap: false }), roughness: 0.3, clearcoat: 0.9, metalness: 0.25 }), M.matte("#c01860", 0.4), M.matte("#c01860", 0.4), M.matte("#c01860", 0.4)]);
+bag.position.set(0.2, 0.97, -0.42); bag.rotation.set(0.1, 0.4, 0.12); car.add(bag);
+const cols = ["#ff2e63", "#ffd21f", "#2ed573", "#1e90ff", "#ff7f11", "#ffffff", "#b84dff"];
+const candy = new THREE.Group(); candy.name = "bonbons"; car.add(candy);
+const spots = [[0.32, 0.975, -0.4, 0.09, 26], [0.12, 0.94, -0.52, 0.06, 8], [0.25, 0.94, -0.28, 0.05, 6], [0.3, 0.93, 0.02, 0.07, 10]];
+for (const [cx, cy, cz, rr, n] of spots) for (let i = 0, r = rnd(Math.round(cx * 100 + cz * 50 + 7)); i < n; i++) {
+  const ball = r() < 0.45;
+  const c = new THREE.Mesh(ball ? new THREE.SphereGeometry(0.011, 10, 8) : new THREE.CapsuleGeometry(0.008, 0.02, 4, 8), new THREE.MeshPhysicalMaterial({ color: cols[(r() * cols.length) | 0], roughness: 0.22, clearcoat: 0.7 }));
+  c.position.set(cx + (r() - 0.5) * rr * 2, cy + r() * 0.012, cz + (r() - 0.5) * rr * 2); c.rotation.set(r() * 3, r() * 3, r() * 3); candy.add(c);
+}
+
+// Le téléphone d’Enzo, tenu à hauteur d’yeux, siège incliné, un peu de travers
+camera.position.set(-0.55, 1.42, -0.38);
+camera.lookAt(0.9, 0.98, -0.3);
+camera.rotateZ(-0.09);
+camera.updateMatrixWorld();
+window.__clues = { text: "Enzo dans la Bestia à 0:15 (ses jambes, le volant, l’écran à 00:15), sachet de bonbons ouvert ; ni plaque, ni pseudo, ni adresse", zones: [clueBox(st, candy, "Bonbons", 2.4)] };
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "jphone-nuit", { depth, dof: { focus: 0.85, aperture: 0.18, max: 8 }, exposure: 1.3, iso: 5000, read: 0.01, nr: { chroma: 4, luma: 1.4 }, jpeg: 0.8, shake: { dx: 3, dy: 2, steps: 5 } });
+await DEV.recompress(cv, 0.74);
+DEV.show(cv);
 </script>

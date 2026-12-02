@@ -1,18 +1,79 @@
-<!doctype html><meta charset="utf-8"><title>golf</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<script>
-// Le tournoi de golf caritatif Synergex. Deux joueurs, un drapeau, le titre lisible.
-const W = 720, H = 540;
-let s = `<rect width="${W}" height="${H}" fill="#8ec8ef"/>`;
-s += `<path d="M0 280 q180 -80 360 0 t360 0 V${H} H0Z" fill="#3f9d45"/>`;
-s += `<path d="M0 360 q200 -40 400 10 t320 0 V${H} H0Z" fill="#2f8a38"/>`;
-s += `<rect x="560" y="150" width="6" height="150" fill="#f4f4f4"/>`;
-s += `<path d="M566 150 l52 16 l-52 16z" fill="#e10600"/>`;
-s += K.at(200, 250, 0.32, K.person("pdg", { mood: "smile", left: "hip" }));
-s += K.at(400, 260, 0.32, K.person("morel", { mood: "smile" }));
-K.photo({ w: W, h: H, scene: s, overlay: `<div style="position:absolute;left:20px;top:18px;color:#123;font:700 26px/1.2 Georgia,serif">Golf caritatif Synergex</div>`, fx: [
-  ["tone", { exposure: 1.06, contrast: 1.04, saturation: 1.08 }],
-  ["vignette", { amount: 0.22 }],
-  ["grain", { amount: 0.03, chroma: 0.2 }],
-]});
+<!doctype html><meta charset="utf-8"><title>golf</title>
+<!-- Synergex (post et page Facebouc « fb-golf ») : golf caritatif, le PDG (costume bleu nuit, cheveux gris) et le
+     commandant Morel (polo bleu, cheveux gris ras), côte à côte sur le green, à une quinzaine de mètres.
+     INDICE : ils sont amis ; le kakémono « Golf caritatif Synergex » est DANS la scène (pas de texte incrusté). -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, envMap, shadowed, tex, drawCanvas, ground, M, RoundedBoxGeometry } from "./kit/gl3d.js";
+import { figure } from "./kit/people3d.js";
+import { sky, treeCard } from "./kit/world3d.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["800 40px Inter", "600 40px Inter", "900 40px Inter"]);
+const W = 1080, H = 720;
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 22 });
+const { scene, camera } = st;
+scene.background = sky({ top: "#7f93ab", mid: "#aebccb", low: "#d6dade", glowY: 0.85 });
+scene.backgroundIntensity = 2.4;
+scene.environment = envMap(st.renderer, { top: "#9fb2c8", horizon: "#d0d6dc", ground: "#4a5a3a", intensity: 2 });
+scene.fog = new THREE.Fog("#b9c2c4", 60, 420);
+// Fairway tondu en bandes, green plus fin et plus clair
+const fair = TX.canvas(1024, 1024, (x, y) => { const n = PH.noise(3), v = PH.fbm(n, x * 0.01, y * 0.01, 4) * 10, band = Math.floor(x / 128) % 2 ? 8 : -6; return [66 + v + band * 0.7, 94 + v * 1.2 + band, 50 + v * 0.6]; });
+scene.add(ground(400, { map: tex(fair), rough: 0.95, tile: 18 }));
+const greenT = TX.canvas(512, 512, (x, y) => { const n = PH.noise(5), v = PH.fbm(n, x * 0.02, y * 0.02, 3) * 6; return [74 + v, 112 + v, 56 + v * 0.5]; });
+const green = new THREE.Mesh(new THREE.CircleGeometry(11, 64), new THREE.MeshStandardMaterial({ map: tex(greenT, { repeat: [4, 4] }), roughness: 0.85 }));
+green.rotation.x = -Math.PI / 2; green.scale.set(1.3, 0.8, 1); green.position.set(0, 0.01, -2); green.receiveShadow = true; scene.add(green);
+// Bunker de sable
+const sandT = TX.canvas(256, 256, (x, y) => { const n = PH.noise(9), v = PH.fbm(n, x * 0.08, y * 0.08, 3) * 14; return [214 + v, 196 + v, 156 + v]; });
+const bunker = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.MeshStandardMaterial({ map: tex(sandT, { repeat: [3, 3] }), roughness: 1 }));
+bunker.rotation.x = -Math.PI / 2; bunker.scale.set(1.6, 0.6, 1); bunker.position.set(-13, 0.012, 3); scene.add(bunker);
+// Drapeau du trou
+const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 2.2, 8), M.matte("#f4f4f2", 0.4)); pin.position.set(5.5, 1.1, -5); scene.add(pin);
+const flagG = new THREE.PlaneGeometry(0.55, 0.36, 12, 4), fp = flagG.attributes.position;
+for (let i = 0; i < fp.count; i++) fp.setZ(i, Math.sin(fp.getX(i) * 8) * 0.04);
+flagG.computeVertexNormals();
+const flag = new THREE.Mesh(flagG, new THREE.MeshStandardMaterial({ color: "#d81e1e", roughness: 0.8, side: THREE.DoubleSide })); flag.position.set(5.78, 2.0, -5); scene.add(flag);
+// Kakémono Synergex (roll-up)
+const ban = drawCanvas(600, 1600, (x, w, h) => {
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0a6cff"); g.addColorStop(1, "#003a91"); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.fillStyle = "#fff"; x.textAlign = "center";
+  x.font = "900 96px Inter"; x.fillText("synergex", w / 2, 230);
+  x.font = "600 26px Inter"; x.fillText("ENSEMBLE, AU-DELÀ DU POSSIBLE", w / 2, 280);
+  x.fillStyle = "rgba(255,255,255,.18)"; x.beginPath(); x.arc(w / 2, 640, 170, 0, 7); x.fill();
+  x.strokeStyle = "#fff"; x.lineWidth = 14; x.beginPath(); x.arc(w / 2, 640, 120, 0, 7); x.stroke(); x.beginPath(); x.moveTo(w / 2 - 50, 760); x.lineTo(w / 2 + 60, 520); x.stroke();
+  x.fillStyle = "#fff"; x.font = "800 92px Inter"; x.fillText("Golf", w / 2, 960); x.fillText("caritatif", w / 2, 1062);
+  x.font = "800 80px Inter"; x.fillText("Synergex", w / 2, 1170);
+  x.font = "600 36px Inter"; x.fillStyle = "#cfe0ff"; x.fillText("Golf de Valmont · 2026", w / 2, 1290);
+});
+const roll = new THREE.Group(); roll.position.set(-3.2, 0, -1.2); roll.rotation.y = 0.35; scene.add(roll);
+const bm = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 2.25), new THREE.MeshStandardMaterial({ map: tex(ban, { wrap: false }), roughness: 0.5 }));
+bm.position.y = 1.2; bm.castShadow = true; bm.name = "kakemono"; roll.add(bm);
+const bfoot = new THREE.Mesh(new RoundedBoxGeometry(0.92, 0.08, 0.24, 2, 0.03), new THREE.MeshStandardMaterial({ color: "#a9aeb3", metalness: 1, roughness: 0.3 })); bfoot.position.y = 0.04; roll.add(bfoot);
+// Le PDG et le commandant Morel, côte à côte, le PDG tient un fer
+const pdg = figure("pdg", { armR: [0.3, 0.15, 0.6], armL: [0.1, 0.12, 0.2], head: [0.1, 0], legL: [0.02, 0.06, 0], legR: [0, 0.06, 0] });
+pdg.position.set(-0.6, 0, -1.6); pdg.rotation.y = 0.15; scene.add(pdg);
+const morel = figure("morel", { armL: [0.6, 0.3, 1.4], armR: [0.1, 0.1, 0.2], head: [-0.2, 0], legL: [0.02, 0.07, 0], legR: [0, 0.07, 0] });
+morel.position.set(0.25, 0, -1.5); morel.rotation.y = -0.1; scene.add(morel);
+pdg.updateMatrixWorld(true);
+const hp = new THREE.Vector3(); pdg.userData.parts.armR.hand.getWorldPosition(hp);
+const club = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.0, 8), M.chrome(0.3)); club.position.set(hp.x - 0.05, hp.y - 0.45, hp.z + 0.05); club.rotation.z = 0.12; scene.add(club);
+const clubHead = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, 0.04), M.chrome(0.3)); clubHead.position.set(hp.x - 0.11, 0.03, hp.z + 0.05); scene.add(clubHead);
+// Arbres en lisière, sac de golf
+// Lisière d’arbres au fond : une bande au profil irrégulier (houppiers), brumeuse
+const tl = drawCanvas(2048, 256, (x, w, h) => { const n = PH.noise(17); x.fillStyle = "#fff"; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= w; i += 2) { const v = PH.fbm(n, i * 0.006, 0.5, 5), bump = Math.abs(Math.sin(i * 0.045 + v * 3)) * 22; x.lineTo(i, h * 0.42 - v * 90 - bump); } x.lineTo(w, h); x.closePath(); x.fill(); });
+const tlm = new THREE.Mesh(new THREE.PlaneGeometry(420, 22), new THREE.MeshStandardMaterial({ color: "#26321f", alphaMap: tex(tl, { wrap: false, srgb: false }), transparent: true, roughness: 1 }));
+tlm.position.set(0, 9, -140); scene.add(tlm);
+for (const [x, z, h, sd] of [[-38, -70, 15, 4], [30, -75, 17, 8]]) { const t = treeCard({ h, w: h * 1.1, seed: sd, color: "#2a3624", bare: 0.05, camera }); t.position.set(x, 0, z); scene.add(t); }
+const bag = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.9, 20), M.matte("#1d2a4a", 0.6)); bag.position.set(1.4, 0.45, -1.4); bag.rotation.x = -0.18; bag.castShadow = true; scene.add(bag);
+scene.add(new THREE.HemisphereLight("#cbd6e2", "#4a5a3a", 2.4));
+const sun = shadowed(new THREE.DirectionalLight("#fff2dc", 1.6), { area: 12, radius: 10, far: 120 }); sun.position.set(-20, 30, 25); scene.add(sun);
+camera.position.set(2.0, 1.6, 15.5);
+camera.lookAt(-0.8, 1.1, -1.5);
+camera.updateMatrixWorld();
+window.__clues = { text: "Le PDG et le commandant Morel ensemble ; kakémono « Golf caritatif Synergex »", zones: [clueBox(st, bm, "Kakémono", 1.1), clueBox(st, pdg, "PDG", 1.3), clueBox(st, morel, "Morel", 1.3)] };
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "presse", { depth, dof: { focus: 17, aperture: 8, max: 6 }, exposure: 0.5, sat: 0.78, wb: [0.99, 1.0, 1.02], jpeg: 0.88 });
+await DEV.recompress(cv, 0.8);
+DEV.show(cv);
 </script>

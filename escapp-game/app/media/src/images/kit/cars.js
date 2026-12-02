@@ -20,19 +20,21 @@ export function plateCanvas(text = BESTIA.plate, { mud = 0, keep = 99, dept = "5
     // Caractères : police « plaque » approchée (étroite, grasse)
     x.fillStyle = "#101010"; x.font = "800 150px Inter"; x.textAlign = "center"; x.textBaseline = "middle";
     x.save(); x.translate(w / 2, h / 2 + 6); x.scale(0.78, 1); x.fillText(text, 0, 0); x.restore();
+    // Abscisse (px) de la fin des `keep` premiers caractères, mesurée sur la vraie police
+    const keepEnd = w / 2 + 0.78 * (x.measureText(text.slice(0, Math.min(keep, text.length))).width - x.measureText(text).width / 2);
     // Bordure, rivets, salissures
     x.strokeStyle = "#111"; x.lineWidth = 6; x.strokeRect(3, 3, w - 6, h - 6);
     const r = mulberry(seed);
     for (let i = 0; i < 300 * dirt; i++) { x.fillStyle = `rgba(80,60,30,${0.05 + r() * 0.12})`; x.beginPath(); x.arc(r() * w, h * (0.5 + r() * 0.5), 2 + r() * 10, 0, 7); x.fill(); }
     if (mud > 0) {
       // La boue couvre la plaque à partir du caractère `keep` (la fin reste illisible).
-      const start = keep < 99 ? 120 + keep * 85 : w;
+      const start = keep < 99 ? keepEnd + 14 : w;
       for (let i = 0; i < 900 * mud; i++) {
-        const px = start - 30 + r() * (w - start + 60) + (r() < 0.25 ? -r() * 200 : 0), py = r() * h, s = 6 + r() * 26;
+        const px = start + 18 + r() * (w - start) + (r() < 0.2 ? -r() * 26 : 0), py = r() * h, s = 6 + r() * 22;
         x.fillStyle = `rgba(${70 + r() * 30},${52 + r() * 20},${30 + r() * 10},${0.55 + r() * 0.45})`;
         x.beginPath(); x.ellipse(px, py, s, s * (0.5 + r()), r() * 3, 0, 7); x.fill();
       }
-      for (let i = 0; i < 60 * mud; i++) { x.fillStyle = `rgba(60,45,25,${0.2 + r() * 0.3})`; x.beginPath(); x.arc(r() * start, r() * h, 1 + r() * 5, 0, 7); x.fill(); }
+      for (let i = 0; i < 60 * mud; i++) { x.fillStyle = `rgba(60,45,25,${0.15 + r() * 0.25})`; x.beginPath(); x.arc(r() * start, r() * h, 1 + r() * 4, 0, 7); x.fill(); }
     }
   });
 }
@@ -98,11 +100,11 @@ float az = abs(vLoc.z);
 float st = stripes * smoothstep(0.115, 0.125, az) * (1.0 - smoothstep(0.335, 0.345, az)) * (1.0 - smoothstep(halfW - 0.18, halfW - 0.12, az));
 float sd = sideOn * smoothstep(halfW - 0.1, halfW - 0.05, az) * smoothstep(sideY.x - 0.005, sideY.x + 0.005, vLoc.y) * (1.0 - smoothstep(sideY.y - 0.005, sideY.y + 0.005, vLoc.y));
 diffuseColor.rgb = mix(diffuseColor.rgb, cS, max(st, sd));
-float md = mud * smoothstep(0.75, 0.25, vLoc.y + (fb(vLoc.xy * 6.0 + vLoc.z) - 0.5) * 0.5);
-float spl = mud * step(0.82, fb(vLoc.xy * 22.0 + vLoc.z * 3.0)) * smoothstep(1.2, 0.4, vLoc.y);
-diffuseColor.rgb = mix(diffuseColor.rgb, cMud * (0.7 + 0.6 * fb(vLoc.xy * 30.0)), clamp(md + spl, 0.0, 1.0));`)
+float md = mud * (1.0 - smoothstep(0.3, 0.85, vLoc.y + (fb(vLoc.xy * 6.0 + vLoc.z) - 0.5) * 0.5));
+float spl = mud * step(0.82, fb(vLoc.xy * 22.0 + vLoc.z * 3.0)) * (1.0 - smoothstep(0.4, 1.2, vLoc.y));
+diffuseColor.rgb = mix(diffuseColor.rgb, cMud * (0.6 + 0.6 * fb(vLoc.xy * 30.0)), clamp((md + spl) * 1.5, 0.0, 0.95));`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-roughnessFactor = mix(roughnessFactor, 0.95, clamp(mud * smoothstep(0.75, 0.25, vLoc.y + (fb(vLoc.xy * 6.0 + vLoc.z) - 0.5) * 0.5), 0.0, 1.0));`)
+roughnessFactor = mix(roughnessFactor, 0.95, clamp(mud * (1.0 - smoothstep(0.3, 0.85, vLoc.y + (fb(vLoc.xy * 6.0 + vLoc.z) - 0.5) * 0.5)), 0.0, 1.0));`)
       .replace("#include <clearcoat_normal_fragment_begin>", `#include <clearcoat_normal_fragment_begin>`);
   };
   return m;
@@ -155,6 +157,8 @@ function buildCar(S, o) {
   const halfW = S.width / 2;
   const paint = o.paint ?? (S.stripes ? stripedPaint({ base: o.color ?? S.color, stripe: S.stripe, stripes: o.stripes ?? true, side: o.sideStripe ?? true, mud: o.mud ?? 0, halfW, sideY: S.sideY }) : M.paint(o.color ?? S.color, { metallic: S.metallic ?? 0.5, rough: 0.35 }));
   const black = M.plastic("#0d0d0f", 0.6), trim = M.plastic("#1a1a1c", 0.4);
+  // Pièces rapportées (montants, rétroviseurs) : même teinte, sans masque de bandes ni de boue (repère local différent)
+  const plain = o.paint ?? M.paint(o.color ?? S.color, { metallic: S.stripes ? 0.25 : S.metallic ?? 0.5, rough: S.stripes ? 0.32 : 0.35 });
   // Caisse basse
   // Carrosserie : capot et pavillon bombés, coins avant et arrière arrondis en plan, épaules qui rentrent.
   const xs = S.body.map(([x]) => x), xF = Math.max(...xs), xR = Math.min(...xs);
@@ -175,7 +179,7 @@ function buildCar(S, o) {
   const zb = S.cabinBase, zt = S.cabinTop;
   for (const sgn of [1, -1]) {
     for (const p of S.pillars) {
-      const m = bar([p[0][0], p[0][1], sgn * zb], [p[1][0], p[1][1], sgn * (zt - 0.01)], p[2] ?? 0.08, 0.07, p[3] === "paint" ? paint : black);
+      const m = bar([p[0][0], p[0][1], sgn * zb], [p[1][0], p[1][1], sgn * (zt - 0.01)], p[2] ?? 0.08, 0.07, p[3] === "paint" ? plain : black);
       car.add(m);
     }
   }
@@ -218,7 +222,7 @@ function buildCar(S, o) {
   car.add(inside);
   // Rétroviseurs
   for (const sgn of [1, -1]) {
-    const mir = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.13, 0.22, 3, 0.04), paint);
+    const mir = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.13, 0.22, 3, 0.04), plain);
     mir.position.set(S.windshield[0][0] - 0.12, S.beltY + 0.1, sgn * (halfW + 0.08));
     car.add(mir);
     const glassM = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.1), M.chrome(0.05));
@@ -279,7 +283,7 @@ const BESTIA_PLAN = (() => {
     body,
     roof: [[0.14, 1.79], ...bez([0.14, 1.79], [-0.8, 1.84], [-1.8, 1.79], null, 6), [-1.9, 1.73], [0.06, 1.74]],
     beltY: 1.21, roofY: 1.76, sillY: 0.4, floorY: 0.5, cabinBase: 0.9, cabinTop: 0.78,
-    pillars: [[[1.12, 1.2], [0.1, 1.75], 0.09, "paint"], [[-0.38, 1.21], [-0.44, 1.75], 0.1], [[-1.26, 1.23], [-1.3, 1.75], 0.08], [[-2.16, 1.25], [-1.84, 1.75], 0.22, "paint"]],
+    pillars: [[[1.12, 1.2], [0.1, 1.75], 0.09, "paint"], [[-0.38, 1.21], [-0.44, 1.75], 0.1], [[-1.26, 1.23], [-1.3, 1.75], 0.08], [[-2.16, 1.25], [-1.84, 1.75], 0.13, "paint"]],
     sideWindows: [[[1.03, 1.23], [0.08, 1.72], [-0.33, 1.72], [-0.33, 1.23]], [[-0.44, 1.23], [-0.48, 1.72], [-1.22, 1.72], [-1.22, 1.24]], [[-1.34, 1.24], [-1.34, 1.72], [-1.77, 1.72], [-2.05, 1.28]]],
     windshield: [[1.12, 1.21], [0.11, 1.75]], rearWindow: [[-2.2, 1.26], [-1.86, 1.75]],
     dashX: 0.9, seatX: 0.05, handles: [0.0, -1.0], seams: [0.95, -0.4, -1.29],
@@ -380,9 +384,9 @@ export function bestia(o = {}) {
   // Bandeau de pare-brise « LA BESTIA » (culture tuning)
   if (o.banner) {
     const bc = drawCanvas(1024, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = "rgba(10,10,12,.92)"; x.fillRect(0, 0, w, h); x.fillStyle = "#f2b705"; x.font = "italic 900 92px Inter"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(o.banner, w / 2, h / 2 + 4); });
-    const [a, b] = S.windshield, t0 = 0.8;
+    const [a, b] = S.windshield, t0 = 0.72;
     const p0 = [a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0], p1 = [b[0], b[1]];
-    const ban = poly([[p0[0] + 0.012, p0[1], 0.72], [p0[0] + 0.012, p0[1], -0.72], [p1[0] + 0.012, p1[1], -0.68], [p1[0] + 0.012, p1[1], 0.68]], new THREE.MeshStandardMaterial({ map: tex(bc, { wrap: false }), roughness: 0.3, emissive: "#000" }));
+    const ban = poly([[p0[0] + 0.012, p0[1], 0.72], [p0[0] + 0.012, p0[1], -0.72], [p1[0] + 0.012, p1[1], -0.68], [p1[0] + 0.012, p1[1], 0.68]], new THREE.MeshStandardMaterial({ map: tex(bc, { wrap: false }), roughness: 0.3, side: THREE.DoubleSide, emissive: "#ffffff", emissiveMap: tex(bc, { wrap: false }), emissiveIntensity: 0.6 }));
     // UV : texte lisible de face
     const uv = ban.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) { const z = ban.geometry.attributes.position.getZ(i), y = ban.geometry.attributes.position.getY(i); uv.setXY(i, (0.72 - z) / 1.44, (y - p0[1]) / (p1[1] - p0[1])); }
     car.add(ban);

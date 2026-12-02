@@ -1,17 +1,74 @@
-<!doctype html><meta charset="utf-8"><title>biscotte-2</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<script>
-// Biscotte dans le carton de la lampe-chat.
+<!doctype html><meta charset="utf-8"><title>biscotte-2</title>
+<!-- Galerie (ph-biscotte-2) et compte « biscotte.lechat » : Biscotte s’est installée dans le carton de la lampe-chat
+     commandée sur Wizh (gag du colis, mail-wish). Seuls les oreilles, le haut de la tête et deux yeux verts mi-clos
+     dépassent du carton, dans la pénombre du salon. Carton imprimé « LAMPE CHAT », étiquette d’expédition Wizh. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, envMap, tex, drawCanvas, M, shadowed } from "./kit/gl3d.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["800 40px Inter", "700 40px Inter", "500 20px JetBrains Mono"]);
 const W = 720, H = 960;
-let s = `<rect width="${W}" height="${H}" fill="#d5dde6"/>`;
-s += `<rect y="700" width="${W}" height="${H - 700}" fill="#c8c2b8"/>`;
-s += K.at(360, 700, 0.85, K.cat({ wide: true }));
-s += `<path d="M60 620 L120 520 H600 L660 620 Z" fill="#d7bc8a"/>`;
-s += `<rect x="60" y="620" width="600" height="260" fill="#c4a574"/>`;
-s += `<text x="360" y="760" font-size="36" font-weight="800" text-anchor="middle" fill="#5a3d22" letter-spacing="1">LAMPE · CHAT</text>`;
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["tone", { exposure: 1.02, contrast: 1.03, saturation: 0.9, tint: [0.98, 1, 1.04] }],
-  ["vignette", { amount: 0.3 }],
-  ["grain", { amount: 0.04, chroma: 0.25 }],
-]});
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 50 });
+const { scene, camera } = st;
+scene.environment = envMap(st.renderer, { top: "#3a3028", horizon: "#4a3a2c", ground: "#1a120c", intensity: 1.2, lights: [{ dir: [-0.8, 0.5, 0.2], color: "#ffd49a", intensity: 6, w: 0.3, h: 0.3 }] });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshStandardMaterial({ map: tex(TX.wood({ seed: 19, planks: 110, base: [160, 116, 74], dark: [100, 66, 40] }), { repeat: [5, 5] }), roughness: 0.45 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), M.matte("#cfc6b6", 0.95)); wall.position.set(0, 1.5, -0.9); wall.receiveShadow = true; scene.add(wall);
+const plinth = new THREE.Mesh(new THREE.BoxGeometry(6, 0.08, 0.02), M.matte("#f2eee6", 0.6)); plinth.position.set(0, 0.04, -0.89); scene.add(plinth);
+// Le carton : face imprimée, étiquette Wizh, rabats ouverts
+const cardT = TX.cardboard({ w: 1024, h: 768, seed: 4 });
+const printed = drawCanvas(1024, 768, (x, w, h) => {
+  x.drawImage(cardT, 0, 0);
+  x.fillStyle = "rgba(40,30,22,.85)"; x.font = "800 118px Inter"; x.textAlign = "center"; x.fillText("LAMPE · CHAT", w / 2 - 90, 330);
+  x.font = "700 40px Inter"; x.fillText("LED · 3 intensités · tactile", w / 2 - 90, 400);
+  // Pictogramme de la lampe en forme de chat
+  x.strokeStyle = "rgba(40,30,22,.85)"; x.lineWidth = 10; x.beginPath(); x.moveTo(110, 600); x.lineTo(110, 470); x.lineTo(150, 420); x.lineTo(180, 470); x.lineTo(250, 470); x.lineTo(280, 420); x.lineTo(320, 470); x.lineTo(320, 600); x.closePath(); x.stroke();
+  x.font = "700 34px Inter"; x.fillText("⚠ FRAGILE", 800, 120); x.fillText("↑↑", 930, 700);
+  // Étiquette d’expédition Wizh (code-barres, pas d’adresse lisible à cette taille)
+  x.save(); x.translate(640, 470); x.rotate(-0.03);
+  x.fillStyle = "#fbfbf8"; x.fillRect(0, 0, 330, 240);
+  x.fillStyle = "#1a8fe3"; x.fillRect(0, 0, 330, 46); x.fillStyle = "#fff"; x.font = "800 34px Inter"; x.textAlign = "left"; x.fillText("wizh", 14, 35);
+  x.fillStyle = "#222"; x.font = "500 17px JetBrains Mono"; x.fillText("COLIS 1/1  ·  4,2 kg", 14, 74); x.fillText("EXPÉDIÉ IL Y A 47 J", 14, 98);
+  for (let i = 0; i < 70; i++) { const bw = (i * 7) % 3 + 1; x.fillRect(16 + i * 4.3, 120, bw, 70); }
+  x.font = "500 14px JetBrains Mono"; x.fillText("WZ 4471 0092 3381 FR", 40, 214);
+  x.restore();
+});
+const cardM = new THREE.MeshStandardMaterial({ map: tex(cardT, { repeat: [1, 1] }), roughness: 0.9 });
+const front = new THREE.MeshStandardMaterial({ map: tex(printed, { wrap: false }), roughness: 0.9 });
+const BW = 0.52, BH = 0.36, BD = 0.4, T = 0.006;
+const box = new THREE.Group(); box.position.set(0.02, 0, -0.25); box.rotation.y = 0.28; scene.add(box);
+const wallP = (w, h, x, y, z, ry, m) => { const p = new THREE.Mesh(new THREE.BoxGeometry(w, h, T), m); p.position.set(x, y, z); p.rotation.y = ry; p.castShadow = true; p.receiveShadow = true; box.add(p); return p; };
+const fr = wallP(BW, BH, 0, BH / 2, BD / 2, 0, [cardM, cardM, cardM, cardM, front, cardM]); fr.name = "carton";
+wallP(BW, BH, 0, BH / 2, -BD / 2, 0, cardM); wallP(BD, BH, BW / 2, BH / 2, 0, Math.PI / 2, cardM); wallP(BD, BH, -BW / 2, BH / 2, 0, Math.PI / 2, cardM);
+const bottom = new THREE.Mesh(new THREE.BoxGeometry(BW, T, BD), cardM); bottom.position.y = 0.003; box.add(bottom);
+// Rabats latéraux ouverts vers l’extérieur, rabat arrière relevé
+for (const sx of [-1, 1]) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.19, T, BD), cardM); f.position.set(sx * (BW / 2 + 0.085), BH + 0.035, 0); f.rotation.z = sx * 0.38; f.castShadow = true; box.add(f); }
+const backF = new THREE.Mesh(new THREE.BoxGeometry(BW, 0.19, T), cardM); backF.position.set(0, BH + 0.09, -BD / 2 - 0.02); backF.rotation.x = -0.25; backF.castShadow = true; box.add(backF);
+// Biscotte : chatte rousse tigrée, seuls le haut de la tête, les oreilles et les yeux mi-clos dépassent
+const fur = TX.canvas(512, 256, (x, y) => { const n = PH.noise(6), v = PH.fbm(n, x * 0.02, y * 0.02, 3), stripe = 1 - TX.smooth(0.6, 0.95, Math.sin(x * 0.3 + v * 3)) * 0.3 * TX.smooth(160, 40, y), f = 1 + PH.fbm(n, x * 1.4, y * 0.35, 2) * 0.18; return [188 * stripe * f, 104 * stripe * f, 46 * stripe * f]; });
+const furM = new THREE.MeshStandardMaterial({ map: tex(fur, { repeat: [2, 1] }), roughness: 0.95 });
+const cat = new THREE.Group(); cat.position.set(0.04, BH - 0.02, 0.1); box.add(cat);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.085, 48, 32), furM); head.scale.set(1.22, 0.86, 1.0); cat.add(head);
+const cheeks = new THREE.Mesh(new THREE.SphereGeometry(0.07, 32, 20), furM); cheeks.scale.set(1.45, 0.75, 0.95); cheeks.position.set(0, -0.035, 0.02); cat.add(cheeks);
+for (const sx of [-1, 1]) {
+  const ear = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.07, 16), furM); ear.position.set(sx * 0.055, 0.085, -0.005); ear.rotation.z = -sx * 0.32; ear.scale.set(1, 1, 0.5); cat.add(ear);
+  const inner = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.045, 16), M.matte("#c88a7a", 0.8)); inner.position.set(sx * 0.054, 0.08, 0.008); inner.rotation.z = -sx * 0.32; inner.scale.set(1, 1, 0.3); cat.add(inner);
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 20, 12), new THREE.MeshPhysicalMaterial({ color: "#7fae3a", roughness: 0.05, clearcoat: 1, emissive: "#2a4a10", emissiveIntensity: 0.4 })); eye.position.set(sx * 0.036, 0.0, 0.072); eye.scale.set(1.2, 0.8, 0.6); cat.add(eye);
+  const pupil = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.018, 0.004), M.matte("#050505")); pupil.position.set(sx * 0.036, 0.0, 0.082); cat.add(pupil);
+  const lid = new THREE.Mesh(new THREE.SphereGeometry(0.018, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), furM); lid.position.set(sx * 0.036, 0.001, 0.071); lid.scale.set(1.25, 0.9, 0.75); lid.rotation.x = 0.35; cat.add(lid);
+}
+cat.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+// Lampe de salon à gauche (lumière chaude rasante), plafonnier éteint
+const lamp = shadowed(new THREE.SpotLight("#ffcf8a", 14, 6, 0.8, 0.8, 2), { size: 1024, near: 0.1, far: 6 }); lamp.position.set(-1.2, 1.1, 0.6); lamp.target.position.set(0, 0.2, -0.2); scene.add(lamp, lamp.target);
+scene.add(new THREE.HemisphereLight("#6a5a4a", "#1a1410", 0.35));
+camera.position.set(0.22, 0.62, 0.78);
+camera.lookAt(0.02, 0.26, -0.25);
+camera.rotateZ(0.03);
+camera.updateMatrixWorld();
+window.__clues = { text: "Carton de la lampe-chat (colis Wizh), Biscotte dont dépassent les oreilles", zones: [clueBox(st, fr, "Carton imprimé", 1.1), clueBox(st, cat, "Biscotte", 1.6)] };
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "jphone-nuit", { depth, dof: { focus: 1.1, aperture: 3, max: 8 }, exposure: 0.9, iso: 2000, wb: [0.92, 0.97, 1.1], jpeg: 0.84 });
+DEV.show(cv);
 </script>
