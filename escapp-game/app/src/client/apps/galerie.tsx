@@ -218,8 +218,8 @@ function TabIc({ d, stroke }: { d: string; stroke?: boolean }) {
   return <svg viewBox="0 0 24 24" aria-hidden><path d={d} fill={stroke ? "none" : "currentColor"} stroke={stroke ? "currentColor" : "none"} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg>;
 }
 
-const SHOT_SRC = "/system/camera-cellule.webp";
-const shotStyle = (s: LocalShot) => ({ objectPosition: `${Math.round(s.x * 100)}% ${Math.round(s.y * 100)}%`, transform: `scale(${s.zoom})` });
+export const SHOT_SRC = "/system/camera-cellule.webp";
+export const shotStyle = (s: LocalShot) => ({ objectPosition: `${Math.round(s.x * 100)}% ${Math.round(s.y * 100)}%`, transform: `scale(${s.zoom})` });
 
 // ————————————————————————————————— grilles
 

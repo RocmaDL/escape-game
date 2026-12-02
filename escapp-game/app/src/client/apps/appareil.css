@@ -1,0 +1,32 @@
+/* Appareil photo (préfixe ap-) : fond noir, viseur 3:4, modes en jaune. */
+.screen.ap { background: #000; color: #fff; display: flex; flex-direction: column; }
+.ap-top { display: flex; justify-content: space-between; align-items: center; padding: 0 16px 6px; min-height: 44px; }
+.ap-flash { display: flex; align-items: center; gap: 4px; color: #fff; min-height: 44px; }
+.ap-flash.on { color: #ffd60a; }
+.ap-flash small { font-size: 12px; font-weight: 600; }
+.ap-live { font-size: 11px; font-weight: 700; letter-spacing: .5px; padding: 3px 7px; border-radius: 4px; background: rgba(255,255,255,.12); color: #ffd60a; }
+.ap-view { position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; background: #111; flex: none; }
+.ap-view img, .ap-view svg { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s var(--ease); }
+.ap-view.portrait img, .ap-view.portrait svg { filter: saturate(.8); }
+.ap-grid { position: absolute; inset: 0; pointer-events: none; background:
+  linear-gradient(90deg, transparent calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% + .5px), transparent calc(66.66% + .5px)),
+  linear-gradient(180deg, transparent calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% + .5px), transparent calc(66.66% + .5px)); }
+.ap-hint { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.55); padding: 4px 10px; border-radius: 6px; font-size: 13px; white-space: nowrap; }
+.ap-zoom { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; padding: 4px; border-radius: 20px; background: rgba(0,0,0,.35); }
+.ap-zoom button { width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,.5); font-size: 12px; font-weight: 600; color: #fff; }
+.ap-zoom button.on { color: #ffd60a; font-size: 13px; }
+.ap-modes { display: flex; justify-content: center; gap: 18px; padding: 14px 0 6px; overflow: hidden; }
+.ap-modes button { font-size: 13px; font-weight: 600; letter-spacing: .4px; color: #fff; min-height: 32px; white-space: nowrap; }
+.ap-modes button.on { color: #ffd60a; }
+.ap-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 30px calc(var(--home-row) + 12px); margin-top: auto; }
+.ap-thumb { width: 50px; height: 50px; border-radius: 8px; overflow: hidden; background: #1c1c1e; display: block; }
+.ap-thumb img, .ap-thumb > span { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; }
+.ap-empty { display: block; }
+.ap-shutter { width: 76px; height: 76px; border-radius: 50%; border: 4px solid #fff; display: grid; place-items: center; }
+.ap-shutter i { width: 62px; height: 62px; border-radius: 50%; background: #fff; transition: transform .1s; }
+.ap-shutter:active i { transform: scale(.9); }
+.ap-shutter.rec i { background: #ff3b30; width: 58px; height: 58px; }
+.ap-flip { width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.14); display: grid; place-items: center; color: #fff; }
+.ap-blink { position: absolute; inset: 0; background: #000; z-index: 20; animation: apBlink .16s linear; pointer-events: none; }
+@keyframes apBlink { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ap-blink { animation: none; opacity: 0; } }

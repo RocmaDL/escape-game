@@ -1,0 +1,20 @@
+/* Fichiers (préfixe fi-) : grille d’icônes, emplacements, aperçu sur papier. */
+.fi { background: #000; }
+.fi-h { margin: 20px 16px 8px; font-size: 20px; font-weight: 700; }
+.fi-loc { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; color: #fff; font-size: 16px; flex: none; }
+.fi-tag { width: 14px; height: 14px; border-radius: 50%; flex: none; display: inline-block; }
+.fi-tag.sm { width: 9px; height: 9px; margin-top: 2px; }
+.fi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 10px; padding: 8px 16px 0; }
+.fi-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; min-width: 0; padding: 4px 2px; border-radius: 10px; }
+.fi-item:active { background: var(--bg2); }
+.fi-item svg { margin-bottom: 6px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+.fi-item b { font-size: 12.5px; font-weight: 500; line-height: 1.25; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+.fi-item small { font-size: 11.5px; color: var(--text2); }
+.fi-folder { flex: none; }
+.cell .fi-folder { margin: 0 1px; }
+.fi-count { text-align: center; color: var(--text2); font-size: 13px; margin: 22px 16px 0; }
+.fi-empty { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 90px 36px 0; color: var(--text2); }
+.fi-empty b { color: #fff; font-size: 20px; }
+.fi-empty p { margin: 0; font-size: 15px; line-height: 1.4; }
+.fi-prev { background: #1c1c1e; }
+.fi-paper { padding: 12px 12px 0; }
