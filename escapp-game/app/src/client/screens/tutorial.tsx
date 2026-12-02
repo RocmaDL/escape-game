@@ -203,6 +203,7 @@ export function Tutorial({ teamOpen, callVisible, hidden, onEnd }: { teamOpen: b
   const [ready, setReady] = useState(false);
   const [ticked, setTicked] = useState(false);
   const [place, setPlace] = useState<Place | null>(null);
+  const [, setPoke] = useState(0);
   const stepStart = useRef(Date.now());
   const wasInApp = useRef(false);
   const composerFocused = useRef(false);
@@ -257,7 +258,10 @@ export function Tutorial({ teamOpen, callVisible, hidden, onEnd }: { teamOpen: b
   // Le champ de l’avocat touché (étape 3, quand il attend une réponse précise).
   useEffect(() => {
     const on = (e: Event) => {
-      if ((e.target as Element | null)?.closest?.(".im-compose")) composerFocused.current = true;
+      if ((e.target as Element | null)?.closest?.(".im-compose")) {
+        composerFocused.current = true;
+        setPoke((n) => n + 1);
+      }
     };
     document.addEventListener("focusin", on);
     document.addEventListener("pointerdown", on, true);
@@ -279,7 +283,8 @@ export function Tutorial({ teamOpen, callVisible, hidden, onEnd }: { teamOpen: b
         break;
       case "reply": {
         const replied = Object.values(state.items).some((it) => it.kind === "msg" && it.thread === "t-avocat" && it.from === "me" && it.by === playerId && it.t >= stepStart.current - 60_000);
-        if (replied) complete("reply");
+        // S’il attend une réponse précise, toucher le champ suffit (pas d’essai pour rien).
+        if (replied || (pending && composerFocused.current)) complete("reply");
         break;
       }
       case "home":
@@ -300,7 +305,7 @@ export function Tutorial({ teamOpen, callVisible, hidden, onEnd }: { teamOpen: b
   // Relance de la détection pour l’appel sortant (le délai de lecture).
   useEffect(() => {
     if (step !== "call") return;
-    const t = setInterval(() => setPlace((p) => (p ? { ...p } : p)), 1000);
+    const t = setInterval(() => setPoke((n) => n + 1), 1000);
     return () => clearInterval(t);
   }, [step]);
   // L’appel vu s’est arrêté avant la validation (raccroché très vite) : l’étape compte quand même.
@@ -315,20 +320,16 @@ export function Tutorial({ teamOpen, callVisible, hidden, onEnd }: { teamOpen: b
     if (step === "home" && route.length > 0) wasInApp.current = true;
     if (step !== "home") wasInApp.current = false;
   }, [route, step]);
-  // Étape 3 en attente d’une réponse précise : toucher le champ suffit.
-  useEffect(() => {
-    if (step !== "reply" || !pending || ticked) return;
-    const t = setInterval(() => {
-      if (composerFocused.current) complete("reply");
-    }, 300);
-    return () => clearInterval(t);
-  });
 
   // Où poser la bulle : mesurée en continu (transitions, clavier, rotation).
-  const visible = ready && !!step && !hidden && !sys.nc && !sys.cc && !sys.spotlight && !sys.switcher && !sys.cam && !sys.asleep && sys.cover === null && !teamOpen && (step === "call" || !callVisible) && (step !== "home" || route.length > 0);
+  const visible = ready && !!step && !hidden && !sys.nc && !sys.cc && !sys.spotlight && !sys.switcher && !sys.cam && !sys.asleep && sys.cover === null && !teamOpen && (step === "call" || !callVisible) && (step !== "home" || route.length > 0) && (step !== "reply" || (route[0] === "messages" && route[1] === "t-avocat"));
   useLayoutEffect(() => {
     if (!visible || !step) return;
-    const run = () => setPlace(measure(step, route));
+    // Nouvel objet seulement si la position change : pas de rendu inutile toutes les 250 ms.
+    const run = () => {
+      const next = measure(step, route);
+      setPlace((cur) => (JSON.stringify(cur) === JSON.stringify(next) ? cur : next));
+    };
     run();
     const t = setInterval(run, 250);
     window.addEventListener("resize", run);
