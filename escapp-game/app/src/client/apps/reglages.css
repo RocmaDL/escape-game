@@ -1,0 +1,47 @@
+/* Réglages (préfixe rg-) : listes groupées iOS, graphiques Batterie et Temps d’écran. */
+.rg-gap { margin-top: 20px; }
+.rg-acc { min-height: 76px; }
+.rg-av { width: 58px; height: 58px; border-radius: 50%; flex: none; display: grid; place-items: center; background: linear-gradient(160deg, #a1a1aa, #52525b); color: #fff; font-size: 22px; font-weight: 600; }
+.rg-av.big { width: 84px; height: 84px; font-size: 32px; }
+.rg-badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #ff3b30; color: #fff; font-size: 14px; font-weight: 600; display: grid; place-items: center; flex: none; }
+.rg-banner .t { font-weight: 600; }
+.rg-sec + .rg-sec { margin-top: 4px; }
+.rg-h { margin: 22px 32px 7px; font-size: 13px; font-weight: 400; text-transform: uppercase; letter-spacing: .2px; color: var(--text2); }
+.rg-h.rg-wrap { text-transform: none; font-size: 13px; line-height: 1.35; }
+.rg-sec:first-child .rg-h { margin-top: 12px; }
+.rg-sec:first-child .group:first-child { margin-top: 12px; }
+.rg-f { margin: 7px 32px 0; font-size: 13px; line-height: 1.38; color: var(--text2); }
+.rg-val { max-width: 52%; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rg-blue { color: var(--action); }
+.rg-red { color: #ff453a; }
+.rg-tick { color: var(--action); font-size: 18px; font-weight: 600; }
+.rg-me { display: grid; justify-items: center; gap: 3px; margin: 6px 16px 18px; text-align: center; }
+.rg-me b { font-size: 22px; margin-top: 6px; }
+.rg-me small { color: var(--text2); font-size: 14px; }
+.rg-intro { display: grid; justify-items: center; gap: 6px; margin: 6px 16px 18px; padding: 18px 18px 16px; text-align: center; background: var(--bg1); border-radius: var(--r-m); }
+.rg-intro b { font-size: 22px; }
+.rg-intro p { margin: 0; font-size: 14px; line-height: 1.38; color: #d1d1d6; }
+.rg-introic .set-ic, .rg-introic > * { transform: scale(1.75); margin: 10px 0 8px; }
+.rg-intro.small b { font-size: 20px; }
+.rg-wifi { display: grid; place-items: center; color: #fff; }
+
+/* Batterie, Temps d’écran */
+.rg-chart { padding: 14px 16px 10px; }
+.rg-now { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.rg-now b { font-size: 28px; font-weight: 600; }
+.rg-now span { font-size: 14px; color: var(--text2); }
+.rg-bars { display: flex; align-items: flex-end; gap: 2px; height: 120px; padding-bottom: 18px; position: relative; }
+.rg-bars > div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+.rg-bars b { width: 100%; max-width: 9px; border-radius: 2px 2px 0 0; background: #30d158; }
+.rg-bars b.low { background: #ff453a; }
+.rg-bars b.none { height: 2px; background: rgba(255,255,255,.12); }
+.rg-bars.st b { background: #0a84ff; }
+.rg-bars span { position: absolute; bottom: -18px; font-size: 10px; color: var(--text2); white-space: nowrap; }
+.rg-store { padding: 14px 16px; }
+.rg-storeh { display: flex; justify-content: space-between; margin-bottom: 10px; }
+.rg-storeh b { font-size: 17px; }
+.rg-sbar { display: flex; height: 22px; border-radius: 5px; overflow: hidden; background: rgba(255,255,255,.08); gap: 1px; }
+.rg-sbar i { height: 100%; }
+.rg-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12px; color: var(--text2); }
+.rg-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.rg-legend i { width: 9px; height: 9px; border-radius: 50%; }

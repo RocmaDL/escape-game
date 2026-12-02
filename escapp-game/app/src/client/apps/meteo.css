@@ -1,0 +1,52 @@
+/* Météo (préfixe wx-) : cartes en verre dépoli sur le fond de la ville. */
+.screen.wx { color: #fff; background: linear-gradient(180deg, #4a5568, #1a2029); }
+.wx-scroll { padding: 0 16px calc(var(--home-row) + 70px); touch-action: pan-y; }
+.wx-head { display: grid; justify-items: center; text-align: center; padding: 26px 0 30px; text-shadow: 0 1px 10px rgba(0,0,0,.18); }
+.wx-head h1 { margin: 0; font-size: 32px; font-weight: 500; letter-spacing: .2px; }
+.wx-head small { font-size: 13px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase; opacity: .85; }
+.wx-head b { font-size: 96px; font-weight: 200; line-height: 1; margin: 2px 0 0 26px; letter-spacing: -2px; }
+.wx-head span { font-size: 20px; font-weight: 500; }
+.wx-head span + span { font-size: 18px; }
+.wx-card { background: rgba(30, 40, 56, .32); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14); }
+.wx-alert h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+.wx-alert p { margin: 0 0 6px; font-size: 15px; line-height: 1.35; }
+.wx-alert small { font-size: 12px; opacity: .7; }
+.wx-sum { margin: 0 0 10px; padding-bottom: 10px; font-size: 15px; line-height: 1.35; border-bottom: .5px solid rgba(255,255,255,.22); }
+.wx-hours { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; }
+.wx-hours::-webkit-scrollbar { display: none; }
+.wx-hours > div { flex: none; min-width: 48px; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 0 2px; }
+.wx-hours > div.sun { min-width: 70px; }
+.wx-hours small { font-size: 14px; font-weight: 600; }
+.wx-hours b { font-size: 19px; font-weight: 500; }
+.wx-hours .sun b { font-size: 12px; font-weight: 500; text-align: center; line-height: 1.15; }
+.wx-hours em, .wx-di em { font-style: normal; font-size: 11px; font-weight: 700; color: #6ac7ff; }
+.wx-i { font-size: 24px; line-height: 1.15; height: 28px; }
+.wx-cap { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase; opacity: .62; }
+.wx-day { display: grid; grid-template-columns: 52px 40px 32px 1fr 32px; align-items: center; gap: 8px; min-height: 46px; border-top: .5px solid rgba(255,255,255,.16); font-size: 19px; font-weight: 500; }
+.wx-di { display: grid; justify-items: center; font-size: 22px; line-height: 1; }
+.wx-lo { opacity: .6; text-align: right; }
+.wx-hi { text-align: right; }
+.wx-range { position: relative; height: 5px; border-radius: 3px; background: rgba(0,0,0,.22); }
+.wx-range i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #7fd3f7, #a3dd8f 55%, #f6d365); }
+.wx-range u { position: absolute; top: -2px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.3); }
+.wx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wx-tile { margin: 0; min-height: 150px; display: grid; align-content: start; }
+.wx-tile b { font-size: 32px; font-weight: 500; }
+.wx-tile p { margin: 8px 0 0; font-size: 13px; line-height: 1.35; }
+.wx-src { text-align: center; font-size: 12px; opacity: .6; margin: 18px 0 0; }
+.wx-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; padding: 6px 12px calc(var(--home-row) + 4px); background: rgba(20, 26, 36, .55); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 -.5px 0 rgba(255,255,255,.16); }
+.wx-ic { width: 44px; height: 44px; display: grid; place-items: center; color: #fff; }
+.wx-dots { display: flex; gap: 8px; align-items: center; }
+.wx-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.35); font-style: normal; font-size: 8px; line-height: 7px; text-align: center; color: transparent; }
+.wx-dots i:first-child { width: 10px; background: none; color: rgba(255,255,255,.35); }
+.wx-dots i.on { background: #fff; }
+.wx-dots i:first-child.on { background: none; color: #fff; }
+.wx-list { background: #000; }
+.wx-city { display: flex; justify-content: space-between; width: calc(100% - 32px); margin: 0 16px 10px; padding: 12px 16px; border-radius: 16px; text-align: left; min-height: 110px; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.1); }
+.wx-cl, .wx-cr { display: grid; align-content: space-between; gap: 2px; }
+.wx-cr { justify-items: end; }
+.wx-cl b { font-size: 22px; font-weight: 700; }
+.wx-cl small { font-size: 14px; font-weight: 600; }
+.wx-cl span { font-size: 14px; opacity: .85; margin-top: 18px; }
+.wx-cr b { font-size: 48px; font-weight: 300; line-height: 1; }
+.wx-cr small { font-size: 14px; }
