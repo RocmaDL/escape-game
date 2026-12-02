@@ -479,7 +479,7 @@ export const ITEMS: ItemDef[] = [
   { kind: "photo", id: "ph-radar-net", album: "Pièces de l’avocat", at: "", title: "Photo du radar, défloutée par Jojo", media: "radar-net" },
   { kind: "photo", id: "ph-mariage", album: "Famille", at: "2020-06-12 16:20", title: "Mariage de Gaëtan et Julie", media: "mariage", place: "Valmont-sur-Deûle", cam: "back", tags: ["mariage", "famille"], exif: ["jPhone 8 · Appareil photo arrière", "12 Mpx · 4032 × 3024", "ISO 25 · 1/900 s"], file: "IMG_1187.JPG · 3,1 Mo" },
   { kind: "photo", id: "ph-jm-1", album: "Jojo & Max 🤙", at: "Hier 23:10", title: "Selfie avec Bruno", media: "jm-bruno" },
-  { kind: "photo", id: "ph-jm-2", album: "Jojo & Max 🤙", at: "Hier 21:50", title: "Le buffet", media: "buffet" },
+  { kind: "photo", id: "ph-jm-2", album: "Jojo & Max 🤙", at: "Hier 21:50", title: "Le buffet", media: "buffet-3" },
   {
     kind: "video", id: "vid-micro", title: "Discours du Président", at: "Hier 20:45", duration: "0:42", poster: "micro-1", mp4: true,
     frames: [
@@ -494,18 +494,20 @@ export const ITEMS: ItemDef[] = [
     kind: "video", id: "vid-dance", album: "Récentes", title: "Boney M 🕺", at: "Hier 23:40", duration: "0:18", poster: "dance-1", mp4: true, place: "Domaine de la Colombière", people: ["jojo", "gaetan"], tags: ["danse", "disco", "soirée"], fav: true,
     frames: [
       { media: "dance-1", sub: "♪ Le DJ relance le même tube disco ♪", ms: 2000 },
-      { media: "dance-2", sub: "Max : « Gaëtan, lâche-toi ! »", ms: 2200 },
+      { media: "dance-2", sub: "Gaëtan : « Regarde, je fais le ventilateur ! »", ms: 2200 },
       { media: "dance-3", sub: "Max noue sa cravate sur le front de Gaëtan. « RAMBO ! »", ms: 2600 },
     ],
   },
   {
     kind: "video", id: "vid-cam", album: "Pièces de l’avocat", title: "DingDong Cam – 14 allée des Magnolias", at: "1:29", duration: "1:12", poster: "cam-1", mp4: true,
     frames: [
-      { media: "cam-1", sub: "01:29:51 — SUV jaune, portière ouverte.", ms: 2200 },
-      { media: "cam-2", sub: "01:30:04 — Il se met à rouler. Personne au volant.", ms: 2200 },
-      { media: "cam-glitch", sub: "Signal corrompu.", ms: 1200 },
-      { media: "cam-3", sub: "01:36:12 — Une femme en robe de chambre.", ms: 2200 },
-      { media: "cam-5", sub: "01:36:41 — La batte. Quelqu’un est à terre.", ms: 2200 },
+      { media: "cam-0", sub: "01:15:10 — Le SUV jaune vient de défoncer le portail.", ms: 2200 },
+      { media: "cam-1", sub: "01:29:53 — SUV en haut de l’allée, portière ouverte.", ms: 2200 },
+      { media: "cam-2", sub: "01:30:07 — Il dévale l’allée. Personne au volant.", ms: 2200 },
+      { media: "cam-glitch", sub: "Signal perdu.", ms: 1200 },
+      { media: "cam-3", sub: "01:36:13 — La porte de la maison s’ouvre. Une femme en robe de chambre sort.", ms: 2200 },
+      { media: "cam-4", sub: "01:36:28 — Elle lève la batte.", ms: 2200 },
+      { media: "cam-5", sub: "01:36:31 — BONK. Elle reste debout, la batte à la main.", ms: 2200 },
     ],
   },
   {
