@@ -20,7 +20,7 @@ const EXPECTED = {
   flyer: "« 21 h · Atelier lâcher-prise avec Julie M. » ; Domaine de la Colombière ; traiteur La Famiglia Corleoni",
   "main-adresse": "« 15 allée des Magnolias !! » manuscrit, exact et lisible ; étiquette de scellé Pièce n° 4",
   "kelly-bureau-1": "Max qui craque à l’open space (heure 19:05 portée par l’appli)",
-  "kelly-bureau-2": "« VANDERBECK, TU VAS ME LE PAYER ! » entier, dans la zone sûre de la story",
+  "kelly-bureau-2": "Max qui hurle à l’open space ; « Vanderbeck, tu vas me le payer ! » est la légende HTML de la story (caption), pas dans l’image",
   buffet: "Enseigne La Famiglia ; bol de bonbons",
   "buffet-2": "Variante La Famiglia (photo de la maison, sans personne) ; enseigne",
   "buffet-3": "Variante de Jojo (gros plan flou) ; bol de bonbons",

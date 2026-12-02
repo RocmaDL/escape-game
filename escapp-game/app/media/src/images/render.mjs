@@ -81,7 +81,11 @@ async function renderOne(id) {
     await page.setViewport({ width: 1600, height: 1600, deviceScaleFactor: 1 });
     await page.goto(base + `${id}.html`, { waitUntil: "load" });
     // Une erreur JavaScript dans la page fait échouer tout de suite (sans attendre le délai).
-    const crashed = new Promise((_, rej) => page.on("pageerror", (e) => rej(new Error(String(e.message ?? e)))));
+    const crashed = new Promise((_, rej) => {
+      page.on("pageerror", (e) => rej(new Error(String(e.message ?? e))));
+      // Une erreur de syntaxe dans un module n’arrive parfois que par la console : on échoue aussi dans ce cas.
+      page.on("console", (m) => m.type() === "error" && /SyntaxError|Unexpected|Uncaught|is not defined|Failed to resolve/.test(m.text()) && rej(new Error(m.text())));
+    });
     crashed.catch(() => {});
     await Promise.race([page.waitForFunction("window.__ready === true || (window.__fontErrors && window.__fontErrors.length > 0)", { timeout: 300000 }), crashed]);
     const fontErrors = await page.evaluate(() => window.__fontErrors ?? []);
