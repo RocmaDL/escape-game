@@ -10,6 +10,6 @@ export async function POST(req: Request, ctx: RouteContext<"/api/games/[code]/ac
   if (auth instanceof Response) return auth;
   const body = (await readJson(req)) as unknown as ClientAction;
   if (!body || typeof body.type !== "string") return fail("bad", "Action invalide.");
-  const res = act(auth.game, auth.playerId, body);
+  const res = await act(auth.game.code, auth.playerId, body);
   return json(res, res.ok ? 200 : res.error === "not-player" ? 401 : 200);
 }

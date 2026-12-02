@@ -22,7 +22,7 @@ export function clientKey(req: Request) {
 }
 
 export async function loadAuthed(req: Request, code: string): Promise<{ game: GameState; playerId: string } | Response> {
-  const game = getGame(code);
+  const game = await getGame(code);
   if (!game) return fail("not-found", "Cette partie n’existe pas ou a expiré.", 404);
   const playerId = authPlayer(game, tokenOf(req));
   if (!playerId) return fail("unauthorized", "Tu n’es pas (ou plus) dans cette partie.", 401);

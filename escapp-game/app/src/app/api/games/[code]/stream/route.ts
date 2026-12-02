@@ -1,5 +1,5 @@
 import { loadAuthed } from "@/server/http";
-import { subscribe } from "@/server/store";
+import { openStream } from "@/server/store";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -15,10 +15,28 @@ export async function GET(req: Request, ctx: RouteContext<"/api/games/[code]/str
   const stream = new ReadableStream({
     start(controller) {
       const send = (event: string, data: string) => {
-        controller.enqueue(enc.encode(`event: ${event}\ndata: ${data}\n\n`));
+        try {
+          controller.enqueue(enc.encode(`event: ${event}\ndata: ${data}\n\n`));
+        } catch {
+          /* flux fermé */
+        }
       };
       controller.enqueue(enc.encode(`retry: 1500\n\n`));
-      cleanup = subscribe(auth.game, auth.playerId, send);
+      const ac = new AbortController();
+      req.signal.addEventListener("abort", () => ac.abort());
+      const stop = openStream(auth.game, auth.playerId, send, ac.signal, (maxDuration - 20) * 1000, () => {
+        // Le serveur ferme le flux avant la limite de la fonction : le client se reconnecte.
+        if (hb) clearInterval(hb);
+        try {
+          controller.close();
+        } catch {
+          /* déjà fermé */
+        }
+      });
+      cleanup = () => {
+        ac.abort();
+        stop();
+      };
       hb = setInterval(() => {
         try {
           controller.enqueue(enc.encode(`: ping ${Date.now()}\n\n`));

@@ -19,10 +19,11 @@ Sur Vercel, chaque requête peut tomber sur une instance différente, la mémoir
 |---|---|---|
 | État des parties | Mémoire et disque | Table Postgres `afw_games` (`code`, `state jsonb`, `version`, `updated_at`), lue et écrite par le serveur seulement, avec la clé secrète |
 | Écritures concurrentes | Un seul processus | Verrou optimiste : `update … where version = n`, puis relecture et nouvel essai en cas de conflit |
-| Temps réel | SSE, un état projeté par joueur | **Supabase Realtime Broadcast** sur le canal `afw:<CODE>`, qui ne transporte qu’un signal `{ version }`. Chaque appareil recharge alors SA projection par `GET /api/games/[code]`, avec son jeton de joueur. Aucun contenu du jeu ne passe par le canal. |
-| Horloge des événements | `setInterval` | **Traitement à la demande** : chaque lecture et chaque action appelle `processDue`. La projection renvoie `nextDueAt`, et le client programme un rechargement à cette heure-là. Un joueur connecté suffit donc à faire avancer la partie. |
+| Temps réel | SSE, un état projeté par joueur | **SSE conservé, alimenté par Postgres** : chaque flux lit la version de la partie chaque seconde (requête légère, sans l’état) et renvoie SA projection quand elle change. Le flux se ferme 20 s avant la limite de 300 s de la fonction ; le client se reconnecte déjà seul en 1,5 s. Rien ne change côté client, aucun contenu ne passe par un canal public. |
+| Horloge des événements | `setInterval` | **Rattrapage à la demande** : chaque écriture appelle d’abord `processDue`, et chaque flux déclenche une écriture dès que `next_due_at` est échu. Un joueur connecté suffit donc à faire avancer la partie. |
+| Présence | Flux ouverts | `lastSeen` rafraîchi toutes les 20 s par le flux et à chaque action ; « connecté » = signe de vie depuis moins de 45 s. |
 | Notifications hors de l’appli (push) | Envoyées par l’horloge | Envoyées par `processDue`, quand un appareil déclenche l’événement. Pour les pousser quand tous les écrans sont fermés : `pg_cron` et `pg_net` dans Supabase appellent `POST /api/tick` chaque minute (le cron de Vercel Hobby ne tourne qu’une fois par jour). |
-| Limitation de débit | Mémoire | Table `afw_rate` (clé, compteur, fenêtre) ou limite par IP du pare-feu de Vercel |
+| Limitation de débit | Mémoire | Mémoire **par instance** (garde-fou). Pour une vraie barrière : règle de limite par IP du pare-feu Vercel sur `/api/games`. La table `afw_rate` est prête si besoin. |
 | Médias privés (45 Mo, dont 20 de vidéo) | `media/out` lu sur disque | Embarqués dans la fonction de la route média par `outputFileTracingIncludes`, bien sous la limite de 250 Mo. Plus tard, possibilité de passer à Supabase Storage (bucket privé et URL signées). |
 | Clés VAPID | `.data/` | Variables `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` et `VAPID_SUBJECT`, générées une fois |
 
@@ -50,11 +51,19 @@ Le développement local garde le mode actuel, mémoire et SSE, quand `SUPABASE_U
 
 - **Protection :** la protection SSO de Vercel bloque les joueurs sur les URL de prévisualisation. Elle reste en place pour les prévisualisations et ne s’applique pas au domaine de production.
 
+## Fait le 2 décembre
+
+- `src/server/db.ts` : accès PostgREST par `fetch` (aucune dépendance ajoutée), écriture conditionnelle sur la version.
+- `src/server/store.ts` : deux modes, choisis par la présence de `SUPABASE_URL` et `SUPABASE_SECRET_KEY`. Écritures par `mutate()` (relecture, rattrapage de l’horloge, écriture conditionnelle, jusqu’à 12 essais, file par partie dans l’instance).
+- Routes passées en asynchrone ; flux SSE en boucle d’interrogation en mode distant.
+- Vérifié contre un faux PostgREST local (même verrou de version) : e2e complet « Tout est bon. » en mode local et en mode distant ; 40 actions simultanées sur une partie, sans perte.
+- Pas encore essayé contre le vrai Supabase : il faut la clé secrète (à saisir par Rocma).
+
 ## Ordre de travail
 
-1. Adaptateur Supabase de `store.ts`, `GET` de projection avec `nextDueAt`, client abonné au canal Broadcast avec repli sur un rechargement toutes les 15 s. Garder SSE en local.
-2. Route `/api/tick`, protégée par jeton. Limitation de débit en table.
-3. `outputFileTracingIncludes` pour `media/out`.
+1. ~~Adaptateur Supabase de `store.ts`~~ (fait).
+2. Route `/api/tick`, protégée par jeton, appelée chaque minute par `pg_cron` : seulement pour les notifications quand tous les écrans sont fermés.
+3. ~~`outputFileTracingIncludes` pour `media/out`~~ (fait).
 4. Tests :
    - e2e contre un `next start` branché sur un projet Supabase de test ;
    - partie à deux appareils ;

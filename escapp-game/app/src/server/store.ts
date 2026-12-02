@@ -8,10 +8,15 @@ import { addJournal, applyAction, processDue, type EngineCtx, type PushPayload }
 import { project } from "./projection";
 import { sendPush } from "./push";
 import { activePlayers, newGame, nextId, type GameState, type PushSub } from "./state";
+import { dbInsert, dbLoad, dbMeta, dbUpdate, remoteEnabled } from "./db";
 
-// Registre des parties : mémoire + écriture sur disque (.data/games/CODE.json).
-// Temps réel : un flux SSE par appareil ; chaque changement d’état renvoie à chacun
-// SA projection. Une horloge interne déclenche les événements programmés.
+// Registre des parties, deux modes :
+// — local (développement, serveur unique) : mémoire + écriture sur disque (.data/games/CODE.json),
+//   un flux SSE par appareil poussé à chaque changement, une horloge interne d’une seconde ;
+// — distant (Vercel, SUPABASE_URL + SUPABASE_SECRET_KEY) : l’état vit dans Postgres, chaque requête
+//   le relit, rattrape les événements échus et réécrit sous condition de version (verrou optimiste).
+//   Le flux SSE interroge la version chaque seconde et renvoie SA projection quand elle change.
+// Voir docs/DEPLOIEMENT.md.
 
 interface Sub {
   id: number;
@@ -72,9 +77,9 @@ function migrate(g: GameState): GameState {
   return g;
 }
 
-export function getGame(code: string): GameState | null {
-  code = code.toUpperCase();
-  if (!isValidCode(code)) return null;
+// ——— Lecture
+
+function getLocal(code: string): GameState | null {
   const mem = reg.games.get(code);
   if (mem) return migrate(mem);
   try {
@@ -88,6 +93,16 @@ export function getGame(code: string): GameState | null {
     return null;
   }
 }
+
+export async function getGame(code: string): Promise<GameState | null> {
+  code = code.toUpperCase();
+  if (!isValidCode(code)) return null;
+  if (!remoteEnabled) return getLocal(code);
+  const g = await dbLoad(code);
+  return g ? migrate(g) : null;
+}
+
+// ——— Écriture
 
 function save(game: GameState) {
   const prev = reg.saveTimers.get(game.code);
@@ -108,8 +123,16 @@ function save(game: GameState) {
   );
 }
 
-export function isConnected(code: string, playerId: string): boolean {
-  const subs = reg.subs.get(code);
+/** En mode distant, un joueur est « connecté » s’il a donné signe de vie récemment (flux ou action). */
+const PRESENCE_MS = 45_000;
+const PRESENCE_WRITE_MS = 20_000;
+
+export function isConnected(game: GameState, playerId: string): boolean {
+  if (remoteEnabled) {
+    const p = game.players.find((x) => x.id === playerId);
+    return !!p && !p.left && Date.now() - (p.lastSeen ?? 0) < PRESENCE_MS;
+  }
+  const subs = reg.subs.get(game.code);
   if (!subs) return false;
   for (const s of subs) if (s.playerId === playerId) return true;
   return false;
@@ -118,34 +141,99 @@ export function isConnected(code: string, playerId: string): boolean {
 function makeCtx(game: GameState, outbox: PushPayload[]): EngineCtx {
   return {
     now: Date.now(),
-    isConnected: (id) => isConnected(game.code, id),
+    isConnected: (id) => isConnected(game, id),
     push: (p) => outbox.push(p),
   };
 }
 
-function flushPush(game: GameState, outbox: PushPayload[]) {
-  if (!outbox.length) return;
+/** Envoie les notifications ; renvoie les abonnements expirés à retirer. */
+async function flushPush(game: GameState, outbox: PushPayload[]): Promise<{ playerId: string; endpoint: string }[]> {
+  if (!outbox.length) return [];
   const targets: { playerId: string; sub: PushSub }[] = [];
   for (const [pid, subs] of Object.entries(game.push)) for (const sub of subs) targets.push({ playerId: pid, sub });
-  if (!targets.length) return;
+  const sends: Promise<{ playerId: string; endpoint: string } | null>[] = [];
   for (const p of outbox) {
     for (const t of targets) {
       if (p.exclude === t.playerId) continue;
-      sendPush(t.sub, { title: p.title, body: p.body, url: `/p/${game.code}${p.link.startsWith("#") ? p.link : ""}`, tag: `${game.code}-${p.tag}` }).then((gone) => {
-        if (gone) {
-          game.push[t.playerId] = (game.push[t.playerId] ?? []).filter((s) => s.endpoint !== t.sub.endpoint);
+      sends.push(
+        sendPush(t.sub, { title: p.title, body: p.body, url: `/p/${game.code}${p.link.startsWith("#") ? p.link : ""}`, tag: `${game.code}-${p.tag}` }).then((gone) =>
+          gone ? { playerId: t.playerId, endpoint: t.sub.endpoint } : null,
+        ),
+      );
+    }
+  }
+  const gone = (await Promise.allSettled(sends)).flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []));
+  return gone;
+}
+
+function dropSubs(game: GameState, gone: { playerId: string; endpoint: string }[]) {
+  for (const g of gone) game.push[g.playerId] = (game.push[g.playerId] ?? []).filter((s) => s.endpoint !== g.endpoint);
+}
+
+class Conflict extends Error {}
+
+/** Enregistre un état modifié (version déjà incrémentée). Mode distant : refuse si quelqu’un a écrit entre-temps. */
+async function persist(game: GameState, prevVersion: number) {
+  if (!remoteEnabled) {
+    save(game);
+    scheduleBroadcast(game.code);
+    return;
+  }
+  if (!(await dbUpdate(game, prevVersion))) throw new Conflict();
+}
+
+/**
+ * Charge la partie, applique `fn`, enregistre, envoie les notifications.
+ * Mode distant : rattrape d’abord l’horloge (événements échus) et recommence en cas d’écriture concurrente.
+ */
+const queues = new Map<string, Promise<unknown>>();
+
+export function mutate<T>(code: string, fn: (game: GameState, ctx: EngineCtx) => T): Promise<{ game: GameState; result: T } | null> {
+  if (!remoteEnabled) return mutateOnce(code, fn);
+  // File par partie dans l’instance : les écritures d’une même instance ne se gênent plus ;
+  // le verrou de version arbitre entre instances.
+  code = code.toUpperCase();
+  const run = (queues.get(code) ?? Promise.resolve()).catch(() => {}).then(() => mutateOnce(code, fn));
+  queues.set(code, run);
+  void run.finally(() => {
+    if (queues.get(code) === run) queues.delete(code);
+  });
+  return run;
+}
+
+async function mutateOnce<T>(code: string, fn: (game: GameState, ctx: EngineCtx) => T): Promise<{ game: GameState; result: T } | null> {
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const game = await getGame(code);
+    if (!game) return null;
+    const outbox: PushPayload[] = [];
+    const ctx = makeCtx(game, outbox);
+    const prev = game.version;
+    if (remoteEnabled) processDue(game, ctx);
+    const result = fn(game, ctx);
+    game.version = prev + 1;
+    game.updatedAt = Date.now();
+    try {
+      await persist(game, prev);
+    } catch (e) {
+      if (e instanceof Conflict) {
+        await new Promise((r) => setTimeout(r, Math.min(400, 15 * 2 ** attempt) * (0.5 + Math.random())));
+        continue;
+      }
+      throw e;
+    }
+    let gone: { playerId: string; endpoint: string }[] = [];
+    if (remoteEnabled) gone = await flushPush(game, outbox);
+    else
+      void flushPush(game, outbox).then((g) => {
+        if (g.length) {
+          dropSubs(game, g);
           save(game);
         }
       });
-    }
+    if (gone.length) void mutate(code, (g) => dropSubs(g, gone));
+    return { game, result };
   }
-}
-
-function changed(game: GameState) {
-  game.version++;
-  game.updatedAt = Date.now();
-  save(game);
-  scheduleBroadcast(game.code);
+  throw new Error(`[afw] ${code} : trop d’écritures concurrentes`);
 }
 
 function scheduleBroadcast(code: string) {
@@ -166,7 +254,7 @@ function broadcast(code: string) {
   const now = Date.now();
   for (const s of subs) {
     try {
-      s.send("state", JSON.stringify(project(game, s.playerId, (id) => isConnected(code, id), now)));
+      s.send("state", JSON.stringify(project(game, s.playerId, (id) => isConnected(game, id), now)));
     } catch {
       /* flux fermé */
     }
@@ -179,15 +267,23 @@ function tickOnce() {
     if (!game.scheduled.length && !game.call) continue;
     const outbox: PushPayload[] = [];
     if (processDue(game, makeCtx(game, outbox))) {
-      changed(game);
-      flushPush(game, outbox);
+      game.version++;
+      game.updatedAt = Date.now();
+      save(game);
+      scheduleBroadcast(game.code);
+      void flushPush(game, outbox).then((g) => {
+        if (g.length) {
+          dropSubs(game, g);
+          save(game);
+        }
+      });
     }
   }
 }
 reg.tickFn = tickOnce;
 
 function ensureTick() {
-  if (reg.tick) return;
+  if (remoteEnabled || reg.tick) return;
   reg.tick = setInterval(() => reg.tickFn?.(), 1000);
   reg.tick.unref?.();
 }
@@ -208,6 +304,7 @@ function newToken() {
   return randomBytes(24).toString("base64url");
 }
 
+/** Limite par instance (en mode distant, chaque instance a la sienne : garde-fou, pas une barrière). */
 export function rateLimited(key: string, max: number, windowMs: number): boolean {
   const now = Date.now();
   const arr = (reg.joinAttempts.get(key) ?? []).filter((t) => now - t < windowMs);
@@ -223,24 +320,31 @@ function validateProfile(name: unknown, color: unknown): { name: string; color: 
   return { name: n, color: Number.isInteger(c) && c >= 0 && c < 4 ? c : 0 };
 }
 
-export function createGame(name: unknown, color: unknown) {
+export async function createGame(name: unknown, color: unknown) {
   const prof = validateProfile(name, color);
   if (typeof prof === "string") return { error: prof } as const;
-  let code = "";
   for (let i = 0; i < 20; i++) {
-    code = Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
-    if (!getGame(code)) break;
+    const code = Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
+    if (!remoteEnabled && getLocal(code)) continue;
+    const now = Date.now();
+    const game = newGame(code, now);
+    const token = newToken();
+    const id = nextId(game, "p");
+    game.players.push({ id, name: prof.name, color: prof.color, tokenHash: hashToken(token), joinedAt: now, lastSeen: now });
+    addJournal(game, now, { kind: "join", by: id, text: "a créé la partie." });
+    game.version++;
+    game.updatedAt = now;
+    if (remoteEnabled) {
+      if (!(await dbInsert(game))) continue; // code déjà pris
+    } else {
+      reg.games.set(code, game);
+      ensureTick();
+      save(game);
+      scheduleBroadcast(code);
+    }
+    return { code, playerId: id, token } as const;
   }
-  const now = Date.now();
-  const game = newGame(code, now);
-  reg.games.set(code, game);
-  ensureTick();
-  const token = newToken();
-  const id = nextId(game, "p");
-  game.players.push({ id, name: prof.name, color: prof.color, tokenHash: hashToken(token), joinedAt: now, lastSeen: now });
-  addJournal(game, now, { kind: "join", by: id, text: "a créé la partie." });
-  changed(game);
-  return { code, playerId: id, token } as const;
+  return { error: "Impossible de créer la partie, réessaie." } as const;
 }
 
 export function suggestName(game: GameState, name: string) {
@@ -251,83 +355,150 @@ export function suggestName(game: GameState, name: string) {
   return `${name.slice(0, 12)} ${randomInt(100, 999)}`;
 }
 
-export function joinGame(game: GameState, name: unknown, color: unknown) {
+type JoinResult =
+  | { error: "name"; message: string }
+  | { error: "full"; message: string }
+  | { error: "name-taken"; message: string; suggestion: string }
+  | { playerId: string; token: string; late: boolean };
+
+export async function joinGame(code: string, name: unknown, color: unknown): Promise<JoinResult | null> {
   const prof = validateProfile(name, color);
-  if (typeof prof === "string") return { error: "name", message: prof } as const;
-  const act = activePlayers(game);
-  if (act.length >= MAX_PLAYERS) return { error: "full", message: "Partie complète." } as const;
-  if (act.some((p) => p.name.toLowerCase() === prof.name.toLowerCase())) {
-    return { error: "name-taken", message: "Ce pseudo est déjà pris.", suggestion: suggestName(game, prof.name) } as const;
-  }
-  const now = Date.now();
-  const token = newToken();
-  const id = nextId(game, "p");
-  // Couleur libre la plus proche si déjà prise.
-  const used = new Set(act.map((p) => p.color));
-  let c = prof.color;
-  if (used.has(c)) c = [0, 1, 2, 3].find((x) => !used.has(x)) ?? c;
-  game.players.push({ id, name: prof.name, color: c, tokenHash: hashToken(token), joinedAt: now, lastSeen: now });
-  addJournal(game, now, { kind: "join", by: id, text: game.status === "lobby" ? "est entré dans le salon." : "a rejoint la partie en cours." });
-  changed(game);
-  return { playerId: id, token, late: game.status !== "lobby" } as const;
+  if (typeof prof === "string") return { error: "name", message: prof };
+  const r = await mutate(code, (game): JoinResult => {
+    const act = activePlayers(game);
+    if (act.length >= MAX_PLAYERS) return { error: "full", message: "Partie complète." };
+    if (act.some((p) => p.name.toLowerCase() === prof.name.toLowerCase())) {
+      return { error: "name-taken", message: "Ce pseudo est déjà pris.", suggestion: suggestName(game, prof.name) };
+    }
+    const now = Date.now();
+    const token = newToken();
+    const id = nextId(game, "p");
+    // Couleur libre la plus proche si déjà prise.
+    const used = new Set(act.map((p) => p.color));
+    let c = prof.color;
+    if (used.has(c)) c = [0, 1, 2, 3].find((x) => !used.has(x)) ?? c;
+    game.players.push({ id, name: prof.name, color: c, tokenHash: hashToken(token), joinedAt: now, lastSeen: now });
+    addJournal(game, now, { kind: "join", by: id, text: game.status === "lobby" ? "est entré dans le salon." : "a rejoint la partie en cours." });
+    return { playerId: id, token, late: game.status !== "lobby" };
+  });
+  return r?.result ?? null;
 }
 
+type ReclaimResult = { error: "unknown" | "connected"; message: string } | { playerId: string; token: string };
+
 /** « Je suis [pseudo] » : reprendre la place d’un joueur déconnecté. */
-export function reclaimSeat(game: GameState, playerId: string) {
-  const p = game.players.find((x) => x.id === playerId && !x.left);
-  if (!p) return { error: "unknown", message: "Cette place n’existe plus." } as const;
-  if (isConnected(game.code, p.id)) return { error: "connected", message: `${p.name} est connecté en ce moment.` } as const;
-  const token = newToken();
-  p.tokenHash = hashToken(token);
-  addJournal(game, Date.now(), { kind: "join", by: p.id, text: "a repris sa place sur un autre appareil." });
-  changed(game);
-  return { playerId: p.id, token } as const;
+export async function reclaimSeat(code: string, playerId: string): Promise<ReclaimResult | null> {
+  const r = await mutate(code, (game): ReclaimResult => {
+    const p = game.players.find((x) => x.id === playerId && !x.left);
+    if (!p) return { error: "unknown", message: "Cette place n’existe plus." };
+    if (isConnected(game, p.id)) return { error: "connected", message: `${p.name} est connecté en ce moment.` };
+    const token = newToken();
+    p.tokenHash = hashToken(token);
+    p.lastSeen = Date.now();
+    addJournal(game, Date.now(), { kind: "join", by: p.id, text: "a repris sa place sur un autre appareil." });
+    return { playerId: p.id, token };
+  });
+  return r?.result ?? null;
 }
 
 export function publicInfo(game: GameState) {
   return {
     code: game.code,
     status: game.status,
-    players: activePlayers(game).map((p) => ({ id: p.id, name: p.name, color: p.color, connected: isConnected(game.code, p.id) })),
+    players: activePlayers(game).map((p) => ({ id: p.id, name: p.name, color: p.color, connected: isConnected(game, p.id) })),
     full: activePlayers(game).length >= MAX_PLAYERS,
   };
 }
 
-export function act(game: GameState, playerId: string, action: ClientAction): ActionResult {
-  const outbox: PushPayload[] = [];
-  const res = applyAction(game, makeCtx(game, outbox), playerId, action);
+export async function act(code: string, playerId: string, action: ClientAction): Promise<ActionResult> {
   // On diffuse après chaque action (vues, journal, présence) : simple et sûr.
-  changed(game);
-  flushPush(game, outbox);
-  return res;
+  const r = await mutate(code, (game, ctx) => {
+    const p = game.players.find((x) => x.id === playerId);
+    if (p) p.lastSeen = ctx.now;
+    return applyAction(game, ctx, playerId, action);
+  });
+  return r?.result ?? { ok: false, error: "not-found", message: "Cette partie n’existe plus." };
 }
 
-export function subscribe(game: GameState, playerId: string, send: Sub["send"]): () => void {
+// ——— Flux temps réel
+
+type Send = (event: string, data: string) => void;
+
+function subscribeLocal(game: GameState, playerId: string, send: Send): () => void {
   const sub: Sub = { id: ++reg.subSeq, playerId, send };
   let set = reg.subs.get(game.code);
   if (!set) reg.subs.set(game.code, (set = new Set()));
-  const wasConnected = isConnected(game.code, playerId);
+  const wasConnected = isConnected(game, playerId);
   set.add(sub);
   ensureTick();
   const p = game.players.find((x) => x.id === playerId);
   if (p) p.lastSeen = Date.now();
   // Premier envoi immédiat, puis diffusion de la présence aux autres.
-  send("state", JSON.stringify(project(game, playerId, (id) => isConnected(game.code, id), Date.now())));
+  send("state", JSON.stringify(project(game, playerId, (id) => isConnected(game, id), Date.now())));
   if (!wasConnected) scheduleBroadcast(game.code);
   return () => {
     set!.delete(sub);
-    if (!isConnected(game.code, playerId)) scheduleBroadcast(game.code);
+    if (!isConnected(game, playerId)) scheduleBroadcast(game.code);
   };
 }
 
-export function addPushSub(game: GameState, playerId: string, sub: PushSub) {
-  const list = (game.push[playerId] ??= []);
-  if (!list.some((s) => s.endpoint === sub.endpoint)) list.push(sub);
-  if (list.length > 3) list.splice(0, list.length - 3);
-  changed(game);
+/**
+ * Mode distant : boucle d’interrogation. Chaque seconde, lit la version (requête légère) ;
+ * si un événement est échu ou si la présence doit être rafraîchie, fait avancer la partie ;
+ * si la version a changé, renvoie la projection du joueur. S’arrête à `until` (durée max de la
+ * fonction) : le client se reconnecte tout seul.
+ */
+async function pollRemote(code: string, playerId: string, send: Send, signal: AbortSignal, until: number) {
+  let sentVersion = -1;
+  let seenAt = 0;
+  while (!signal.aborted && Date.now() < until) {
+    const now = Date.now();
+    const meta = await dbMeta(code).catch(() => undefined);
+    if (meta === null) return; // partie supprimée
+    if (meta) {
+      let game: GameState | null = null;
+      if ((meta.due !== null && meta.due <= now) || now - seenAt > PRESENCE_WRITE_MS) {
+        const r = await mutate(code, (g) => {
+          const p = g.players.find((x) => x.id === playerId);
+          if (p) p.lastSeen = now;
+        }).catch((e) => {
+          console.error(e);
+          return null;
+        });
+        seenAt = now;
+        game = r?.game ?? null;
+      } else if (meta.version !== sentVersion) {
+        game = await getGame(code).catch(() => null);
+      }
+      if (game && game.version !== sentVersion) {
+        sentVersion = game.version;
+        const g = game;
+        send("state", JSON.stringify(project(g, playerId, (id) => isConnected(g, id), Date.now())));
+      }
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
 }
 
-export function removePushSub(game: GameState, playerId: string, endpoint?: string) {
-  game.push[playerId] = endpoint ? (game.push[playerId] ?? []).filter((s) => s.endpoint !== endpoint) : [];
-  changed(game);
+/** Ouvre le flux d’un joueur ; renvoie une fonction de fermeture. `onEnd` : le serveur a clos le flux. */
+export function openStream(game: GameState, playerId: string, send: Send, signal: AbortSignal, maxMs: number, onEnd: () => void): () => void {
+  if (!remoteEnabled) return subscribeLocal(game, playerId, send);
+  void pollRemote(game.code, playerId, send, signal, Date.now() + maxMs)
+    .catch((e) => console.error("[afw] flux", e))
+    .finally(onEnd);
+  return () => {};
+}
+
+export async function addPushSub(code: string, playerId: string, sub: PushSub) {
+  await mutate(code, (game) => {
+    const list = (game.push[playerId] ??= []);
+    if (!list.some((s) => s.endpoint === sub.endpoint)) list.push(sub);
+    if (list.length > 3) list.splice(0, list.length - 3);
+  });
+}
+
+export async function removePushSub(code: string, playerId: string, endpoint?: string) {
+  await mutate(code, (game) => {
+    game.push[playerId] = endpoint ? (game.push[playerId] ?? []).filter((s) => s.endpoint !== endpoint) : [];
+  });
 }
