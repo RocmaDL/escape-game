@@ -1,0 +1,50 @@
+/* Calendrier (préfixe cl-) : rouge iOS pour aujourd’hui, pastilles par calendrier. */
+.cl { --cl-red: #ff453a; }
+.cl .ios-nav .back, .cl .ios-icbtn { color: var(--cl-red); }
+.cl-head { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px; }
+.cl-head h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.2px; }
+.cl-head h1 small { font-size: 18px; color: var(--cl-red); font-weight: 600; }
+.cl-arrow { width: 44px; height: 44px; font-size: 30px; line-height: 1; color: var(--cl-red); display: grid; place-items: center; }
+.cl-wd { display: grid; grid-template-columns: repeat(7, 1fr); padding: 10px 8px 4px; border-bottom: .5px solid var(--line); }
+.cl-wd span { text-align: center; font-size: 12px; font-weight: 600; color: #d1d1d6; }
+.cl-wd span.we { color: var(--text2); }
+.cl-grid { display: grid; grid-template-columns: repeat(7, 1fr); padding: 2px 8px 6px; touch-action: pan-y; }
+.cl-day { display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 50px; padding-top: 5px; border-top: .5px solid rgba(255,255,255,.08); }
+.cl-day.empty { border-top-color: transparent; }
+.cl-day b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 500; }
+.cl-day.we b { color: var(--text2); }
+.cl-day.sel b { background: #fff; color: #000; font-weight: 700; }
+.cl-day.today b { color: var(--cl-red); font-weight: 700; }
+.cl-day.today.sel b { background: var(--cl-red); color: #fff; }
+.cl-dots { display: flex; gap: 2px; height: 5px; }
+.cl-dots i { width: 5px; height: 5px; border-radius: 50%; }
+.cl-dayh { margin: 14px 16px 8px; font-size: 17px; font-weight: 600; }
+.cl-none { margin: 0 16px; color: var(--text2); font-size: 15px; }
+.cl-list { margin: 0 16px; display: grid; gap: 2px; }
+.cl-ev { display: flex; align-items: stretch; gap: 10px; width: 100%; text-align: left; padding: 8px 0; border-bottom: .5px solid var(--line); }
+.cl-ev > i { width: 4px; border-radius: 2px; flex: none; }
+.cl-time { width: 58px; flex: none; display: grid; align-content: start; text-align: right; }
+.cl-time b { font-size: 15px; font-weight: 500; }
+.cl-time small { font-size: 13px; color: var(--text2); }
+.cl-ev .grow { min-width: 0; display: grid; gap: 1px; }
+.cl-ev .grow b { font-size: 16px; font-weight: 600; }
+.cl-ev .grow small { font-size: 14px; color: var(--text2); }
+.cl-ev .grow small.bad, .cl-status.bad { color: var(--cl-red); }
+.cl-ev.cancelled .grow b { text-decoration: line-through; color: var(--text2); }
+.cl-ev.declined .grow b { color: var(--text2); }
+.cl-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: space-between; padding: 8px 16px calc(var(--home-row) + 4px); background: rgba(22,22,24,.9); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 -.5px 0 rgba(255,255,255,.14); }
+.cl-bar button { color: var(--cl-red); font-size: 17px; min-height: 44px; }
+.cl-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--c); flex: none; position: relative; }
+.cl-check.on { background: var(--c); }
+.cl-check.on::after { content: ""; position: absolute; left: 7px; top: 3px; width: 6px; height: 11px; border-right: 2.4px solid #fff; border-bottom: 2.4px solid #fff; transform: rotate(45deg); }
+
+/* fiche d’événement */
+.cl-card { margin: 8px 16px 18px; }
+.cl-card h1 { margin: 0 0 4px; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.cl-card h1.struck { text-decoration: line-through; color: var(--text2); }
+.cl-place { margin: 0 0 10px; color: var(--text2); font-size: 16px; }
+.cl-when { margin: 0; font-size: 16px; line-height: 1.45; }
+.cl-status { margin: 10px 0 0; font-size: 15px; color: var(--text2); }
+.cl-calname { display: inline-flex; align-items: center; gap: 6px; }
+.cl-calname i { width: 10px; height: 10px; border-radius: 50%; }
+.cl-note { white-space: normal; line-height: 1.4; }

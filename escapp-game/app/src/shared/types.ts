@@ -4,6 +4,7 @@
 // n’apparaissent jamais dans ces types : ils vivent dans src/server/scenario (server-only).
 
 import type { ClockJump } from "./clock";
+import type { PersoItem } from "./perso";
 
 export const PLAYER_COLORS = ["#56b4e9", "#e69f00", "#cc79a7", "#009e73"] as const;
 export const PLAYER_COLOR_NAMES = ["Bleu ciel", "Orange", "Rose", "Vert"] as const;
@@ -388,7 +389,9 @@ export type Item =
   | HealthItem
   | CalendarItem
   | WeatherItem
-  | PostCommentsItem;
+  | PostCommentsItem
+  // Applis perso (phase 2, audit 03) : types dans shared/perso.ts.
+  | PersoItem;
 
 export interface Thread {
   id: string;

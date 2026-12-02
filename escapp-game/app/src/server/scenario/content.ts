@@ -466,18 +466,18 @@ export const ITEMS: ItemDef[] = [
   },
 
   // ————————————————————————————————— GALERIE
-  { kind: "photo", id: "ph-selfie", album: "Récentes", at: "Hier 20:05", title: "Selfie en tablier", media: "selfie-tablier" },
-  { kind: "photo", id: "ph-bruno", album: "Récentes", at: "Hier 23:04", title: "Photo reçue de Jojo", media: "bruno-flou" },
-  { kind: "photo", id: "ph-biscotte-1", album: "Récentes", at: "Avant-hier", title: "Biscotte", media: "biscotte-1" },
-  { kind: "photo", id: "ph-biscotte-2", album: "Récentes", at: "Avant-hier", title: "Biscotte (encore)", media: "biscotte-2" },
-  { kind: "photo", id: "ph-flyer", album: "Récentes", at: "Hier 17:30", title: "Flyer de la soirée", media: "flyer" },
+  { kind: "photo", id: "ph-selfie", album: "Récentes", at: "Hier 20:05", title: "Selfie en tablier", media: "selfie-tablier", place: "Domaine de la Colombière", cam: "front", people: ["jojo", "gaetan"], tags: ["selfie", "soirée", "disco", "tablier"], fav: true, exif: ["jPhone 12 · Appareil photo avant", "TrueDepth 12 Mpx ƒ2,2 · 3088 × 2316", "ISO 1 000 · 1/30 s · Flash"], file: "IMG_6024.HEIC · 2,1 Mo" },
+  { kind: "photo", id: "ph-bruno", album: "Récentes", at: "Hier 23:04", title: "Photo reçue de Jojo", media: "bruno-flou", cam: "saved", tags: ["soirée", "flou"], exif: ["Enregistrée depuis WhatsUp · Jojo le Boss", "1600 × 1200 · JPEG"], file: "IMG-20261127-WA0031.jpg · 214 Ko" },
+  { kind: "photo", id: "ph-biscotte-1", album: "Récentes", at: "Avant-hier 10:14", title: "Biscotte", media: "biscotte-1", place: "Valmont-sur-Deûle", cam: "back", people: ["biscotte"], tags: ["chat", "canapé"], fav: true, exif: ["jPhone 12 · Appareil photo arrière", "Grand-angle 26 mm ƒ1,6 · 12 Mpx · 3024 × 4032", "ISO 125 · 1/60 s · 0 ev"], file: "IMG_6009.HEIC · 2,6 Mo" },
+  { kind: "photo", id: "ph-biscotte-2", album: "Récentes", at: "Avant-hier 15:30", title: "Biscotte (encore)", media: "biscotte-2", place: "Valmont-sur-Deûle", cam: "back", people: ["biscotte"], tags: ["chat"], exif: ["jPhone 12 · Appareil photo arrière", "Grand-angle 26 mm ƒ1,6 · 12 Mpx · 3024 × 4032", "ISO 200 · 1/60 s · 0 ev"], file: "IMG_6010.HEIC · 2,3 Mo" },
+  { kind: "photo", id: "ph-flyer", album: "Récentes", at: "Hier 17:30", title: "Flyer de la soirée", media: "flyer", cam: "saved", tags: ["flyer", "soirée", "disco", "synergex"], exif: ["Enregistrée depuis WhatsUp · Kelly Compta 😂", "1080 × 1350 · JPEG"], file: "IMG-20261127-WA0012.jpg · 286 Ko" },
   { kind: "photo", id: "ph-main", album: "Pièces de l’avocat", at: "", title: "L’adresse sur la main", media: "main-adresse" },
-  { kind: "photo", id: "ph-mamie", album: "Famille", at: "2025-11-29 15:40", title: "Anniversaire de Mamie Josette", media: "mamie" },
+  { kind: "photo", id: "ph-mamie", album: "Famille", at: "2025-11-29 15:40", title: "Anniversaire de Mamie Josette", media: "mamie", place: "Roubaix", cam: "back", people: ["mamie"], tags: ["anniversaire", "mamie", "gâteau"], fav: true, exif: ["jPhone 12 · Appareil photo arrière", "Grand-angle 26 mm ƒ1,6 · 12 Mpx · 3024 × 4032", "ISO 400 · 1/60 s · 0 ev"], file: "IMG_5402.HEIC · 2,8 Mo" },
   { kind: "photo", id: "ph-suv-police", album: "Pièces de l’avocat", at: "", title: "Photo de la voiture (police)", media: "suv-police" },
   { kind: "photo", id: "ph-portail", album: "Pièces de l’avocat", at: "", title: "Le portail défoncé (police)", media: "portail" },
   { kind: "photo", id: "ph-radar-flou", album: "Pièces de l’avocat", at: "", title: "Photo du radar", media: "radar-flou" },
   { kind: "photo", id: "ph-radar-net", album: "Pièces de l’avocat", at: "", title: "Photo du radar, défloutée par Jojo", media: "radar-net" },
-  { kind: "photo", id: "ph-mariage", album: "Famille", at: "2020-06-12 16:20", title: "Mariage de Gaëtan et Julie", media: "mariage" },
+  { kind: "photo", id: "ph-mariage", album: "Famille", at: "2020-06-12 16:20", title: "Mariage de Gaëtan et Julie", media: "mariage", place: "Valmont-sur-Deûle", cam: "back", tags: ["mariage", "famille"], exif: ["jPhone 8 · Appareil photo arrière", "12 Mpx · 4032 × 3024", "ISO 25 · 1/900 s"], file: "IMG_1187.JPG · 3,1 Mo" },
   { kind: "photo", id: "ph-jm-1", album: "Jojo & Max 🤙", at: "Hier 23:10", title: "Selfie avec Bruno", media: "jm-bruno" },
   { kind: "photo", id: "ph-jm-2", album: "Jojo & Max 🤙", at: "Hier 21:50", title: "Le buffet", media: "buffet" },
   {
@@ -491,7 +491,7 @@ export const ITEMS: ItemDef[] = [
     ],
   },
   {
-    kind: "video", id: "vid-dance", album: "Récentes", title: "Boney M 🕺", at: "Hier 23:40", duration: "0:18", poster: "dance-1", mp4: true,
+    kind: "video", id: "vid-dance", album: "Récentes", title: "Boney M 🕺", at: "Hier 23:40", duration: "0:18", poster: "dance-1", mp4: true, place: "Domaine de la Colombière", people: ["jojo", "gaetan"], tags: ["danse", "disco", "soirée"], fav: true,
     frames: [
       { media: "dance-1", sub: "♪ Le DJ relance le même tube disco ♪", ms: 2000 },
       { media: "dance-2", sub: "Max : « Gaëtan, lâche-toi ! »", ms: 2200 },
@@ -521,8 +521,12 @@ export const ITEMS: ItemDef[] = [
   },
 
   // ————————————————————————————————— NOTES, SANTÉ, RÉGLAGES, MAPZ
-  { kind: "note", id: "note-resolutions", title: "Résolutions 2026", at: "1er janvier", body: ["1. Arrêter de dire oui à tout.", "2. Démissionner (ou se faire virer, ça compte ?).", "3. Rappeler Mamie Josette."] },
-  { kind: "note", id: "note-courses", title: "Courses", at: "Mardi", body: ["Café (beaucoup)", "Croquettes Biscotte", "Dignité"] },
+  { kind: "note", id: "note-resolutions", title: "Résolutions 2026", at: "2026-01-01 00:12", folder: "Notes", pinned: true, body: ["1. Arrêter de dire oui à tout.", "2. Démissionner (ou se faire virer, ça compte ?).", "3. Rappeler Mamie Josette.", "4. Courir (lundi).", "5. Moins de café. 46 ?"] },
+  // [Proposition] liste partagée avec Camille (cases à cocher iOS).
+  {
+    kind: "note", id: "note-courses", title: "Courses", at: "Mar. 22:41", folder: "Notes", shared: "❤️ Camille",
+    body: ["☑ Croquettes Biscotte (les chères, elle voit la différence)", "☐ Café (beaucoup)", "☐ Lait d’avoine (Camille)", "☐ Produit pour le canapé", "☐ Fleurs pour Mamie (dimanche)", "☐ Dignité", "Camille : « Dignité : plus en stock. »"],
+  },
   // Santé : historique de la semaine jour par jour (décision de la synthèse, audit 03 §3.7).
   // Vendredi = la soirée (23 000 pas entre 20 h et 0 h 30 [Document], puis plus rien) ;
   // jeudi = 42 pas [Document « 42 pas »]. Granularité : l’heure, jamais la minute. Aucune donnée
@@ -533,7 +537,33 @@ export const ITEMS: ItemDef[] = [
       { h: "18h", steps: 560 }, { h: "19h", steps: 980 }, { h: "20h", steps: 4600 }, { h: "21h", steps: 6200 }, { h: "22h", steps: 3100 }, { h: "23h", steps: 7400 },
     ],
     comment: "Vous avez fait plus de pas hier que pendant les 10 jours précédents réunis.",
+    // Un mois de pas (jPhone seul, la jMontre est déconnectée depuis mardi). Moyenne de novembre ~2 300.
+    // Contrôle : du 17 au 26, 24 086 pas, moins que les 25 240 de vendredi (phrase de tendance).
     days: [
+      { date: "2026-10-29", steps: 2330, km: 1.7 },
+      { date: "2026-10-30", steps: 3010, km: 2.1, floors: 1 },
+      { date: "2026-10-31", steps: 4870, km: 3.5, floors: 1 },
+      { date: "2026-11-01", steps: 1240, km: 0.9 },
+      { date: "2026-11-02", steps: 3105, km: 2.2, floors: 1 },
+      { date: "2026-11-03", steps: 3420, km: 2.4, floors: 1 },
+      { date: "2026-11-04", steps: 2875, km: 2.0, floors: 1 },
+      { date: "2026-11-05", steps: 2210, km: 1.6 },
+      { date: "2026-11-06", steps: 3650, km: 2.6, floors: 1 },
+      { date: "2026-11-07", steps: 980, km: 0.7 },
+      { date: "2026-11-08", steps: 2600, km: 1.8, floors: 1 },
+      { date: "2026-11-09", steps: 3010, km: 2.1, floors: 1 },
+      { date: "2026-11-10", steps: 3330, km: 2.4, floors: 1 },
+      { date: "2026-11-11", steps: 640, km: 0.5 },
+      { date: "2026-11-12", steps: 2480, km: 1.8 },
+      { date: "2026-11-13", steps: 3920, km: 2.8, floors: 1 },
+      { date: "2026-11-14", steps: 1870, km: 1.3 },
+      { date: "2026-11-15", steps: 720, km: 0.5 },
+      { date: "2026-11-16", steps: 2950, km: 2.1, floors: 1 },
+      { date: "2026-11-17", steps: 2804, km: 2.0, floors: 1 },
+      { date: "2026-11-18", steps: 3120, km: 2.2, floors: 1 },
+      { date: "2026-11-19", steps: 2210, km: 1.6 },
+      { date: "2026-11-20", steps: 3388, km: 2.4, floors: 1 },
+      { date: "2026-11-21", steps: 1530, km: 1.1 },
       { date: "2026-11-22", steps: 512, km: 0.4 },
       { date: "2026-11-23", steps: 3412, km: 2.4, floors: 1 },
       { date: "2026-11-24", steps: 4108, km: 2.9, floors: 2 },
@@ -559,6 +589,35 @@ export const ITEMS: ItemDef[] = [
       { label: "Fréquence cardiaque", value: "Aucune donnée · jMontre non connectée depuis mardi", color: "#ff453a" },
       { label: "Caféine", value: "47 gobelets hier · objectif 46", color: "#ac8e68" },
       { label: "Étages gravis", value: "3 hier", color: "#30d158" },
+      { label: "État d’esprit", value: "Très désagréable · Travail · hier, 18:52", color: "#64d2ff" },
+    ],
+    // Nuits : la nuit du brouillon (mardi → mercredi) sans horaires ; aucune donnée cette nuit.
+    sleep: [
+      { night: "2026-11-22", total: "6 h 48", span: "23:40 – 7:40" },
+      { night: "2026-11-23", total: "5 h 41", span: "0:10 – 7:58" },
+      { night: "2026-11-24", total: "3 h 58" },
+      { night: "2026-11-25", total: "7 h 12", span: "23:20 – 7:41" },
+      { night: "2026-11-26", total: "6 h 30", span: "23:55 – 7:40" },
+      { night: "2026-11-27", total: null },
+    ],
+    // [Proposition] Fiche médicale (bible §2 ; allergie légère aux poils de chat : il vit avec Biscotte).
+    medical: [
+      { label: "Nom", value: "Maxime Duroc" },
+      { label: "Date de naissance", value: "14/03/1994 (32 ans)" },
+      { label: "Taille", value: "1,79 m" },
+      { label: "Poids", value: "81 kg" },
+      { label: "Groupe sanguin", value: "A+" },
+      { label: "Allergies et réactions", value: "Poils de chat (légère)" },
+      { label: "Traitements", value: "Aucun" },
+      { label: "Médecin traitant", value: "Dr Vandamme, place du Marché" },
+      { label: "Contacts d’urgence", value: "❤️ Camille (compagne) · Maman 🙏 (mère)" },
+      { label: "Donneur d’organes", value: "Oui" },
+      { label: "Remarques", value: "En cas de malaise, appelez Camille : elle est infirmière. Pas Maman, elle va paniquer." },
+    ],
+    workouts: [
+      { date: "2026-09-05 10:20", kind: "Marche", detail: "14,2 km · 4 h 10 · Braderie de Lille" },
+      { date: "2026-01-05 18:40", kind: "Course à pied", detail: "1,24 km · 11 min 58 s · interrompue" },
+      { date: "2024-07-23 13:05", kind: "Canoë", detail: "1 h 02 · 4,1 km · interrompu" },
     ],
   },
   {

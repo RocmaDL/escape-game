@@ -1,0 +1,49 @@
+/* Horloge (préfixe hl-) : fond noir, chiffres fins, orange iOS pour les actions. */
+.hl { background: #000; }
+.hl .ios-icbtn, .hl-acc, .hl-txt { color: #ff9f0a; }
+.hl-txt { font-size: 17px; min-height: 44px; padding: 0 6px; }
+.hl-list { padding: 0 16px; }
+.hl-city { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: .5px solid var(--line); }
+.hl-city .grow { display: grid; min-width: 0; }
+.hl-city small { font-size: 14px; color: var(--text2); }
+.hl-city b { font-size: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hl-face { flex: none; }
+.hl-time { font-size: 52px; font-weight: 200; letter-spacing: -1px; }
+.hl-h { margin: 12px 16px 0; padding-bottom: 8px; font-size: 17px; font-weight: 600; border-bottom: .5px solid var(--line); }
+.hl-h2 { margin: 28px 16px 0; padding-bottom: 8px; font-size: 20px; font-weight: 700; border-bottom: .5px solid var(--line); }
+.hl-row { display: flex; align-items: center; gap: 12px; padding: 8px 16px 10px; margin: 0; border-bottom: .5px solid var(--line); min-height: 64px; }
+.hl-row.muted-row { color: var(--text2); font-size: 17px; }
+.hl-al { display: grid; text-align: left; min-width: 0; }
+.hl-al b { font-size: 50px; font-weight: 250; line-height: 1.1; letter-spacing: -1px; }
+.hl-al small { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hl-row.off .hl-al { color: var(--text2); }
+.hl-pill { background: #2c2c2e; color: #ff9f0a; border-radius: 16px; padding: 6px 14px; font-size: 15px; min-height: 32px; }
+.hl-del { width: 24px; height: 24px; border-radius: 50%; background: #ff3b30; color: #fff; font-size: 20px; line-height: 22px; flex: none; }
+.hl-big { text-align: center; font-size: 76px; font-weight: 200; letter-spacing: -1px; padding: 56px 0 40px; }
+.hl-btns { display: flex; justify-content: space-between; padding: 0 16px; }
+.hl-round { width: 86px; height: 86px; border-radius: 50%; font-size: 16px; position: relative; box-shadow: 0 0 0 3px #000, 0 0 0 5px currentColor; }
+.hl-round.grey { background: #333336; color: #fff; box-shadow: 0 0 0 3px #000, 0 0 0 5px #333336; }
+.hl-round.green { background: #0b3a17; color: #30d158; box-shadow: 0 0 0 3px #000, 0 0 0 5px #0b3a17; }
+.hl-round.red { background: #3c1312; color: #ff453a; box-shadow: 0 0 0 3px #000, 0 0 0 5px #3c1312; }
+.hl-round.orange { background: #3a2604; color: #ff9f0a; box-shadow: 0 0 0 3px #000, 0 0 0 5px #3a2604; }
+.hl-round:disabled { opacity: .5; }
+.hl-laps { margin: 18px 16px 0; border-top: .5px solid var(--line); }
+.hl-lap { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: .5px solid var(--line); font-size: 17px; }
+.hl-lap.best { color: #30d158; }
+.hl-lap.worst { color: #ff453a; }
+.hl-pick { display: flex; justify-content: center; gap: 4px; margin: 8px 16px 28px; position: relative; }
+.hl-pick::before { content: ""; position: absolute; left: 0; right: 0; top: 68px; height: 34px; border-radius: 8px; background: rgba(255,255,255,.1); pointer-events: none; }
+.hl-wheel { position: relative; display: flex; align-items: center; }
+.hl-wcol { height: 170px; width: 64px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 68px 0; text-align: right; -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); }
+.hl-wcol::-webkit-scrollbar { display: none; }
+.hl-wcol > div { height: 34px; line-height: 34px; scroll-snap-align: center; font-size: 22px; color: var(--text2); padding-right: 6px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.hl-wcol > div.on { color: #fff; }
+.hl-unit { width: 52px; font-size: 16px; font-weight: 600; }
+.hl-run { position: relative; width: 280px; height: 280px; margin: 8px auto 28px; }
+.hl-ring { width: 100%; height: 100%; }
+.hl-runin { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 4px; }
+.hl-runin b { font-size: 60px; font-weight: 200; letter-spacing: -1px; }
+.hl-runin small { font-size: 15px; color: var(--text2); }
+.hl-sound { display: flex; align-items: center; margin: 26px 16px 0; padding: 12px 16px; background: var(--bg1); border-radius: var(--r-m); font-size: 17px; }
+.hl-play { width: 44px; height: 44px; border-radius: 50%; background: #0b3a17; color: #30d158; font-size: 18px; flex: none; }
+.hl .grow, .hl-sound .grow { flex: 1; min-width: 0; }
