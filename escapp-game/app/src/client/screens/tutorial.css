@@ -1,10 +1,10 @@
 /* Bulles d’aide du tutoriel (tutorial.tsx), sur le modèle des astuces d’iOS : matériau sombre
-   flouté (le flou est celui des bulles système d’iOS, pas une décoration), flèche vers l’endroit
-   à toucher. Sous les bannières (60), au-dessus des applis ; l’étape de l’appel passe au-dessus
+   presque opaque (le texte reste lisible sur les widgets et les bulles de Messages), flèche vers
+   l’endroit à toucher. Sous les bannières (60), au-dessus des applis ; l’étape de l’appel passe au-dessus
    de l’écran d’appel (85). La bulle ne capte aucun toucher, sauf « Passer ». */
 .tut { position: absolute; z-index: 59; pointer-events: none; color: #fff; animation: tutIn .32s var(--ease) both; }
 .tut.on-call { z-index: 89; }
-.tut-card, .tut-foot { background: rgba(44,44,48,.86); -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7); }
+.tut-card, .tut-foot { background: rgba(40,40,44,.97); -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7); }
 .tut-card { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 14px 14px 10px; border-radius: 16px 16px 0 0; box-shadow: 0 -.5px 0 rgba(255,255,255,.08) inset; }
 .tut-foot { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 14px; border-radius: 0 0 16px 16px; box-shadow: 0 14px 34px rgba(0,0,0,.45); border-top: .5px solid rgba(255,255,255,.12); }
 .tut-foot span { font-size: 12px; color: rgba(235,235,245,.6); }
@@ -14,10 +14,10 @@
 .tut-ic.done { background: var(--ok); color: #000; }
 .tut-txt b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: -.1px; }
 .tut-txt p { margin: 3px 0 0; font-size: 14px; line-height: 1.38; color: rgba(235,235,245,.78); }
-.tut.ok .tut-card, .tut.ok .tut-foot { background: rgba(36,52,40,.9); }
+.tut.ok .tut-card, .tut.ok .tut-foot { background: rgba(34,50,38,.97); }
 
 /* Flèche : un losange tourné, du même matériau, collé au bord de la bulle. */
-.tut-arrow { position: absolute; top: -7px; width: 16px; height: 16px; margin-left: -8px; transform: rotate(45deg); border-radius: 3px 0 0 0; background: rgba(44,44,48,.86); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.tut-arrow { position: absolute; top: -7px; width: 16px; height: 16px; margin-left: -8px; transform: rotate(45deg); border-radius: 3px 0 0 0; background: rgba(40,40,44,.97); clip-path: polygon(0 0, 100% 0, 0 100%); }
 .tut.above .tut-arrow { top: auto; bottom: -7px; border-radius: 0 0 3px 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 
 /* Anneau autour de l’endroit à toucher. */

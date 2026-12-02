@@ -5,7 +5,7 @@
 .ins-title { font-size: 30px; line-height: 1.12; font-weight: 700; letter-spacing: -.3px; margin: 18px 0 10px; text-wrap: balance; }
 .ins-gain { margin: 0; font-size: 16px; line-height: 1.45; color: var(--text2); }
 
-.ins-steps { list-style: none; margin: 26px 16px 0; padding: 0; display: grid; gap: 22px; }
+.ins-steps { list-style: none; margin: 24px 16px 16px; padding: 0; display: grid; gap: 20px; }
 .ins-steps li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; }
 .ins-n { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--text3); display: grid; place-items: center; font-size: 14px; font-weight: 600; color: var(--text2); }
 .ins-txt { display: grid; gap: 4px; min-width: 0; }
@@ -27,7 +27,8 @@
 .ins-done { margin: 26px 16px 0; padding: 14px 16px; border-radius: var(--r-m); border: 1px solid var(--ok); display: grid; gap: 4px; font-size: 15px; line-height: 1.4; color: var(--text2); }
 .ins-done b { color: var(--ok); font-size: 17px; }
 
-.ins-code { margin: 28px 16px 8px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--text2); line-height: 1.4; }
+.ins-code { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 0 2px 2px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--text2); line-height: 1.4; }
+.ins-code .link { flex: none; }
 .ins-code b { color: #fff; letter-spacing: 2px; font-size: 15px; }
 
 .ins-skip { min-height: 44px; font-size: 14px; color: var(--text2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--text3); justify-self: center; padding: 0 12px; }

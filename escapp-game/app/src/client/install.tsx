@@ -293,18 +293,16 @@ export function InstallScreen({ code, onSkip, mode = "gate" }: { code?: string; 
           </ol>
         )}
 
+      </div>
+      <div className="foot">
         {code && prompt !== "installed" && (
           <div className="ins-code">
             <span>
               Partie <b className="num">{code}</b>{p === "android" ? " : elle t’attendra dans l’appli." : " : l’appli s’ouvrira dessus."}
             </span>
-            {p !== "android" && (
-              <button className="link" onClick={copy}>{copied ? "Code copié" : "Copier le code"}</button>
-            )}
+            {p !== "android" && <button className="link" onClick={copy}>{copied ? "Copié" : "Copier"}</button>}
           </div>
         )}
-      </div>
-      <div className="foot">
         {mode === "sheet" ? (
           <button className="btn sec2" onClick={onSkip}>Fermer</button>
         ) : (

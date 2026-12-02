@@ -157,7 +157,28 @@ function measure(step: StepId, route: string[]): Place | null {
   const sb = document.querySelector(".app-view:not(.leaving) .sbar, .hm > .sbar");
   const top = sb ? sb.getBoundingClientRect().bottom - d.top + 10 : 54;
   if (step === "nc") return { top, left: 12, width, arrow: 30, above: false, ring: null };
-  if (step === "call") return { top: d.height * 0.36, left: (d.width - width) / 2, width, arrow: null, above: false, ring: null };
+  if (step === "call") {
+    // Appel en bannière (téléphone ouvert) : la bulle se pose dessous, flèche vers « Accepter ».
+    const ban = document.querySelector(".cs-banner");
+    if (ban) {
+      const r = ban.getBoundingClientRect();
+      const ok = ban.querySelector(".cs-bannerbtn.g")?.getBoundingClientRect();
+      const left = (d.width - width) / 2;
+      return { top: r.bottom - d.top + 12, left, width, arrow: ok ? Math.max(22, Math.min(width - 22, ok.left + ok.width / 2 - d.left - left)) : null, above: false, ring: null };
+    }
+    return { top: d.height * 0.36, left: (d.width - width) / 2, width, arrow: null, above: false, ring: null };
+  }
+  if (step === "reply") {
+    // Sous l’en-tête de la conversation : la bulle ne cache pas le dernier message de l’avocat,
+    // l’anneau désigne le champ en bas.
+    const head = document.querySelector(".app-view:not(.leaving) .im-chead");
+    const field = anchorFor(step, route);
+    if (head && field) {
+      const h = head.getBoundingClientRect();
+      const f = field.getBoundingClientRect();
+      return { top: h.bottom - d.top + 8, left: (d.width - width) / 2, width, arrow: null, above: false, ring: new DOMRect(f.left - d.left, f.top - d.top, f.width, f.height) };
+    }
+  }
   const el = anchorFor(step, route);
   if (!el) return { bottom: 96, left: (d.width - width) / 2, width, arrow: null, above: true, ring: null };
   const r = el.getBoundingClientRect();
@@ -235,11 +256,15 @@ export function Tutorial({ teamOpen, callVisible, hidden, onEnd }: { teamOpen: b
 
   // Le champ de l’avocat touché (étape 3, quand il attend une réponse précise).
   useEffect(() => {
-    const on = (e: FocusEvent) => {
+    const on = (e: Event) => {
       if ((e.target as Element | null)?.closest?.(".im-compose")) composerFocused.current = true;
     };
     document.addEventListener("focusin", on);
-    return () => document.removeEventListener("focusin", on);
+    document.addEventListener("pointerdown", on, true);
+    return () => {
+      document.removeEventListener("focusin", on);
+      document.removeEventListener("pointerdown", on, true);
+    };
   }, []);
 
   // Détection des gestes.

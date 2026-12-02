@@ -14,7 +14,7 @@ import { Spotlight } from "./screens/spotlight";
 import { AppSwitcher } from "./screens/switcher";
 import { EpilogueCover, pressSide, SleepLayer, TrialCover } from "./screens/timeskip";
 import { SfxBridge } from "./sfx-bridge";
-import { PhoneHome, useBadges } from "./screens/home";
+import { PhoneHome } from "./screens/home";
 import { CameraView, LockScreen } from "./screens/lock";
 import { Prologue } from "./screens/phone";
 import { fetchInfo, FullScreen, Lobby, ProfileForm, ReclaimList, type PublicInfo } from "./screens/session";
@@ -325,10 +325,19 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
   const live = state.status !== "lobby" && state.status !== "ended";
   useEffect(() => (live ? keepScreenOn() : undefined), [live]);
 
-  // Pastille de l’icône : les non-lus du téléphone et du fil de l’équipe (audit 08, §3).
-  const badges = useBadges();
-  const unreadTotal = Object.values(badges).reduce((a, b) => a + b, 0) + state.chat.filter((m) => m.by !== state.you.id && m.t > (g.seen.chat ?? 0)).length;
-  const badgeCount = state.status === "lobby" || !state.phoneUnlocked ? 0 : unreadTotal;
+  // Pastille de l’icône (audit 08, §3) : ce qui est arrivé pendant que l’appli était en
+  // arrière-plan (notifications de la fiction qui sonnent, messages du groupe). Les pastilles
+  // « vécues » de la nuit (2 847 mails…) restent dans le faux téléphone : sur l’icône réelle,
+  // elles ne diraient rien. Remise à zéro au retour dans l’appli.
+  const [hiddenAt, setHiddenAt] = useState<number | null>(null);
+  const nowRef = useRef(g.now);
+  nowRef.current = g.now;
+  useEffect(() => {
+    const on = () => setHiddenAt(document.visibilityState === "hidden" ? nowRef.current() : null);
+    document.addEventListener("visibilitychange", on);
+    return () => document.removeEventListener("visibilitychange", on);
+  }, []);
+  const badgeCount = hiddenAt === null ? 0 : state.notifications.filter((n) => !n.silent && n.t > hiddenAt).length + state.chat.filter((m) => m.by !== state.you.id && m.t > hiddenAt).length;
   useEffect(() => setIconBadge(badgeCount), [badgeCount]);
   useEffect(() => () => setIconBadge(0), []);
 
