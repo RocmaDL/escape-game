@@ -260,7 +260,7 @@ Avec les 8 contacts de §4.1, le répertoire compte **34 fiches**.
 | Maître Lacombe-Fontaine | Messages | — | Depuis 7:02 | [Jeu] |
 | Gaëtan | WhatsUp | — | **Vide jusqu’à l’enveloppe 6** | [Document] |
 | Synergie Disco Night 🕺 | WhatsUp | Kelly (admin) et 86 invités, dont Steven et Dédé | Créé le 12 nov. 2026 par Kelly. Flyer, vidéo du micro, Dédé à 0:41 | [Document] ; [Jeu] |
-| Les Synergiques 🔥 | WhatsUp | Kelly, Steven, Max | Créé par Kelly le 7 sept. 2026 | nom [Document, PDF] ; [Jeu] l’appelle « Les Synergies » (à trancher) |
+| Les Synergiques 🔥 | WhatsUp | Kelly, Steven, Max | Créé par Kelly le 7 sept. 2026 | nom [Document, PDF] ; tranché le 2 déc. 2026 : « Les Synergiques » partout, et « Jeudis Synergie » dans la lettre |
 | Famille Delattre 🌷 [Ajout] | WhatsUp | Danièle (admin), Francis, Camille, Gaëtan, Max. **Pas Julie** | Fêtes, photos de trains, météo de Francis | [Ajout] |
 | Famille Duroc 🙏 [Ajout] | WhatsUp | Brigitte (admin), Tonton Fred, Max ; Mamie Josette depuis le 22 nov. | Chaînes, prières, photos de gratin | [Ajout] |
 | Promo 2017 🍻 Les Légendes [Ajout] | WhatsUp | Baptiste, Hugo, Clémence, Max et 9 autres | Bébés, mariages, Dubaï, nostalgie de Max | [Ajout] |
@@ -601,7 +601,7 @@ Ensuite viennent la semaine de la partie (§1.2) et la journée du 27 (§8).
 
 | Heure | Ce qui se passe | Trace | Source |
 |---|---|---|---|
-| 7:58 | Camille sort de garde : vocal de 3 min 47 | WhatsUp | [Jeu] |
+| 7:58 | Camille sort de garde : vocal de 3 min 47 (durée affichée ; le fichier audio doit suivre) | WhatsUp | [Jeu] |
 | 8:41 → 8:59 | Domicile → Tour Synergie | Mapz | [Ajout] |
 | 9:00 | Newsletter « 10 conseils pour être mieux » | Gmaille | [Document] [Jeu] |
 | 11:02 | Confirmation de location des lunettes disco chez Disco & Paillettes, 9,90 € | Gmaille | [Ajout] (corrige la chemise de `extra/messaging.ts:117`) |
@@ -618,7 +618,7 @@ Ensuite viennent la semaine de la partie (§1.2) et la journée du 27 (§8).
 | **19:12** | **Max à Jojo : « Ce soir on s’incruste à l’afterwork. »** | WhatsUp | [Document] |
 | 19:14 | Max appelle Jojo (2 min) | Téléphone | [Jeu] |
 | 19:15 | Vocal de Jojo : perruque du grenier | WhatsUp | [Jeu] |
-| **19:20** | **Camille : « Emmène Gaëtan, il s’ennuie, Julie est en soirée. »** | WhatsUp | [Document] |
+| **19:20** | **Camille : « Fais pas de bêtises… » puis « Emmène Gaëtan, il s’ennuie, Julie est en soirée. »** (les deux à 19:20, juste après le message de Max) | WhatsUp | [Document] |
 | 19:31 | Max à Jojo : « Camille veut que j’emmène Gaëtan » | WhatsUp | [Jeu] |
 | 19:36 → 20:02 | Tour Synergie → 31 rue Jean-Jaurès (Jojo, 19:47) → Clos des Mésanges (Gaëtan, 19:57) → Domaine de la Colombière | Mapz, « Trajets importants » | [Ajout] |
 
@@ -642,6 +642,7 @@ Ce que dit le document [Document], et ce que chaque appli doit montrer. « **au
 | 23:04 | Jojo : « J’ai rencontré la femme de ma vie 😍 » et une photo floue de Bruno | WhatsUp, Galerie | [Document] [Jeu] |
 | 23:05 | Max, ivre, répond : « elle a lair… grande » | WhatsUp | [Ajout] |
 | 23:12 | Kelly : « Le DJ passe Boney M pour la 4e fois » | Groupe de la soirée (WhatsUp) | [Jeu] |
+| 23:13 | Story de Kelly « Boney M pour la 4e fois. Quelqu’un arrête le DJ ». Avec celles de 23:37, 0:28 et 0:30 : les « 4 stories en 2 heures » du mail de 0:31 | Instagrim | [Ajout] |
 | 23:20 | « Batterie faible : 10 % » | Notification système | [Ajout] |
 | 23:30 | Vocal de Kelly. Max tombe la chemise sur la piste et reste en t-shirt blanc | Groupe de la soirée (WhatsUp) | [Jeu] ; chemise [Ajout] |
 | 23:40-23:42 | Danse sur Boney M., la cravate de Max nouée sur le front de Gaëtan (« RAMBO ! »), filmée avec le téléphone de Max calé contre un seau à glace | Galerie, `vid-dance` | [Document] (récompense) [Jeu] |
@@ -661,7 +662,7 @@ Ce que dit le document [Document], et ce que chaque appli doit montrer. « **au
 | 0:52 | Le SUV grille le feu du Burger Titan ; Enzo saute | **aucune** (Max n’y est pas) | [Document] |
 | 1:00 | Le PDG et sa femme rentrent chez eux | **aucune** | [Document] |
 | 1:15 | Gaëtan défonce le portail | **aucune** | [Document] |
-| 1:20 | Batterie à 1 %, mode économie, la localisation s’arrête | Mapz « Position perdue à 1:20 » ; Réglages, Wi-Fi « dernière position 1:20 » ; notification « Mode économie d’énergie activé » | [Document] [Jeu] |
+| 1:20 | Batterie à 1 %, mode économie, la localisation s’arrête | Mapz « Position perdue à 1:20 » ; Réglages, Wi-Fi « Dernière position 1:20 (mode économie d’énergie) · Réseaux captés ensuite, à l’arrêt » ; notification « Mode économie d’énergie activé » | [Document] [Jeu]. La position s’arrête **en route** ; les réseaux des Magnolias sont captés après, à l’arrêt. Ne jamais écrire que Max était allée des Magnolias à 1:20 |
 | 1:21 | Camille admet Enzo aux urgences | **aucune** | [Document] |
 | 1:30 | L’accident | **aucune** | [Document] |
 | 1:35 | Max arrive, se gare, entre | **AUCUNE, sous aucune forme** (§10.1) | [Document] |
@@ -698,6 +699,22 @@ Le document le range dans l’enveloppe 5. Explication dans la fiction [Ajout] 
 
 ### 8.6 Pendant la partie (samedi, à partir de 7:02)
 
+**Relances contre les blocages** [Ajout, 2 déc. 2026, d’après `docs/audit/07-blocages-joueur-naif.md`] :
+
+| Moment | De qui | Message | Pourquoi sans danger |
+|---|---|---|---|
+| Env. 1 | Camille | « T’es où ?? Tu réponds pas. Je finis à 8 h, t’as intérêt à être à la maison 😠 » | Remplace « Gaëtan répond pas non plus » du document : signaler l’absence de Gaëtan à 7:04 le désignait (§10.1, messages de Camille anodins jusqu’à l’env. 5). Écart assumé |
+| Env. 2, + 200 s | Kelly (WhatsUp) | « max t’es au commissariat ?? 😂😂 … t’as vu mes stories d’hier au moins ? celle du parking à la fin on dirait un clip » | Montre où chercher, sans plaque ni image : la plaque ne se lit que dans la story (§10.1) |
+| Env. 3, + 110 s | L’avocat | « … Votre ami informaticien a-t-il des talents avouables ? Téléphonez-lui : pour ma part, je ne communique que par écrit… » | L’étape de la caméra est un appel, pas une réponse |
+| Env. 3, + 165 s | Jojo | « Frérot ton avocat m’a écrit… Il veut des images de cette nuit ? APPELLE-MOI 📞 » | Jojo ignore tout de la caméra ; il réclame un appel |
+| `videoHacked` | Jojo, avec la vidéo | « Sur la vitre arrière du SUV y a un autocollant, « @labestia » je crois » | `@labestia` est libre à partir de la vidéo (§10.1) ; le pseudo est presque illisible dans l’image |
+| Env. 5, + 100 s | L’avocat | « … pourvu qu’on lui donne un nom… Si vous séchez, demandez-moi un indice. » | — |
+
+**Jojo et le défloutage** [Ajout] : à un mauvais nom, Jojo distingue une personne qu’il trouve dans la galerie (« J’ai comparé avec ta mère. C’est pas ta mère. »), une personne connue sans photo (il dit pourquoi ce n’est pas elle : Enzo est le passager, la veuve sort de chez elle à 1 h 36…) et un nom qu’il ne trouve nulle part (« Y a personne de ce nom dans ta galerie »). À « Julie », il rappelle que c’est le conducteur qui crie « Julie ». La réplique « Je sais pas qui ça peut être… » le fait raisonner sans donner le nom. Jamais un mot de Julie et Synergex, ni de Gaëtan.
+
+**Appel refusé ou manqué** [Ajout] : l’appelant tombe sur la messagerie de Max. Maman laisse un message vocal puis un SMS (« Tu m’as raccroché au nez mon loulou 😱🙏 … Tu manges bien au moins ? »). Jojo, à l’enveloppe 5, laisse un vocal sur la photo du radar, écrit « Frérot tu me raccroches au nez ?? 😤 », et rappelle une fois, 90 s plus tard. Ces vocaux n’ont pas de fichier audio (transcription seule).
+
+
 Les messages du document [Document] sont déjà programmés par enveloppe dans `server/scenario/events.ts`. Ajouts possibles [Ajout], pour que le reste du monde réagisse aussi. Tous avec `at: ""` :
 
 | Moment | De qui | Message | Pourquoi sans danger |
@@ -716,6 +733,12 @@ Les messages du document [Document] sont déjà programmés par enveloppe dans `
 | Fin | Groupe Promo 2017, Kelly, Steven, Martine, Danièle | Félicitations | — |
 
 **Interdits pendant la partie** : aucun message du groupe Famille Delattre, ni de Danièle ou de Francis, qui parle de Gaëtan avant l’enveloppe 6. Rien de Julie. Rien qui date une action de Max entre 0:31 et 7:00.
+
+---
+
+### 8.7 L’épilogue [Ajout]
+
+Après le dernier SMS de l’audience (9:52), Max est libre. Le téléphone se verrouille sur un matin dégagé (« ⛅︎ 11° ») et les messages de la fin (La Voix, Camille, Jojo, Maman) arrivent un à un sur l’écran verrouillé. Balayer vers le haut, ou toucher la barre « Déverrouiller », ouvre aussitôt la carte « La vérité » : plus de code à saisir, Max a récupéré son téléphone. « Voir le téléphone » rend le téléphone déverrouillé, et l’îlot dynamique permet de revoir le verdict.
 
 ---
 
@@ -776,7 +799,8 @@ Les messages du document [Document] sont déjà programmés par enveloppe dans `
 | **Julie maîtresse du PDG** ; Julie = « Julie M. » = Julie Marchal ; le mot « Marchal » ; Julie coach en bien-être ou en lâcher-prise ; Julie et Synergex ; ses absences (« soirée pro ») ; son foulard léopard ; une photo de Julie ; un contact « Julie » | Phase 6 | « Julie est en soirée » à 19:20 [Document], « Julie M. » sur le flyer [Document], un bout de foulard sur la story de 21:31 (env. 3) [Document] | Env. 6 |
 | Gaëtan rentré à 4 h, à pied, couvert de boue, après 13 km | Phase 6 | — | Env. 6 (message de Camille) |
 | Frein à main, point mort, accident | Phase 6 | — | Env. 6 |
-| Messages de Camille sur Gaëtan | — | Anodins jusqu’à l’enveloppe 5 [Document] | — |
+| Messages de Camille sur Gaëtan | — | Anodins jusqu’à l’enveloppe 5 [Document]. Pas même son absence (« Gaëtan répond pas ») | — |
+| Où trouver la plaque | Code de l’env. 3 | Kelly peut renvoyer vers « ses stories » ou « celle du parking » (env. 2), sans image ni plaque | — |
 
 ### 10.2 Ce qui contredirait le document
 
@@ -808,6 +832,23 @@ Gérard (le voisin du PDG) · Luca (le neveu Corleoni) · Julie · Bruno · Enzo
 ---
 
 ## 11. Annexes
+
+### 11.0 Ajouts des applis de décor reportés ici [Jeu, 2 déc. 2026]
+
+Faits fixés par les agents de décor, désormais canon. Toute nouvelle appli s’y aligne.
+
+- **Crédit Nordique** (`client/apps/decor/creditnord.tsx`) : compte courant et carte « Nordique Classic » ·· 4417, expire 03/28, plafond 1 500 € ; Livret A ·· 0921, 0,03 €. Conseillère **Sophie Dufresnoy**, agence Valmont Beffroi, 03 53 01 61 10 ; service client 03 53 01 10 10. Camille vire 490 € « loyer moitié ❤️ » le 3 ; loyer de 980 € prélevé le 5. Salaire net d’octobre 1 987,40 € (base 2 541 €). Découvert du 14 au 26 nov. (−283,63 € au plus bas) ; solde de tout compte Synergex 312,40 € le 27 ; solde 12,47 € le 28. Abonnements : Nuage+ 0,99 € (le 30), mutuelle 32,50 € (10), Stravaille 7,99 € (16), Orangina 19,99 € (20), Spotifaille 11,99 € (25). Self 6,40 € chaque midi. Virements : Maman 20 € « pour les cierges 🙏 » (12 oct.), Jordan 14 € « moules + vinyle » (5 sept.). La Wallette (`extra/perso.ts`) suit ce relevé.
+- **L’expert automobile** de l’enveloppe 6 s’appelle désormais **J. Vermeulen** (Cabinet Vermeulen) : « Dufresnoy » est la conseillère bancaire.
+- **Ubair Eats** : Sushi Deûle (6 nov., livreur Kevin), Pizza Beffroi (14 nov., Théo), Friterie Chez Momo (23 nov., Nadia ; 26 nov., 16,80 €, livré à 20:31, Samir), Poké Valmont. Consigne : « interphone en panne… ne pas sonner chez Mme Khelifi ».
+- **Hiboulingo** : `@maxou_hibou`, espagnol depuis octobre 2026, série de 41 jours du 17 oct. au jeu. 26 nov. (dernière leçon 12:48), perdue le 27. Jojo : anglais, 3 jours.
+- **Spotifaille** : Boney M. écouté 1 204 fois depuis le 5 sept. ; Jojo ajoute 14 titres à « Afterwork 🔥 » ven. 20:40 ; dernière écoute de Max ven. 19:36.
+- **Stravaille** : cinq sorties en 2026, la dernière le 8 mars (1,2 km), Premium jamais résilié ; Running Club de Steven le jeudi à 12:30.
+- **Candy Crouche** : Max niveau 1 287, Maman 2 341. **Le Bon Recoin** : compte depuis mai 2019 (achat de la Clio à « Bernard59 »), tapis de course à 120 € en vente depuis le 15 nov. **Trains du Nord** : Valmont → Lille Flandres, 24 min, 6,40 €. **Doctoliste** : dentiste jeu. 26 à 14:30 (30 €), Dr Vandamme le 2 févr. 2026. **Tchims** : compte de Max désactivé ven. 27 à 19:00. **jPhone** : 64 Go, jOS 19.1.
+- **Wallette** : carte Crédit Nordique ·· 4417, badge Synergex désactivé le 27 nov. à 18:47, mutuelle NS 59 2031 7718, pass tram Valmont Mobilité, concert Disco Revival (14 févr. 2027, Colisée, rang F 14-15, 78 €), fidélités Au Levain 8/10, Momo 7/10, Nordis+ 1 284 points, Laser Arena (16 mars 2024), Salon du modélisme (20 sept. 2025).
+- **Agenda** : Kev Barbier le samedi 21 nov. à 10:00 (SMS de Kev le 19) ; vaccin de Biscotte le mardi 6 oct. à 18:15 (68 €) ; dentiste du 26 maintenu.
+- **OùT’es** : clés au commissariat, vues à 7:02 ; balise sur le collier de Biscotte ; jMontre de Max déchargée depuis mardi.
+
+Reste à aligner (décor, sans enjeu d’énigme) : soldes cités par les SMS CREDITNORD de novembre, date du prélèvement Orangina (10 ou 20), capacité Nuage+ (5, 15 ou 50 Go), livreur du 23 nov. (Mehdi ou Nadia), commandes « pour deux » des soirs de garde de Camille.
 
 ### 11.1 Annuaire
 
@@ -849,6 +890,8 @@ Gérard (le voisin du PDG) · Luca (le neveu Corleoni) · Julie · Bruno · Enzo
 | 03 53 01 36 36 | Pharmacie du Beffroi | [Ajout] |
 | 03 53 01 59 59 | Friterie Chez Momo | [Ajout] |
 | 03 53 01 70 70 | Taxi Valmont | [Ajout] |
+| 03 53 01 61 10 | Crédit Nordique, agence Valmont Beffroi (Sophie Dufresnoy) | [Jeu] décor |
+| 03 53 01 10 10 | Crédit Nordique, service client | [Jeu] décor |
 
 Mamie Josette, Synergex et les fixes n’ont pas WhatsUp. Le PDG, la veuve, Enzo, les Corleoni, Bruno, Morel et Gérard n’ont pas de fiche.
 

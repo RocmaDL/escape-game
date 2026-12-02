@@ -63,6 +63,7 @@ export const TRIGGERS: Record<string, Step[]> = {
     { delay: 100, effects: [{ deliver: ["mam-env2-a"] }] },
     { delay: 130, effects: [{ deliver: ["mam-env2-b"] }] },
     { delay: 160, effects: [{ incomingCall: "maman" }] },
+    { delay: 200, effects: [{ deliver: ["kel-env2"] }] },
     { delay: 230, effects: [{ deliver: ["art-horoscope"] }] },
   ],
   "env:3": [
@@ -73,6 +74,7 @@ export const TRIGGERS: Record<string, Step[]> = {
     { delay: 75, effects: [{ deliver: ["cam-env3"] }] },
     { delay: 110, effects: [{ deliver: ["av-env3-b"] }] },
     { delay: 140, effects: [{ deliver: ["jo-env3"] }] },
+    { delay: 165, effects: [{ deliver: ["jo-env3-b"] }] },
   ],
   "flag:videoHacked": [
     { delay: 2, effects: [{ deliver: ["jo-video"] }] },

@@ -44,7 +44,8 @@ export const ITEMS: ItemDef[] = [
   },
   { kind: "msg", id: "av-env3-a", thread: "t-avocat", from: AV, at: "", text: "Les empreintes sont revenues. Elles ne sont pas les vôtres. Elles sont bien plus surprenantes. Je vous transmets le relevé, et un lien qu’un de vos collègues a eu l’amabilité de publier." },
   // [Proposition] relance douce vers la vidéo, sans donner la solution.
-  { kind: "msg", id: "av-env3-b", thread: "t-avocat", from: AV, at: "", text: "Il nous manque une image de cette nuit-là. Les témoins se trompent, les caméras beaucoup moins. Votre ami informaticien a-t-il des talents avouables ?" },
+  // Blocage n° 2 (audit 07) : l’étape suivante est un appel ; l’avocat le dit, à sa façon.
+  { kind: "msg", id: "av-env3-b", thread: "t-avocat", from: AV, at: "", text: "Il nous manque une image de cette nuit-là. Les témoins se trompent, les caméras beaucoup moins. Votre ami informaticien a-t-il des talents avouables ? Téléphonez-lui : pour ma part, je ne communique que par écrit, et je n’attends rien de vous avant d’avoir vu ces images." },
   {
     kind: "request", id: "req-env4", thread: "t-avocat", puzzle: "env4", at: "",
     prompt: "Votre ami m’a fait suivre sa « vidéo ». Je n’ai pas tout compris, mais je sais une chose : un pseudo ne vaut rien devant un juge. Donnez-moi le nom complet du propriétaire de ce SUV, je demande la carte grise.",
@@ -64,7 +65,7 @@ export const ITEMS: ItemDef[] = [
     att: [{ type: "image", media: "radar-flou", item: "ph-radar-flou" }, { type: "doc", doc: "doc-hopital" }],
   },
   // [Proposition] pousse vers Jojo pour le défloutage.
-  { kind: "msg", id: "av-env5-b", thread: "t-avocat", from: AV, at: "", text: "Le conducteur est flou. Votre ami prétend pouvoir « déflouter » n’importe quoi. Je ne veux pas savoir comment. Je ne veux même pas savoir si c’est un verbe." },
+  { kind: "msg", id: "av-env5-b", thread: "t-avocat", from: AV, at: "", text: "Le conducteur est flou. Votre ami prétend pouvoir « déflouter » n’importe quoi, pourvu qu’on lui donne un nom. Je ne veux pas savoir comment. Je ne veux même pas savoir si c’est un verbe. Si vous séchez, demandez-moi un indice." },
   { kind: "msg", id: "av-env5-c", thread: "t-avocat", from: AV, at: "", text: "Mon chat Montesquieu est persuadé de votre innocence. C’est un excellent juge de caractère." },
   {
     kind: "msg", id: "av-env6-a", thread: "t-avocat", from: AV, at: "", text: "J’ai reçu l’expertise du SUV. Lisez la dernière ligne. Puis relisez-la.",
@@ -100,12 +101,15 @@ export const ITEMS: ItemDef[] = [
 
   // ————————————————————————————————— WHATSUP
   { kind: "msg", id: "cam-0", thread: "w-camille", from: "me", at: "Hier 19:20", text: "Ce soir je vais à l’afterwork, je vais leur montrer qui je suis." },
-  { kind: "msg", id: "cam-1", thread: "w-camille", from: "Camille", at: "Hier 19:21", text: "Fais pas de bêtises…" },
-  { kind: "msg", id: "cam-2", thread: "w-camille", from: "Camille", at: "Hier 19:21", text: "Emmène Gaëtan, il s’ennuie, Julie est en soirée. Moi je suis de garde jusqu’à 8 h 😴" },
+  { kind: "msg", id: "cam-1", thread: "w-camille", from: "Camille", at: "Hier 19:20", text: "Fais pas de bêtises…" },
+  { kind: "msg", id: "cam-2", thread: "w-camille", from: "Camille", at: "Hier 19:20", text: "Emmène Gaëtan, il s’ennuie, Julie est en soirée. Moi je suis de garde jusqu’à 8 h 😴" },
   { kind: "msg", id: "cam-3", thread: "w-camille", from: "me", at: "Hier 19:23", text: "Ok. Il va boire sa tisane dans un coin, ça va être sauvage." },
   { kind: "msg", id: "cam-4", thread: "w-camille", from: "Camille", at: "Hier 19:24", text: "Sois gentil avec lui 😘 Et donne pas à manger à Biscotte, je l’ai déjà fait" },
   { kind: "msg", id: "cam-5", thread: "w-camille", from: "Camille", at: "2:14", unread: true, text: "T’es rentré ? Réponds stp", voice: { duration: "0:05", transcript: "T’es rentré ? Réponds, s’il te plaît. Je suis en pause." } },
-  { kind: "msg", id: "cam-env1", thread: "w-camille", from: "Camille", at: "", text: "Gaëtan répond pas non plus. Vous êtes où ??" },
+  // Le document fait dire à Camille « Gaëtan répond pas non plus » dès 7:04 : ce signalement
+  // d’absence désignait Gaëtan quatre enveloppes trop tôt (bible §10.1, messages de Camille
+  // anodins jusqu’à l’enveloppe 5). Décision du 2 déc. 2026 : elle ne parle que de Max.
+  { kind: "msg", id: "cam-env1", thread: "w-camille", from: "Camille", at: "", text: "T’es où ?? Tu réponds pas. Je finis à 8 h, t’as intérêt à être à la maison 😠" },
   { kind: "msg", id: "cam-env2", thread: "w-camille", from: "Camille", at: "", text: "La police m’a appelée. Ils disent que t’es en garde à vue ?! Pour MEURTRE ???" },
   { kind: "msg", id: "cam-env3", thread: "w-camille", from: "Camille", at: "", text: "Gaëtan est rentré, Julie me dit. Il a mangé un truc pas frais apparemment, il est malade." },
   { kind: "msg", id: "cam-env4", thread: "w-camille", from: "Camille", at: "", text: "Grosse nuit aux urgences, un gosse de riche a sauté d’une voiture, il réclamait sa maman et son SUV 😳. Et toi t’es en prison. Super week-end." },
@@ -124,8 +128,10 @@ export const ITEMS: ItemDef[] = [
   { kind: "msg", id: "jo-5", thread: "w-jojo", from: "Jojo", at: "6:40", unread: true, text: "Frérot j’ai trouvé l’amour 😍😍😍", voice: { duration: "0:06", transcript: "Frérot. J’ai trouvé l’amour. Elle s’appelle Bruno. Ou Bruna. Bref, c’est sérieux." } },
   { kind: "msg", id: "jo-env1", thread: "w-jojo", from: "Jojo", at: "", text: "Elle s’appelle Bruna je crois. Ou Bruno. Elle a une voix grave c’est trop sexy 😍" },
   { kind: "msg", id: "jo-env3", thread: "w-jojo", from: "Jojo", at: "", text: "Bruno m’a fait des lasagnes au petit-déj. C’est ça l’amour frérot." },
+  // [Proposition] Blocage n° 2 (audit 07) : Jojo répond à l’avocat et réclame un appel.
+  { kind: "msg", id: "jo-env3-b", thread: "w-jojo", from: "Jojo", at: "", text: "Frérot ton avocat m’a écrit, il parle comme un dictionnaire 😂 Il veut des images de cette nuit ? APPELLE-MOI 📞 Je pirate tout, mais j’écris avec un doigt, Bruno dort sur l’autre bras 😍" },
   {
-    kind: "msg", id: "jo-video", thread: "w-jojo", from: "Jojo", at: "", text: "Voilà la vidéo de la DingDong Cam 📹 Elle est abîmée, j’ai récupéré ce que j’ai pu. J’ai fait suivre à ton avocat.",
+    kind: "msg", id: "jo-video", thread: "w-jojo", from: "Jojo", at: "", text: "Voilà la vidéo de la DingDong Cam 📹 Elle est abîmée, j’ai récupéré ce que j’ai pu. Sur la vitre arrière du SUV y a un autocollant, « @labestia » je crois. J’ai fait suivre à ton avocat.",
     att: [{ type: "video", video: "vid-cam" }],
   },
   { kind: "msg", id: "jo-album", thread: "w-jojo", from: "Jojo", at: "", text: "J’ai enfin synchronisé mon tél, l’album « Jojo & Max 🤙 » s’est rempli d’un coup. Y a l’enregistrement de 22 h, je l’avais complètement oublié 😅" },
@@ -150,6 +156,10 @@ export const ITEMS: ItemDef[] = [
   { kind: "msg", id: "disco-dede-2", thread: "w-disco", from: "Kelly", at: "0:42", text: "😂😂" },
   { kind: "msg", id: "disco-dede-3", thread: "w-disco", from: "Steven", at: "0:43", text: "Je partage sur LinkedIn" },
 
+  // [Proposition] Blocage n° 1 (audit 07) : Kelly renvoie, sans le savoir, vers sa story du parking.
+  // Aucun visuel ni plaque ici : la plaque ne se lit que dans la story (bible §10.1).
+  { kind: "msg", id: "kel-env2", thread: "w-kelly", from: "Kelly", at: "", text: "max t’es au commissariat ?? 😂😂 tout le bureau en parle. t’as vu mes stories d’hier au moins ? celle du parking à la fin on dirait un clip 😂😂🚗" },
+
   { kind: "msg", id: "syn-0", thread: "w-synergies", from: "Kelly", at: "Hier 19:06", text: "Max t’es une légende 😂😂" },
   { kind: "msg", id: "syn-1", thread: "w-synergies", from: "Steven", at: "Hier 19:06", text: "J’ai filmé pour le LinkedIn" },
   { kind: "msg", id: "syn-env1-a", thread: "w-synergies", from: "Kelly", at: "", text: "Quelqu’un a vu Max ?? 😂" },
@@ -165,7 +175,7 @@ export const ITEMS: ItemDef[] = [
     body: [
       "Monsieur Duroc,",
       "Nous avons le regret de vous informer de notre décision de mettre fin à votre contrat de Chargé de synergie transverse junior, poste que vous occupiez depuis neuf ans.",
-      "Motifs : consommation excessive de café (47 gobelets par jour en moyenne), refus répété de participer aux Jeudis Synergy, impression de cartes Pokémon sur l’imprimante couleur de la direction.",
+      "Motifs : consommation excessive de café (47 gobelets par jour en moyenne), refus répété de participer aux Jeudis Synergie, impression de cartes Pokémon sur l’imprimante couleur de la direction.",
       "Nous vous souhaitons de réussir, ailleurs, au-delà du possible.",
     ],
     signature: "Philippe-Henri Vanderbeck, Président-directeur général, Synergex",
@@ -308,14 +318,14 @@ export const ITEMS: ItemDef[] = [
     signature: "Infirmière C. Delattre",
   },
   {
-    kind: "doc", id: "doc-expertise", title: "Expertise technique du véhicule", header: "Cabinet Dufresnoy · Expertise automobile", subheader: "Marzetti Bestia GT · GZ-777-LB",
+    kind: "doc", id: "doc-expertise", title: "Expertise technique du véhicule", header: "Cabinet Vermeulen · Expertise automobile", subheader: "Marzetti Bestia GT · GZ-777-LB",
     face: "official",
     blocks: [
       { k: "kv", rows: [["Frein de stationnement", "non serré"], ["Boîte de vitesses", "point mort"], ["Pente de l’allée", "12 %"]] },
       { k: "p", text: "Le véhicule a dévalé l’allée sans conducteur." },
       { k: "p", text: "Conclusion : accident. Aucune manœuvre volontaire n’est compatible avec les constatations." },
     ],
-    stamp: "CONCLUSIONS", signature: "J. Dufresnoy, expert près la cour d’appel",
+    stamp: "CONCLUSIONS", signature: "J. Vermeulen, expert près la cour d’appel",
   },
 
   // ————————————————————————————————— INSTAGRIM (stories)
@@ -623,9 +633,10 @@ export const ITEMS: ItemDef[] = [
     ],
   },
   {
-    // Sans heure : « 1:20 » à côté de l’allée des Magnolias plaçait Max devant chez le PDG
-    // avant le décès (décision de la synthèse : aucune activité de Max horodatée entre 0:30 et 7:00).
-    kind: "wifi", id: "wifi", where: "Réseaux captés à la dernière position connue (allée des Magnolias)",
+    // « Dernière position 1:20 » : exception permise par la bible (§8.2 et §10.1, [Document]).
+    // La position s’arrête à 1:20, en route ; les réseaux sont captés ensuite, à l’arrêt : rien
+    // ne place Max devant chez le PDG à 1:20, avant le décès.
+    kind: "wifi", id: "wifi", where: "Dernière position 1:20 (mode économie d’énergie) · Réseaux captés ensuite, à l’arrêt",
     networks: [
       { name: "Livebox-Vanderbeck", locked: true, strength: 3 },
       { name: "FreeWifi_Magnolias", locked: false, strength: 2 },

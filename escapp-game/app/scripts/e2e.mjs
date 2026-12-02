@@ -165,11 +165,24 @@ const req = (s, puzzle) => Object.values(s.items).find((i) => i.kind === "reques
 
   console.log("Enveloppe 5 → 6 (Jojo rappelle)");
   await until(A, (s) => s.call?.contact === "jojo" && s.call.state === "ringing", "Jojo appelle (entrant, chez tous)");
+  await post(`/api/games/${code}/action`, { type: "call-decline" }, c.token);
+  await until(A, (s) => Object.values(s.items).some((i) => i.thread === "voicemail" && i.from === "Jojo le Boss" && i.voice?.transcript.includes("radar")), "appel refusé : Jojo laisse un message vocal");
+  await until(A, (s) => Object.values(s.items).some((i) => i.thread === "w-jojo" && i.text?.includes("raccroches au nez")), "puis un message écrit");
+  await until(A, (s) => s.call?.contact === "jojo" && s.call.state === "ringing", "Jojo rappelle une fois", 20000);
   await post(`/api/games/${code}/action`, { type: "call-answer" }, j.token);
   await until(A, (s) => s.call?.leaderId === B.state.you.id && s.call.input, "Malo décroche et mène l’appel");
+  await post(`/api/games/${code}/action`, { type: "call-choose", option: "radar-aide" }, j.token);
+  await until(A, (s) => s.call?.lines.some((l) => l.who === "them" && l.text.includes("Cherche dans tes messages")), "aide de Jojo sans l’avocat");
   await sleep(1300);
   await post(`/api/games/${code}/action`, { type: "call-input", value: "Julie" }, j.token);
-  await until(A, (s) => s.call?.lines.some((l) => l.text.includes("ta mère")), "mauvais nom : « J’ai comparé avec ta mère »");
+  await until(A, (s) => s.call?.lines.some((l) => l.text.includes("aucune Julie dans ta galerie")), "« Julie » : Jojo n’a pas de Julie en photo, c’est le conducteur qui crie");
+  await sleep(1300);
+  await post(`/api/games/${code}/action`, { type: "call-input", value: "Maman" }, j.token);
+  await until(A, (s) => s.call?.lines.some((l) => l.text.includes("C’est pas ta mère")), "mauvaise personne : « J’ai comparé avec ta mère »");
+  await sleep(1300);
+  await post(`/api/games/${code}/action`, { type: "call-input", value: "Raymond" }, j.token);
+  await until(A, (s) => s.call?.lines.some((l) => l.text.includes("personne de ce nom dans ta galerie")), "nom inconnu : « personne de ce nom dans ta galerie »");
+  ok(A.state.hints?.puzzle === "env6" && A.state.suggestions["t-avocat"]?.some((x) => x.id === "hint"), "aide de l’avocat proposée à l’étape du défloutage");
   await sleep(1300);
   await post(`/api/games/${code}/action`, { type: "call-input", value: "gaetan" }, j.token);
   await until(A, (s) => s.envelopes[5].open, "GAETAN sans accent ouvre l’enveloppe 6");

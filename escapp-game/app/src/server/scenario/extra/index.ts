@@ -17,3 +17,4 @@ export const EXTRA_BASE = GROUPS.flatMap((g) => g.BASE);
 export const EXTRA_STEPS = GROUPS.map((g) => g.STEPS);
 
 export { INITIAL_BADGES, NIGHT_NOTIFS } from "./night";
+export { WA_STATUS } from "./messaging";

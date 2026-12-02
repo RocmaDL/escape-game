@@ -3,7 +3,7 @@ import type { CallLogEntry, ClientState, Item, PublicPlayer } from "@/shared/typ
 import { fictionClock, hintsView, TIME_SCALE } from "./engine";
 import { CALL_HISTORY, CONTACT_NAMES } from "./scenario/calls";
 import { ITEM_BY_ID } from "./scenario/content";
-import { INITIAL_BADGES, NIGHT_NOTIFS } from "./scenario/extra";
+import { INITIAL_BADGES, NIGHT_NOTIFS, WA_STATUS } from "./scenario/extra";
 import { CONTACTS, DEPOSITION, ENVELOPES, LAWYER, LOCK_NOTIFS, PUZZLES, THREADS } from "./scenario/world";
 import { activePlayers, type GameState } from "./state";
 
@@ -155,5 +155,6 @@ export function project(game: GameState, playerId: string, isConnected: (id: str
     suggestions: suggestionsFor(game),
     initialBadges: game.phoneUnlocked ? INITIAL_BADGES : {},
     nightNotifs: game.status === "lobby" ? [] : NIGHT_NOTIFS,
+    waStatus: game.phoneUnlocked ? WA_STATUS : [],
   };
 }

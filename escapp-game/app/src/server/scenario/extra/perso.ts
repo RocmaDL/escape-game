@@ -461,9 +461,9 @@ const WALLET: ItemDef = {
   kind: "wallet", id: "wallet", notify: false,
   cards: [
     {
-      id: "cn", type: "payment", name: "Crédit Nordique", label: "VIZZA", bg: CN, number: "•• 4471",
+      id: "cn", type: "payment", name: "Crédit Nordique", label: "VIZZA", bg: CN, number: "•• 4417",
       fields: [{ label: "Titulaire", value: "M. MAXIME DUROC" }],
-      back: [{ label: "Compte", value: "Compte courant •• 0918" }, { label: "Plafond de paiement", value: "1 200 € sur 30 jours" }, { label: "Paiement sans contact", value: "Activé" }, { label: "Service client", value: "03 53 01 10 10" }],
+      back: [{ label: "Compte", value: "Compte courant •• 4417" }, { label: "Plafond de paiement", value: "1 500 € sur 30 jours" }, { label: "Paiement sans contact", value: "Activé" }, { label: "Service client", value: "03 53 01 10 10" }],
     },
     {
       id: "badge", type: "badge", name: "Synergex", label: "BADGE D’ACCÈS", bg: "linear-gradient(135deg, #6f2dbd 0%, #3b1270 100%)", code: "barcode",
@@ -512,13 +512,13 @@ const WALLET: ItemDef = {
     { card: "cn", at: "Hier 12:31", merchant: "Le Self de la Tour", amount: "6,40 €", place: "Tour Synergie", icon: "🍽️" },
     { card: "cn", at: "Hier 11:02", merchant: "Disco & Paillettes", amount: "9,90 €", place: "En ligne · location", icon: "🪩" },
     { card: "cn", at: "Hier 8:36", merchant: "Proxi Beffroi", amount: "3,80 €", place: V, icon: "🥐" },
-    { card: "cn", at: "Jeu. 21:12", merchant: "Ubair Eats", amount: "14,50 €", place: "Friterie Chez Momo", icon: "🍟" },
-    { card: "cn", at: "Mer. 18:58", merchant: "Hyper Nordis", amount: "47,32 €", place: V, icon: "🛒" },
+    { card: "cn", at: "Jeu. 20:31", merchant: "Ubair Eats", amount: "16,80 €", place: "Friterie Chez Momo", icon: "🍟" },
+    { card: "cn", at: "Mar. 18:58", merchant: "Hyper Nordis", amount: "38,62 €", place: V, icon: "🛒" },
     { card: "cn", at: "Mar. 12:28", merchant: "Le Self de la Tour", amount: "6,40 €", place: "Tour Synergie", icon: "🍽️" },
     { card: "cn", at: "Dim. 10:12", merchant: "Boulangerie Au Levain", amount: "4,60 €", place: V, icon: "🥖" },
-    { card: "cn", at: "2026-11-20 17:50", merchant: "Station Nordis", amount: "52,10 €", place: V, icon: "⛽" },
-    { card: "cn", at: "2026-11-18 09:00", merchant: "Spotifaille", amount: "10,99 €", place: "Abonnement", icon: "🎧", status: "Prélèvement" },
-    { card: "cn", at: "2026-11-14 10:40", merchant: "Kev Barbier", amount: "18,00 €", place: V, icon: "✂️" },
+    { card: "cn", at: "2026-11-02 17:50", merchant: "Station Nordis", amount: "61,40 €", place: V, icon: "⛽" },
+    { card: "cn", at: "2026-11-25 09:00", merchant: "Spotifaille", amount: "11,99 €", place: "Abonnement", icon: "🎧", status: "Prélèvement" },
+    { card: "cn", at: "2026-11-21 10:40", merchant: "Kev Barbier", amount: "18,00 €", place: V, icon: "✂️" },
     { card: "cn", at: "2026-10-14 20:12", merchant: "Le Colisée de Valmont", amount: "78,00 €", place: "En ligne", icon: "🎟️" },
     { card: "cn", at: "2026-10-10 22:13", merchant: "Wizh", amount: "12,99 €", place: "En ligne", icon: "📦" },
     { card: "cn", at: "2026-10-06 18:40", merchant: "Clinique des 4 pattes", amount: "68,00 €", place: "18 rue Pasteur", icon: "🐈" },
@@ -714,7 +714,7 @@ const FIND: ItemDef = {
   ],
   objects: [
     { id: "biscotte", name: "Biscotte", where: "Résidence du Beffroi", when: "live", x: 38.6, y: 61, icon: "🐈", note: "Balise sur le collier" },
-    { id: "cles", name: "Clés", where: "Commissariat central", when: "7:05", x: 50.6, y: 47.6, icon: "🔑", note: "Porte-clés tasse" },
+    { id: "cles", name: "Clés", where: "Commissariat central", when: "7:02", x: 50.6, y: 47.6, icon: "🔑", note: "Porte-clés tasse" },
     { id: "sac", name: "Sac de sport", where: "Résidence du Beffroi", when: "2024-02-03 18:20", x: 37.6, y: 60.4, icon: "🎒" },
   ],
 };

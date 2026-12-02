@@ -1,6 +1,7 @@
 import "server-only";
 import type { ItemDef } from "../content";
 import type { Step } from "../events";
+import type { WaStatus } from "@/shared/types";
 
 // [Proposition] Vie déjà dans le téléphone au déverrouillage.
 // Préfixe « a- » : à date égale, ces messages se rangent avant ceux de l’enquête.
@@ -58,8 +59,9 @@ export const ITEMS: ItemDef[] = [
   { kind: "msg", id: "a-cam-v1c", thread: "w-camille", from: "Camille", at: "Lun. 23:53", notify: false, text: "Je te raconte dans un vocal 😘" },
   { kind: "msg", id: "a-cam-v1d", thread: "w-camille", from: "me", at: "Lun. 23:53", notify: false, text: "Non." },
   {
+    // Durée de la bible (§8.1 : 3 min 47). Le fichier audio:a-cam-v2 doit suivre (agent Médias).
     kind: "msg", id: "a-cam-v2", thread: "w-camille", from: "Camille", at: "Hier 7:58", notify: false,
-    voice: { duration: "0:20", transcript: "Coucou c’est moi, je sors de garde, je suis morte, donc je fais court. Ce soir je suis de nuit encore, donc tu manges sans moi, il reste des pâtes. Pas celles du haut, celles du haut c’est pour Biscotte…" },
+    voice: { duration: "3:47", transcript: "Coucou c’est moi, je sors de garde, je suis morte, donc je fais court. Ce soir je suis de nuit encore, donc tu manges sans moi, il reste des pâtes. Pas celles du haut, celles du haut c’est pour Biscotte…" },
   },
   {
     kind: "msg", id: "a-jo-v1", thread: "w-jojo", from: "Jojo", at: "Hier 19:15", notify: false,
@@ -240,6 +242,16 @@ export const BASE: string[] = [
   "a-cam-v1", "a-cam-v1b", "a-cam-v1c", "a-cam-v1d", "a-cam-v2", "a-jo-v1", "a-disco-v1",
   "vm-maman-1", "vm-maman-657", "vm-jojo", "vm-synergex", "vm-camille", "vm-dentiste", "vm-josette",
   "mail-disco-costumes", "mail-capsules", "mail-facebouc", "mail-linkedout", "mail-instagrim", "mail-camille-planning", "mail-josette", "mail-mutuelle-flandres",
+];
+
+// WhatsUp › Actus : statuts du jour (servis par projection.ts, plus codés côté client).
+// Bible §8.2 : statut de Kelly à 23:58. Sa photo n’est pas la vidéo Boney M., filmée avec le
+// téléphone de Max (bible §8.2, 23:40) : son statut est un texte. Aucun indice.
+export const WA_STATUS: WaStatus[] = [
+  { who: "Kelly Compta 😂", color: "#ff9f0a", bg: "#c2185b", text: "Afterwork de l’année 😂😂 Je dis rien mais tout est dans mes stories", at: "Hier 23:58" },
+  { who: "Steven (stagiaire)", color: "#30d158", bg: "#1565c0", text: "Networking & lasagnes 🤌 #mindset", at: "Hier 22:10", media: "buffet" },
+  { who: "Maman 🙏", color: "#cc79a7", bg: "#6a1b9a", text: "Bon samedi 🌹🙏 Il pleut à Valmont mais pas dans nos cœurs", at: "6:30" },
+  { who: "Jojo le Boss", color: "#ffb340", bg: "#00796b", text: "AMOUREUX 😍 (ne pas me déranger sauf urgence ou lasagnes)", at: "6:41" },
 ];
 
 const VOICEMAIL_NOTIF = (body: string) => ({ notify: { app: "telephone" as const, title: "Nouveau message vocal", body, link: "#/telephone/messagerie" } });

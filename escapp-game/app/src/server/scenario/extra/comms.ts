@@ -124,7 +124,7 @@ const KEV = conv("t-kev", "hkev", [
   ["2026-08-29 18:10", "Kev", "Salut Max, créneau samedi 10 h ?"],
   ["2026-08-29 18:40", "me", "Ok pour samedi."],
   ["2026-10-02 18:05", "Kev", "Créneau samedi 10 h ?"],
-  ["2026-11-21 9:02", "Kev", "Ça pousse ? Créneau samedi 10 h ?"],
+  ["2026-11-19 9:02", "Kev", "Ça pousse ? Créneau samedi 10 h ?"],
 ]);
 
 const BANK = conv("t-bank", "hbank", [
@@ -171,7 +171,7 @@ const VETO = conv("t-veto", "hvet", [
   ["2024-10-01 10:00", "4PATTES", "4PATTES : rappel du vaccin annuel de BISCOTTE. Prenez rendez-vous au 03 53 01 44 44."],
   ["2025-10-01 10:00", "4PATTES", "4PATTES : rappel du vaccin annuel de BISCOTTE. Prenez rendez-vous au 03 53 01 44 44."],
   ["2026-10-01 10:00", "4PATTES", "4PATTES : rappel du vaccin annuel de BISCOTTE. Prenez rendez-vous au 03 53 01 44 44."],
-  ["2026-10-12 9:45", "4PATTES", "4PATTES : rendez-vous confirmé pour BISCOTTE, samedi 17 octobre à 10 h. Merci de prévoir une caisse de transport."],
+  ["2026-10-02 9:45", "4PATTES", "4PATTES : rendez-vous confirmé pour BISCOTTE, mardi 6 octobre à 18 h 15. Merci de prévoir une caisse de transport."],
 ]);
 
 const PHARMA = conv("t-pharma", "hpha", [
@@ -294,7 +294,7 @@ const DISCO = conv("w-disco", "hdis", [
 ]);
 
 const SYNERGIES = conv("w-synergies", "hsyn", [
-  sys("2026-09-07 9:30", "Kelly a créé le groupe « Les Synergies 🔥 »"),
+  sys("2026-09-07 9:30", "Kelly a créé le groupe « Les Synergiques 🔥 »"),
   sys("2026-09-07 9:30", "Kelly vous a ajouté"),
   ["2026-09-07 9:31", "Kelly", "Bienvenue au stagiaire 😂😂"],
   ["2026-09-07 9:33", "Steven", "Ravi de rejoindre cette aventure humaine 🚀 #onboarding"],

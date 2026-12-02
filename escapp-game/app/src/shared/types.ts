@@ -654,6 +654,18 @@ export interface ClientState {
   initialBadges: Partial<Record<AppId, number>>;
   /** Historique de la nuit et de la veille pour le centre de notifications (SYS-50). */
   nightNotifs: NightNotif[];
+  /** WhatsUp › Actus : statuts du jour des contacts, servis une fois le téléphone ouvert. */
+  waStatus?: WaStatus[];
+}
+
+/** Statut WhatsUp d’un contact (texte sur fond de couleur, ou photo déjà servie). */
+export interface WaStatus {
+  who: string;
+  color: string;
+  bg: string;
+  text: string;
+  at: string;
+  media?: string;
 }
 
 // ——— Actions envoyées au serveur ———
