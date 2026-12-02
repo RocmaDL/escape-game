@@ -1,0 +1,25 @@
+{
+  "_": "Montage de la vidéo de la DingDong Cam de Gérard (14 allée des Magnolias). Partagé par scene.js (images) et sound.py (son). Temps vidéo en secondes ; osd = heure affichée au début du segment (h, min, s).",
+  "fps": 15,
+  "duration": 72.0,
+  "segments": [
+    { "kind": "clip", "id": "A", "t0": 0.0, "t1": 9.4, "osd": [1, 15, 3.4] },
+    { "kind": "cut", "id": "B", "t0": 9.4, "t1": 10.0 },
+    { "kind": "clip", "id": "B", "t0": 10.0, "t1": 28.6, "osd": [1, 29, 51.0] },
+    { "kind": "lost", "id": "B", "t0": 28.6, "t1": 29.7 },
+    { "kind": "card", "t0": 29.7, "t1": 32.6, "osd": [1, 30, 9.6] },
+    { "kind": "clip", "id": "C", "t0": 32.6, "t1": 64.6, "osd": [1, 36, 4.0] },
+    { "kind": "cut", "id": "D", "t0": 64.6, "t1": 65.2 },
+    { "kind": "clip", "id": "D", "t0": 65.2, "t1": 71.3, "osd": [1, 37, 1.6] },
+    { "kind": "end", "id": "D", "t0": 71.3, "t1": 72.0 }
+  ],
+  "stills": {
+    "cam-0": { "t": 7.2, "sub": "01:15:10 — Le SUV jaune vient de défoncer le portail." },
+    "cam-1": { "t": 12.4, "sub": "01:29:53 — SUV en haut de l’allée, portière ouverte." },
+    "cam-2": { "t": 26.8, "sub": "01:30:07 — Il dévale l’allée. Personne au volant." },
+    "cam-glitch": { "t": 30.6, "sub": "Signal perdu." },
+    "cam-3": { "t": 42.4, "sub": "01:36:13 — La porte de la maison s’ouvre. Une femme en robe de chambre sort." },
+    "cam-4": { "t": 57.4, "sub": "01:36:28 — Elle lève la batte." },
+    "cam-5": { "t": 60.4, "sub": "01:36:31 — BONK. Elle reste debout, la batte à la main." }
+  }
+}

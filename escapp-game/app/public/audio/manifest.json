@@ -128,5 +128,25 @@
   "src": "/audio/music/dance",
   "dur": 8.636,
   "loop": false
+ },
+ "charge": {
+  "src": "/audio/charge",
+  "dur": 0.95,
+  "loop": false
+ },
+ "faceid-fail": {
+  "src": "/audio/faceid-fail",
+  "dur": 0.32,
+  "loop": false
+ },
+ "busy": {
+  "src": "/audio/busy",
+  "dur": 1.0,
+  "loop": true
+ },
+ "repondeur": {
+  "src": "/audio/repondeur",
+  "dur": 11.316,
+  "loop": false
  }
 }

@@ -1,0 +1,11 @@
+{
+  "_": "Enregistrement de Jojo derrière la fontaine à chocolat, 22:00 (album partagé, enveloppe 4). Bande-son : assets/mix.wav (voix d’origine).",
+  "fps": 30,
+  "duration": 51.0,
+  "stills": {
+    "rec-1": { "t": 6.4, "sub": "(chuchotements derrière la fontaine à chocolat)" },
+    "rec-2": { "t": 27.6, "sub": "Le PDG : « Je te raye du testament. Pas un centime. »" },
+    "rec-3": { "t": 22.0, "sub": "Enzo : « C’est des partenaires business, papa ! »" },
+    "rec-4": { "t": 38.0, "sub": "Jojo : « Chut, chut, il va nous entendre… » (fou rire)" }
+  }
+}

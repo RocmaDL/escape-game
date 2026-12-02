@@ -1,0 +1,11 @@
+{
+  "_": "Discours du Président, 20:45, filmé par Steven et transféré dans le groupe WhatsUp. Bande-son : assets/mix.wav (voix d’origine).",
+  "fps": 30,
+  "duration": 42.0,
+  "stills": {
+    "micro-1": { "t": 7.6, "sub": "Le PDG : « On n’est pas là pour être bien, on est là pour être mieux ! »" },
+    "micro-2": { "t": 17.2, "sub": "Max monte sur la scène…" },
+    "micro-3": { "t": 23.6, "sub": "Max : « J’irai te le dire chez toi ! »" },
+    "micro-4": { "t": 32.0, "sub": "La sécurité l’emmène. Rires dans la salle." }
+  }
+}

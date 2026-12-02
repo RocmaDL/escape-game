@@ -1,0 +1,10 @@
+{
+  "_": "Danse sur Boney M., 23:40, téléphone de Max calé contre le seau à glace (Galerie). Bande-son : assets/mix.wav (voix d’origine).",
+  "fps": 30,
+  "duration": 18.0,
+  "stills": {
+    "dance-1": { "t": 2.2, "sub": "♪ Le DJ relance le même tube disco ♪" },
+    "dance-2": { "t": 6.9, "sub": "Gaëtan : « Regarde, je fais le ventilateur ! »" },
+    "dance-3": { "t": 15.6, "sub": "La cravate de Max nouée sur le front de Gaëtan. « RAMBO ! »" }
+  }
+}
