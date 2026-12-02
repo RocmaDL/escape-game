@@ -6,7 +6,17 @@ import { useEffect, useState } from "react";
 // le bouton retour du navigateur marche, et une notification peut ouvrir un écran précis.
 
 export function parseHash(h: string): string[] {
-  return h.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+  return h
+    .replace(/^#\/?/, "")
+    .split("/")
+    .filter(Boolean)
+    .map((seg) => {
+      try {
+        return decodeURIComponent(seg);
+      } catch {
+        return seg; // hash mal encodé : on garde le segment brut plutôt que de planter
+      }
+    });
 }
 
 export function useRoute(): string[] {
@@ -75,10 +85,14 @@ export function close(fallback = "#/") {
     window.location.replace(toHash(fallback));
     return;
   }
+  let guard: ReturnType<typeof setTimeout> | null = null;
   const check = () => {
     window.removeEventListener("popstate", check);
+    if (guard) clearTimeout(guard);
     if (cur() !== from) window.location.replace(from);
   };
   window.addEventListener("popstate", check);
+  // Sans entrée précédente, history.back() ne déclenche rien : on ne laisse pas l’écouteur traîner.
+  guard = setTimeout(check, 400);
   window.history.back();
 }

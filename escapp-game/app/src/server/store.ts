@@ -195,9 +195,11 @@ export function mutate<T>(code: string, fn: (game: GameState, ctx: EngineCtx) =>
   code = code.toUpperCase();
   const run = (queues.get(code) ?? Promise.resolve()).catch(() => {}).then(() => mutateOnce(code, fn));
   queues.set(code, run);
-  void run.finally(() => {
-    if (queues.get(code) === run) queues.delete(code);
-  });
+  void run
+    .finally(() => {
+      if (queues.get(code) === run) queues.delete(code);
+    })
+    .catch(() => {}); // l’appelant reçoit l’erreur ; ici, seulement le ménage de la file
   return run;
 }
 
@@ -230,7 +232,7 @@ async function mutateOnce<T>(code: string, fn: (game: GameState, ctx: EngineCtx)
           save(game);
         }
       });
-    if (gone.length) void mutate(code, (g) => dropSubs(g, gone));
+    if (gone.length) void mutate(code, (g) => dropSubs(g, gone)).catch((e) => console.error("[afw] abonnements expirés", e));
     return { game, result };
   }
   throw new Error(`[afw] ${code} : trop d’écritures concurrentes`);
@@ -448,7 +450,7 @@ function subscribeLocal(game: GameState, playerId: string, send: Send): () => vo
  * si la version a changé, renvoie la projection du joueur. S’arrête à `until` (durée max de la
  * fonction) : le client se reconnecte tout seul.
  */
-async function pollRemote(code: string, playerId: string, send: Send, signal: AbortSignal, until: number) {
+async function pollRemote(code: string, playerId: string, tokenHash: string, send: Send, signal: AbortSignal, until: number) {
   let sentVersion = -1;
   let seenAt = 0;
   while (!signal.aborted && Date.now() < until) {
@@ -470,6 +472,8 @@ async function pollRemote(code: string, playerId: string, send: Send, signal: Ab
       } else if (meta.version !== sentVersion) {
         game = await getGame(code).catch(() => null);
       }
+      // Place reprise sur un autre appareil (jeton changé) : on coupe ; la reconnexion recevra un 401.
+      if (game && game.players.find((x) => x.id === playerId)?.tokenHash !== tokenHash) return;
       if (game && game.version !== sentVersion) {
         sentVersion = game.version;
         const g = game;
@@ -483,7 +487,8 @@ async function pollRemote(code: string, playerId: string, send: Send, signal: Ab
 /** Ouvre le flux d’un joueur ; renvoie une fonction de fermeture. `onEnd` : le serveur a clos le flux. */
 export function openStream(game: GameState, playerId: string, send: Send, signal: AbortSignal, maxMs: number, onEnd: () => void): () => void {
   if (!remoteEnabled) return subscribeLocal(game, playerId, send);
-  void pollRemote(game.code, playerId, send, signal, Date.now() + maxMs)
+  const tokenHash = game.players.find((x) => x.id === playerId)?.tokenHash ?? "";
+  void pollRemote(game.code, playerId, tokenHash, send, signal, Date.now() + maxMs)
     .catch((e) => console.error("[afw] flux", e))
     .finally(onEnd);
   return () => {};

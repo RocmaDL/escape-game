@@ -236,10 +236,16 @@ export function Tutorial({ teamOpen, callVisible, hidden, onEnd }: { teamOpen: b
   };
 
   // Validation : une coche brève, puis l’étape suivante.
+  const tickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (tickTimer.current) clearTimeout(tickTimer.current);
+  }, []);
   const complete = (which: StepId) => {
     if (ticked) return;
     setTicked(true);
-    setTimeout(() => {
+    if (tickTimer.current) clearTimeout(tickTimer.current);
+    tickTimer.current = setTimeout(() => {
+      tickTimer.current = null;
       setTicked(false);
       stepStart.current = Date.now();
       composerFocused.current = false;
@@ -250,6 +256,9 @@ export function Tutorial({ teamOpen, callVisible, hidden, onEnd }: { teamOpen: b
   };
 
   const skip = () => {
+    // Une validation en cours ne doit pas réécrire la progression après « Passer ».
+    if (tickTimer.current) clearTimeout(tickTimer.current);
+    tickTimer.current = null;
     writeDone("done");
     writeProgress(code, playerId, null);
     onEnd();
