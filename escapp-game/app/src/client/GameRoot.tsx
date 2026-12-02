@@ -17,7 +17,8 @@ import { SfxBridge } from "./sfx-bridge";
 import { PhoneHome } from "./screens/home";
 import { CameraView, LockScreen } from "./screens/lock";
 import { Prologue } from "./screens/phone";
-import { fetchInfo, FullScreen, InstallHelp, Lobby, ProfileForm, ReclaimList, type PublicInfo } from "./screens/session";
+import { fetchInfo, FullScreen, Lobby, ProfileForm, ReclaimList, type PublicInfo } from "./screens/session";
+import { InstallScreen, shouldOfferInstall, useGameManifest } from "./install";
 import { Spinner } from "./ui/common";
 import { ItemViewer } from "./ui/media";
 import { AlertHost } from "./ui/alert";
@@ -58,13 +59,39 @@ export function GameRoot({ code: rawCode }: { code: string }) {
       setPhase({ k: "in", id: recent });
       return;
     }
+    // Appli tout juste installée depuis Safari (iPhone) : elle n’a pas le stockage de Safari,
+    // mais le manifeste de la partie lui a passé l’id du joueur (install.tsx). On reprend sa
+    // place dès qu’elle est libre, c’est-à-dire une fois l’onglet Safari fermé.
+    const moi = new URLSearchParams(location.search).get("moi");
+    const mine = moi ? info.players.find((p) => p.id === moi) : undefined;
+    if (mine && !mine.connected) {
+      const r = await api<{ playerId: string; token: string }>(`/api/games/${code}/reclaim`, { method: "POST", body: JSON.stringify({ playerId: mine.id }) });
+      if (r.ok) {
+        const id = { code, playerId: r.playerId, token: r.token, name: mine.name, color: mine.color };
+        setIdentity(id);
+        window.history.replaceState(null, "", `/p/${code}${location.hash}`);
+        setPhase({ k: "in", id });
+        return;
+      }
+    }
+    if (mine && mine.connected && !info.full) {
+      setPhase({ k: "join", info, error: `${mine.name} est encore ouvert dans le navigateur. Ferme cet onglet : ta place se libère en quelques secondes.` });
+      window.setTimeout(() => void resolveRef.current(), 5000);
+      return;
+    }
     if (info.full) setPhase({ k: "full", info });
     else setPhase({ k: "join", info });
   }, [code]);
 
+  const resolveRef = useRef(resolve);
+  resolveRef.current = resolve;
   useEffect(() => {
     void resolve();
   }, [resolve]);
+
+  // Onglet de navigateur sur téléphone : l’écran d’installation passe avant le profil.
+  const [installGate, setInstallGate] = useState(false);
+  useEffect(() => setInstallGate(shouldOfferInstall()), []);
 
   // setState pendant l’hydratation peut rester en file. On le rejoue juste
   // après, en forçant la peinture, pour quitter « Connexion à la partie ».
@@ -83,6 +110,8 @@ export function GameRoot({ code: rawCode }: { code: string }) {
   // setState restait coincé et l’écran ne quittait plus « Connexion à la partie ».
   const session = useSyncExternalStore(subscribeSession, () => readSession(code), () => null);
   const shown: Phase = phase.k === "loading" && session ? { k: "in", id: session } : phase;
+  // Le manifeste de la page pointe sur cette partie : l’appli installée d’ici s’ouvrira dessus.
+  useGameManifest(code, shown.k === "in" ? shown.id.playerId : undefined);
 
   const onUnauthorized = useCallback(() => {
     clearIdentity(code);
@@ -114,6 +143,7 @@ export function GameRoot({ code: rawCode }: { code: string }) {
   );
 
   if (shown.k === "loading") return shell(<Spinner label="Connexion à la partie…" />);
+  if (shown.k === "join" && installGate) return shell(<InstallScreen code={code} onSkip={() => setInstallGate(false)} />);
   if (shown.k === "notfound") {
     return shell(
       <div className="screen app-layer">
@@ -282,7 +312,7 @@ function GameShell({ onLeft }: { onLeft: () => void }) {
     return (
       <>
         <Lobby onInstall={() => setInstall(true)} onLeave={leave} />
-        {install && <InstallHelp onClose={() => setInstall(false)} />}
+        {install && <InstallScreen code={state.code} mode="sheet" onSkip={() => setInstall(false)} />}
         <Toasts />
         <ConnBanner onJournal={() => setTeam("journal")} />
         <PeerToasts />

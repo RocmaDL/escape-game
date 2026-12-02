@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, getRecent, setIdentity, type Identity } from "./identity";
+import { InstallReminder, InstallScreen, shouldOfferInstall } from "./install";
 import { isStandalone } from "./push";
-import { InstallHelp, ProfileForm } from "./screens/session";
+import { ProfileForm } from "./screens/session";
 import { unlockAudio } from "./sound";
 
 export function Home() {
@@ -14,10 +15,12 @@ export function Home() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [recent, setRecent] = useState<(Identity & { status?: string; alive?: boolean })[]>([]);
-  const [standalone, setStandalone] = useState(true);
+  const [standalone, setStandalone] = useState(false);
 
   useEffect(() => {
     setStandalone(isStandalone());
+    // Onglet de navigateur sur téléphone : l’écran d’installation passe d’abord (audit 08, §1).
+    if (shouldOfferInstall()) setMode("install");
     if (new URLSearchParams(location.search).get("nouvelle") === "1") setMode("create");
     const list = getRecent();
     setRecent(list);
@@ -42,6 +45,21 @@ export function Home() {
     else router.push(`/p/${c}`);
   };
 
+  // Appli installée (iPhone) : le code copié dans Safari se colle ici. iOS demande la
+  // permission par une bulle « Coller » : c’est la confirmation du joueur.
+  const paste = async () => {
+    try {
+      const t = (await navigator.clipboard.readText()).toUpperCase();
+      const m = /\/P\/([A-Z0-9]{6})|\b([A-Z0-9]{6})\b/.exec(t);
+      if (m) {
+        setCode(m[1] ?? m[2]);
+        setErr("");
+      } else setErr("Le presse-papiers ne contient pas de code de partie.");
+    } catch {
+      setErr("Colle le code à la main : le presse-papiers est fermé à l’appli.");
+    }
+  };
+
   const shell = (child: React.ReactNode) => (
     <div className="stage">
       <main className="device">{child}</main>
@@ -49,7 +67,7 @@ export function Home() {
     </div>
   );
 
-  if (mode === "install") return shell(<InstallHelp onClose={() => setMode("home")} />);
+  if (mode === "install") return shell(<InstallScreen onSkip={() => setMode("home")} />);
   if (mode === "create") {
     return shell(
       <ProfileForm
@@ -103,13 +121,17 @@ export function Home() {
         <h2 className="sec">Rejoindre une partie</h2>
         <form onSubmit={join} style={{ display: "flex", gap: 8, margin: "0 16px" }}>
           <input className="field num" value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setErr(""); }} placeholder="Code de la partie" aria-label="Code de la partie" maxLength={8} autoCapitalize="characters" autoComplete="off" spellCheck={false} style={{ letterSpacing: 3 }} />
-          <button className="btn sec2 slim" style={{ height: 50 }} type="submit" disabled={busy || !code.trim()}>Rejoindre</button>
+          {standalone && !code.trim() ? (
+            <button className="btn sec2 slim" style={{ height: 50 }} type="button" onClick={paste}>Coller</button>
+          ) : (
+            <button className="btn sec2 slim" style={{ height: 50 }} type="submit" disabled={busy || !code.trim()}>Rejoindre</button>
+          )}
         </form>
         {err && <p className="err" role="alert">{err}</p>}
       </div>
       <div className="foot">
         <button className="btn" onClick={() => { unlockAudio(); setMode("create"); }}>Nouvelle partie</button>
-        {!standalone && <button className="link" style={{ justifyContent: "center", fontSize: 13 }} onClick={() => setMode("install")}>Ajoute l’appli à l’écran d’accueil pour jouer en plein écran.</button>}
+        <InstallReminder onOpen={() => setMode("install")} />
       </div>
     </div>,
   );

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PLAYER_COLOR_NAMES } from "@/shared/types";
 import { useGame } from "../game";
 import { api, getProfile, saveProfile } from "../identity";
+import { InstallReminder } from "../install";
 import { enablePush, isIOS, isStandalone, type PushOutcome } from "../push";
 import { Avatar } from "../ui/common";
 import { Ico } from "../ui/icons";
@@ -164,8 +165,9 @@ export function NotifCard({ onInstall }: { onInstall: () => void }) {
 }
 
 /**
- * Mode d’emploi du téléphone (audit 01, SYS-71) : les gestes ne s’apprennent plus par une
- * bulle dans le téléphone, mais ici, au salon (couche application), et dans la feuille Équipe.
+ * Aide-mémoire des gestes (audit 01, SYS-71), affiché à la demande dans la feuille Équipe
+ * (« Gestes du téléphone »). Au salon, il est remplacé par le tutoriel accompagné, joué dans
+ * le téléphone juste après le déverrouillage (tutorial.tsx, audit 08, §2).
  */
 const GESTURES: { zone: "tl" | "tr" | "bottom" | "hold" | "left" | "mid"; t: string; s: string }[] = [
   { zone: "tl", t: "Notifications", s: "Glisser vers le bas depuis le haut, à gauche." },
@@ -214,31 +216,6 @@ export function PhoneGuide() {
         <span className="guide-ic"><Ico name="phone" /></span>
         <span className="grow"><span className="t">Appels</span><span className="s wrap">Le téléphone sonne chez tout le monde. Le premier qui décroche parle pour l’équipe, les autres écoutent.</span></span>
       </div>
-    </div>
-  );
-}
-
-export function InstallHelp({ onClose }: { onClose: () => void }) {
-  return (
-    <div className="screen app-layer" style={{ zIndex: 80 }} role="dialog" aria-label="Installer l’appli">
-      <button className="back" onClick={onClose} style={{ marginLeft: 8 }}>Retour</button>
-      <div className="scroll">
-        <h1 className="lt">Installer l’appli</h1>
-        <p className="lead pad">Plein écran, comme un vrai téléphone. Sur iPhone, les notifications ne marchent que si l’appli est sur l’écran d’accueil.</p>
-        <div className="group" style={{ marginTop: 20 }}>
-          {[
-            ["share", "1. Touche Partager", "Dans la barre du navigateur (Safari) ou le menu ⋮ (Chrome)."],
-            ["plus", "2. « Sur l’écran d’accueil »", "Puis « Ajouter »."],
-            ["bell", "3. Ouvre l’appli depuis son icône", "Elle se lance en plein écran. Active ensuite les notifications au salon."],
-          ].map(([ic, t, s]) => (
-            <div key={t} className="cell install-step">
-              <span className="ic"><Ico name={ic as "share"} /></span>
-              <span className="grow"><span className="t" style={{ whiteSpace: "normal" }}>{t}</span><span className="s wrap">{s}</span></span>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="foot"><button className="btn sec2" onClick={onClose}>Plus tard</button></div>
     </div>
   );
 }
@@ -321,8 +298,7 @@ export function Lobby({ onInstall, onLeave }: { onInstall: () => void; onLeave: 
             <div key={i} className="cell"><span className="av empty">+</span><span className="grow t muted">Place libre</span></div>
           ))}
         </div>
-        <h2 className="sec">Mode d’emploi du téléphone</h2>
-        <PhoneGuide />
+        <InstallReminder onOpen={onInstall} />
         <p className="note" style={{ marginTop: 14 }}>Pas de chrono, pas de pénalité. Une heure environ. On peut aussi arriver après le début.</p>
       </div>
       <div className="foot">
