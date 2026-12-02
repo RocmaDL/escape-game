@@ -17,6 +17,7 @@
 import "./install.css";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { isStandalone } from "./push";
+import { typo } from "./ui/typo";
 
 // ————————————————————————————————— Appareil
 
@@ -142,7 +143,7 @@ function SafariBar() {
   return (
     <div className="ins-mock ins-safari" aria-hidden>
       <svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      <span className="ins-url">afterwork</span>
+      <span className="ins-url">{typo("afterwork")}</span>
       <span className="ins-hot"><ShareGlyph /></span>
       <span className="ins-dim"><DotsGlyph /></span>
     </div>
@@ -152,7 +153,7 @@ function SafariBar() {
 function ShareRow() {
   return (
     <div className="ins-mock ins-row" aria-hidden>
-      <span>Sur l’écran d’accueil</span>
+      <span>{typo("Sur l’écran d’accueil")}</span>
       <span className="ins-hot sq"><AddGlyph /></span>
     </div>
   );
@@ -161,9 +162,9 @@ function ShareRow() {
 function AddHeader() {
   return (
     <div className="ins-mock ins-head" aria-hidden>
-      <span className="ins-dim">Annuler</span>
-      <b>Écran d’accueil</b>
-      <span className="ins-hot txt">Ajouter</span>
+      <span className="ins-dim">{typo("Annuler")}</span>
+      <b>{typo("Écran d’accueil")}</b>
+      <span className="ins-hot txt">{typo("Ajouter")}</span>
     </div>
   );
 }
@@ -171,7 +172,7 @@ function AddHeader() {
 function ChromeMenu() {
   return (
     <div className="ins-mock ins-row" aria-hidden>
-      <span>Ajouter à l’écran d’accueil</span>
+      <span>{typo("Ajouter à l’écran d’accueil")}</span>
       <span className="ins-hot sq"><DotsGlyph vertical /></span>
     </div>
   );
@@ -186,8 +187,9 @@ interface Step {
 }
 
 const GAIN: Record<Exclude<InstallPlatform, "desktop">, string> = {
-  "ios-safari": "En plein écran, avec les notifications d’appels et de messages, et un écran qui ne se met pas en veille.",
-  "ios-other": "En plein écran, avec les notifications d’appels et de messages, et un écran qui ne se met pas en veille.",
+  // iOS : l’écran ne reste allumé que si le système gère le verrou d’écran dans une appli installée.
+  "ios-safari": "En plein écran, avec les notifications d’appels et de messages. Sur les iPhone récents, l’écran reste allumé.",
+  "ios-other": "En plein écran, avec les notifications d’appels et de messages. Sur les iPhone récents, l’écran reste allumé.",
   android: "En plein écran, avec les notifications, les vibrations, et un écran qui ne se met pas en veille.",
   other: "En plein écran, sans barre d’adresse, avec les notifications de la partie.",
 };
@@ -260,23 +262,23 @@ export function InstallScreen({ code, onSkip, mode = "gate" }: { code?: string; 
 
   return (
     <div className="screen app-layer ins" role={mode === "sheet" ? "dialog" : undefined} aria-label={mode === "sheet" ? "Installer l’appli" : undefined} style={mode === "sheet" ? { zIndex: 80 } : undefined}>
-      {mode === "sheet" && <button className="back" onClick={onSkip} style={{ marginLeft: 8 }}>Salon</button>}
+      {mode === "sheet" && <button className="back" onClick={onSkip} style={{ marginLeft: 8 }}>{typo("Salon")}</button>}
       <div className="scroll">
         <div className="ins-top">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="ins-icon" src="/apple-icon" alt="" width={64} height={64} />
-          <h1 className="ins-title">Ajoute L’Afterwork à ton écran d’accueil</h1>
-          <p className="ins-gain">{GAIN[p]}</p>
+          <h1 className="ins-title">{typo("Ajoute L’Afterwork à ton écran d’accueil")}</h1>
+          <p className="ins-gain">{typo(GAIN[p])}</p>
         </div>
 
         {prompt === "installed" ? (
           <div className="ins-done" role="status">
-            <b>C’est installé.</b>
-            <span>Ouvre L’Afterwork depuis ton écran d’accueil{code ? ` : la partie ${code} s’y ouvrira` : ""}.</span>
+            <b>{typo("C’est installé.")}</b>
+            <span>{typo(`Ouvre L’Afterwork depuis ton écran d’accueil${code ? ` : la partie ${code} s’y ouvrira` : ""}.`)}</span>
           </div>
         ) : native ? (
           <div className="pad" style={{ marginTop: 8 }}>
-            <button className="btn" onClick={install} disabled={busy}>{busy ? "Un instant…" : "Installer l’appli"}</button>
+            <button className="btn" onClick={install} disabled={busy}>{typo(busy ? "Un instant…" : "Installer l’appli")}</button>
           </div>
         ) : (
           <ol className="ins-steps">
@@ -284,8 +286,8 @@ export function InstallScreen({ code, onSkip, mode = "gate" }: { code?: string; 
               <li key={s.t}>
                 <span className="ins-n num" aria-hidden>{i + 1}</span>
                 <div className="ins-txt">
-                  <b>{s.t}</b>
-                  {s.s && <span>{s.s}</span>}
+                  <b>{typo(s.t)}</b>
+                  {s.s && <span>{typo(s.s)}</span>}
                   {s.art}
                 </div>
               </li>
@@ -298,15 +300,15 @@ export function InstallScreen({ code, onSkip, mode = "gate" }: { code?: string; 
         {code && prompt !== "installed" && (
           <div className="ins-code">
             <span>
-              Partie <b className="num">{code}</b>{p === "android" ? " : elle t’attendra dans l’appli." : " : l’appli s’ouvrira dessus."}
+              {typo("Partie")} <b className="num">{code}</b>{typo(p === "android" ? " : elle t’attendra dans l’appli." : " : l’appli s’ouvrira dessus.")}
             </span>
-            {p !== "android" && <button className="link" onClick={copy}>{copied ? "Copié" : "Copier"}</button>}
+            {p !== "android" && <button className="link" onClick={copy}>{typo(copied ? "Copié" : "Copier")}</button>}
           </div>
         )}
         {mode === "sheet" ? (
-          <button className="btn sec2" onClick={onSkip}>Fermer</button>
+          <button className="btn sec2" onClick={onSkip}>{typo("Fermer")}</button>
         ) : (
-          <button className="ins-skip" onClick={skip}>Jouer quand même dans le navigateur</button>
+          <button className="ins-skip" onClick={skip}>{typo("Jouer quand même dans le navigateur")}</button>
         )}
       </div>
     </div>
@@ -321,7 +323,7 @@ export function InstallReminder({ onOpen }: { onOpen: () => void }) {
   return (
     <button className="ins-remind" onClick={onOpen}>
       <AddGlyph size={18} />
-      <span>Pour jouer en plein écran, ajoute l’appli à l’écran d’accueil.</span>
+      <span>{typo("Pour jouer en plein écran, ajoute l’appli à l’écran d’accueil.")}</span>
     </button>
   );
 }

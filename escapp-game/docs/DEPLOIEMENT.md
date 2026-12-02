@@ -37,7 +37,7 @@ Le développement local garde le mode actuel, mémoire et SSE, quand `SUPABASE_U
 
 ## Vercel
 
-- **Nouveau projet `afterwork`**, distinct du projet `escape-game`, qui sert l’éditeur. Il pointe sur le même dépôt GitHub, avec pour dossier racine `escapp-game/app`, le framework Next.js et Node 24.
+- **Nouveau projet `afterwork`**, distinct du projet `escape-game`, qui sert l’éditeur. Il pointe sur le même dépôt GitHub, avec pour dossier racine `escapp-game/app`, le framework Next.js et Node 26 (celle du projet `escape-game` existant).
 - **Région :** celle du projet Supabase, pour limiter la latence. Ce sera `cdg1` si Supabase est à Paris (eu-west-3) ; à vérifier.
 - **Variables d’environnement :**
 

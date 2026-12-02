@@ -1,34 +1,36 @@
-/* Bulles d’aide du tutoriel (tutorial.tsx), sur le modèle des astuces d’iOS : matériau sombre
-   presque opaque (le texte reste lisible sur les widgets et les bulles de Messages), flèche vers
+/* Bulles d’aide du tutoriel (tutorial.tsx), sur le modèle des astuces d’iOS : fond sombre opaque
+   de la palette (le texte reste lisible sur les widgets et les bulles de Messages), flèche vers
    l’endroit à toucher. Sous les bannières (60), au-dessus des applis ; l’étape de l’appel passe au-dessus
    de l’écran d’appel (85). La bulle ne capte aucun toucher, sauf « Passer ». */
-.tut { position: absolute; z-index: 59; pointer-events: none; color: #fff; animation: tutIn .32s var(--ease) both; }
+.tut { position: absolute; z-index: 59; pointer-events: none; color: var(--text); animation: tutIn .32s var(--ease) both; }
 .tut.on-call { z-index: 89; }
-.tut-card, .tut-foot { background: rgba(40,40,44,.97); -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7); }
-.tut-card { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 14px 14px 10px; border-radius: 16px 16px 0 0; box-shadow: 0 -.5px 0 rgba(255,255,255,.08) inset; }
-.tut-foot { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 14px; border-radius: 0 0 16px 16px; box-shadow: 0 14px 34px rgba(0,0,0,.45); border-top: .5px solid rgba(255,255,255,.12); }
-.tut-foot span { font-size: 12px; color: rgba(235,235,245,.6); }
+.tut-card, .tut-foot { background: var(--bg2); }
+.tut-card { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 14px 14px 10px; border-radius: var(--r-m) var(--r-m) 0 0; box-shadow: 0 -.5px 0 rgba(255,255,255,.08) inset; }
+.tut-foot { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 14px; border-radius: 0 0 var(--r-m) var(--r-m); box-shadow: 0 14px 34px rgba(0,0,0,.45); border-top: .5px solid rgba(255,255,255,.12); }
+.tut-foot span { font-size: 12px; color: var(--text2); }
 .tut-foot button { pointer-events: auto; min-height: 44px; padding: 0 10px; font-size: 15px; color: var(--action2); }
-.tut-ic { width: 34px; height: 34px; border-radius: 9px; overflow: hidden; display: grid; place-items: center; color: #ffd60a; background: rgba(255,255,255,.08); transition: background .2s, color .2s; }
+.tut-ic { width: 34px; height: 34px; border-radius: var(--r-s); overflow: hidden; display: grid; place-items: center; color: var(--band); background: rgba(255,255,255,.08); transition: background .2s, color .2s; }
 .tut-ic svg[viewBox="0 0 60 60"] { width: 34px; height: 34px; display: block; }
 .tut-ic.done { background: var(--ok); color: #000; }
 .tut-txt b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: -.1px; }
-.tut-txt p { margin: 3px 0 0; font-size: 14px; line-height: 1.38; color: rgba(235,235,245,.78); }
-.tut.ok .tut-card, .tut.ok .tut-foot { background: rgba(34,50,38,.97); }
+.tut-txt p { margin: 3px 0 0; font-size: 14px; line-height: 1.38; color: var(--text2); }
+/* Étape validée : même fond, liseré vert (pas de teinte hors palette). */
+.tut.ok .tut-card, .tut.ok .tut-foot { background: var(--bg2); }
+.tut.ok { border-radius: var(--r-m); outline: 1px solid var(--ok); outline-offset: -1px; }
 
-/* Flèche : un losange tourné, du même matériau, collé au bord de la bulle. */
-.tut-arrow { position: absolute; top: -7px; width: 16px; height: 16px; margin-left: -8px; transform: rotate(45deg); border-radius: 3px 0 0 0; background: rgba(40,40,44,.97); clip-path: polygon(0 0, 100% 0, 0 100%); }
+/* Flèche : un losange tourné, du même fond opaque, collé au bord de la bulle. */
+.tut-arrow { position: absolute; top: -7px; width: 16px; height: 16px; margin-left: -8px; transform: rotate(45deg); border-radius: 3px 0 0 0; background: var(--bg2); clip-path: polygon(0 0, 100% 0, 0 100%); }
 .tut.above .tut-arrow { top: auto; bottom: -7px; border-radius: 0 0 3px 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 
 /* Anneau autour de l’endroit à toucher. */
-.tut-ring { position: absolute; z-index: 58; pointer-events: none; border-radius: 16px; box-shadow: 0 0 0 2px rgba(255,214,10,.9), 0 0 0 6px rgba(255,214,10,.18); animation: tutRing 1.6s ease-in-out infinite; }
-.tut-pill { display: inline-flex; gap: 2px; align-items: center; height: 18px; padding: 0 4px; border-radius: 9px; border: 1px solid rgba(255,214,10,.6); background: #101012; }
+.tut-ring { position: absolute; z-index: 58; pointer-events: none; border-radius: 16px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--band) 90%, transparent), 0 0 0 6px color-mix(in srgb, var(--band) 18%, transparent); animation: tutRing 1.6s ease-in-out infinite; }
+.tut-pill { display: inline-flex; gap: 2px; align-items: center; height: 18px; padding: 0 4px; border-radius: 9px; border: 1px solid color-mix(in srgb, var(--band) 60%, transparent); background: var(--bg1); }
 .tut-pill i { width: 9px; height: 9px; border-radius: 50%; background: var(--p0); }
 .tut-pill i + i { background: var(--p1); }
 
 @keyframes tutIn { from { opacity: 0; transform: translateY(var(--tut-dy, -6px)) scale(.97); } }
 .tut.above { --tut-dy: 6px; }
-@keyframes tutRing { 50% { box-shadow: 0 0 0 2px rgba(255,214,10,.55), 0 0 0 10px rgba(255,214,10,0); } }
+@keyframes tutRing { 50% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--band) 55%, transparent), 0 0 0 10px color-mix(in srgb, var(--band) 0%, transparent); } }
 @media (prefers-reduced-motion: reduce) {
   .tut { animation: fade .2s both; }
   .tut-ring { animation: none; }
