@@ -2,21 +2,25 @@
 
 import "./phone.css";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { Contact as ContactT, MsgItem } from "@/shared/types";
-import { dateKey, fmtList } from "@/shared/fiction-date";
+import type { CallLine, CallLogEntry, ClientCall, Contact as ContactT, MsgItem } from "@/shared/types";
+import { dateKey, fmtDetail, fmtList } from "@/shared/fiction-date";
 import { playerById, useGame } from "../game";
 import { go, useRoute } from "../router";
-import { playRing, soundOn, vibrate } from "../sound";
+import { getVolume, playHangup, playRing, soundOn, startDialTone, stopDialTone, vibrate } from "../sound";
+import { actionSheet, hud, sysAlert, sysPrompt } from "../ui/alert";
 import { Avatar, Contact, StatusBar } from "../ui/common";
 import { Ico } from "../ui/icons";
+import { typo } from "../ui/typo";
 import { listTime, useVoice } from "./messages";
 
 // Téléphone (parodie de l’appli iOS) : Favoris, Récents, Contacts, Clavier, Messagerie, et l’écran d’appel.
 
 // ——— L’annuaire vient du serveur (state.contacts, server/scenario/contacts.ts) : noms,
-// numéros des plages de fiction (06 39 98 / 03 53 01), favoris, fil de conversation,
-// alertes des contacts injoignables. Le client ne garde que le numéro de Max (« Ma fiche »).
+// numéros des plages de fiction (06 39 98 / 03 53 01), favoris, fil de conversation.
+// Tout le monde est joignable : un vrai téléphone sonne, puis tombe sur le correspondant ou
+// sur sa messagerie (server/scenario/calls.ts). Le client ne garde que le numéro de Max.
 const MY_NUMBER = "06 39 98 14 03";
+const IMEI = "35 474747 474747 0";
 
 /** Premier numéro d’un contact (« 06 39 98 14 07 »), ou « » s’il n’en a pas. */
 export function phoneOf(c: ContactT | undefined): string {
@@ -28,12 +32,18 @@ function phoneLabel(c: ContactT | undefined): string {
   return c?.phones[0]?.label ?? "mobile";
 }
 
+/** Libellé d’une ligne de Récents : « mobile », « Audio WhatsUp », « Vidéo WhatsUp ». */
+function callKind(l: CallLogEntry, c: ContactT | undefined): string {
+  if (l.app === "whatsup") return l.video ? "Vidéo WhatsUp" : "Audio WhatsUp";
+  return phoneLabel(c);
+}
+
+// Numéros d’urgence : un vrai téléphone les appelle et tombe sur l’attente du centre.
 const SPECIAL_NUMBERS: Record<string, [string, string]> = {
-  "17": ["Police secours", "Vous êtes déjà au commissariat. Ils sont juste derrière la porte, en train de finir les croissants."],
-  "112": ["Urgences", "Votre urgence a été notée : « être innocent ». Délai estimé : un bon avocat."],
-  "15": ["SAMU", "Camille est de garde, et elle a déjà assez de patients avec une télécommande dans la poche."],
-  "18": ["Pompiers", "Rien ne brûle. À part votre carrière chez Synergex."],
-  "3615": ["Minitel", "Ce service n’existe plus depuis 2012. Vous non plus, d’après Synergex."],
+  "17": ["Police secours", "Police secours. Ne quittez pas, votre appel va être traité."],
+  "112": ["Urgences", "Numéro d’urgence européen. Ne quittez pas, un opérateur va vous répondre."],
+  "15": ["SAMU", "SAMU, centre 15. Ne quittez pas, un assistant de régulation médicale va prendre votre appel."],
+  "18": ["Pompiers", "Sapeurs-pompiers. Ne quittez pas, votre appel va être traité."],
 };
 
 const DIGIT_TONES: Record<string, [number, number]> = {
@@ -63,6 +73,54 @@ function dtmf(k: string) {
   }
 }
 
+// Souffle de ligne pendant un appel (SYS-84 b) : bruit filtré, très bas, coupé en attente.
+let hiss: { src: AudioBufferSourceNode; g: GainNode } | null = null;
+function setHiss(level: number) {
+  if (level <= 0 || !soundOn()) {
+    if (!hiss || !dtmfCtx) return;
+    const h = hiss;
+    hiss = null;
+    try {
+      h.g.gain.setTargetAtTime(0, dtmfCtx.currentTime, 0.08);
+      h.src.stop(dtmfCtx.currentTime + 0.5);
+    } catch {
+      /* rien */
+    }
+    return;
+  }
+  try {
+    dtmfCtx ??= new AudioContext();
+    const ctx = dtmfCtx;
+    if (!hiss) {
+      const len = ctx.sampleRate * 2;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+        d[i] = last * 3.5;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const f = ctx.createBiquadFilter();
+      f.type = "bandpass";
+      f.frequency.value = 900;
+      f.Q.value = 0.7;
+      const g = ctx.createGain();
+      g.gain.value = 0;
+      src.connect(f);
+      f.connect(g);
+      g.connect(ctx.destination);
+      src.start();
+      hiss = { src, g };
+    }
+    hiss.g.gain.setTargetAtTime(level * getVolume(), ctx.currentTime, 0.25);
+  } catch {
+    /* pas de son */
+  }
+}
+
 const KEYS: [string, string][] = [["1", " "], ["2", "ABC"], ["3", "DEF"], ["4", "GHI"], ["5", "JKL"], ["6", "MNO"], ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"], ["*", ""], ["0", "+"], ["#", ""]];
 
 function fmtNumber(d: string) {
@@ -72,6 +130,15 @@ function fmtNumber(d: string) {
 
 function sortKey(name: string) {
   return name.replace(/^(Maître|Dr)\s+/, "").replace(/[^\p{L}\s]/gu, "").trim().toLowerCase();
+}
+
+const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+/** « 1934-11-29 » → « 29 novembre 1934 » (fiche contact). */
+function fmtBirthday(iso: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  const d = Number(m[3]);
+  return `${d === 1 ? "1er" : d} ${MONTHS[Number(m[2]) - 1]} ${m[1]}`;
 }
 
 type Tab = "favoris" | "recents" | "contacts" | "clavier" | "messagerie";
@@ -88,13 +155,28 @@ function useVoicemails(): MsgItem[] {
   );
 }
 
+/** Contact d’un message vocal : par le nom affiché (« Maman 🙏 », « Véto Biscotte »). */
+function contactByName(contacts: ContactT[], name: string) {
+  const norm = (s: string) => s.replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
+  const n = norm(name);
+  return contacts.find((c) => c.name === name) ?? contacts.find((c) => norm(c.name) === n);
+}
+
+/** Appel composé au clavier hors annuaire : échec, numéro non attribué ou centre d’urgence. */
+interface LocalCallT {
+  number: string;
+  name?: string;
+  kind: "fail" | "unassigned" | "hold";
+  line?: string;
+}
+
 export function TelephoneApp() {
   const { state, act, toast, markSeen, seen } = useGame();
   const route = useRoute();
   const tab: Tab = TABS.includes(route[1] as Tab) ? (route[1] as Tab) : "recents";
   const setTab = (t: Tab) => window.location.replace(`#/telephone/${t}`);
-  const [card, setCard] = useState<string | null>(null);
-  const [alert, setAlert] = useState<[string, string] | null>(null);
+  const [card, setCard] = useState<{ id: string; history: boolean } | null>(null);
+  const [local, setLocal] = useState<LocalCallT | null>(null);
   useEffect(() => markSeen("telephone"), [markSeen, state.callLog.length]);
   const call = state.call && state.call.state !== "ended" ? state.call : null;
   const leader = playerById(state, call?.leaderId);
@@ -102,21 +184,14 @@ export function TelephoneApp() {
   const unheard = vms.filter((v) => !seen[`voice:${v.id}`]).length;
 
   const dial = async (id: string) => {
-    const c = state.contacts.find((x) => x.id === id);
-    if (c && !c.callable) {
-      setAlert(c.unreachable ?? ["Échec de l’appel", `${c.name} n’est pas joignable.`]);
-      return;
-    }
-    if (call) {
-      toast({ text: "Un seul appel à la fois : un appel est déjà en cours.", tone: "info" });
-      return;
-    }
+    // Un appel est déjà en cours : on retourne à l’écran d’appel, comme iOS.
+    if (call) return go("#/call");
     const r = await act({ type: "call", contact: id });
     if (!r.ok) toast({ text: r.message, tone: "info" });
     else go("#/call");
   };
 
-  const contact = card ? state.contacts.find((c) => c.id === card) : null;
+  const contact = card ? state.contacts.find((c) => c.id === card.id) : null;
   return (
     <div className="screen ph">
       <StatusBar />
@@ -130,10 +205,10 @@ export function TelephoneApp() {
           <span className="ph-livedot" aria-hidden />
         </button>
       )}
-      {tab === "favoris" && <Favorites onDial={dial} onInfo={setCard} />}
-      {tab === "recents" && <Recents onDial={dial} onInfo={setCard} />}
-      {tab === "contacts" && <Contacts onOpen={setCard} />}
-      {tab === "clavier" && <Dialer onDial={dial} onAlert={setAlert} />}
+      {tab === "favoris" && <Favorites onDial={dial} onInfo={(id) => setCard({ id, history: false })} onAdd={() => setTab("contacts")} />}
+      {tab === "recents" && <Recents onDial={dial} onInfo={(id) => setCard({ id, history: true })} />}
+      {tab === "contacts" && <Contacts onOpen={(id) => setCard({ id, history: false })} />}
+      {tab === "clavier" && <Dialer onDial={dial} onLocal={setLocal} onVoicemail={() => setTab("messagerie")} />}
       {tab === "messagerie" && <Voicemail list={vms} onDial={dial} />}
       <nav className="ph-tabs" role="tablist" aria-label="Onglets du Téléphone">
         {(
@@ -154,21 +229,20 @@ export function TelephoneApp() {
           </button>
         ))}
       </nav>
-      {contact && <ContactCard c={contact} onClose={() => setCard(null)} onDial={dial} />}
-      {alert && <IosAlert title={alert[0]} text={alert[1]} onClose={() => setAlert(null)} />}
+      {contact && <ContactCard c={contact} history={card?.history ?? false} onClose={() => setCard(null)} onDial={dial} />}
+      {local && <LocalCall c={local} onClose={() => setLocal(null)} />}
     </div>
   );
 }
 
-function Header({ title, left, right, small }: { title: string; left?: ReactNode; right?: ReactNode; small?: boolean }) {
+function Header({ title, left, right, small, center }: { title: string; left?: ReactNode; right?: ReactNode; small?: boolean; center?: ReactNode }) {
   return (
-    <>
-      <header className={`ph-top${small ? " small" : ""}`}>
-        {left ?? <span />}
-        <h2 aria-hidden={!small}>{title}</h2>
-        <span className="ph-topr">{right}</span>
-      </header>
-    </>
+    <header className={`ph-top${small ? " small" : ""}`}>
+      {left ?? <span />}
+      {/* P2-1 : un contrôle segmenté prend la place du petit titre, sans le chevaucher. */}
+      {center ?? <h2 aria-hidden={!small}>{title}</h2>}
+      <span className="ph-topr">{right}</span>
+    </header>
   );
 }
 
@@ -185,20 +259,29 @@ function InfoBtn({ onClick, name }: { onClick: () => void; name: string }) {
   );
 }
 
-function Favorites({ onDial, onInfo }: { onDial: (id: string) => void; onInfo: (id: string) => void }) {
+function ContactPic({ c, size }: { c: ContactT | undefined; size: number }) {
+  const { media } = useGame();
+  const [broken, setBroken] = useState(false);
+  if (c?.avatar && !broken) {
+    return <img className="ph-pic" src={media(c.avatar)} alt="" width={size} height={size} style={{ width: size, height: size }} onError={() => setBroken(true)} />;
+  }
+  return <Contact initials={c?.initials ?? "?"} color={c?.color ?? "#636366"} size={size} />;
+}
+
+function Favorites({ onDial, onInfo, onAdd }: { onDial: (id: string) => void; onInfo: (id: string) => void; onAdd: () => void }) {
   const { state } = useGame();
   const [small, onScroll] = useSmall();
   const favs = state.contacts.filter((c) => c.favorite);
   return (
     <>
-      <Header title="Favoris" small={small} right={<button className="ph-link" aria-label="Ajouter un favori" onClick={() => onInfo("jojo")}>+</button>} />
+      <Header title="Favoris" small={small} right={<button className="ph-link" aria-label="Ajouter un favori" onClick={onAdd}>+</button>} />
       <div className="scroll" onScroll={onScroll}>
         <h1 className="ph-large">Favoris</h1>
         <div className="ph-list">
           {favs.map((c) => (
             <div key={c.id} className="ph-row">
               <button className="ph-hit" onClick={() => onDial(c.id)} aria-label={`Appeler ${c.name}`}>
-                <Contact initials={c.initials} color={c.color} size={42} />
+                <ContactPic c={c} size={42} />
                 <span className="ph-main"><b>{c.name}</b><span><PhoneMini /> {phoneLabel(c)}</span></span>
               </button>
               <InfoBtn onClick={() => onInfo(c.id)} name={c.name} />
@@ -217,40 +300,38 @@ function Recents({ onDial, onInfo }: { onDial: (id: string) => void; onInfo: (id
   // Date de la fiction remplie par le serveur (jamais l’heure de l’ordinateur, SYS-03),
   // libellés et tri façon iOS : « 7:02 », « Hier », « Mardi », « 12/03/2025 ».
   const rows = state.callLog
-    .map((l) => ({ l, count: l.count ? String(l.count) : undefined, when: fmtList(l.at ?? ""), key: dateKey(l.at ?? "") }))
+    .map((l) => ({ l, when: fmtList(l.at ?? ""), key: dateKey(l.at ?? "") }))
     .sort((a, b) => b.key - a.key || b.l.t - a.l.t)
     .filter((r) => !only || r.l.missed);
+  const seg = (
+    <div className="ph-seg" role="tablist" aria-label="Filtrer les appels">
+      <button role="tab" aria-selected={!only} onClick={() => setOnly(false)}>Tous</button>
+      <button role="tab" aria-selected={only} onClick={() => setOnly(true)}>Manqués</button>
+    </div>
+  );
   return (
     <>
-      <Header
-        title="Récents"
-        small={small}
-        left={
-          <div className="ph-seg" role="tablist" aria-label="Filtrer les appels">
-            <button role="tab" aria-selected={!only} onClick={() => setOnly(false)}>Tous</button>
-            <button role="tab" aria-selected={only} onClick={() => setOnly(true)}>Manqués</button>
-          </div>
-        }
-      />
+      <Header title="Récents" small={small} center={seg} />
       <div className="scroll" onScroll={onScroll}>
         <h1 className="ph-large">Récents</h1>
         <div className="ph-list">
-          {rows.map(({ l, count, when }) => {
+          {rows.map(({ l, when }) => {
             const c = state.contacts.find((x) => x.id === l.contact);
             return (
               <div key={l.id} className="ph-row">
                 <button className="ph-hit" onClick={() => onDial(l.contact)} aria-label={`${l.missed ? "Appel manqué de" : "Rappeler"} ${l.contactName}`}>
                   <span className="ph-dir" aria-hidden>{l.direction === "out" ? <OutGlyph /> : null}</span>
                   <span className="ph-main">
-                    <b className={l.missed ? "missed" : ""}>{l.contactName}{count ? ` (${count})` : ""}</b>
-                    <span>{l.label === "refusé" ? "Refusé" : l.missed ? "Appel manqué" : phoneLabel(c)}</span>
+                    <b className={l.missed ? "missed" : ""}>{l.contactName}{l.count ? ` (${l.count})` : ""}</b>
+                    <span>{callKind(l, c)}</span>
                   </span>
-                  <span className="ph-when num">{l.label === "refusé" ? when : when}</span>
+                  <span className="ph-when num">{when}</span>
                 </button>
                 <InfoBtn onClick={() => onInfo(l.contact)} name={l.contactName} />
               </div>
             );
           })}
+          {!rows.length && <p className="empty">Aucun appel manqué.</p>}
         </div>
       </div>
     </>
@@ -262,13 +343,15 @@ function Contacts({ onOpen }: { onOpen: (id: string) => void }) {
   const [q, setQ] = useState("");
   const [small, onScroll] = useSmall();
   const list = [...state.contacts]
-    .filter((c) => !q || c.name.toLowerCase().includes(q.toLowerCase()))
+    .filter((c) => !q || c.name.toLowerCase().includes(q.toLowerCase()) || (c.company ?? "").toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => sortKey(a.name).localeCompare(sortKey(b.name), "fr"));
   const groups: Record<string, ContactT[]> = {};
-  for (const c of list) (groups[sortKey(c.name).charAt(0).toUpperCase() || "#"] ??= []).push(c);
+  for (const c of list) (groups[sortKey(c.name).normalize("NFD").charAt(0).toUpperCase() || "#"] ??= []).push(c);
+  const add = () =>
+    void sysAlert({ title: "Impossible d’enregistrer le contact", message: "L’espace de stockage du jPhone est saturé. Libérez de l’espace dans Réglages › Général › Stockage du jPhone." });
   return (
     <>
-      <Header title="Contacts" small={small} right={<button className="ph-link" aria-label="Nouveau contact" onClick={() => onOpen("jojo")}>+</button>} />
+      <Header title="Contacts" small={small} right={<button className="ph-link" aria-label="Nouveau contact" onClick={add}>+</button>} />
       <div className="scroll" onScroll={onScroll}>
         <h1 className="ph-large">Contacts</h1>
         <form className="ph-search" role="search" onSubmit={(e) => e.preventDefault()}>
@@ -291,7 +374,7 @@ function Contacts({ onOpen }: { onOpen: (id: string) => void }) {
             </div>
           </section>
         ))}
-        {!list.length && <p className="empty">Aucun contact.</p>}
+        {!list.length && <p className="empty">Aucun résultat.</p>}
         <p className="ph-count">{state.contacts.length} contacts</p>
       </div>
       <div className="ph-index" aria-hidden>{"ABCDEFGHIJKLMNOPQRSTUVWXYZ#".split("").map((l) => <span key={l}>{l}</span>)}</div>
@@ -299,7 +382,7 @@ function Contacts({ onOpen }: { onOpen: (id: string) => void }) {
   );
 }
 
-function Dialer({ onDial, onAlert }: { onDial: (id: string) => void; onAlert: (a: [string, string]) => void }) {
+function Dialer({ onDial, onLocal, onVoicemail }: { onDial: (id: string) => void; onLocal: (c: LocalCallT) => void; onVoicemail: () => void }) {
   const { state } = useGame();
   const [d, setD] = useState("");
   const press = (k: string) => {
@@ -316,24 +399,31 @@ function Dialer({ onDial, onAlert }: { onDial: (id: string) => void; onAlert: (a
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
   }, []);
+  // Code de service : l’IMEI s’affiche dès que la séquence est complète, sans appeler.
+  useEffect(() => {
+    if (d !== "*#06#") return;
+    setD("");
+    void sysAlert({ title: "IMEI", message: IMEI });
+  }, [d]);
   const digits = d.replace(/^\+33/, "0").replace(/\D/g, "");
   const match = state.contacts.find((c) => c.phones.some((p) => p.number.replace(/\s/g, "") === digits))?.id;
   const matchName = match ? state.contacts.find((c) => c.id === match)?.name : null;
   const callIt = () => {
     if (!d) {
-      const last = state.callLog.filter((l) => l.direction === "out").slice(-1)[0];
+      const last = [...state.callLog].filter((l) => l.direction === "out").sort((a, b) => dateKey(b.at ?? "") - dateKey(a.at ?? "") || b.t - a.t)[0];
       if (last) setD(phoneOf(state.contacts.find((c) => c.id === last.contact)).replace(/\s/g, ""));
       return;
     }
-    if (SPECIAL_NUMBERS[digits]) return onAlert(SPECIAL_NUMBERS[digits]);
-    if (digits === MY_NUMBER.replace(/\s/g, "")) return onAlert(["Occupé", "Vous essayez de vous appeler vous-même. Le psy de la cellule passe jeudi."]);
+    if (digits === "888") return onVoicemail();
+    const sp = SPECIAL_NUMBERS[digits];
+    if (sp) return onLocal({ number: digits, name: sp[0], kind: "hold", line: sp[1] });
+    if (digits === MY_NUMBER.replace(/\s/g, "")) return onLocal({ number: fmtNumber(digits), kind: "fail" });
     if (match) return onDial(match);
-    onAlert([
-      "Échec de l’appel",
-      digits.length < 6
-        ? "Ce numéro est trop court. Comme votre carrière chez Synergex."
-        : "Le numéro que vous avez demandé n’est pas attribué. Ou alors il dort. Il est très tôt, et vous êtes en garde à vue.",
-    ]);
+    // Numéro hors annuaire : un vrai réseau répond par l’annonce de l’opérateur.
+    if (digits.length === 10 && digits.startsWith("0")) {
+      return onLocal({ number: fmtNumber(digits), kind: "unassigned", line: "Le numéro de votre correspondant n’est plus attribué. Veuillez consulter l’annuaire ou le service des renseignements." });
+    }
+    onLocal({ number: fmtNumber(d), kind: "fail" });
   };
   return (
     <div className="ph-dialer">
@@ -364,9 +454,25 @@ function Dialer({ onDial, onAlert }: { onDial: (id: string) => void; onAlert: (a
   );
 }
 
+function Greeting() {
+  const p = useVoice("vm-annonce", "0:11");
+  return (
+    <div className="ph-greet">
+      <button className="ph-play sm" onClick={p.toggle} aria-label={p.playing ? "Pause" : "Écouter l’annonce d’accueil"}>
+        {p.playing ? <PauseBig /> : <PlayBig />}
+      </button>
+      <span className="ph-main">
+        <b>Personnalisé</b>
+        <span>Enregistré le 03/09/2019 · 0:11</span>
+      </span>
+    </div>
+  );
+}
+
 function Voicemail({ list, onDial }: { list: MsgItem[]; onDial: (id: string) => void }) {
-  const { state, seen, toast, identity } = useGame();
+  const { state, seen, identity } = useGame();
   const [open, setOpen] = useState<string | null>(null);
+  const [greet, setGreet] = useState(false);
   const key = `afw:vmdel:${identity.code}:${identity.playerId}`;
   const [deleted, setDeleted] = useState<string[]>(() => {
     try {
@@ -375,27 +481,30 @@ function Voicemail({ list, onDial }: { list: MsgItem[]; onDial: (id: string) => 
       return [];
     }
   });
-  const del = (id: string) => {
-    const next = [...deleted, id];
+  const save = (next: string[]) => {
     setDeleted(next);
     try {
       localStorage.setItem(key, JSON.stringify(next));
     } catch {
       /* rien */
     }
-    toast({ text: "Message supprimé (il reste dans « Messages supprimés »).", tone: "info" });
   };
   const shown = list.filter((v) => !deleted.includes(v.id));
   const [small, onScroll] = useSmall();
+  const restore = async () => {
+    const r = await actionSheet({ title: `Messages supprimés (${deleted.length})`, actions: [{ id: "back", label: "Tout récupérer" }] });
+    if (r) save([]);
+  };
   return (
     <>
-      <Header title="Messagerie" small={small} right={<button className="ph-link" onClick={() => toast({ text: "Message d’accueil actuel : « Gné ? ».", tone: "info" })}>Accueil vocal</button>} />
+      <Header title="Messagerie" small={small} right={<button className="ph-link" onClick={() => setGreet((g) => !g)} aria-expanded={greet}>Accueil vocal</button>} />
       <div className="scroll" onScroll={onScroll}>
         <h1 className="ph-large">Messagerie</h1>
+        {greet && <Greeting />}
         {!shown.length && <p className="empty">Aucun message vocal.</p>}
         <div className="ph-list">
           {shown.map((v) => {
-            const vc = state.contacts.find((c) => c.name === v.from);
+            const vc = contactByName(state.contacts, v.from);
             const cid = vc?.id;
             return (
               <VmRow
@@ -406,14 +515,14 @@ function Voicemail({ list, onDial }: { list: MsgItem[]; onDial: (id: string) => 
                 open={open === v.id}
                 onToggle={() => setOpen(open === v.id ? null : v.id)}
                 onCall={cid ? () => onDial(cid) : undefined}
-                onDelete={() => del(v.id)}
+                onDelete={() => save([...deleted, v.id])}
               />
             );
           })}
         </div>
         {deleted.length > 0 && (
-          <button className="ph-deleted" onClick={() => { setDeleted([]); try { localStorage.removeItem(key); } catch { /* rien */ } }}>
-            Messages supprimés ({deleted.length}) · Tout récupérer
+          <button className="ph-deleted" onClick={() => void restore()}>
+            Messages supprimés ({deleted.length})
           </button>
         )}
       </div>
@@ -442,7 +551,7 @@ function VmRow({ v, label, heard, open, onToggle, onCall, onDelete }: { v: MsgIt
       </button>
       {open && (
         <div className="ph-vmbody">
-          <p className="ph-tr"><b>Transcription</b> {v.voice!.transcript}</p>
+          <p className="ph-tr"><b>Transcription</b> {typo(v.voice!.transcript)}</p>
           <div className="ph-scrub" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.frac * 100)} aria-label="Progression">
             <i style={{ width: `${p.frac * 100}%` }} />
             <b style={{ left: `${p.frac * 100}%` }} />
@@ -451,7 +560,7 @@ function VmRow({ v, label, heard, open, onToggle, onCall, onDelete }: { v: MsgIt
           <div className="ph-vmbtns">
             <button className={`ph-round${speaker ? " on" : ""}`} onClick={() => setSpeaker((s) => !s)} aria-pressed={speaker} aria-label="Haut-parleur"><SpeakerGlyph /></button>
             <button className="ph-play" onClick={p.toggle} aria-label={p.playing ? "Pause" : `Écouter le message de ${v.from}`}>
-              {p.playing ? <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" /><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" /></svg> : <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" /></svg>}
+              {p.playing ? <PauseBig /> : <PlayBig />}
             </button>
             {onCall && <button className="ph-round" onClick={onCall} aria-label={`Rappeler ${v.from}`}><Ico name="phone" size={22} /></button>}
             <button className="ph-round bad" onClick={onDelete} aria-label="Supprimer"><TrashGlyph /></button>
@@ -462,62 +571,90 @@ function VmRow({ v, label, heard, open, onToggle, onCall, onDelete }: { v: MsgIt
   );
 }
 
-function ContactCard({ c, onClose, onDial }: { c: ContactT; onClose: () => void; onDial: (id: string) => void }) {
-  const { toast } = useGame();
+function ContactCard({ c, history, onClose, onDial }: { c: ContactT; history: boolean; onClose: () => void; onDial: (id: string) => void }) {
+  const { state } = useGame();
   const thread = c.thread;
   const app = thread?.startsWith("w-") ? "whatsup" : "messages";
+  const calls = history
+    ? state.callLog.filter((l) => l.contact === c.id).sort((a, b) => dateKey(b.at ?? "") - dateKey(a.at ?? "") || b.t - a.t).slice(0, 6)
+    : [];
+  const message = () => {
+    if (thread) go(`#/${app}/${thread}`);
+    else void sysAlert({ title: "Nouvelle conversation", message: "Impossible de démarrer une nouvelle conversation pour le moment. Réessayez plus tard." });
+  };
+  const share = async () => {
+    const r = await actionSheet({ title: c.name, actions: [{ id: "msg", label: "Messages" }, { id: "mail", label: "Mail" }, { id: "air", label: "AirLâche" }] });
+    if (r) void sysAlert({ title: "Partage impossible", message: "La connexion est trop faible pour partager cette fiche." });
+  };
+  const block = async () => {
+    const r = await actionSheet({
+      message: "Vous ne recevrez plus d’appels, de messages ni de FaceTemps de la part des personnes de votre liste de contacts bloqués.",
+      actions: [{ id: "block", label: "Bloquer ce contact", style: "destructive" }],
+    });
+    if (r) void sysAlert({ title: "Action impossible", message: "Ce réglage ne peut pas être modifié pour le moment. Réessayez plus tard." });
+  };
   return (
     <div className="ph-card" role="dialog" aria-label={`Fiche de ${c.name}`}>
+      <StatusBar />
       <header className="ph-top">
-        <button className="ph-link" onClick={onClose}><ChevronL /> Retour</button>
+        <button className="ph-link" onClick={onClose}><ChevronL /> {history ? "Récents" : "Retour"}</button>
         <span />
-        <button className="ph-link" onClick={() => toast({ text: "Modifier la fiche de quelqu’un depuis une cellule : très mauvaise idée.", tone: "info" })}>Modifier</button>
+        <button className="ph-link" onClick={() => void sysAlert({ title: "Modification impossible", message: "Ce contact est en cours de synchronisation avec Nuage+. Réessayez dans quelques minutes." })}>Modifier</button>
       </header>
       <div className="scroll">
         <div className="ph-cardhero" style={{ background: `linear-gradient(180deg, ${c.color}55, transparent)` }}>
-          <Contact initials={c.initials} color={c.color} size={110} />
+          <ContactPic c={c} size={110} />
           <h2>{c.name}</h2>
+          {c.company && <p className="ph-company">{c.company}</p>}
         </div>
         <div className="ph-actions">
-          <button onClick={() => (thread ? go(`#/${app}/${thread}`) : toast({ text: "Aucune conversation avec ce contact.", tone: "info" }))}><BubbleMini />message</button>
+          <button onClick={message}><BubbleMini />message</button>
           <button onClick={() => onDial(c.id)}><Ico name="phone" size={22} />appeler</button>
-          <button onClick={() => toast({ text: "La vidéo est coupée : la cellule n’a pas de lumière flatteuse.", tone: "info" })}><Ico name="play" size={22} />vidéo</button>
-          <button onClick={() => go("#/gmaille")}><MailMini />mail</button>
+          <button onClick={() => void sysAlert({ title: "Appel vidéo impossible", message: "La connexion est trop faible pour passer un appel vidéo." })}><Ico name="play" size={22} />vidéo</button>
+          <button onClick={() => (c.email ? go("#/gmaille") : void sysAlert({ title: "Aucune adresse e-mail", message: `La fiche de ${c.name} ne contient pas d’adresse e-mail.` }))} disabled={!c.email}><MailMini />mail</button>
         </div>
+        {calls.length > 0 && (
+          <div className="ph-cgroup">
+            {calls.map((l) => (
+              <div key={l.id} className="ph-crow2 hist">
+                <small>{fmtDetail(l.at ?? "", { relative: true }).replace(/^./, (x) => x.toUpperCase())}</small>
+                <span>
+                  {l.missed ? (l.label === "refusé" ? "Appel refusé" : `Appel manqué${l.count && l.count > 1 ? ` (${l.count})` : ""}`) : l.direction === "out" ? "Appel sortant" : "Appel entrant"}
+                  {l.app === "whatsup" ? " · WhatsUp" : ""}
+                  {l.dur ? ` · ${l.dur}` : ""}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="ph-cgroup">
           {c.phones.length ? (
             c.phones.map((p) => (
-              <div key={p.number} className="ph-crow2"><small>{p.label}</small><span className="link num">{p.number}</span></div>
+              <button key={p.number} className="ph-crow2" onClick={() => onDial(c.id)}><small>{p.label}</small><span className="link num">{p.number}</span></button>
             ))
           ) : (
             <div className="ph-crow2"><small>mobile</small><span className="link num">—</span></div>
           )}
           {c.email && <div className="ph-crow2"><small>e-mail</small><span className="link">{c.email}</span></div>}
         </div>
+        {(c.birthday || c.address || c.relation) && (
+          <div className="ph-cgroup">
+            {c.relation && <div className="ph-crow2"><small>{c.relation}</small><span>Max Duroc</span></div>}
+            {c.birthday && <div className="ph-crow2"><small>anniversaire</small><span>{fmtBirthday(c.birthday)}</span></div>}
+            {c.address && <div className="ph-crow2"><small>domicile</small><span className="link">{c.address}</span></div>}
+          </div>
+        )}
         <div className="ph-cgroup">
-          <div className="ph-crow2"><small>notes</small><span>{c.subtitle}</span></div>
+          <div className="ph-crow2"><small>notes</small><span>{typo(c.subtitle)}</span></div>
         </div>
         <div className="ph-cgroup">
-          <button className="ph-crow2 link" onClick={() => toast({ text: "Fiche partagée avec… personne. Tu es en garde à vue.", tone: "info" })}>Partager la fiche</button>
-          <button className="ph-crow2 link" onClick={() => toast({ text: c.favorite ? "Déjà dans les favoris." : "Ajouté aux favoris. Enfin, presque.", tone: "info" })}>{c.favorite ? "Dans les favoris" : "Ajouter aux favoris"}</button>
+          <button className="ph-crow2 link" onClick={message}>Envoyer un message</button>
+          <button className="ph-crow2 link" onClick={() => void share()}>Partager la fiche</button>
+          {!c.favorite && <button className="ph-crow2 link" onClick={() => hud({ icon: "⭐", text: "Ajouté aux favoris" })}>Ajouter aux favoris</button>}
         </div>
         <div className="ph-cgroup">
-          <button className="ph-crow2 bad" onClick={() => toast({ text: "Bloquer ce contact ? Pas aujourd’hui : chaque allié compte.", tone: "info" })}>Bloquer ce correspondant</button>
+          <button className="ph-crow2 bad" onClick={() => void block()}>Bloquer ce correspondant</button>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function IosAlert({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
-  const ok = useRef<HTMLButtonElement>(null);
-  useEffect(() => ok.current?.focus(), []);
-  return (
-    <div className="ph-alertveil" role="alertdialog" aria-label={title} aria-describedby="ph-alert-t">
-      <div className="ph-alert">
-        <b>{title}</b>
-        <p id="ph-alert-t">{text}</p>
-        <button ref={ok} onClick={onClose}>OK</button>
       </div>
     </div>
   );
@@ -563,14 +700,52 @@ function TrashGlyph() {
 function MuteGlyph() {
   return <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" /><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M4 4l16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;
 }
+function HoldGlyph() {
+  return <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" /><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" /></svg>;
+}
 function AddGlyph() {
   return <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>;
 }
 function CamGlyph() {
   return <svg width="30" height="28" viewBox="0 0 24 24" aria-hidden><rect x="2.5" y="6" width="13" height="12" rx="3" fill="currentColor" /><path d="M16 10.5l5.5-3.5v10L16 13.5z" fill="currentColor" /></svg>;
 }
+function PlayBig() {
+  return <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" /></svg>;
+}
+function PauseBig() {
+  return <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" /><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" /></svg>;
+}
+function XGlyph() {
+  return <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>;
+}
 
 // ————————————————————————————————— Écran d’appel
+
+/** Temps de parole d’une réplique (ms) ; même calcul que le serveur (engine.ts, finishCall). */
+const lineDur = (l: CallLine) => 900 + l.text.length * 45;
+
+/**
+ * Calendrier d’affichage des répliques : le serveur les date toutes du décroché ; le client
+ * les révèle l’une après l’autre, au rythme où elles seraient dites (sous-titres en direct).
+ */
+function schedule(call: ClientCall) {
+  let free = 0;
+  const lines = call.lines.map((l) => {
+    const at = Math.max(l.t, free);
+    free = at + lineDur(l);
+    return { l, at };
+  });
+  return { lines, doneAt: free, lastAt: lines.length ? lines[lines.length - 1].at : 0 };
+}
+
+/** Affiche de contact (SYS-85) : photo plein écran si le média existe, sinon l’initiale. */
+function Poster({ contact, fallback }: { contact: string; fallback: ReactNode }) {
+  const [broken, setBroken] = useState(false);
+  if (broken) return <div className="cs-avring">{fallback}</div>;
+  return <img className="cs-poster" src={`/system/poster-${contact}.webp`} alt="" onError={() => setBroken(true)} />;
+}
+
+const QUICK_REPLIES = ["Je ne peux pas parler, je suis en garde à vue.", "Je te rappelle plus tard.", "En réunion avec un commandant."];
 
 /** Écran d’appel : entrant (tous), meneur (actions), spectateur (lecture seule). */
 export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
@@ -580,39 +755,69 @@ export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
   const [busy, setBusy] = useState(false);
   const [muted, setMuted] = useState(false);
   const [speaker, setSpeaker] = useState(false);
+  const [held, setHeld] = useState(false);
   const [pad, setPad] = useState(false);
   const [padDigits, setPadDigits] = useState("");
   const [typing, setTyping] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const [, setTick] = useState(0);
   useEffect(() => {
-    const t = setInterval(() => setTick((x) => x + 1), 1000);
+    const t = setInterval(() => setTick((x) => x + 1), 250);
     return () => clearInterval(t);
   }, []);
+
+  const t = now();
+  const sched = call ? schedule(call) : null;
+  const outRinging = !!call && call.direction === "out" && call.state !== "ringing" && !!call.answeredAt && t < call.answeredAt && !(call.endedAt && call.endedAt <= t);
+  // Fin réelle : la messagerie (« done ») parle jusqu’au bout ; raccrocher coupe net.
+  const endAt = call && call.state === "ended" ? (call.endedReason === "done" ? Math.max(call.endedAt ?? 0, sched?.doneAt ?? 0) : call.endedAt ?? t) : Infinity;
+  const over = !!call && t >= endAt;
+  const shown = sched ? sched.lines.filter((x) => x.at <= Math.min(t, endAt)) : [];
+  const allShown = !!sched && shown.length === sched.lines.length && t >= sched.lastAt + 700;
+  const active = !!call && call.state !== "ringing" && !outRinging && !over;
+
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
-  }, [call?.lines.length]);
+  }, [shown.length]);
   useEffect(() => {
     if (call?.state !== "ringing" || call.startedAt < mountedAt - 40000) return;
     playRing();
     vibrate([300, 200, 300]);
-    const t = setInterval(() => {
+    const i = setInterval(() => {
       playRing();
       vibrate([300, 200, 300]);
     }, 2400);
-    return () => clearInterval(t);
+    return () => clearInterval(i);
   }, [call?.state, call?.id, call?.startedAt, mountedAt]);
-  // Un appel terminé se referme tout seul, comme sur un vrai téléphone.
+  // Tonalité de retour d’appel tant que ça sonne chez le correspondant (SYS-80).
   useEffect(() => {
-    if (call?.state !== "ended") return;
-    const t = setTimeout(onMinimize, 3200);
-    return () => clearTimeout(t);
-  }, [call?.state, call?.id, onMinimize]);
+    if (!outRinging) return;
+    startDialTone();
+    return () => stopDialTone();
+  }, [outRinging]);
+  // Souffle de ligne pendant la conversation (coupé en attente).
+  useEffect(() => {
+    setHiss(active && !held ? (speaker ? 0.045 : 0.022) : 0);
+  }, [active, held, speaker]);
+  useEffect(() => () => setHiss(0), []);
+  // Un appel terminé sonne la fin et se referme tout seul, comme sur un vrai téléphone.
+  const overId = over ? call?.id : null;
+  // Appel entrant jamais décroché (refusé ou manqué) : l’écran disparaît aussitôt, comme iOS.
+  const silentEnd = over && call?.direction === "in" && !call.answeredAt;
+  useEffect(() => {
+    if (!overId) return;
+    if (!silentEnd) playHangup();
+    const i = setTimeout(onMinimize, silentEnd ? 0 : 2600);
+    return () => clearTimeout(i);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [overId, onMinimize]);
   useEffect(() => {
     if (!call?.input) setTyping(false);
   }, [call?.input]);
+  useEffect(() => setExpanded(false), [call?.id]);
 
-  if (!call) return null;
+  if (!call || silentEnd) return null;
   const leader = playerById(state, call.leaderId);
   const iLead = call.leaderId === identity.playerId;
   const c = state.contacts.find((x) => x.id === call.contact);
@@ -622,23 +827,63 @@ export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
     setBusy(false);
     if (!r.ok && r.message) toast({ text: r.message, tone: "info" });
   };
-  const secs = call.answeredAt ? Math.floor(((call.endedAt ?? now()) - call.answeredAt) / 1000) : 0;
+  const secs = call.answeredAt && !outRinging ? Math.max(0, Math.floor((Math.min(t, endAt) - call.answeredAt) / 1000)) : 0;
   // « 0:02 », comme iOS : minutes sans zéro devant (SYS-83).
   const chrono = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
-  const avatar = <Contact initials={c?.initials ?? call.contactName.replace(/[^\p{L}]/gu, "").charAt(0)} color={c?.color ?? "#636366"} size={96} />;
+  const initial = c?.initials ?? call.contactName.replace(/[^\p{L}]/gu, "").charAt(0);
+  const avatar = <Contact initials={initial} color={c?.color ?? "#636366"} size={96} />;
+  const label = c ? phoneLabel(c) : "mobile";
+  const players = state.players.length;
 
   if (call.state === "ringing") {
     const locked = !state.phoneUnlocked;
+    const decline = () => run(() => act({ type: "call-decline" }));
+    const remind = async () => {
+      const r = await actionSheet({ title: "Me le rappeler", actions: [{ id: "1h", label: "Dans 1 heure" }, { id: "go", label: "En partant" }] });
+      if (r) await decline();
+    };
+    // SYS-82 : on choisit la réponse, puis elle part dans la conversation du contact.
+    const reply = async () => {
+      const r = await actionSheet({ actions: [...QUICK_REPLIES.map((q, i) => ({ id: String(i), label: q })), { id: "custom", label: "Personnaliser…" }] });
+      if (!r) return;
+      let text = r === "custom" ? "" : QUICK_REPLIES[Number(r)];
+      if (r === "custom") {
+        const p = await sysPrompt({ title: "Réponse", input: { placeholder: "Message" }, actions: [{ id: "cancel", label: "Annuler", style: "cancel" }, { id: "send", label: "Envoyer", bold: true }] });
+        if (p.id !== "send" || !p.value.trim()) return;
+        text = p.value.trim();
+      }
+      await decline();
+      if (c?.thread) {
+        const s = await act({ type: "say", thread: c.thread, text });
+        if (s.ok) hud({ icon: "send", text: "Message envoyé" });
+      }
+    };
+    // SYS-86 : téléphone déverrouillé, l’appel arrive en bannière ; plein écran au toucher.
+    if (!locked && !expanded) {
+      return (
+        <div className="cs-banner" role="alertdialog" aria-label={`Appel entrant : ${call.contactName}`}>
+          <span className="sr" aria-live="assertive">{call.contactName} appelle.</span>
+          <button className="cs-bannerhit" onClick={() => setExpanded(true)} aria-label="Afficher l’appel en plein écran">
+            <ContactPic c={c} size={46} />
+            <span className="ph-main">
+              <b>{call.contactName}</b>
+              <span>{label}</span>
+            </span>
+          </button>
+          <button className="cs-bannerbtn r" disabled={busy} onClick={() => void decline()} aria-label="Refuser"><Ico name="hangup" size={24} /></button>
+          <button className="cs-bannerbtn g" disabled={busy} onClick={() => run(() => act({ type: "call-answer" }))} aria-label="Accepter"><Ico name="phone" size={24} /></button>
+        </div>
+      );
+    }
     return (
       <div className="cs cs-ring" role="alertdialog" aria-label={`Appel entrant : ${call.contactName}`} style={{ ["--cc" as string]: c?.color ?? "#636366" }}>
+        <Poster contact={call.contact} fallback={avatar} />
         <StatusBar />
         <span className="sr" aria-live="assertive">{call.contactName} appelle.</span>
         <div className="cs-head">
-          <span className="cs-sub">mobile</span>
+          <span className="cs-sub">{label}</span>
           <h2>{call.contactName}</h2>
-          <span className="cs-hint">Sonne chez tout le monde · le premier qui décroche mène l’appel</span>
         </div>
-        <div className="cs-avring">{avatar}</div>
         {locked ? (
           <div className="cs-locked">
             <SlideToAnswer disabled={busy} onDone={() => run(() => act({ type: "call-answer" }))} />
@@ -646,11 +891,11 @@ export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
         ) : (
           <>
             <div className="cs-mini">
-              <button onClick={() => run(() => act({ type: "call-decline" }))} disabled={busy}><span><ClockMini /></span>Me le rappeler</button>
-              <button onClick={() => { void run(() => act({ type: "call-decline" })); toast({ text: "Réponse envoyée : « Je ne peux pas parler, je suis en garde à vue. »", tone: "info" }); }} disabled={busy}><span><BubbleMini /></span>Message</button>
+              <button onClick={() => void remind()} disabled={busy}><span><ClockMini /></span>Me le rappeler</button>
+              <button onClick={() => void reply()} disabled={busy}><span><BubbleMini /></span>Message</button>
             </div>
             <div className="cs-ringbtns">
-              <button className="cs-big" disabled={busy} onClick={() => run(() => act({ type: "call-decline" }))}>
+              <button className="cs-big" disabled={busy} onClick={() => void decline()}>
                 <i className="r"><Ico name="hangup" size={36} /></i>Refuser
               </button>
               <button className="cs-big" disabled={busy} onClick={() => run(() => act({ type: "call-answer" }))}>
@@ -663,40 +908,45 @@ export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
     );
   }
 
-  const ended = call.state === "ended";
   const bye = call.options.find((o) => o.id === "bye");
   const options = call.options.filter((o) => o.id !== "bye");
-  const hang = () => run(() => (bye ? act({ type: "call-choose", option: bye.id }) : act({ type: "call-hangup" })));
-  const lines = call.lines;
+  const hang = () => run(() => (bye && !outRinging ? act({ type: "call-choose", option: bye.id }) : act({ type: "call-hangup" })));
+  // Un appel sans réplique (« Appel refusé », « Pas de réponse ») : le statut remplace le chrono.
+  const onlySys = call.lines.length > 0 && call.lines.every((l) => l.who === "sys");
+  const status = over
+    ? call.endedReason === "declined" ? "Appel refusé" : call.endedReason === "missed" ? "Appel manqué" : onlySys && shown.length ? shown[shown.length - 1].l.text : "Appel terminé"
+    : outRinging ? "appel…"
+    : onlySys ? (shown.length ? shown[shown.length - 1].l.text : "appel…")
+    : held ? "en attente" : chrono;
+  const subs = shown.filter((x) => !(onlySys && x.l.who === "sys"));
+  const canSay = iLead && active && allShown && !held && (options.length > 0 || !!call.input);
+  const chip = players > 1 && !over && (iLead || leader) ? (iLead ? "🎧 Tu parles pour l’équipe" : `🎧 ${leader!.name} parle pour l’équipe`) : null;
 
   return (
-    <div className={`cs${ended ? " ended" : ""}`} role="dialog" aria-label={`Appel avec ${call.contactName}`} style={{ ["--cc" as string]: c?.color ?? "#636366" }}>
+    <div className={`cs${over ? " ended" : ""}`} role="dialog" aria-label={`Appel avec ${call.contactName}`} style={{ ["--cc" as string]: c?.color ?? "#636366" }}>
       <StatusBar />
       <div className="cs-bar">
         <button className="cs-min" onClick={onMinimize} aria-label="Réduire l’écran d’appel"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
-        {!ended && !iLead && (
-          <span className={`cs-follow${leader ? "" : " lost"}`} role="status">
-            {leader ? <><Avatar p={leader} /> Tu suis l’appel de <b>{leader.name}</b></> : "Le meneur a perdu la connexion"}
-          </span>
-        )}
-        {!ended && iLead && state.players.length > 1 && <span className="cs-follow me" role="status">Tu mènes l’appel · les autres écoutent</span>}
+        {!over && !iLead && !leader && <span className="cs-follow lost" role="status">Le meneur a perdu la connexion</span>}
       </div>
       <div className="cs-head small">
         <h2>{call.contactName}</h2>
-        <span className="cs-sub num">{ended ? `Appel terminé${call.endedReason === "missed" ? " · manqué" : call.endedReason === "declined" ? " · refusé" : ""}` : call.answeredAt ? chrono : "appel…"}</span>
+        <span className="cs-sub num">{status}</span>
       </div>
+      {outRinging && <div className="cs-avring calling">{avatar}</div>}
       <div className="cs-subs" aria-live="polite">
-        {lines.map((l, i) => {
-          const age = lines.length - 1 - i;
+        {subs.length > 0 && <span className="cs-live">Sous-titres en direct</span>}
+        {subs.map(({ l }, i) => {
+          const age = subs.length - 1 - i;
           return (
             <p key={l.id} className={`cs-line ${l.who}${age > 2 ? " old" : ""}`}>
-              {l.who === "me" ? <><b>{leader && !iLead ? leader.name : "Toi"} :</b> {l.text}</> : l.who === "sys" ? l.text : l.text}
+              {l.who === "me" ? <><b>{leader && !iLead ? leader.name : "Toi"} :</b> {typo(l.text)}</> : typo(l.text)}
             </p>
           );
         })}
         <div ref={endRef} />
       </div>
-      {!ended && iLead && (options.length > 0 || call.input) && (
+      {canSay && (
         <div className="cs-say" role="group" aria-label="Que répondre ?">
           {typing && call.input ? (
             <form
@@ -730,7 +980,7 @@ export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
           )}
         </div>
       )}
-      {pad && !ended ? (
+      {pad && !over ? (
         <div className="cs-pad">
           <div className="cs-paddigits num" aria-live="polite">{padDigits}</div>
           <div className="cs-padkeys">
@@ -748,25 +998,100 @@ export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
           </div>
         </div>
       ) : (
-        <div className={`cs-grid${!iLead || ended ? " dim" : ""}`}>
-          <GridBtn label="haut-parleur" on={speaker} onClick={() => setSpeaker((s) => !s)} icon={<SpeakerGlyph />} disabled={ended} />
-          <GridBtn label="vidéo" onClick={() => toast({ text: "La vidéo est coupée : la cellule n’a pas de lumière flatteuse.", tone: "info" })} icon={<CamGlyph />} disabled={ended} />
-          <GridBtn label="silence" on={muted} onClick={() => setMuted((m) => !m)} icon={<MuteGlyph />} disabled={ended} />
-          <GridBtn label="ajouter" onClick={() => toast({ text: "Conférence à trois ? Le commandant Morel écoute déjà.", tone: "info" })} icon={<AddGlyph />} disabled={ended || !iLead} />
+        <div className={`cs-grid${!iLead || over ? " dim" : ""}`}>
+          <GridBtn label="haut-parleur" on={speaker} onClick={() => setSpeaker((s) => !s)} icon={<SpeakerGlyph />} disabled={over} />
+          <GridBtn label="FaceTemps" onClick={() => void sysAlert({ title: "Appel vidéo impossible", message: "La connexion est trop faible pour passer un appel vidéo." })} icon={<CamGlyph />} disabled={over || outRinging} />
+          <GridBtn label="silence" on={muted} onClick={() => setMuted((m) => !m)} icon={<MuteGlyph />} disabled={over} />
+          <GridBtn label="attente" on={held} onClick={() => setHeld((h) => !h)} icon={<HoldGlyph />} disabled={over || outRinging || !iLead} />
           <span className="cs-endcell">
-            {iLead && !ended ? (
+            {iLead && !over ? (
               <button className="cs-end" onClick={hang} disabled={busy} aria-label="Raccrocher"><Ico name="hangup" size={36} /></button>
-            ) : !ended && !leader ? (
+            ) : !over && !leader ? (
               <button className="cs-end take" onClick={() => run(() => act({ type: "call-takeover" }))} aria-label="Reprendre l’appel"><Ico name="phone" size={32} /></button>
             ) : (
-              <button className="cs-end leave" onClick={onMinimize} aria-label={ended ? "Fermer" : "Quitter l’écran d’appel"}><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+              <button className="cs-end leave" onClick={onMinimize} aria-label={over ? "Fermer" : "Quitter l’écran d’appel"}><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
             )}
-            <small>{iLead && !ended ? "fin" : !ended && !leader ? "reprendre" : ended ? "fermer" : "quitter"}</small>
+            <small>{iLead && !over ? "fin" : !over && !leader ? "reprendre" : over ? "fermer" : "quitter"}</small>
           </span>
-          <GridBtn label="clavier" onClick={() => setPad(true)} icon={<GridGlyph />} disabled={ended} />
+          <GridBtn label="clavier" onClick={() => setPad(true)} icon={<GridGlyph />} disabled={over} />
         </div>
       )}
-      {!ended && !iLead && leader && <p className="cs-note">{leader.name} parle pour vous tous. Soufflez-lui les réponses : vous êtes dans la même pièce !</p>}
+      {chip && <p className="cs-team" role="status">{chip}</p>}
+    </div>
+  );
+}
+
+/** Appel composé au clavier vers un numéro hors annuaire (géré sur cet appareil seulement). */
+function LocalCall({ c, onClose }: { c: LocalCallT; onClose: () => void }) {
+  const [t0, setT0] = useState(() => Date.now());
+  const [now, setNow] = useState(t0);
+  const [endedAt, setEndedAt] = useState<number | null>(null);
+  const [speaker, setSpeaker] = useState(false);
+  const [muted, setMuted] = useState(false);
+  useEffect(() => {
+    const i = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(i);
+  }, []);
+  const ringFor = c.kind === "hold" ? 2600 : c.kind === "unassigned" ? 1500 : 0;
+  const ringing = c.kind !== "fail" && !endedAt && now - t0 < ringFor;
+  const answered = c.kind !== "fail" && now - t0 >= ringFor;
+  // L’annonce d’un numéro non attribué passe deux fois, puis le réseau coupe.
+  const autoEnd = c.kind === "unassigned" ? t0 + ringFor + 9000 : null;
+  const over = c.kind === "fail" || (endedAt !== null && now >= endedAt) || (autoEnd !== null && now >= autoEnd);
+  useEffect(() => {
+    if (!ringing) return;
+    startDialTone();
+    return () => stopDialTone();
+  }, [ringing]);
+  useEffect(() => {
+    setHiss(answered && !over && c.kind === "hold" ? (speaker ? 0.045 : 0.022) : 0);
+  }, [answered, over, speaker, c.kind]);
+  useEffect(() => () => setHiss(0), []);
+  useEffect(() => {
+    if (!over || c.kind === "fail") return;
+    playHangup();
+    const i = setTimeout(onClose, 1800);
+    return () => clearTimeout(i);
+  }, [over, c.kind, onClose]);
+  const secs = answered ? Math.floor((Math.min(now, endedAt ?? autoEnd ?? now) - t0 - ringFor) / 1000) : 0;
+  const chrono = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+  const status = c.kind === "fail" ? "Échec de l’appel" : over ? "Appel terminé" : ringing ? "appel…" : chrono;
+  const title = c.name ?? c.number;
+  return (
+    <div className={`cs${over ? " ended" : ""}`} role="dialog" aria-label={`Appel : ${title}`} style={{ ["--cc" as string]: "#636366" }}>
+      <StatusBar />
+      <div className="cs-bar" />
+      <div className="cs-head small">
+        <h2 className="num">{title}</h2>
+        {c.name && <span className="cs-sub num">{c.number}</span>}
+        <span className="cs-sub">{status}</span>
+      </div>
+      <div className="cs-subs" aria-live="polite">
+        {answered && c.line && <span className="cs-live">Sous-titres en direct</span>}
+        {answered && c.line && <p className="cs-line them">{typo(c.line)}</p>}
+      </div>
+      {c.kind === "fail" ? (
+        <div className="cs-ringbtns">
+          <button className="cs-big" onClick={onClose}>
+            <i className="gray"><XGlyph /></i>Annuler
+          </button>
+          <button className="cs-big" onClick={() => { setT0(Date.now()); setNow(Date.now()); hud({ icon: "phone", text: "Échec de l’appel" }); }}>
+            <i className="g"><Ico name="phone" size={34} /></i>Rappeler
+          </button>
+        </div>
+      ) : (
+        <div className={`cs-grid${over ? " dim" : ""}`}>
+          <GridBtn label="haut-parleur" on={speaker} onClick={() => setSpeaker((s) => !s)} icon={<SpeakerGlyph />} disabled={over} />
+          <GridBtn label="FaceTemps" onClick={() => undefined} icon={<CamGlyph />} disabled />
+          <GridBtn label="silence" on={muted} onClick={() => setMuted((m) => !m)} icon={<MuteGlyph />} disabled={over} />
+          <GridBtn label="ajouter" onClick={() => undefined} icon={<AddGlyph />} disabled />
+          <span className="cs-endcell">
+            <button className="cs-end" onClick={() => (over ? onClose() : setEndedAt(Date.now()))} aria-label="Raccrocher"><Ico name="hangup" size={36} /></button>
+            <small>fin</small>
+          </span>
+          <GridBtn label="clavier" onClick={() => undefined} icon={<GridGlyph />} disabled />
+        </div>
+      )}
     </div>
   );
 }
@@ -801,10 +1126,7 @@ function SlideToAnswer({ onDone, disabled }: { onDone: () => void; disabled?: bo
     } else setX(0);
   };
   return (
-    <div
-      ref={track}
-      className="cs-slide"
-    >
+    <div ref={track} className="cs-slide">
       <span className="cs-slidetxt" style={{ opacity: 1 - x / max() }}>glisser pour répondre</span>
       <button
         className="cs-knob"
