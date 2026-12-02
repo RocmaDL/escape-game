@@ -434,8 +434,12 @@ function finishCall(game: GameState, ctx: EngineCtx, call: CallState, reason: Ca
 function startIncomingCall(game: GameState, ctx: EngineCtx, contact: string) {
   // Le rappel de Jojo n’a plus d’objet une fois la photo défloutée.
   if (contact === "jojo" && game.flags.deblurred) return;
-  if (game.call && game.call.state !== "ended") {
-    // Ligne occupée : on retente dans 30 s.
+  // Ligne occupée, ou conversation qui vient de se finir (son écran « Appel terminé » est encore
+  // affiché, `endedAt` peut même être un peu dans le futur) : on retente dans 30 s. Sans ce
+  // délai, un rappel en attente sonnait aussitôt et sa bannière « Appel entrant » passait
+  // par-dessus l’appel qu’on venait d’avoir (partie à l’aveugle, appel de Jojo).
+  const prev = game.call;
+  if (prev && (prev.state !== "ended" || (!!prev.answeredAt && ctx.now - (prev.endedAt ?? 0) < 8000))) {
     game.scheduled.push({ id: nextId(game, "s"), at: ctx.now + 30_000, trigger: `__call:${contact}`, step: 0 });
     return;
   }
@@ -478,6 +482,11 @@ function unanswered(game: GameState, ctx: EngineCtx, contact: string, reason: "d
 function deliverVoicemail(game: GameState, ctx: EngineCtx, m: MsgItem) {
   game.dynItems[m.id] = { ...m, t: ctx.now };
   addNotif(game, ctx.now, { app: "telephone", title: "Nouveau message vocal", body: `${m.from} · ${m.voice?.duration ?? ""}`, link: "#/telephone/messagerie" });
+}
+
+/** On a parlé à ce contact : ses rappels en attente (manqué, ligne occupée) n’ont plus d’objet. */
+function dropRecalls(game: GameState, contact: string) {
+  game.scheduled = game.scheduled.filter((s) => s.trigger !== `__call:${contact}`);
 }
 
 // Les rappels « ligne occupée » passent par un pseudo-déclencheur.
@@ -795,6 +804,7 @@ export function applyAction(game: GameState, ctx: EngineCtx, playerId: string, a
         turn: 0,
       };
       game.call = call;
+      dropRecalls(game, action.contact);
       addJournal(game, ctx.now, { kind: "call", by: me.id, text: `appelle ${CONTACT_NAMES[action.contact]}. Les autres peuvent suivre l’appel.`, link: "#/call" });
       applyDialogue(game, ctx, call, onConnect(action.contact, callCtx(game, "out")), me.id);
       return { ok: true };
@@ -806,6 +816,7 @@ export function applyAction(game: GameState, ctx: EngineCtx, playerId: string, a
       call.state = "active";
       call.leaderId = me.id;
       call.answeredAt = ctx.now;
+      dropRecalls(game, call.contact);
       addJournal(game, ctx.now, { kind: "call", by: me.id, text: `a décroché : appel de ${CONTACT_NAMES[call.contact]}.`, link: "#/call" });
       applyDialogue(game, ctx, call, onConnect(call.contact, callCtx(game, "in")), me.id);
       return { ok: true };

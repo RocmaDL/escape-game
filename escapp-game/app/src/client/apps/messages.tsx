@@ -95,8 +95,8 @@ function useListPrefs(app: "messages" | "whatsup") {
   return [p, update] as const;
 }
 
-export function MessagesApp({ app, thread }: { app: "messages" | "whatsup"; thread?: string }) {
-  if (app === "whatsup") return thread ? <WaConversation threadId={thread} /> : <WaHome />;
+export function MessagesApp({ app, thread, focus }: { app: "messages" | "whatsup"; thread?: string; focus?: string }) {
+  if (app === "whatsup") return thread ? <WaConversation key={thread} threadId={thread} focus={focus} /> : <WaHome />;
   return thread ? <ImConversation threadId={thread} /> : <ImList />;
 }
 
@@ -1196,11 +1196,27 @@ function ImComposer({ threadId, placeholder }: { threadId: string; placeholder: 
   );
 }
 
+/* L’aide de l’avocat se demande en un toucher, juste sous le champ : en partie à l’aveugle, deux
+   aides sont parties sur un toucher destiné au champ. Elle passe donc par une feuille d’actions
+   (« Demander », « Annuler »), sans coût ni pénalité de plus. */
+async function confirmHint(): Promise<boolean> {
+  const r = await actionSheet({
+    title: "Demander un indice ?",
+    message: "Maître Lacombe-Fontaine vous répondra dans la conversation.",
+    actions: [{ id: "ask", label: "Demander un indice" }],
+  });
+  return r === "ask";
+}
+
 function QuickType({ options, busy, onPick, wa }: { options: { id: string; label: string }[]; busy: boolean; onPick: (o: { id: string; label: string }) => void; wa?: boolean }) {
+  const pick = async (o: { id: string; label: string }) => {
+    if (o.id === "hint" && !(await confirmHint())) return;
+    onPick(o);
+  };
   return (
     <div className={`qt${wa ? " wa" : ""}${options.length > 2 ? " many" : ""}`} role="group" aria-label="Réponses suggérées">
       {options.map((o) => (
-        <button key={o.id} disabled={busy} onClick={() => onPick(o)}>
+        <button key={o.id} disabled={busy} onClick={() => void pick(o)}>
           {o.label}
         </button>
       ))}
@@ -1340,7 +1356,16 @@ function WaChats({ rows }: { rows: ReturnType<typeof useWaThreads> }) {
   const unreadCount = rows.filter((r) => r.unread > 0 && !r.t.archived).length;
   const shown = (arch ? archived : rows.filter((r) => !r.t.archived))
     .filter((r) => (filter === "unread" ? r.unread > 0 : filter === "groups" ? r.t.group : filter === "fav" ? fav(r.t) : true))
-    .filter((r) => !needle || r.t.title.toLowerCase().includes(needle) || r.list.some((m) => previewText(m).toLowerCase().includes(needle)));
+    .filter((r) => !needle || r.t.title.toLowerCase().includes(needle));
+  // Recherche façon WhatsApp : les discussions dont le nom correspond, puis chaque message qui
+  // contient le mot ; toucher un message ouvre la discussion sur ce message (bible : énigme 6).
+  const found = needle && !arch
+    ? rows.flatMap(({ t: th, list }) =>
+        list
+          .filter((m): m is MsgItem => m.kind === "msg" && !m.system && !m.deleted && !!m.text && m.text.toLowerCase().includes(needle))
+          .map((m) => ({ th, m })),
+      ).sort((a, b) => atKey(b.m.at) - atKey(a.m.at) || b.m.t - a.m.t).slice(0, 40)
+    : [];
   const t = now();
   return (
     <>
@@ -1427,8 +1452,24 @@ function WaChats({ rows }: { rows: ReturnType<typeof useWaThreads> }) {
               </SwipeActions>
             );
           })}
-          {!shown.length && <p className="empty">{filter === "unread" ? "Aucune discussion non lue." : "Aucun résultat."}</p>}
+          {!shown.length && !found.length && <p className="empty">{filter === "unread" ? "Aucune discussion non lue." : "Aucun résultat."}</p>}
         </div>
+        {found.length > 0 && (
+          <div className="wa-found">
+            <h3 className="wa-found-h">Messages</h3>
+            {found.map(({ th, m }) => (
+              <button key={m.id} className="wa-row wa-hit" onClick={() => go(`#/whatsup/${th.id}/${m.id}`)} aria-label={`Message de ${m.from === "me" ? "vous" : m.from} dans ${th.title}`}>
+                <span className="wa-row-main">
+                  <span className="wa-row-top">
+                    <b>{th.title}</b>
+                    <span className="num wa-row-time">{listTime(m.at)}</span>
+                  </span>
+                  <span className="wa-row-prev wa-hit-txt">{typo(`${m.from === "me" ? "Vous : " : th.group ? `${m.from} : ` : ""}${snippet(m.text ?? "", needle)}`)}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
         {!arch && <p className="wa-e2e">🔒 Vos messages personnels sont chiffrés de bout en bout.</p>}
       </div>
       {compose && <NewMessageSheet app="whatsup" onClose={() => setCompose(false)} />}
@@ -1583,7 +1624,14 @@ function lastSeen(list: ConvItem[], th: Thread, typing: boolean, now: number) {
   return `vu le ${fmtList(inc.at)}`;
 }
 
-function WaConversation({ threadId }: { threadId: string }) {
+/** Extrait centré sur le mot cherché, comme les résultats de recherche de WhatsApp. */
+function snippet(text: string, needle: string) {
+  const i = text.toLowerCase().indexOf(needle);
+  if (i < 28) return text;
+  return `…${text.slice(text.lastIndexOf(" ", i - 18) + 1)}`;
+}
+
+function WaConversation({ threadId, focus }: { threadId: string; focus?: string }) {
   const { state, markSeen, now, act } = useGame();
   useTicker(2000);
   const th = state.threads.find((t) => t.id === threadId);
@@ -1599,9 +1647,27 @@ function WaConversation({ threadId }: { threadId: string }) {
     markSeen(threadId, (last?.t ?? 0) + 1);
   }, [threadId, last?.t, markSeen]);
   const typing = state.typing.includes(threadId);
+  // Ouverte depuis un résultat de recherche : on se place sur le message et on le surligne un
+  // instant (recherche de Messages d’iOS) ; sinon, en bas du fil comme d’habitude.
+  const [hl, setHl] = useState<string | null>(null);
+  const focused = useRef<string | null>(null);
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
-  }, [list.length, typing]);
+    if (focus && focused.current !== focus) {
+      const el = document.querySelector(`[data-mid="${CSS.escape(focus)}"]`);
+      if (el) {
+        focused.current = focus;
+        el.scrollIntoView({ block: "center" });
+        setHl(focus);
+        return;
+      }
+    }
+    if (!focus) endRef.current?.scrollIntoView({ block: "end" });
+  }, [list.length, typing, focus]);
+  useEffect(() => {
+    if (!hl) return;
+    const tm = setTimeout(() => setHl(null), 2000);
+    return () => clearTimeout(tm);
+  }, [hl]);
   if (!th) return <Missing app="whatsup" />;
   const rows = buildRows(list, th, 100000);
   const t = now();
@@ -1641,7 +1707,7 @@ function WaConversation({ threadId }: { threadId: string }) {
         <div className="wa-conv" aria-live="polite">
           <p className="wa-sys">🔒 Les messages et les appels sont chiffrés de bout en bout. Personne en dehors de cette discussion, pas même WhatsUp, ne peut les lire ou les écouter.</p>
           {rows.map((r) => (
-            <WaRow key={r.m.id} r={r} th={th} list={list} react={taps[r.m.id]} onMenu={() => setMenu(r.m)} ticks={r.out ? tickState(r.m, threadId, t, typing) : undefined} />
+            <WaRow key={r.m.id} r={r} th={th} list={list} react={taps[r.m.id]} hl={hl === r.m.id} onMenu={() => setMenu(r.m)} ticks={r.out ? tickState(r.m, threadId, t, typing) : undefined} />
           ))}
           {typing && (
             <div className="wa-line in">
@@ -1658,7 +1724,7 @@ function WaConversation({ threadId }: { threadId: string }) {
   );
 }
 
-function WaRow({ r, th, list, react, onMenu, ticks }: { r: Row; th: Thread; list: ConvItem[]; react?: string; onMenu: () => void; ticks?: "sent" | "delivered" | "read" }) {
+function WaRow({ r, th, list, react, hl, onMenu, ticks }: { r: Row; th: Thread; list: ConvItem[]; react?: string; hl?: boolean; onMenu: () => void; ticks?: "sent" | "delivered" | "read" }) {
   const lp = useLongPress(onMenu);
   const { m, out, pos } = r;
   const firstOfRun = pos === "single" || pos === "first";
@@ -1691,7 +1757,7 @@ function WaRow({ r, th, list, react, onMenu, ticks }: { r: Row; th: Thread; list
   return (
     <>
       {day}
-      <div className={`wa-line ${out ? "out" : "in"} ${pos}${reacts.length ? " reacted" : ""}`} {...lp}>
+      <div className={`wa-line ${out ? "out" : "in"} ${pos}${reacts.length ? " reacted" : ""}${hl ? " hl" : ""}`} data-mid={m.id} {...lp}>
         <div className={`wa-b ${out ? "out" : "in"} ${pos}${firstOfRun ? " first-tail" : ""}${m.voice ? " voice" : ""}${big ? " big" : ""}${m.deleted ? " deleted" : ""}`}>
           {out && m.by && firstOfRun && <SentBy id={m.by} wa />}
           {th.group && !out && firstOfRun && <span className="wa-name" style={{ color: waColor(m.from) }}>{m.from}</span>}

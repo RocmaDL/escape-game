@@ -59,6 +59,15 @@ export function go(path: string) {
   }
 }
 
+/**
+ * Retour à l’écran d’accueil, toujours sur la page 1 (iOS) : l’accueil reste monté sous les
+ * applis et gardait le panneau quitté, d’où un retour sur la Bibliothèque d’apps.
+ */
+export function goHome() {
+  window.dispatchEvent(new Event("afw:home"));
+  go("#/");
+}
+
 function toHash(p: string) {
   return p.startsWith("#") ? p : `#/${p.replace(/^\//, "")}`;
 }

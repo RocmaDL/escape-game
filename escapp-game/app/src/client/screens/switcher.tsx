@@ -10,7 +10,7 @@ import "./switcher.css";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AppId } from "@/shared/types";
 import { renderApp } from "../apps/registry";
-import { go } from "../router";
+import { go, goHome } from "../router";
 import { haptic } from "../sound";
 import { AppIcon, APP_NAMES } from "../ui/icons";
 import { reducedMotion, setSys, useSys, Wallpaper } from "../ui/ios";
@@ -145,14 +145,14 @@ export function AppSwitcher({ currentApp }: { currentApp: string }) {
       snaps.delete(app);
       setList((l) => l.filter((x) => x.app !== app));
       setGone(null);
-      if (app === currentApp) go("#/");
+      if (app === currentApp) goHome();
     }, 260);
   };
 
   return (
     <div className="asw" role="dialog" aria-modal="true" aria-label="Applis ouvertes">
       <Wallpaper variant="home" />
-      <button className="asw-bg" aria-label="Revenir à l’écran d’accueil" onClick={() => { closeSwitcher(); go("#/"); }} />
+      <button className="asw-bg" aria-label="Revenir à l’écran d’accueil" onClick={() => { closeSwitcher(); goHome(); }} />
       {list.length === 0 ? (
         <p className="asw-empty">Aucune app récente</p>
       ) : (
