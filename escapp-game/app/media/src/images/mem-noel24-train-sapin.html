@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><title>mem-noel24-train-sapin</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-maison.js"></script>
+<script>
+// Mer. 25 déc. 2024, 19 h 05 — Noël chez les Delattre : le circuit de train miniature autour du sapin, vu d’en haut
+// (Max debout sur une chaise), guirlande allumée ; une patte rousse entre dans le cadre en bas à droite pour attraper
+// la locomotive. Biscotte est du voyage.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2427);
+  const r = PH.rng(9);
+  const f = M.cv(), x = M.cx(f);
+  // parquet en chevrons clair
+  x.drawImage(M.T.wood({ w: 1024, h: 1024, base: [168, 120, 74], dark: [110, 72, 40], seed: 8, planks: 90, plankLen: 520, gloss: 0.35 }), -40, 0, 1180, 1440);
+  const cx = 520, cy = 650;
+  // tapis de sapin en feutre rouge (bord festonné), sous les branches
+  x.fillStyle = "#8e1820"; x.beginPath(); for (let k = 0; k <= 48; k++) { const a = (k / 48) * 6.283, R = 380 + (k % 2 ? 0 : 18); x.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R * 0.96); } x.fill();
+  x.fillStyle = "rgba(255,255,255,.9)"; for (let k = 0; k < 48; k += 2) { const a = (k / 48) * 6.283; x.beginPath(); x.arc(cx + Math.cos(a) * 372, cy + Math.sin(a) * 357, 6, 0, 7); x.fill(); }
+  // circuit ovale : traverses en bois, deux rails en acier
+  const RX = 470, RY = 520, TCX = 540, TCY = 690;
+  for (let k = 0; k < 120; k++) { const a = (k / 120) * 6.283, px = TCX + Math.cos(a) * RX, py = TCY + Math.sin(a) * RY, ang = Math.atan2(Math.cos(a) * RY, -Math.sin(a) * RX);
+    x.save(); x.translate(px, py); x.rotate(ang + Math.PI / 2); x.fillStyle = "#4a3426"; x.fillRect(-24, -5, 48, 10); x.fillStyle = "rgba(255,255,255,.08)"; x.fillRect(-24, -5, 48, 2); x.restore(); }
+  for (const d of [-14, 14]) { x.strokeStyle = "#5a5e66"; x.lineWidth = 6; x.beginPath(); x.ellipse(TCX, TCY, RX + d, RY + d, 0, 0, 7); x.stroke(); x.strokeStyle = "rgba(230,232,240,.8)"; x.lineWidth = 2; x.beginPath(); x.ellipse(TCX, TCY, RX + d - 1, RY + d - 1, 0, 0, 7); x.stroke(); }
+  // trains : locomotive noire (chaudière, cabine, cheminée) et deux wagons, sur l’arc en bas à droite
+  const onTrack = (a) => [TCX + Math.cos(a) * RX, TCY + Math.sin(a) * RY, Math.atan2(Math.cos(a) * RY, -Math.sin(a) * RX)];
+  const car = (a, L, draw) => { const [px, py, ang] = onTrack(a); x.save(); x.translate(px, py); x.rotate(ang); M.blob(x, 6, 10, L * 0.55, 30, 0.55, 8); draw(L); x.restore(); };
+  car(0.95, 150, (L) => { x.fillStyle = "#7a1c1c"; x.fillRect(-L / 2, -32, L, 64); x.fillStyle = "#2a4a2a"; x.beginPath(); x.roundRect(-L / 2 + 6, -36, L - 12, 72, 8); x.fill(); x.fillStyle = "rgba(255,255,255,.18)"; x.fillRect(-L / 2 + 10, -30, L - 20, 10); });
+  car(1.15, 140, (L) => { x.fillStyle = "#3a2a20"; x.fillRect(-L / 2, -30, L, 60); x.fillStyle = "#8a5a34"; for (let k = 0; k < 6; k++) x.fillRect(-L / 2 + 6 + k * 22, -26, 18, 52); });
+  car(1.38, 190, (L) => {
+    const g = x.createLinearGradient(0, -34, 0, 34); g.addColorStop(0, "#5a5a62"); g.addColorStop(0.35, "#1a1a1e"); g.addColorStop(1, "#060608");
+    x.fillStyle = g; x.beginPath(); x.roundRect(-L / 2, -30, L * 0.66, 60, 26); x.fill(); // chaudière
+    x.fillStyle = "#121214"; x.fillRect(L * 0.12, -40, L * 0.36, 80); x.fillStyle = "#2a2a30"; x.fillRect(L * 0.14, -36, L * 0.32, 72); // cabine (toit)
+    x.fillStyle = "#b02020"; x.fillRect(-L / 2 - 8, -36, 10, 72); // tampon rouge
+    x.fillStyle = "#222"; x.beginPath(); x.arc(-L * 0.32, 0, 13, 0, 7); x.fill(); x.fillStyle = "#555"; x.beginPath(); x.arc(-L * 0.32, -3, 6, 0, 7); x.fill(); // cheminée
+    x.fillStyle = "#d8b050"; x.beginPath(); x.arc(-L * 0.05, 0, 8, 0, 7); x.fill(); // dôme laiton
+  });
+  // sapin vu d’en haut : étages de branches en étoile, aiguilles, ombre au cœur
+  const tree = M.cv(), t = M.cx(tree);
+  const tiers = [[410, 10, 0.0], [340, 9, 0.3], [265, 8, 0.1], [190, 6, 0.5], [115, 5, 0.2]];
+  for (const [R, n, off] of tiers) {
+    for (let b = 0; b < n * 2; b++) { const a0 = ((b + off * 2 + (r() - 0.5) * 0.6) / (n * 2)) * 6.283, len = R * (0.75 + r() * 0.3);
+      for (let k = 0; k < 520; k++) { const u = Math.pow(r(), 0.7), along = u * len, side = (r() - 0.5) * (30 + u * 70);
+        const px = cx + Math.cos(a0) * along - Math.sin(a0) * side, py = cy + Math.sin(a0) * along + Math.cos(a0) * side;
+        const shade = (0.35 + 0.75 * u) * (R / 360 * 0.5 + 0.6), ang = a0 + (side > 0 ? 0.9 : -0.9) + (r() - 0.5) * 0.5, L = 10 + r() * 12;
+        t.strokeStyle = M.rgba([28 * shade, 78 * shade + r() * 14, 44 * shade], 0.9); t.lineWidth = 2.2; t.beginPath(); t.moveTo(px, py); t.lineTo(px + Math.cos(ang) * L, py + Math.sin(ang) * L); t.stroke(); }
+    }
+    // ombre portée de l’étage du dessus
+    const sg = t.createRadialGradient(cx, cy, 0, cx, cy, R * 0.7); sg.addColorStop(0, "rgba(0,0,0,.45)"); sg.addColorStop(1, "rgba(0,0,0,0)"); t.fillStyle = sg; t.beginPath(); t.arc(cx, cy, R * 0.7, 0, 7); t.fill();
+  }
+  // boules (reflets) et ampoules de la guirlande
+  const boules = [[200, 40, 40], [210, 170, 60], [230, 230, 236], [60, 90, 180]];
+  for (let k = 0; k < 34; k++) { const a = r() * 6.283, d = 60 + Math.sqrt(r()) * 300, bx = cx + Math.cos(a) * d, by = cy + Math.sin(a) * d, R = 14 + r() * 12, c = boules[k % 4];
+    const g = t.createRadialGradient(bx - R * 0.35, by - R * 0.4, 1, bx, by, R); g.addColorStop(0, "#fff"); g.addColorStop(0.25, M.rgba(c)); g.addColorStop(1, M.rgba(c.map((v) => v * 0.3))); t.fillStyle = g; t.beginPath(); t.arc(bx, by, R, 0, 7); t.fill(); }
+  // pointe (étoile dorée), la plus proche de l’objectif
+  t.fillStyle = "#e8c050"; t.beginPath(); for (let q = 0; q < 10; q++) { const a = (q / 10) * 6.283 - 1.57, rr = q % 2 ? 22 : 54; t.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } t.fill();
+  x.drawImage(tree, 0, 0);
+  const lights = M.cv(), l = M.cx(lights);
+  for (let k = 0; k < 75; k++) { const a = r() * 6.283, d = 40 + Math.sqrt(r()) * 360; M.glow(l, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 16, [255, 196, 120], 0.95); }
+  // patte rousse en bas à droite, vers la locomotive
+  const paw = M.cv(), pw = M.cx(paw);
+  const [lx, ly] = onTrack(1.38);
+  MAISON.patte(pw, [[1150, 1560], [1000, 1460], [lx + 150, ly + 110], [lx + 30, ly + 20]], 120, { seed: 4, light: 1.05 });
+  const img = M.stack([{ cv: f, blur: 2, light: 1 }, { cv: lights, blur: 3, light: 1.3, add: true }, { cv: paw, blur: 10, light: 0.95, shake: { dx: -22, dy: -18, steps: 7 } }]);
+  M.light(img, (u, v) => { const g = 0.5 + 0.7 * Math.exp(-((u - 0.5) ** 2 + (v - 0.45) ** 2) * 3); return [g * 1.12, g * 0.98, g * 0.8]; });
+  const cv = await M.develop(img, { profile: "indoor", iso: 1600, exposure: 1.05, bloom: 0.45, bloomT: 0.55, tilt: -4, hdr: 0.4 });
+  M.finish(cv);
+});
+</script>

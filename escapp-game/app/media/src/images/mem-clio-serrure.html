@@ -1,0 +1,81 @@
+<!doctype html><meta charset="utf-8"><title>mem-clio-serrure</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script>
+<script>
+// Sam. 10 févr. 2024, 9 h 40 — parking de l’Hyper Nordis, gel : la poignée de la portière passager de la Clio grise
+// (2011), couverte de givre, un morceau de scotch argenté en travers. Le parking et le magasin flous au fond.
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2410);
+  const r = PH.rng(4), n = M.N(12), n2 = M.N(31);
+  // fond : parking sous un ciel blanc de février, façade du magasin et son enseigne rouge, voitures, lampadaires
+  const bg = M.cv(), b = M.cx(bg);
+  const ciel = b.createLinearGradient(0, 0, 0, 260); ciel.addColorStop(0, "#d8dde4"); ciel.addColorStop(1, "#c4c8cc"); b.fillStyle = ciel; b.fillRect(0, 0, W, 300);
+  b.fillStyle = "#b8b0a2"; b.fillRect(0, 150, W, 110); b.fillStyle = "#9a9488"; b.fillRect(0, 240, W, 20);
+  b.fillStyle = "#c8202a"; b.fillRect(520, 168, 380, 56); M.text(b, "HYPER NORDIS", 710, 210, { size: 44, weight: 800, color: [250, 246, 240], align: "center" });
+  for (const lx of [120, 470, 980]) { b.fillStyle = "#6a6e74"; b.fillRect(lx, 40, 10, 240); b.fillRect(lx - 30, 40, 60, 10); }
+  const cars = [[60, [60, 64, 72]], [260, [170, 30, 30]], [430, [210, 214, 220]], [640, [40, 60, 110]], [860, [140, 144, 150]]];
+  for (const [cx0, c] of cars) { b.fillStyle = M.rgba(c); b.beginPath(); b.roundRect(cx0, 250, 180, 60, 18); b.fill(); b.fillStyle = "rgba(30,40,50,.6)"; b.fillRect(cx0 + 30, 236, 110, 26); }
+  b.fillStyle = "#7a7c80"; b.fillRect(0, 300, W, 120);
+  // portière : peinture gris métallisé, givre, vitre givrée en haut, nervure, poignée
+  const door = M.cv(), x = M.cx(door);
+  const roofY = 230, winY0 = 250, winY1 = 520, cre = 820;
+  // vitre latérale (sombre, reflet du ciel) puis joint noir
+  const vg = x.createLinearGradient(0, winY0, 0, winY1); vg.addColorStop(0, "#8a929c"); vg.addColorStop(1, "#3e444c"); x.fillStyle = vg; x.beginPath(); x.moveTo(0, winY0 + 30); x.lineTo(W, winY0); x.lineTo(W, winY1); x.lineTo(0, winY1); x.fill();
+  x.fillStyle = "#18191c"; x.fillRect(0, winY1, W, 22); x.fillStyle = "#2a2c30"; x.fillRect(0, roofY, W, winY0 - roofY + 8);
+  // panneau de porte
+  const pg = x.createLinearGradient(0, winY1 + 22, 0, H); pg.addColorStop(0, "#8c929a"); pg.addColorStop(0.35, "#6c727a"); pg.addColorStop(0.55, "#7a8088"); pg.addColorStop(0.58, "#4a5058"); pg.addColorStop(1, "#3a4048");
+  x.fillStyle = pg; x.fillRect(0, winY1 + 22, W, H);
+  // nervure (ligne de caisse) : reflet au-dessus, ombre dessous
+  x.fillStyle = "rgba(255,255,255,.28)"; x.beginPath(); x.moveTo(0, cre - 6); x.lineTo(W, cre - 40); x.lineTo(W, cre - 30); x.lineTo(0, cre + 4); x.fill();
+  x.fillStyle = "rgba(0,0,0,.22)"; x.beginPath(); x.moveTo(0, cre + 4); x.lineTo(W, cre - 30); x.lineTo(W, cre); x.lineTo(0, cre + 40); x.fill();
+  // paillettes du métallisé
+  const id = x.getImageData(0, winY1 + 22, W, H - winY1 - 22), d = id.data;
+  for (let i = 0; i < d.length; i += 4) { const k = 1 + (r() - 0.5) * 0.09; d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; }
+  x.putImageData(id, 0, winY1 + 22);
+  // jour entre la porte avant et la porte arrière (à droite)
+  x.strokeStyle = "#141518"; x.lineWidth = 5; x.beginPath(); x.moveTo(990, winY1 + 22); x.quadraticCurveTo(1010, 1000, 975, H); x.stroke();
+  x.strokeStyle = "rgba(255,255,255,.2)"; x.lineWidth = 2; x.beginPath(); x.moveTo(982, winY1 + 22); x.quadraticCurveTo(1002, 1000, 967, H); x.stroke();
+  // poignée : cuvette en retrait (sombre), poignée en couleur de caisse, barillet chromé à gauche
+  const hx = 470, hy = 940;
+  x.fillStyle = "rgba(0,0,0,.45)"; x.filter = "blur(6px)"; x.beginPath(); x.ellipse(hx + 20, hy + 26, 230, 66, -0.03, 0, 7); x.fill(); x.filter = "none";
+  const cup = x.createLinearGradient(0, hy - 60, 0, hy + 70); cup.addColorStop(0, "#2a2e34"); cup.addColorStop(1, "#6a7078"); x.fillStyle = cup; x.beginPath(); x.ellipse(hx + 10, hy + 6, 220, 58, -0.03, 0, 7); x.fill();
+  const hg = x.createLinearGradient(0, hy - 46, 0, hy + 40); hg.addColorStop(0, "#d4d8de"); hg.addColorStop(0.3, "#9ea4ac"); hg.addColorStop(0.75, "#6a7078"); hg.addColorStop(1, "#3e4248");
+  x.fillStyle = hg; x.beginPath(); x.roundRect(hx - 250, hy - 44, 500, 82, 40); x.fill();
+  x.strokeStyle = "rgba(0,0,0,.35)"; x.lineWidth = 3; x.stroke();
+  const kx = hx - 196, ky = hy - 4; const kg = x.createRadialGradient(kx - 8, ky - 10, 2, kx, ky, 30); kg.addColorStop(0, "#ffffff"); kg.addColorStop(0.5, "#a8acb4"); kg.addColorStop(1, "#3a3c42");
+  x.fillStyle = kg; x.beginPath(); x.arc(kx, ky, 29, 0, 7); x.fill(); x.fillStyle = "#101114"; x.beginPath(); x.roundRect(kx - 4, ky - 16, 8, 32, 3); x.fill();
+  // givre : cristaux en plaques (fBm seuillé), plus denses sur les bords et la vitre, étoiles de glace
+  const frost = M.pix(W / 2, H / 2, (X, Y) => {
+    const v = PH.fbm(n, X * 0.03, Y * 0.03, 5) * 0.5 + 0.5, fine = PH.fbm(n2, X * 0.25, Y * 0.25, 2) * 0.5 + 0.5;
+    const edge = Y * 2 < winY1 ? 0.25 : 0, a = M.clamp((v + edge - 0.56) * 2.2) * (0.5 + 0.5 * fine);
+    return [236, 242, 248, Math.round(a * 190)];
+  });
+  x.drawImage(frost, 0, 0, W, H);
+  x.lineCap = "round";
+  for (let k = 0; k < 90; k++) { const fx = r() * W, fy = winY0 + r() * (H - winY0), L = 6 + r() * 26;
+    x.strokeStyle = `rgba(245,250,255,${0.25 + r() * 0.5})`; x.lineWidth = 1 + r() * 1.2;
+    for (let q = 0; q < 6; q++) { const a = (q / 6) * 3.1416 + r() * 0.3; x.beginPath(); x.moveTo(fx - Math.cos(a) * L / 2, fy - Math.sin(a) * L / 2); x.lineTo(fx + Math.cos(a) * L / 2, fy + Math.sin(a) * L / 2); x.stroke(); } }
+  // scotch argenté (toile tramée), posé en travers de la poignée, bouts déchirés, plis
+  x.save(); x.translate(hx + 10, hy - 10); x.rotate(-0.42);
+  const tl = 560, tw = 78;
+  const tape = new Path2D(); tape.moveTo(-tl / 2, -tw / 2);
+  for (let k = 0; k <= 8; k++) tape.lineTo(-tl / 2 + (k % 2 ? 8 : 0) + r() * 6, -tw / 2 + (k / 8) * tw);
+  for (let k = 0; k <= 8; k++) tape.lineTo(tl / 2 - (k % 2 ? 10 : 0) - r() * 6, tw / 2 - (k / 8) * tw);
+  tape.closePath();
+  M.dropShadow(x, tape, { dx: 4, dy: 8, blur: 8, alpha: 0.4 });
+  x.save(); x.clip(tape);
+  const tg = x.createLinearGradient(0, -tw / 2, 0, tw / 2); tg.addColorStop(0, "#e4e6ea"); tg.addColorStop(0.45, "#b4b8be"); tg.addColorStop(0.55, "#c8ccd2"); tg.addColorStop(1, "#8a8e96"); x.fillStyle = tg; x.fillRect(-tl, -tw, tl * 2, tw * 2);
+  x.strokeStyle = "rgba(60,64,70,.18)"; x.lineWidth = 1; for (let k = -tl; k < tl; k += 6) { x.beginPath(); x.moveTo(k, -tw); x.lineTo(k + 20, tw); x.stroke(); } for (let k = -tw; k < tw; k += 7) { x.beginPath(); x.moveTo(-tl, k); x.lineTo(tl, k); x.stroke(); }
+  // le scotch épouse la poignée : bosse claire au milieu, plis aux bords de la cuvette
+  for (const [px, a] of [[-150, 0.4], [-120, -0.3], [150, 0.5], [190, -0.35], [20, 0.25]]) { x.fillStyle = a > 0 ? `rgba(255,255,255,${a * 0.6})` : `rgba(0,0,0,${-a * 0.6})`; x.beginPath(); x.moveTo(px - 4, -tw); x.lineTo(px + 10, -tw); x.lineTo(px + 22, tw); x.lineTo(px + 8, tw); x.fill(); }
+  x.fillStyle = "rgba(255,255,255,.35)"; x.fillRect(-tl, -tw / 2 + 6, tl * 2, 5);
+  x.drawImage(frost, 0, 0, 120, 120, -tl / 2, -tw / 2, 140, tw); // un peu de givre sur le bout gauche
+  x.restore(); x.restore();
+  const img = M.stack([{ cv: bg, blur: 26, light: 1.0 }, { cv: door, blur: 1.0, light: 1.0 }]);
+  // le haut (vitre et fond) plus flou : la mise au point est sur la poignée
+  const coc = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) coc[y * W + X] = y < roofY ? 0 : Math.max(0, Math.abs(y - hy) / H * 10 - 1.2);
+  const img2 = M.dofSmooth(img, coc);
+  M.light(img2, (u, v) => [0.96, 1.0, 1.08]);
+  const cv = await M.develop(img2, { profile: "overcast", iso: 125, exposure: 0.86, tilt: -5, hdr: 0.3, sat: 0.95, wb: [0.95, 1.0, 1.08] });
+  M.finish(cv);
+});
+</script>

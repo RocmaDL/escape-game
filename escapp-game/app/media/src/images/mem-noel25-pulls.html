@@ -1,0 +1,67 @@
+<!doctype html><meta charset="utf-8"><title>mem-noel25-pulls</title>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/mem-maison.js"></script>
+<script>
+// Mer. 24 déc. 2025, 22 h 50 — chez Maman, dans l’ancienne chambre de Max : trois pulls de Noël pliés en pile sur
+// le lit (housse à fleurs), du plus ancien (2023, vert au renne) au plus récent (2025, bleu au pingouin à pompon).
+M.run(async () => {
+  const W = 1080, H = 1440; M.init(W, H, 2512);
+  const f = M.cv(), x = M.cx(f), r = PH.rng(7);
+  // housse de couette : coton crème à petites fleurs roses, plis
+  const housse = M.cv(360, 360), hx = M.cx(housse);
+  hx.drawImage(M.T.fabric({ w: 360, h: 360, base: [238, 228, 214], seed: 3, weave: 2, fuzz: 0.08 }), 0, 0);
+  const rf = PH.rng(11);
+  for (let k = 0; k < 26; k++) { const fx = rf() * 360, fy = rf() * 360, s = 7 + rf() * 6;
+    for (let p = 0; p < 5; p++) { const a = (p / 5) * 6.283 + rf(); hx.fillStyle = `rgba(${200 + rf() * 30},${120 + rf() * 30},${140 + rf() * 20},.85)`; hx.beginPath(); hx.ellipse(fx + Math.cos(a) * s, fy + Math.sin(a) * s, s * 0.8, s * 0.5, a, 0, 7); hx.fill(); }
+    hx.fillStyle = "#e8c060"; hx.beginPath(); hx.arc(fx, fy, s * 0.35, 0, 7); hx.fill();
+    hx.strokeStyle = "rgba(110,150,100,.7)"; hx.lineWidth = 2.5; hx.beginPath(); hx.moveTo(fx + s, fy + s * 0.5); hx.quadraticCurveTo(fx + s * 2.2, fy + s * 1.2, fx + s * 2.6, fy + s * 2.6); hx.stroke(); }
+  M.fillPattern(x, housse, 1.1, 0.12);
+  // plis de la couette (ondulations douces)
+  for (let k = 0; k < 9; k++) { const y0 = r() * H, a = (r() - 0.5) * 0.6; x.save(); x.translate(0, y0); x.rotate(a); const g = x.createLinearGradient(0, -60, 0, 60); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(0.45, "rgba(255,255,255,.08)"); g.addColorStop(0.6, "rgba(60,30,30,.16)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(-200, -60, W + 400, 120); x.restore(); }
+  // trois jacquards
+  const C = { vert: [30, 98, 54], rouge: [168, 26, 34], creme: [236, 226, 200], brun: [112, 68, 38], clair: [178, 128, 84], noir: [24, 22, 24], bleu: [36, 66, 140], blanc: [240, 238, 232], orange: [232, 140, 40], sapin: [26, 86, 48] };
+  const renne = MAISON.grille(58, 63, (g, Cc) => {
+    MAISON.bande(g, Cc, 3, C.rouge, C.creme, "losange"); MAISON.bande(g, Cc, 52, C.rouge, C.creme, "flocon");
+    g.strokeStyle = M.rgba(C.creme); g.lineWidth = 1.7; g.lineCap = "round"; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(29 + s * 5, 23); g.lineTo(29 + s * 11, 14); g.lineTo(29 + s * 12, 7); g.moveTo(29 + s * 9, 17); g.lineTo(29 + s * 16, 14); g.stroke(); }
+    g.fillStyle = M.rgba(C.brun); g.beginPath(); g.ellipse(29, 32, 8.5, 10, 0, 0, 7); g.fill(); g.fillStyle = M.rgba(C.clair); g.beginPath(); g.ellipse(29, 40, 6.5, 5, 0, 0, 7); g.fill();
+  }, [C.vert, C.rouge, C.creme, C.brun, C.clair]);
+  const flocons = MAISON.grille(58, 63, (g, Cc) => {
+    MAISON.bande(g, Cc, 3, C.blanc, C.sapin, "sapin"); MAISON.bande(g, Cc, 52, C.blanc, C.sapin, "sapin");
+    g.fillStyle = M.rgba(C.blanc); for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) { const a = 6 + i * 11 + (j % 2) * 5, b = 17 + j * 9; g.fillRect(a - 2, b, 5, 1); g.fillRect(a, b - 2, 1, 5); g.fillRect(a - 1, b - 1, 1, 1); g.fillRect(a + 1, b + 1, 1, 1); g.fillRect(a + 1, b - 1, 1, 1); g.fillRect(a - 1, b + 1, 1, 1); }
+  }, [C.rouge, C.blanc, C.sapin]);
+  const pingouin = MAISON.grille(58, 63, (g, Cc) => {
+    MAISON.bande(g, Cc, 3, C.blanc, C.rouge, "flocon"); MAISON.bande(g, Cc, 52, C.blanc, C.rouge, "losange");
+    g.fillStyle = M.rgba(C.noir); g.beginPath(); g.ellipse(29, 36, 10, 13, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(29, 23, 7, 6.5, 0, 0, 7); g.fill();
+    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(29 + s * 10, 36, 2.5, 7, s * 0.4, 0, 7); g.fill(); }
+    g.fillStyle = M.rgba(C.blanc); g.beginPath(); g.ellipse(29, 38, 7, 10, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(29, 25, 4.5, 3.5, 0, 0, 7); g.fill();
+    g.fillStyle = M.rgba(C.orange); g.fillRect(28, 26, 3, 2); g.fillRect(29, 28, 1, 1); g.fillRect(24, 48, 4, 2); g.fillRect(31, 48, 4, 2);
+    g.fillStyle = M.rgba(C.noir); g.fillRect(26, 23, 1, 1); g.fillRect(32, 23, 1, 1);
+    // bonnet rouge à revers blanc (le pompon sera en vraie laine)
+    g.fillStyle = M.rgba(C.rouge); g.beginPath(); g.moveTo(22, 19); g.lineTo(36, 19); g.lineTo(31, 11); g.closePath(); g.fill(); g.fillStyle = M.rgba(C.blanc); g.fillRect(22, 18, 15, 2);
+  }, [C.bleu, C.noir, C.blanc, C.orange, C.rouge]);
+  const piles = [
+    { g: renne, base: C.vert, cx: 560, cy: 860, rot: 0.05, seed: 1 },
+    { g: flocons, base: C.rouge, cx: 515, cy: 790, rot: -0.04, seed: 2 },
+    { g: pingouin, base: C.bleu, cx: 545, cy: 715, rot: 0.015, seed: 3 },
+  ];
+  const pw = 640, ph = 720;
+  for (const p of piles) {
+    const tex = MAISON.tricot(p.g, { cw: 12, ch: 13, seed: p.seed * 5 }), rib = MAISON.cotes(58, p.base, { cw: 12, ch: 13, rows: 7, seed: p.seed });
+    // épaisseur du pli (tranche vue de face, plus sombre) puis le dessus
+    x.save(); x.globalAlpha = 1; MAISON.pull(x, tex, p.cx, p.cy + 34, pw, ph, { rot: p.rot, ribTex: rib, base: p.base, seed: p.seed + 10, neck: false, shadow: 0.55 }); x.restore();
+    x.save(); x.translate(p.cx, p.cy + 34); x.rotate(p.rot); x.fillStyle = "rgba(0,0,0,.38)"; x.beginPath(); x.roundRect(-pw / 2, -ph / 2, pw, ph, 40); x.fill(); x.restore();
+    MAISON.pull(x, tex, p.cx, p.cy, pw, ph, { rot: p.rot, ribTex: rib, base: p.base, seed: p.seed + 20, shadow: 0.25 });
+  }
+  // pompon du bonnet du pingouin (laine blanche en relief)
+  const top = piles[2], pl = [(31 / 58 - 0.5) * pw, (10.5 / 63 - 0.5) * ph], ca = Math.cos(top.rot), sa = Math.sin(top.rot);
+  const px = top.cx + pl[0] * ca - pl[1] * sa, py = top.cy + pl[0] * sa + pl[1] * ca;
+  M.blob(x, px + 10, py + 16, 40, 24, 0.5, 9);
+  for (let k = 0; k < 1500; k++) { const a = r() * 7, d = Math.sqrt(r()) * 34, qx = px + Math.cos(a) * d, qy = py + Math.sin(a) * d, sh = 0.6 + 0.5 * (1 - d / 34) * (0.6 + 0.4 * Math.cos(a + 2.3));
+    x.strokeStyle = M.rgba([244 * sh, 240 * sh, 232 * sh], 0.85); x.lineWidth = 1.6; x.beginPath(); x.moveTo(qx, qy); x.lineTo(qx + Math.cos(a) * 7, qy + Math.sin(a) * 7); x.stroke(); }
+  const img = M.flatlay(f, { tilt: 0.16, blur: 12, focus: 0.5, nearK: 0.8 });
+  // lampe de chevet à droite : lumière chaude rasante
+  M.light(img, (u, v) => { const g = 0.35 + 0.9 * Math.exp(-((u - 0.95) ** 2 * 1.1 + (v - 0.2) ** 2 * 1.4) * 1.5); return [g * 1.14, g * 0.98, g * 0.76]; });
+  M.matter(img, { amount: 0.05, seed: 6 });
+  const cv = await M.develop(img, { profile: "indoor", iso: 1600, exposure: 1.1, tilt: -2.5, hdr: 0.4 });
+  M.finish(cv);
+});
+</script>

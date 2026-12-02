@@ -502,7 +502,16 @@
   // Remplit un canvas avec un motif (canvas) répété, mis à l’échelle.
   M.fillPattern = (ctx, tex, scale = 1, rot = 0, path = null) => {
     const p = ctx.createPattern(tex, "repeat"); p.setTransform(new DOMMatrix().rotate((rot * 180) / Math.PI).scale(scale));
-    ctx.save(); ctx.fillStyle = p; if (path) ctx.fill(path); else ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();
+    ctx.save(); ctx.fillStyle = p;
+    if (path) ctx.fill(path);
+    else {
+      // tout le canvas, même sous une transformation (translate, rotate) : on remplit l’antécédent de ses coins
+      const inv = ctx.getTransform().inverse(), cw = ctx.canvas.width, ch = ctx.canvas.height;
+      const q = [[0, 0], [cw, 0], [0, ch], [cw, ch]].map(([a, b]) => inv.transformPoint(new DOMPoint(a, b)));
+      const xs = q.map((p) => p.x), ys = q.map((p) => p.y), x0 = Math.min(...xs), y0 = Math.min(...ys);
+      ctx.fillRect(x0, y0, Math.max(...xs) - x0, Math.max(...ys) - y0);
+    }
+    ctx.restore();
   };
   // Déformation perspective d’un canvas source vers un quadrilatère (tl, tr, br, bl) du canvas cible.
   M.warp = (ctx, src, q, { alpha = 1, light = null } = {}) => {
