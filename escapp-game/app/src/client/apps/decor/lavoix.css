@@ -1,0 +1,54 @@
+/* La Voix de Valmont (préfixe lv-) : journal local en thème sombre, rouge de marque #c8102e,
+   titres en sérif (var(--paper-font)), texte courant en sans-sérif. */
+.dc.lv { background: #0d0d0e; }
+.lv-serif, .lv-mast b, .lv-lead h2, .lv-item b, .lv-art h2, .lv-page b, .lv-page em, .lv-today b { font-family: var(--paper-font); }
+.lv-mast { background: #c8102e; padding: 8px 16px 10px; text-align: center; position: sticky; top: 0; z-index: 4; }
+.lv-mast > b { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.4px; line-height: 1.1; color: #fff; }
+.lv-mast > b span { font-weight: 400; font-style: italic; font-size: 22px; }
+.lv-sub { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 12.5px; color: rgba(255,255,255,.85); }
+.lv-wx { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+
+.lv-rubs { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 6px; scrollbar-width: none; }
+.lv-rubs::-webkit-scrollbar { display: none; }
+.lv-rubs button { flex: none; min-height: 34px; padding: 0 14px; border-radius: 17px; background: #1f1f22; color: #d1d1d6; font-size: 14px; font-weight: 600; }
+.lv-rubs button[aria-pressed="true"] { background: #f2f2f7; color: #111; }
+
+.lv-lead { display: block; width: 100%; text-align: left; color: #fff; padding: 16px 16px 18px; border-bottom: 1px solid #2a2a2e; }
+.lv-lead small, .lv-item small { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #ff4d5e; }
+.lv-lead h2 { margin: 6px 0 8px; font-size: 27px; font-weight: 700; line-height: 1.16; letter-spacing: -.3px; }
+.lv-lead p { margin: 0 0 8px; font-size: 16px; line-height: 1.42; color: #d1d1d6; }
+.lv-meta { display: block; font-size: 12.5px; color: #8e8e93; margin-top: 4px; }
+.lv-item { display: block; width: 100%; text-align: left; color: #fff; padding: 14px 16px; position: relative; }
+.lv-item + .lv-item::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: .5px; background: #2a2a2e; }
+.lv-item b { display: block; margin-top: 4px; font-size: 18.5px; font-weight: 700; line-height: 1.25; }
+.lv-item:active, .lv-lead:active { background: rgba(255,255,255,.04); }
+.lv-h3 { margin: 18px 16px 2px; padding-top: 14px; border-top: 3px solid #c8102e; font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; }
+.lv-empty { margin: 48px 24px; text-align: center; color: #8e8e93; font-size: 16px; }
+
+.lv-today { display: flex; align-items: center; gap: 14px; width: calc(100% - 32px); margin: 0 16px; padding: 12px; border-radius: 14px; background: #1c1c1e; text-align: left; color: #fff; }
+.lv-today .grow { flex: 1; min-width: 0; }
+.lv-today small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .5px; color: #ff4d5e; }
+.lv-today b { display: block; font-size: 20px; margin: 2px 0; }
+.lv-today .grow > span { font-size: 13.5px; color: #8e8e93; }
+.lv-page { display: flex; flex-direction: column; gap: 5px; width: 100%; aspect-ratio: .72; padding: 9px 8px; border-radius: 4px; background: #f4efe6; box-shadow: 0 6px 16px rgba(0,0,0,.5); overflow: hidden; }
+.lv-page.big { width: 76px; flex: none; filter: blur(.6px); }
+.lv-page b { font-size: 13px; color: #c8102e; text-align: center; border-bottom: 1.5px solid #1d1a16; padding-bottom: 3px; }
+.lv-page em { font-style: normal; font-weight: 700; font-size: 13px; line-height: 1.15; color: #1d1a16; }
+.lv-page i { display: block; height: 4px; border-radius: 2px; background: #c9c1b3; }
+.lv-page i.s { width: 60%; }
+.lv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; margin: 0 16px; }
+.lv-ed { display: grid; gap: 8px; text-align: center; color: #fff; }
+.lv-ed small { font-size: 13px; color: #c7c7cc; }
+
+.lv-cta { min-height: 32px; padding: 0 14px; border-radius: 16px; background: #c8102e; color: #fff; font-size: 14px; font-weight: 700; flex: none; }
+.lv-sw { width: 51px; height: 31px; border-radius: 16px; background: #39393d; position: relative; flex: none; transition: background .25s; }
+.lv-sw i { position: absolute; left: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .25s var(--ease); box-shadow: 0 2px 4px rgba(0,0,0,.3); }
+.lv-sw.on { background: #30d158; }
+.lv-sw.on i { transform: translateX(20px); }
+
+.lv-art { padding: 0 20px calc(var(--home-row) + 20px); }
+.lv-art > small { display: block; margin-top: 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #ff4d5e; }
+.lv-art h2 { margin: 8px 0 10px; font-size: 25px; line-height: 1.18; }
+.lv-art p { margin: 0 0 12px; font-size: 16.5px; line-height: 1.5; color: #e5e5ea; }
+.lv-art .lv-chapo { font-weight: 600; color: #fff; }
+.lv-close { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 16px; color: #ff4d5e; }

@@ -1,0 +1,60 @@
+/* Ubair Eats (préfixe ue-) : noir et vert de la marque. */
+.dc.ue { background: #000; }
+.ue-addr { display: grid; text-align: left; padding: 4px 16px 10px; color: #fff; min-height: 44px; }
+.ue-addr small { font-size: 12.5px; color: var(--text2); font-weight: 500; }
+.ue-addr b { font-size: 17px; font-weight: 700; letter-spacing: -.2px; }
+.ue-addr b span { font-size: 12px; color: var(--text2); margin-left: 2px; }
+.ue-search { display: flex; align-items: center; gap: 8px; margin: 0 16px; width: calc(100% - 32px); min-height: 46px; padding: 0 16px; border-radius: 23px; background: #1f1f21; color: #8e8e93; font-size: 15.5px; text-align: left; }
+.ue-cats { display: flex; gap: 14px; overflow-x: auto; padding: 16px 16px 4px; scrollbar-width: none; }
+.ue-cats::-webkit-scrollbar { display: none; }
+.ue-cats span, .ue-grid span { display: grid; justify-items: center; gap: 5px; font-size: 12px; font-weight: 500; color: rgba(255,255,255,.85); flex: none; }
+.ue-cats i, .ue-grid i { font-style: normal; width: 58px; height: 58px; border-radius: 50%; background: #1c1c1e; display: grid; place-items: center; font-size: 28px; }
+.ue-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px; padding: 0 16px; }
+.ue-promo { margin: 16px 16px 0; padding: 14px 16px; border-radius: 14px; background: linear-gradient(120deg, #0b3d24, #06c167); display: grid; gap: 2px; }
+.ue-promo b { font-size: 17px; }
+.ue-promo span { font-size: 13.5px; color: rgba(255,255,255,.88); }
+.ue-h2 { font-size: 21px; font-weight: 700; letter-spacing: -.3px; margin: 24px 16px 10px; }
+.ue-hscroll { display: flex; gap: 12px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+.ue-hscroll::-webkit-scrollbar { display: none; }
+.ue-again { flex: none; width: 160px; display: grid; gap: 2px; text-align: left; color: #fff; }
+.ue-again b { font-size: 14.5px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ue-again small { font-size: 12.5px; color: var(--text2); }
+.ue-ban { display: grid; place-items: center; height: 92px; border-radius: 12px; font-size: 38px; position: relative; overflow: hidden; }
+.ue-ban.sm { width: 64px; height: 64px; flex: none; font-size: 28px; border-radius: 10px; }
+.ue-ban.wide { height: 128px; font-size: 52px; }
+.ue-ban.big { height: 150px; border-radius: 14px 14px 0 0; font-size: 64px; margin-bottom: 12px; }
+.ue-ban em { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.55); font-style: normal; font-size: 15px; font-weight: 700; color: #fff; }
+.ue-resto-c { display: grid; gap: 2px; width: calc(100% - 32px); margin: 0 16px 18px; text-align: left; color: #fff; }
+.ue-rc-h { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.ue-rc-h b { font-size: 16px; }
+.ue-note { min-width: 30px; height: 26px; border-radius: 13px; background: #1f1f21; display: grid; place-items: center; font-size: 12.5px; font-weight: 600; padding: 0 8px; }
+.ue-resto-c small { font-size: 13px; color: var(--text2); }
+.ue-order { margin: 0 16px 12px; border-radius: 14px; background: #161618; overflow: hidden; }
+.ue-o-main { display: flex; gap: 12px; align-items: center; width: 100%; padding: 12px; text-align: left; color: #fff; }
+.ue-o-main .grow { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.ue-o-main b { font-size: 16px; }
+.ue-o-main small { font-size: 13px; color: var(--text2); }
+.ue-o-acts { display: flex; gap: 8px; padding: 0 12px 12px; }
+.ue-o-acts button { flex: 1; min-height: 40px; border-radius: 20px; background: #2a2a2d; color: #fff; font-size: 14px; font-weight: 600; }
+.ue-o-acts button.go { background: #06c167; color: #000; }
+.ue-me { display: grid; gap: 2px; padding: 4px 16px 4px; }
+.ue-me b { font-size: 30px; font-weight: 700; letter-spacing: -.5px; }
+.ue-me span { font-size: 14px; color: var(--text2); }
+.ue-inst { color: #06c167 !important; }
+.ue-receipt { padding-bottom: calc(var(--home-row) + 20px); }
+.ue-r-t { display: block; font-size: 21px; margin: 6px 16px 2px; }
+.ue-r-s { display: block; font-size: 13.5px; color: var(--text2); margin: 0 16px 14px; }
+.ue-q { font-size: 15px; color: #06c167; font-weight: 700; width: 24px; }
+.ue-sum { display: grid; gap: 6px; margin: 14px 16px 0; font-size: 15px; }
+.ue-sum span { display: flex; justify-content: space-between; }
+.ue-sum i { font-style: normal; color: var(--text2); }
+.ue-sum b { font-weight: 500; }
+.ue-sum .tot { padding-top: 8px; border-top: .5px solid rgba(255,255,255,.15); font-size: 17px; }
+.ue-sum .tot i { color: #fff; font-weight: 700; }
+.ue-sum .tot b { font-weight: 700; }
+.ue-sum small { font-size: 12.5px; color: var(--text2); }
+.ue-cta { display: flex; align-items: center; justify-content: center; width: calc(100% - 32px); margin: 18px 16px 0; min-height: 50px; border-radius: 12px; background: #06c167; color: #000; font-size: 16.5px; font-weight: 700; }
+.ue-cta.ghost { background: #2a2a2d; color: #fff; }
+.ue-resto { padding-bottom: calc(var(--home-row) + 20px); }
+.ue-open { display: inline-block; margin: 0 16px; padding: 4px 10px; border-radius: 10px; background: rgba(255,69,58,.15); color: #ff6961; font-size: 13px; font-weight: 600; }
+.ue-open.on { background: rgba(6,193,103,.15); color: #06c167; }

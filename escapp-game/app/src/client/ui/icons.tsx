@@ -43,7 +43,9 @@ export function AppIcon({ id }: { id: AppId | "app" | "systeme" }) {
       return (
         <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#2d6cdf" /><rect x="14" y="14" width="32" height="32" rx="10" fill="#fff" /><circle cx="24.5" cy="26.5" r="2.5" fill="#2d6cdf" /><circle cx="35.5" cy="26.5" r="2.5" fill="#2d6cdf" /><ellipse cx="30" cy="37" rx="4.8" ry="3.6" fill="#2d6cdf" /><path d="M16 16l-4-6M44 16l4-6" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></svg>
       );
+    // Les notifications du système (batterie, mises à jour de jOS) portent l’icône de Réglages, comme sur iOS.
     case "reglages":
+    case "systeme":
       return (
         <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#8e8e93" /><g transform="translate(30 30)" fill="#fff"><circle r="12" />{[0, 45, 90, 135, 180, 225, 270, 315].map((r) => <rect key={r} x="-3" y="-18" width="6" height="8" rx="2" transform={`rotate(${r})`} />)}<circle r="5" fill="#8e8e93" /></g></svg>
       );
@@ -67,7 +69,8 @@ export function AppIcon({ id }: { id: AppId | "app" | "systeme" }) {
       return (
         <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#fff" /><path d="M30 46S12 35 12 23.5C12 17 16.5 13 21.5 13c3.6 0 6.6 2 8.5 5 1.9-3 4.9-5 8.5-5 5 0 9.5 4 9.5 10.5C48 35 30 46 30 46z" fill="#ff2d55" /></svg>
       );
-    // ——— Applis perso et de décor (phase 1 : silhouettes simples, sans logo réel ; à peaufiner)
+    // ——— Applis perso et de décor : silhouettes parodiques, jamais le logo réel. Le reflet
+    //     commun (léger dégradé du haut) est posé en CSS sur l’accueil (home.css, .ico::after).
     case "wallette":
       return (
         <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#111214" /><rect x="11" y="13" width="38" height="14" rx="4" fill="#2f8f5b" /><rect x="11" y="20" width="38" height="14" rx="4" fill="#e0a526" /><rect x="11" y="27" width="38" height="14" rx="4" fill="#d9534a" /><path d="M9 34h42v12a4 4 0 01-4 4H13a4 4 0 01-4-4z" fill="#2a2b30" /><path d="M9 34c7 0 9 6 21 6s14-6 21-6" fill="none" stroke="#3a3b42" strokeWidth="1.6" /></svg>
@@ -102,15 +105,15 @@ export function AppIcon({ id }: { id: AppId | "app" | "systeme" }) {
       );
     case "jstore":
       return (
-        <svg viewBox="0 0 60 60" aria-hidden><defs><linearGradient id="ic-js" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#25a5ff" /><stop offset="1" stopColor="#0a63e0" /></linearGradient></defs><rect width="60" height="60" fill="url(#ic-js)" /><path d="M34 14v20a8 8 0 01-14 5.3" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" /><circle cx="34" cy="7.5" r="3.2" fill="#fff" /><path d="M16 45h28" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".9" /></svg>
+        <svg viewBox="0 0 60 60" aria-hidden><defs><linearGradient id="ic-js" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1fb2ff" /><stop offset="1" stopColor="#0b5fe6" /></linearGradient></defs><rect width="60" height="60" fill="url(#ic-js)" /><path d="M33.5 20v15.5a7.5 7.5 0 01-13.4 4.6" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" /><circle cx="33.5" cy="12.5" r="3.4" fill="#fff" /><path d="M15 47h30" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" opacity=".9" /></svg>
       );
     case "linkedout":
       return (
-        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#1d5ea8" /><text x="30" y="39" textAnchor="middle" fontSize="23" fontWeight="800" fill="#fff" fontFamily="-apple-system, system-ui, sans-serif">out</text></svg>
+        <svg viewBox="0 0 60 60" aria-hidden><defs><linearGradient id="ic-lo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1577d1" /><stop offset="1" stopColor="#0a5aa8" /></linearGradient></defs><rect width="60" height="60" fill="url(#ic-lo)" /><rect x="9" y="15" width="42" height="30" rx="7" fill="#fff" /><text x="30" y="37.5" textAnchor="middle" fontSize="21" fontWeight="800" letterSpacing="-1" fill="#0a5aa8" fontFamily="-apple-system, system-ui, sans-serif">out</text></svg>
       );
     case "tchims":
       return (
-        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#5558af" /><rect x="10" y="17" width="26" height="26" rx="5" fill="#fff" /><path d="M16 24h14M23 24v13" stroke="#5558af" strokeWidth="4" strokeLinecap="round" /><circle cx="44" cy="22" r="5" fill="#c8c9f0" /><path d="M37 43c0-7 3-11 7-11s7 4 7 11z" fill="#c8c9f0" /></svg>
+        <svg viewBox="0 0 60 60" aria-hidden><defs><linearGradient id="ic-tc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#6a6fe0" /><stop offset="1" stopColor="#464ab0" /></linearGradient></defs><rect width="60" height="60" fill="url(#ic-tc)" /><circle cx="42" cy="21" r="5.5" fill="#bfc2f7" /><path d="M34 45c.5-7.5 3.6-12 8-12s7.5 4.5 8 12z" fill="#bfc2f7" /><rect x="9" y="16" width="28" height="28" rx="6" fill="#fff" /><path d="M16 24h14M23 24v13" stroke="#5558c4" strokeWidth="4.2" strokeLinecap="round" /></svg>
       );
     case "spotifaille":
       return (
@@ -118,7 +121,7 @@ export function AppIcon({ id }: { id: AppId | "app" | "systeme" }) {
       );
     case "ubaireats":
       return (
-        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#0f0f10" /><path d="M17 23h26l-2.5 22h-21z" fill="#3fc46d" /><path d="M24 23v-3a6 6 0 0112 0v3" fill="none" stroke="#fff" strokeWidth="2.6" /><text x="30" y="40" textAnchor="middle" fontSize="11" fontWeight="800" fill="#0f0f10" fontFamily="-apple-system, system-ui, sans-serif">UE</text></svg>
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#0f0f10" /><path d="M15.5 22.5h29l-2.3 22.3a3 3 0 01-3 2.7H20.8a3 3 0 01-3-2.7z" fill="#06c167" /><path d="M23 22.5v-2.5a7 7 0 0114 0v2.5" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" /><path d="M26 29.5v6.5a2 2 0 002 2v5M30 29.5v5M24 29.5v5" fill="none" stroke="#0f0f10" strokeWidth="1.9" strokeLinecap="round" /><path d="M35.5 43v-13.5c2.6.6 3.8 3.4 3.8 6.6 0 2-1.2 3.4-3.8 3.6" fill="none" stroke="#0f0f10" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /><text x="30" y="15.5" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#fff" letterSpacing=".3" fontFamily="-apple-system, system-ui, sans-serif">Ubair</text></svg>
       );
     case "hiboulingo":
       return (
@@ -126,7 +129,7 @@ export function AppIcon({ id }: { id: AppId | "app" | "systeme" }) {
       );
     case "creditnord":
       return (
-        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#12355b" /><path d="M30 9l5 12h-10z" fill="#e8c56a" /><text x="30" y="44" textAnchor="middle" fontSize="18" fontWeight="800" fill="#fff" fontFamily="-apple-system, system-ui, sans-serif">CN</text></svg>
+        <svg viewBox="0 0 60 60" aria-hidden><defs><linearGradient id="ic-cn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1d4f86" /><stop offset="1" stopColor="#0c2747" /></linearGradient><linearGradient id="ic-cn-or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f6dc94" /><stop offset="1" stopColor="#c99a3e" /></linearGradient></defs><rect width="60" height="60" fill="url(#ic-cn)" /><circle cx="30" cy="30" r="18" fill="none" stroke="#e8c56a" strokeWidth="1.3" opacity=".45" /><path d="M30 8l4.3 17.7L52 30l-17.7 4.3L30 52l-4.3-17.7L8 30l17.7-4.3z" fill="url(#ic-cn-or)" /><path d="M30 8l4.3 17.7L30 30zM52 30l-17.7 4.3L30 30zM30 52l-4.3-17.7L30 30zM8 30l17.7-4.3L30 30z" fill="#8a6420" opacity=".35" /></svg>
       );
     case "doctoliste":
       return (
@@ -134,11 +137,11 @@ export function AppIcon({ id }: { id: AppId | "app" | "systeme" }) {
       );
     case "stravaille":
       return (
-        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#f25a19" /><path d="M14 40l8-14 6 9 6-13 12 18" fill="none" stroke="#fff" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <svg viewBox="0 0 60 60" aria-hidden><defs><linearGradient id="ic-st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff6a2b" /><stop offset="1" stopColor="#e94a0c" /></linearGradient></defs><rect width="60" height="60" fill="url(#ic-st)" /><path d="M16 44c3-9 15-4 18-12s-9-9-6-15 12-3 14-3" fill="none" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" strokeDasharray="0.1 6.2" /><circle cx="16" cy="44" r="4" fill="#fff" /><path d="M41 10.5v11" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" /><path d="M42 11h8l-2.2 3 2.2 3h-8z" fill="#fff" /></svg>
       );
     case "bonrecoin":
       return (
-        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#f56b1c" /><text x="30" y="39" textAnchor="middle" fontSize="22" fontWeight="800" fill="#fff" fontFamily="-apple-system, system-ui, sans-serif">bR</text><path d="M14 46h32" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity=".7" /></svg>
+        <svg viewBox="0 0 60 60" aria-hidden><defs><linearGradient id="ic-br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff8a3d" /><stop offset="1" stopColor="#f2580c" /></linearGradient></defs><rect width="60" height="60" fill="url(#ic-br)" /><path d="M14 17.5a3.5 3.5 0 013.5-3.5h13.2c1 0 1.9.4 2.5 1l12 12a3.5 3.5 0 010 5L32.5 44.7a3.5 3.5 0 01-5 0l-12.4-12.4A3.5 3.5 0 0114 29.8z" fill="#fff" /><circle cx="21.5" cy="21.5" r="3" fill="#f2580c" /><text x="32.5" y="35.5" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#f2580c" transform="rotate(45 32.5 31)" fontFamily="-apple-system, system-ui, sans-serif">bR</text></svg>
       );
     case "candycrouche":
       return (
@@ -157,7 +160,6 @@ export function AppIcon({ id }: { id: AppId | "app" | "systeme" }) {
         <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#f6f1e8" /><rect y="0" width="60" height="9" fill="#c8102e" /><text x="30" y="45" textAnchor="middle" fontSize="34" fontWeight="700" fill="#c8102e" fontFamily="Georgia, 'Times New Roman', serif">V</text></svg>
       );
     case "app":
-    case "systeme":
     default:
       return (
         <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#0b0b0d" /><rect x="-10" y="26" width="80" height="12" fill="#ffd60a" transform="rotate(-24 30 32)" /><path d="M20 46l10-26 10 26M23.8 38h12.4" fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
