@@ -21,7 +21,7 @@ export const ITEMS: ItemDef[] = [
   // ————————————————————————————————— MESSAGES (SMS)
   {
     kind: "msg", id: "av-0", thread: "t-avocat", from: AV, at: "7:02",
-    text: "Monsieur, je me présente : Maître Hubert Lacombe-Fontaine, votre avocat commis d’office. Votre situation me semble profondément injuste, et j’ai appris par des voies que je ne saurais dévoiler que vous aviez conservé votre téléphone. Pourriez-vous me confirmer que vous êtes bien Monsieur Maxime Duroc, né à Roubaix le 14 mars 1994 ? Veuillez agréer…",
+    text: "Êtes-vous bien Monsieur Maxime Duroc, né à Roubaix le 14 mars 1994 ? Je me présente : Maître Hubert Lacombe-Fontaine, votre avocat commis d’office. Votre situation me semble profondément injuste, et j’ai appris par des voies que je ne saurais dévoiler que vous aviez conservé votre téléphone. Veuillez agréer…",
   },
   {
     kind: "msg", id: "av-1", thread: "t-avocat", from: AV, at: "",

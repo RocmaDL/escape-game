@@ -561,9 +561,14 @@ function LockNotifs({ state, nowMin, fresh, onOpen }: { state: ClientState; nowM
     setBoxH(el.clientHeight);
     return () => ro.disconnect();
   }, []);
+  // Calage sur le haut des notifications récentes (la plus récente, l’avocat, en tête) :
+  // caler en bas coupait le haut de la liste dès qu’elle dépassait l’écran.
+  const recentRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = boxRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    const r = recentRef.current;
+    if (!el || !r) return;
+    el.scrollTop += r.getBoundingClientRect().top - el.getBoundingClientRect().top;
   }, [boxH, visible.length, older.length]);
 
   const renderGroup = (g: ReturnType<typeof groupsOf>[number]) => {
@@ -614,7 +619,7 @@ function LockNotifs({ state, nowMin, fresh, onOpen }: { state: ClientState; nowM
           {groupsOf(older).map(renderGroup)}
         </div>
       )}
-      <div className="lk-recent" style={older.length ? { minHeight: boxH } : undefined}>
+      <div className="lk-recent" ref={recentRef} style={older.length ? { minHeight: boxH } : undefined}>
         {groupsOf(visible).map(renderGroup)}
       </div>
     </div>
