@@ -1,32 +1,134 @@
-<!doctype html><meta charset="utf-8"><title>flyer</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<!doctype html><meta charset="utf-8"><title>flyer</title>
+<!-- Le flyer de la soirée, photographié par Kelly sur son bureau et envoyé dans WhatsUp « Synergie Disco Night » (hier 17:30).
+     INDICE : « 21 h · Atelier lâcher-prise — avec Julie M. » lisible ; Domaine de la Colombière ; traiteur La Famiglia Corleoni.
+     Rendu en deux passes : la scène HTML/CSS (vrai flyer, vraie typo embarquée, papier brillant posé en perspective
+     sur un bureau en chêne) est capturée, puis développée comme un jPhone (bruit, débruitage, accentuation),
+     et recompressée par la messagerie. -->
+<link rel="stylesheet" href="kit/fonts/fonts.css">
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #scene { position: relative; width: 1080px; height: 1440px; overflow: hidden; background: #8a6b4c; }
+  #desk { position: absolute; inset: 0; }
+  .flyer-wrap { transform-style: preserve-3d; position: absolute; left: 160px; top: 300px; width: 700px; height: 990px; transform-origin: 50% 60%;
+    transform: perspective(1500px) rotateX(27deg) rotateZ(-5.5deg) translateY(30px); }
+  .shadow { position: absolute; inset: 8px -6px -14px 10px; background: rgba(28,16,6,.6); filter: blur(10px); border-radius: 3px; }
+  .flyer { position: absolute; inset: 0; overflow: hidden; border-radius: 2px; font-family: "Inter", sans-serif; color: #fff;
+    background:
+      radial-gradient(ellipse 80% 45% at 50% 18%, rgba(255,90,200,.55), transparent 70%),
+      repeating-conic-gradient(from 0deg at 50% 16%, rgba(255,255,255,.07) 0 6deg, transparent 6deg 14deg),
+      linear-gradient(170deg, #4b0f7a 0%, #2a0a52 45%, #170631 100%); }
+  .flyer .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.75) 1px, transparent 1.6px); background-size: 37px 41px; opacity: .25; }
+  .ball { position: absolute; left: 270px; top: 46px; width: 160px; height: 160px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 30%, rgba(255,255,255,.95) 0 3%, rgba(255,255,255,0) 14%),
+      repeating-linear-gradient(0deg, rgba(20,10,40,.55) 0 2px, transparent 2px 13px),
+      repeating-linear-gradient(90deg, rgba(20,10,40,.55) 0 2px, transparent 2px 13px),
+      conic-gradient(from 30deg, #ddd, #8a8fa8, #f5f5ff, #6c6f88, #e8e8f0, #9a9cb0, #ddd);
+    box-shadow: 0 0 40px 10px rgba(255,120,220,.45), inset -18px -22px 30px rgba(0,0,0,.55); }
+  .string { position: absolute; left: 349px; top: 0; width: 2px; height: 48px; background: #bbb; }
+  .t1 { position: absolute; left: 0; right: 0; top: 232px; text-align: center; font: 900 98px/1 "Inter", sans-serif; letter-spacing: -2px; color: #ffd60a; text-shadow: 4px 5px 0 #c2185b, 0 0 28px rgba(255,214,10,.35); }
+  .t2 { position: absolute; left: 0; right: 0; top: 334px; text-align: center; font: italic 900 80px/1 "Inter", sans-serif; letter-spacing: -1px; color: #ff5cc8; text-shadow: 3px 4px 0 #2a0a52; transform: rotate(-3deg); }
+  .t3 { position: absolute; left: 0; right: 0; top: 440px; text-align: center; font: 600 25px/1.35 "Inter", sans-serif; color: #f6e8ff; }
+  .t3 b { font-weight: 800; color: #fff; }
+  .prog { position: absolute; left: 70px; right: 60px; top: 540px; font: 650 31px/1 "Inter", sans-serif; }
+  .prog div { display: flex; gap: 18px; align-items: baseline; margin-bottom: 21px; }
+  .prog i { font-style: normal; font-weight: 900; color: #ffd60a; min-width: 112px; font-variant-numeric: tabular-nums; }
+  .prog small { display: block; font-size: 24px; font-weight: 550; color: #ffc3ee; margin-top: 6px; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 128px; background: rgba(0,0,0,.28); display: flex; align-items: center; gap: 20px; padding: 0 34px; box-sizing: border-box; }
+  .foot .tx { font: 500 20px/1.35 "Inter", sans-serif; color: #e9dcff; }
+  .foot .tx b { color: #fff; font-weight: 800; font-size: 22px; }
+  .logo { margin-left: auto; text-align: right; font: 900 30px/1 "Inter", sans-serif; letter-spacing: -1px; color: #fff; }
+  .logo span { display: block; font: 500 13px/1.6 "Inter", sans-serif; letter-spacing: .5px; color: #cdb8ee; }
+  .fine { position: absolute; left: 0; right: 0; bottom: 136px; text-align: center; font: 400 14px "Inter", sans-serif; color: rgba(255,255,255,.55); }
+  .flyer:after { content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; background: linear-gradient(118deg, rgba(255,255,255,.10) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,.30) 100%); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35), inset 0 0 30px rgba(0,0,0,.25); }
+  /* Coin corné en bas à droite, pli du papier */
+  .dog { position: absolute; right: 0; bottom: 0; width: 60px; height: 60px; z-index: 7; background: linear-gradient(135deg, transparent 50%, #d9d2e4 50%, #f4f0f8 70%, #bdb5c8 100%); box-shadow: -3px -3px 6px rgba(0,0,0,.35); }
+  .crease { position: absolute; left: 0; right: 0; top: 49.5%; height: 3px; z-index: 6; background: linear-gradient(rgba(255,255,255,.18), rgba(0,0,0,.25)); }
+  /* Reflet du néon du plafond sur le papier brillant */
+  .glare { position: absolute; left: -40%; top: 8%; width: 180%; height: 150px; transform: rotate(-17deg);
+    background: linear-gradient(transparent, rgba(255,255,250,.28) 35%, rgba(255,255,255,.4) 50%, rgba(255,255,250,.26) 65%, transparent); mix-blend-mode: screen; filter: blur(6px); z-index: 8; }
+  /* Ronds de café (47 gobelets par jour) */
+  .ring { z-index: 9; position: absolute; border-radius: 50%; border: 7px solid rgba(110,60,20,.36); filter: blur(1.3px); mix-blend-mode: multiply; }
+  .ring:after { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 2px solid rgba(110,60,20,.22); }
+  /* Gobelet de la machine à café, vu de haut, coupé par le cadre */
+  .cup { position: absolute; right: -70px; top: 70px; width: 300px; height: 230px; border-radius: 50%; z-index: 4;
+    background: radial-gradient(ellipse at 52% 52%, #3a2010 0 52%, #5a3418 60%, #e8e4dc 63%, #fbfaf6 68%, #cfcac0 76%, transparent 77%);
+    box-shadow: 18px 26px 22px rgba(30,18,8,.5); }
+  .cup:after { content: ""; position: absolute; left: 30%; top: 28%; width: 34%; height: 14%; border-radius: 50%; background: rgba(255,255,255,.22); filter: blur(4px); }
+  /* Clavier flou en haut à gauche */
+  .kbd { position: absolute; left: -60px; top: -120px; width: 820px; height: 300px; transform: rotate(-6deg); background: #2a2b2f; border-radius: 22px; padding: 22px; box-sizing: border-box; display: grid; grid-template-columns: repeat(14, 1fr); gap: 9px; filter: blur(5px); box-shadow: 0 30px 40px rgba(0,0,0,.45); }
+  .kbd i { background: linear-gradient(#4a4b50, #36373b); border-radius: 7px; box-shadow: inset 0 -4px 0 #222; }
+  /* Post-it */
+  .postit { position: absolute; left: -60px; top: 1235px; width: 230px; height: 220px; background: linear-gradient(160deg, #ffe970, #f7d94a); transform: rotate(9deg); box-shadow: 6px 10px 14px rgba(40,25,10,.35); font: 400 44px/1.1 "Caveat", cursive; color: #1d3a8a; padding: 22px; box-sizing: border-box; z-index: 3; }
+</style>
+<div id="scene">
+  <canvas id="desk"></canvas>
+  <div class="kbd" id="kbd"></div>
+  <div class="cup"></div>
+  <div class="ring" style="left:770px;top:330px;width:190px;height:150px;"></div>
+  <div class="postit">Note de frais<br>avant lundi !!</div>
+  <div class="flyer-wrap">
+    <div class="shadow"></div>
+    <div class="flyer">
+      <div class="dots"></div>
+      <div class="string"></div><div class="ball"></div>
+      <div class="t1">SYNERGIE</div>
+      <div class="t2">Disco Night</div>
+      <div class="t3">Vendredi 27 novembre · <b>Domaine de la Colombière</b><br>Dress code : disco obligatoire</div>
+      <div class="prog">
+        <div><i>20 h</i><span>Accueil</span></div>
+        <div><i>20 h 45</i><span>Discours du Président</span></div>
+        <div><i>21 h</i><span>Atelier lâcher-prise<small>avec Julie M.</small></span></div>
+        <div><i>22 h</i><span>Buffet</span></div>
+      </div>
+      <div class="fine">Ne pas jeter sur la voie publique. L’abus de synergie est dangereux pour la santé.</div>
+      <div class="foot">
+        <svg width="92" height="92" viewBox="-46 -46 92 92"><circle r="43" fill="#fffaf0" stroke="#b0181e" stroke-width="5"/><path d="M-20 -14 q-6 -20 10 -18 q8 -16 20 0 q16 -2 10 18z" fill="#fff" stroke="#333" stroke-width="2.5"/><circle cy="4" r="14" fill="#f1c7a3"/><path d="M-17 12 q8 -9 17 0 q9 -9 17 0" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="-5" cy="1" r="1.8" fill="#222"/><circle cx="5" cy="1" r="1.8" fill="#222"/><path id="arc" d="M-30 6 a30 30 0 0 0 60 0" fill="none"/><text font-size="8" font-weight="800" fill="#b0181e" letter-spacing="1" font-family="Inter"><textPath href="#arc" startOffset="50%" text-anchor="middle">DAL 1987</textPath></text></svg>
+        <div class="tx">Traiteur : <b>La Famiglia Corleoni</b><br>depuis 1987</div>
+        <div class="logo">synergex<span>ENSEMBLE, AU-DELÀ DU POSSIBLE</span></div>
+      </div>
+      <div class="crease"></div>
+      <div class="dog"></div>
+      <div class="ring" style="left:520px;top:800px;width:230px;height:200px;border-width:8px"></div>
+      <div class="glare"></div>
+    </div>
+  </div>
+</div>
 <script>
-// Le flyer de la soirée, photographié sur une table. Le programme doit rester lisible.
-const W = 720, H = 1040;
-let s = `<rect width="${W}" height="${H}" fill="#6b4a32"/>`;
-for (let i = 0; i < 14; i++) s += `<path d="M0 ${i * 80} q120 20 240 0 t240 0 t240 0" stroke="#5a3b28" stroke-width="18" fill="none" opacity=".45"/>`;
-s += `<g transform="translate(36 40) rotate(-1.2)">`;
-s += `<rect width="648" height="960" rx="18" fill="#1a0b2e"/>`;
-s += `<rect x="18" y="18" width="612" height="924" rx="12" fill="#2a1248"/>`;
-s += K.discoBall(324, 150, 70);
-s += `<text x="324" y="300" font-size="64" font-weight="900" text-anchor="middle" fill="#ffd60a" letter-spacing="2">SYNERGIE</text>`;
-s += `<text x="324" y="372" font-size="58" font-weight="900" text-anchor="middle" fill="#ff4fb3" letter-spacing="1">DISCO NIGHT</text>`;
-s += `<text x="324" y="424" font-size="22" text-anchor="middle" fill="#fff">Domaine de la Colombière</text>`;
-s += `<text x="324" y="456" font-size="20" text-anchor="middle" fill="#f2e6ff">Dress code : disco obligatoire</text>`;
-s += `<g font-size="28" fill="#fff">
-<text x="48" y="540">20 h · Accueil</text>
-<text x="48" y="596">20 h 45 · Discours du Président</text>
-<text x="48" y="652">21 h · Atelier lâcher-prise</text>
-<text x="48" y="700" font-size="24" fill="#f2e6ff">avec Julie M.</text>
-<text x="48" y="764">22 h · Buffet</text>
-</g>`;
-s += K.chefLogo(520, 820, 1.15);
-s += `<text x="48" y="860" font-size="22" fill="#e6d3bc">Traiteur : La Famiglia Corleoni</text>`;
-s += `<text x="48" y="896" font-size="20" fill="#e6d3bc">depuis 1987</text>`;
-s += `</g>`;
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["tone", { exposure: 1.02, contrast: 1.04, saturation: 1.05 }],
-  ["vignette", { amount: 0.28 }],
-  ["grain", { amount: 0.025, chroma: 0.2 }],
-]});
+(async () => {
+  await FONTS.need(["900 98px Inter", "italic 900 80px Inter", "600 25px Inter", "44px Caveat"]);
+  const W = 1080, H = 1440;
+  // Bureau en stratifié chêne
+  const cv = document.getElementById("desk");
+  cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  const wood = TX.wood({ w: 720, h: 900, seed: 11, planks: 300, base: [176, 132, 90], dark: [118, 82, 52] });
+  x.save(); x.translate(W / 2, H / 2); x.rotate(-0.09); x.scale(1.75, 1.75); x.drawImage(wood, -360, -450); x.restore();
+  const g = x.createRadialGradient(W * 0.7, -200, 100, W * 0.6, 200, 1700);
+  g.addColorStop(0, "rgba(255,255,255,.16)"); g.addColorStop(1, "rgba(0,0,0,.4)");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 56; i++) document.getElementById("kbd").appendChild(document.createElement("i"));
+  // Zones d’indice (coordonnées de l’image finale, mesurées sur la scène)
+  const r = document.querySelector(".prog div:nth-child(3)").getBoundingClientRect();
+  window.__clues = { text: "« 21 h · Atelier lâcher-prise avec Julie M. » ; Domaine de la Colombière ; traiteur La Famiglia Corleoni", zones: [
+    { label: "Atelier lâcher-prise avec Julie M.", x: Math.round(r.left - 30), y: Math.round(r.top - 25), w: Math.round(r.width + 60), h: Math.round(r.height + 50) },
+    (() => { const f = document.querySelector(".foot").getBoundingClientRect(); return { label: "Traiteur", x: Math.round(f.left), y: Math.round(f.top - 10), w: Math.round(f.width), h: Math.round(f.height + 20) }; })(),
+  ] };
+  window.__size = { w: W, h: H, ss: 2, twoPass: true };
+  requestAnimationFrame(() => (window.__ready = true));
+  // Passe 2 : développement jPhone (intérieur, néons), puis recompression WhatsUp
+  window.__develop = async (src) => {
+    const im = await PH.fromImage(src, W, H);
+    // Profondeur de champ : le haut (loin) flou, le bas net (mise au point sur le programme)
+    const far = PH.blur(PH.clone(im), 5);
+    for (let y = 0; y < H; y++) {
+      const t = Math.min(1, Math.max(0, (420 - y) / 380)) ** 1.4 + Math.min(1, Math.max(0, (y - 1300) / 300)) * 0.5;
+      for (let xx = 0; xx < W; xx++) { const i = (y * W + xx) * 3; for (let c = 0; c < 3; c++) im.d[i + c] = im.d[i + c] * (1 - t) + far.d[i + c] * t; }
+    }
+    const out = await DEV.develop(im, "jphone", { exposure: 1.5, wb: [0.95, 1.0, 1.07], sat: 0.9, iso: 500, read: 0.003, shake: { dx: 2, dy: 1, steps: 4 }, vig: 0.4, vigCx: 0.55, vigCy: 0.42, nr: { chroma: 2.5, luma: 0.6 }, sharp: { radius: 1.4, amount: 0.65 }, k1: -0.02, ca: 0.0012, jpeg: 0.86 });
+    await DEV.recompress(out, 0.72); // WhatsUp
+    DEV.show(out, { developed: true });
+  };
+})();
 </script>

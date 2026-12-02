@@ -1,14 +1,14 @@
-<!doctype html><meta charset="utf-8"><title>radar-net</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script><script src="kit/scenes.js"></script>
-<script>
-// Photo du radar « défloutée » par Jojo : couleurs reconstituées, Gaëtan reconnaissable, cravate rouge de Max nouée façon Rambo.
-const W = 1440, H = 960;
-K.photo({ w: W, h: H, scene: K.radarScene(true), fx: [
-  ["tone", { contrast: 1.12, exposure: 1.12, saturation: 0.85, tint: [1.02, 1, 1.04] }],
-  ["flash", { cx: 0.7, cy: 0.45, r: 0.45, amount: 0.25 }], ["sharpen", { amount: 0.7, radius: 2 }],
-  ["vignette", { amount: 0.45 }], ["grain", { amount: 0.04, chroma: 0.2 }],
-], overlay: `<div class="radarbar" style="top:0;height:56px;padding:0 24px;font-size:24px"><span>RADAR FEU ROUGE · N° 59-0412</span><span>LIMITE 50 · FEU ROUGE DEPUIS 4,1 s · VUE 2/2</span></div>
-<div class="radarbar" style="bottom:0;height:72px;padding:0 24px;font-size:30px;font-weight:700;color:#ffd60a"><span>28/11/2026 · 0 h 52 min 17 s – 212 bd Foch – 87 km/h</span><span style="color:#fff;font-size:22px">FEU ROUGE FRANCHI</span></div>
-<div style="position:absolute;right:28px;top:76px;transform:rotate(3deg);background:#30d158;color:#04210f;font:800 30px Helvetica Neue;padding:12px 22px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.5)">✨ Défloutée par Jojo_H4ck</div>
-<div style="position:absolute;right:30px;top:150px;color:#c8ffd8;font:600 20px Menlo;text-shadow:0 1px 2px #000">reconstruction IA maison · netteté ×12 · couleurs estimées</div>` });
+<!doctype html><meta charset="utf-8"><title>radar-net</title>
+<!-- Le même cliché, « défloutée » par Jojo (WhatsUp, enveloppe 6) : même géométrie, agrandissement retraité façon
+     reconstruction maison (couleurs devinées, contours sur-accentués, aplats). Le côté artificiel est voulu.
+     INDICE : Gaëtan reconnaissable (roux, lunettes rondes), yeux exorbités, la cravate rouge de Max nouée sur le front. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { radarPage } from "./kit/scene-radar.js";
+await FONTS.need(["800 40px Inter", "600 20px Inter", "600 24px JetBrains Mono", "700 30px JetBrains Mono"]);
+window.__size = { w: 1440, h: 960 };
+const { canvas, zones } = await radarPage({ net: true });
+window.__clues = { text: "Gaëtan reconnaissable (roux, lunettes rondes), yeux exorbités, cravate rouge nouée sur le front ; mêmes bandeaux que radar-flou", zones };
+DEV.show(canvas);
 </script>

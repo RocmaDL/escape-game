@@ -1,35 +1,163 @@
-<!doctype html><meta charset="utf-8"><title>main-adresse</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
+<!doctype html><meta charset="utf-8"><title>main-adresse</title>
+<!-- Pièce n° 4 (mail de l’avocat, enveloppe 1) : photo de police au flash de la paume gauche de Max.
+     INDICE : « 15 allée des Magnolias !! » écrit au stylo, exact et lisible. L’écriture est un TRACÉ (kit/hand-adresse.js,
+     généré par tools/handpath.py) : aucune police au rendu, l’indice ne change pas d’une machine à l’autre.
+     Main en relief calculée pixel par pixel (champ de distance → hauteur → normales), peau, plis, crêtes,
+     lumière du flash, encre qui saute dans les plis ; réglet métrique et étiquette de scellé posés à côté.
+     Appareil : compact de la police judiciaire, flash direct. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script src="kit/hand-adresse.js"></script>
 <script>
-// Pièce n° 4. L’adresse est écrite au stylo, elle doit rester exactement lisible.
-const W = 720, H = 960;
-const skin = "#f1c7a3";
-let s = `<rect width="${W}" height="${H}" fill="#3a3f47"/>`;
-s += `<path d="M90 960
-  C40 720 70 560 140 430
-  C170 390 210 250 250 180
-  C270 120 310 90 340 150
-  C360 190 350 280 360 340
-  C390 250 430 150 470 120
-  C510 90 540 140 520 220
-  C500 300 470 360 480 420
-  C530 340 590 220 640 200
-  C690 180 710 250 680 330
-  C650 410 600 470 560 520
-  C640 560 700 640 660 760
-  C620 880 500 960 420 960 Z" fill="${skin}"/>`;
-s += `<g fill="none" stroke="#d7a888" stroke-width="2" opacity=".7">
-<path d="M220 620 q80 30 160 10"/><path d="M200 700 q100 40 200 8"/><path d="M250 250 q-10 40 8 70"/>
-</g>`;
-s += `<g transform="translate(250 560) rotate(-14)" fill="#1d3a8a" font-family="Bradley Hand,Segoe Script,cursive" font-size="42">
-<text x="0" y="0">15 allée des</text>
-<text x="18" y="52">Magnolias !!</text>
-</g>`;
-s += `<text x="28" y="48" font-size="20" fill="#d5d8de" font-family="Menlo,monospace">PIÈCE N° 4 · Main gauche du suspect</text>`;
-K.photo({ w: W, h: H, scene: s, fx: [
-  ["flash", { cx: 0.45, cy: 0.55, r: 0.55, amount: 0.16 }],
-  ["tone", { exposure: 1.02, contrast: 1.06, saturation: 0.9 }],
-  ["vignette", { amount: 0.4 }],
-  ["grain", { amount: 0.04, chroma: 0.3 }],
-]});
+(async () => {
+  await FONTS.need(["700 30px Inter", "500 24px Inter", "34px Caveat", "600 20px JetBrains Mono"]);
+  const W = 1080, H = 1440;
+  window.__size = { w: W, h: H };
+  const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const smooth = TX.smooth, clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+  // ——— 1. Fond : carton gris de prise de vue, réglet en L, étiquette de scellé (dessin 2D, en sRGB)
+  const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
+  const b = bg.getContext("2d");
+  b.drawImage(TX.paper({ w: W, h: H, seed: 12, color: [150, 156, 162], fibre: 0.6, grain: 1.4 }), 0, 0);
+  // Réglet en L (blanc, graduations noires), à droite de la main
+  const mm = 5.1; // pixels par millimètre à cette distance
+  b.save(); b.translate(872, 470); b.rotate(0.025);
+  b.shadowColor = "rgba(0,0,0,.35)"; b.shadowBlur = 10; b.shadowOffsetX = 4; b.shadowOffsetY = 6;
+  b.fillStyle = "#f2f2ee"; b.fillRect(0, 0, 52, 150 * mm); b.fillRect(0, 150 * mm - 52, 50 * mm, 52);
+  b.shadowColor = "transparent";
+  b.fillStyle = "#111"; b.font = "600 17px JetBrains Mono"; b.textAlign = "left";
+  for (let i = 0; i <= 140; i++) { const y = 150 * mm - 52 - i * mm, l = i % 10 === 0 ? 24 : i % 5 === 0 ? 15 : 8; b.fillRect(0, y - 0.6, l, 1.3); if (i % 10 === 0 && i) b.fillText(String(i / 10), 27, y + 6); }
+  for (let i = 0; i <= 45; i++) { const x = 52 + i * mm, l = i % 10 === 0 ? 24 : i % 5 === 0 ? 15 : 8; b.fillRect(x - 0.6, 150 * mm - l, 1.3, l); }
+  b.save(); b.translate(47, 250); b.rotate(-Math.PI / 2); b.font = "700 13px Inter"; b.fillText("mm", 0, 0); b.restore();
+  b.save(); b.translate(120, 150 * mm - 22); b.font = "700 13px Inter"; b.fillStyle = "#111"; b.fillText("ÉCHELLE MÉTRIQUE", 50, 0); b.restore();
+  for (let i = 0; i < 6; i++) { b.fillStyle = `rgb(${40 + i * 40},${40 + i * 40},${40 + i * 40})`; b.fillRect(60 + i * 22, 150 * mm - 50, 20, 18); }
+  b.restore();
+  // Étiquette de scellé collée en haut à droite (imprimée + remplie à la main par l’enquêteur)
+  b.save(); b.translate(640, 60); b.rotate(0.035);
+  b.shadowColor = "rgba(0,0,0,.3)"; b.shadowBlur = 8; b.shadowOffsetX = 3; b.shadowOffsetY = 4;
+  b.fillStyle = "#fbfaf6"; b.fillRect(0, 0, 400, 250);
+  b.shadowColor = "transparent";
+  b.strokeStyle = "#b3121a"; b.lineWidth = 6; b.strokeRect(10, 10, 380, 230);
+  b.fillStyle = "#b3121a"; b.fillRect(10, 10, 380, 46);
+  b.fillStyle = "#fff"; b.font = "700 22px Inter"; b.textAlign = "center"; b.fillText("SCELLÉ · PIÈCE À CONVICTION", 200, 41);
+  b.textAlign = "left"; b.fillStyle = "#222"; b.font = "500 19px Inter";
+  b.fillText("Commissariat central de Valmont", 26, 86);
+  b.fillText("Pièce n°", 26, 128); b.fillText("Objet :", 26, 172); b.fillText("Date :", 26, 216);
+  b.strokeStyle = "#999"; b.lineWidth = 1; for (const y of [132, 176, 220]) { b.beginPath(); b.moveTo(110, y); b.lineTo(370, y); b.stroke(); }
+  b.fillStyle = "#1a2a7a"; b.font = "40px Caveat"; b.fillText("4", 118, 128); b.font = "32px Caveat"; b.fillText("main gauche du suspect", 104, 170); b.fillText("28/11/2026", 96, 214);
+  b.restore();
+  const bgD = b.getImageData(0, 0, W, H).data;
+
+  // ——— 2. La main : champ de distance (paume + doigts + pouce + poignet), union lissée
+  const cap = (px, py, ax, ay, bx, by, r, r2 = r) => { const pax = px - ax, pay = py - ay, bax = bx - ax, bay = by - ay, h = clamp01((pax * bax + pay * bay) / (bax * bax + bay * bay)); return Math.hypot(pax - bax * h, pay - bay * h) - (r + (r2 - r) * h); };
+  const rbox = (px, py, cx, cy, hx, hy, r, a) => { const c = Math.cos(a), s = Math.sin(a), x = Math.abs((px - cx) * c + (py - cy) * s) - hx + r, y = Math.abs(-(px - cx) * s + (py - cy) * c) - hy + r; return Math.hypot(Math.max(x, 0), Math.max(y, 0)) + Math.min(Math.max(x, y), 0) - r; };
+  const smin = (a, c, k) => { const h = clamp01(0.5 + (0.5 * (c - a)) / k); return c * (1 - h) + a * h - k * h * (1 - h); };
+  const FING = [ // [base x, base y, bout x, bout y, rayon] — main gauche paume vers l’objectif : pouce à gauche
+    [410, 640, 372, 262, 44], [505, 622, 498, 205, 47], [598, 636, 618, 262, 44], [676, 688, 722, 404, 37], [345, 905, 168, 708, 50],
+  ];
+  const sdf = (x, y) => {
+    let d = rbox(x, y, 528, 860, 212, 250, 95, -0.05);
+    for (const [ax, ay, bx2, by2, r] of FING) d = smin(d, cap(x, y, ax, ay, bx2, by2, r * 1.08, r * 0.82), 34);
+    d = smin(d, cap(x, y, 520, 1080, 545, 1600, 190), 60);
+    return d;
+  };
+  // Plis de la paume et des phalanges : courbes bruitées, effilées aux bouts, posées par petites taches gaussiennes
+  // dans une carte d’intensité (0..1), puis adoucies. Beaucoup de ridules fines en plus des grandes lignes.
+  const crF = new Float32Array(W * H), jn = PH.noise(77);
+  const splat = (cx, cy, r, v) => { const R = Math.ceil(r * 2); for (let yy = -R; yy <= R; yy++) for (let xx = -R; xx <= R; xx++) { const X = Math.round(cx + xx), Y = Math.round(cy + yy); if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const e = Math.exp(-(xx * xx + yy * yy) / (2 * r * r)) * v, k = Y * W + X; crF[k] = Math.max(crF[k], e); } };
+  const crease = (p0, p1, p2, p3, w, v = 1, jit = 3) => {
+    const L = Math.hypot(p3[0] - p0[0], p3[1] - p0[1]), n = Math.max(8, Math.round(L));
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, u = 1 - t, x = u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], y = u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1];
+      const j = PH.fbm(jn, x * 0.02, y * 0.02, 3) * jit, taper = Math.pow(Math.sin(Math.PI * t), 0.6);
+      splat(x + j, y - j, Math.max(0.5, w * taper), v * (0.7 + 0.3 * taper));
+    }
+  };
+  crease([452, 690], [380, 780], [360, 940], [440, 1085], 1.8);          // ligne de vie
+  crease([445, 700], [560, 760], [640, 820], [705, 900], 1.6, 0.9);       // ligne de tête
+  crease([712, 742], [640, 735], [560, 712], [470, 680], 1.7, 0.95);      // ligne de cœur
+  crease([560, 1050], [548, 940], [540, 850], [552, 720], 1.1, 0.45);     // ligne de chance
+  crease([700, 760], [690, 745], [680, 735], [668, 732], 1.2, 0.6);
+  for (const [ax, ay, bx2, by2, r] of FING.slice(0, 4)) for (const t of [0.03, 0.37, 0.67]) for (const off of [0, 5]) {
+    if (t < 0.1 && off) continue;
+    const px = ax + (bx2 - ax) * t, py = ay + (by2 - ay) * t + off, nx = -(by2 - ay), ny = bx2 - ax, n = Math.hypot(nx, ny), k = r * 0.8, ux = nx / n, uy = ny / n;
+    crease([px - ux * k, py - uy * k], [px - ux * k * 0.3, py - uy * k * 0.3 + 3], [px + ux * k * 0.3, py + uy * k * 0.3 + 3], [px + ux * k, py + uy * k], off ? 0.8 : 1.3, off ? 0.5 : 0.85, 1.5);
+  }
+  crease([300, 880], [282, 868], [266, 852], [250, 835], 1.3, 0.8, 1.5); crease([255, 800], [240, 792], [222, 784], [205, 775], 1.2, 0.7, 1.5);
+  crease([400, 1180], [460, 1196], [580, 1198], [640, 1185], 1.5, 0.6); crease([410, 1215], [470, 1232], [590, 1236], [650, 1222], 1.2, 0.45);
+  for (let i = 0, r = PH.rng(4); i < 420; i++) { // ridules : courtes, courbes, faibles
+    const x0 = 330 + r() * 400, y0 = 660 + r() * 520, a = r() * Math.PI, l = 10 + r() * 40, c = (r() - 0.5) * 14;
+    const x3 = x0 + Math.cos(a) * l, y3 = y0 + Math.sin(a) * l;
+    crease([x0, y0], [x0 + Math.cos(a) * l / 3 - Math.sin(a) * c, y0 + Math.sin(a) * l / 3 + Math.cos(a) * c], [x0 + Math.cos(a) * l * 2 / 3 - Math.sin(a) * c, y0 + Math.sin(a) * l * 2 / 3 + Math.cos(a) * c], [x3, y3], 0.6, 0.12 + r() * 0.18, 1);
+  }
+  const crS = PH.blurPlane(crF, W, H, 0.9);
+  const crD = { length: W * H * 4 }; // compatibilité : crD[i * 4] / 255
+  const crAt = (i) => Math.min(1, crS[i] * 1.7);
+
+  // ——— 3. L’encre : l’adresse tracée au stylo bille (tracés, pas de police), en travers de la paume
+  const ink = document.createElement("canvas"); ink.width = W; ink.height = H;
+  const ix = ink.getContext("2d");
+  ix.fillStyle = "#fff";
+  const k = 0.09;
+  const place = [[352, 890, -0.12], [338, 992, -0.09]];
+  HAND_ADRESSE.forEach((ln, i) => { const [x0, y0, a] = place[i]; ix.setTransform(k * Math.cos(a), k * Math.sin(a), -k * Math.sin(a), k * Math.cos(a), x0, y0); ix.fill(new Path2D(ln.d)); });
+  ix.setTransform(1, 0, 0, 1, 0, 0);
+  ix.filter = "blur(0.6px)"; ix.drawImage(ink, 0, 0); ix.filter = "none";
+  const inkD = ix.getImageData(0, 0, W, H).data;
+
+  // ——— 4. Hauteur, normales, ombrage (lumière linéaire)
+  const n1 = PH.noise(21), n2 = PH.noise(5), n3 = PH.noise(9);
+  const hgt = new Float32Array(W * H), mask = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, d = sdf(x, y);
+    mask[i] = smooth(1.2, -1.2, d);
+    if (d > 2) continue;
+    const t = clamp01(-d / 62);
+    let h = 62 * Math.sqrt(1 - (1 - t) * (1 - t));
+    h += 26 * Math.exp(-((x - 405) ** 2 + (y - 975) ** 2) / (2 * 95 ** 2)) * t;   // éminence du pouce
+    h += 16 * Math.exp(-((x - 668) ** 2 + (y - 1000) ** 2) / (2 * 80 ** 2)) * t;  // éminence du petit doigt
+    h -= 12 * Math.exp(-((x - 545) ** 2 + (y - 870) ** 2) / (2 * 110 ** 2)) * t;  // creux de la paume
+    for (const [, , bx2, by2, r] of FING) h += 7 * Math.exp(-((x - bx2) ** 2 + (y - by2 - r * 0.6) ** 2) / (2 * (r * 0.7) ** 2)) * t; // pulpes
+    const crease = crAt(i);
+    h -= crease * 2.2;
+    // Crêtes papillaires : fines ondulations dont l’orientation varie lentement
+    const ang = PH.fbm(n1, x * 0.004, y * 0.004, 2) * 3, rid = Math.sin((x * Math.cos(ang) + y * Math.sin(ang) + PH.fbm(n2, x * 0.03, y * 0.03, 2) * 8) * 2.5);
+    h += rid * 0.16 * t + PH.fbm(n3, x * 0.08, y * 0.08, 2) * 0.5 * t;
+    hgt[i] = h;
+  }
+  const L = [-0.28, -0.42, 1], ll = Math.hypot(...L); L[0] /= ll; L[1] /= ll; L[2] /= ll;
+  const Hv = [L[0], L[1], L[2] + 1], hl = Math.hypot(...Hv); Hv[0] /= hl; Hv[1] /= hl; Hv[2] /= hl;
+  const skin = [lin(226), lin(158), lin(132)], inkC = [lin(28), lin(44), lin(140)];
+  const im = { w: W, h: H, d: new Float32Array(W * H * 3) };
+  // Ombre portée de la main sur le carton (flash décalé vers le haut à gauche)
+  const sh = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const sx = x - 22, sy = y - 30; sh[y * W + x] = sx >= 0 && sy >= 0 ? mask[sy * W + sx] : 0; }
+  const shB = PH.blurPlane(sh, W, H, 14);
+  const rN = PH.noise(33);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = y * W + x, o = i * 3, p4 = i * 4;
+    const bgc = [lin(bgD[p4]), lin(bgD[p4 + 1]), lin(bgD[p4 + 2])], sdw = 1 - 0.5 * shB[i] * (1 - mask[i]);
+    const m = mask[i];
+    if (m <= 0) { for (let c = 0; c < 3; c++) im.d[o + c] = bgc[c] * sdw; continue; }
+    const gx = (hgt[i + 1] - hgt[i - 1]) * 0.5, gy = (hgt[i + W] - hgt[i - W]) * 0.5, nl = Math.hypot(gx, gy, 1);
+    const nx = -gx / nl, ny = -gy / nl, nz = 1 / nl;
+    const crease = crAt(i), red = Math.max(0, PH.fbm(rN, x * 0.006, y * 0.006, 3)) * 0.5;
+    // Encre : saute dans les plis, plus pâle sur les crêtes
+    let a = (inkD[p4] / 255) * (1 - 0.55 * smooth(0.3, 0.8, crease)) * (0.82 + 0.18 * Math.sin(x * 0.9 + y * 0.31));
+    const yel = Math.max(0, PH.fbm(rN, x * 0.004 + 9, y * 0.004, 2)) * 0.35, pore = 0.975 + 0.025 * Math.sin(x * 1.7 + Math.sin(y * 0.9) * 2) * Math.sin(y * 1.3);
+    const alb = [skin[0] * (1 + red * 0.25 + yel * 0.05), skin[1] * (1 - red * 0.35 + yel * 0.08), skin[2] * (1 - red * 0.25 - yel * 0.2)].map((v, c) => (v * pore * (1 - 0.5 * crease)) * (1 - a) + inkC[c] * a);
+    const ndl = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]), wrap = (ndl + 0.35) / 1.35;
+    const sss = [1.0, 0.78, 0.72]; // la lumière diffusée sous la peau rougit les zones moins éclairées
+    const spec = (0.11 + a * 0.05) * Math.pow(Math.max(0, nx * Hv[0] + ny * Hv[1] + nz * Hv[2]), 18) * (1 - crease) * (0.7 + 0.3 * pore);
+    for (let c = 0; c < 3; c++) {
+      const diff = alb[c] * (wrap * (sss[c] + (1 - sss[c]) * wrap)) * 1.05 + spec;
+      im.d[o + c] = bgc[c] * sdw * (1 - m) + diff * m;
+    }
+  }
+  // ——— 5. Développement « compact de police » : flash direct, centre plus clair, net, un peu froid
+  window.__clues = { text: "« 15 allée des Magnolias !! » manuscrit, exact et lisible ; étiquette de scellé Pièce n° 4", zones: [
+    { label: "Adresse manuscrite", x: 300, y: 810, w: 480, h: 240 }, { label: "Étiquette de scellé", x: 630, y: 50, w: 420, h: 280 } ] };
+  const cv = await DEV.develop(im, "police", { exposure: 1.25, flash: { cx: 0.47, cy: 0.5, power: 0.55, falloff: 2.4 }, wb: [1.0, 1.0, 1.04], vig: 0.35, sharp: { radius: 1.0, amount: 0.5 }, jpeg: 0.9 });
+  DEV.show(cv);
+})();
 </script>

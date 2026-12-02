@@ -1,0 +1,59 @@
+<!doctype html><meta charset="utf-8"><title>chat-7h</title>
+<!-- Affiche du reel de « Chats Qui Jugent » (ig-reel-chat) : « Le chat de ta copine quand tu rentres à 7 h du matin ».
+     Image de vidéo au jPhone, lampe allumée : couloir d’appartement dans le noir, au bout un chat assis dont on ne voit
+     que la silhouette et les deux yeux qui renvoient la lumière. Texte du mème ajouté avec l’outil texte de l’appli. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script><script src="kit/social.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, M, tex, glowSprite, shadowed, RoundedBoxGeometry } from "./kit/gl3d.js";
+await FONTS.need(["700 56px Inter", "700 30px Inter"]);
+const W = 1080, H = 1920;
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 70 });
+const { scene, camera } = st;
+const CW = 1.15, CL = 5.5, CH = 2.55;
+const paint = new THREE.MeshStandardMaterial({ map: tex(TX.stucco({ seed: 2, color: [224, 218, 206] }), { repeat: [3, 2] }), roughness: 0.92 });
+const parquet = TX.wood({ w: 1024, h: 1024, seed: 9, planks: 85, base: [168, 120, 76], dark: [100, 66, 40] });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(CW, CL), new THREE.MeshStandardMaterial({ map: tex(parquet, { repeat: [1.2, 5] }), roughness: 0.4 }));
+floor.rotation.x = -Math.PI / 2; floor.position.z = -CL / 2; floor.receiveShadow = true; scene.add(floor);
+for (const sx of [-1, 1]) {
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(CL, CH), paint); w.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; w.position.set(sx * CW / 2, CH / 2, -CL / 2); w.receiveShadow = true; scene.add(w);
+  const sk = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.08, CL), M.matte("#f2efe8", 0.6)); sk.position.set(sx * (CW / 2 - 0.008), 0.04, -CL / 2); scene.add(sk);
+}
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(CW, CL), M.matte("#ecebe6", 0.9)); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, CH, -CL / 2); scene.add(ceil);
+const end = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), paint); end.position.set(0, CH / 2, -CL); scene.add(end);
+// Porte de la chambre entrouverte au bout, un rai de lumière bleutée (l’aube derrière les volets)
+const door = new THREE.Mesh(new RoundedBoxGeometry(0.8, 2.05, 0.04, 2, 0.01), M.matte("#e9e6df", 0.6)); door.position.set(0.12, 1.025, -CL + 0.03); door.rotation.y = -0.35; scene.add(door);
+const gap = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 2.0), M.glow("#5a6a8a", 0.5)); gap.position.set(-0.27, 1.0, -CL + 0.01); scene.add(gap);
+// Patères et manteaux près de l’objectif, chaussures en vrac
+const frame = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.42, 0.32), M.matte("#1a1a1a", 0.5)); frame.position.set(-CW / 2 + 0.012, 1.55, -1.8); scene.add(frame);
+const pic = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.36), new THREE.MeshStandardMaterial({ map: tex(TX.canvas(64, 96, (x, y) => [180 - y, 160 - y * 0.6, 120 + x * 0.5]), { wrap: false }), roughness: 0.3 })); pic.rotation.y = Math.PI / 2; pic.position.set(-CW / 2 + 0.024, 1.55, -1.8); scene.add(pic);
+const hook = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.55, 6, 16), M.matte("#1d222c", 0.95)); hook.position.set(0.48, 1.3, -0.7); hook.scale.set(0.7, 1, 0.5); scene.add(hook);
+for (const [x, z, a, c] of [[0.3, -1.4, 0.4, "#ddd"], [0.22, -1.65, -0.3, "#ddd"], [-0.25, -2.2, 1.2, "#3a2a20"]]) { const s = new THREE.Mesh(new RoundedBoxGeometry(0.1, 0.08, 0.28, 3, 0.03), M.matte(c, 0.7)); s.position.set(x, 0.04, z); s.rotation.y = a; s.castShadow = true; scene.add(s); }
+// Le chat, assis au bout du couloir, face à nous : silhouette sombre, yeux qui renvoient la lumière
+const fur = M.matte("#2a221c", 0.95);
+const cat = new THREE.Group(); cat.position.set(-0.08, 0, -CL + 0.55); scene.add(cat);
+const body = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 18), fur); body.scale.set(1, 1.45, 0.95); body.position.y = 0.19; cat.add(body);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 24, 18), fur); head.scale.set(1.15, 1, 1); head.position.set(0, 0.42, 0.04); cat.add(head);
+for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.06, 12), fur); e.position.set(s * 0.05, 0.495, 0.03); e.rotation.z = -s * 0.25; cat.add(e); }
+const tail = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.022, 8, 24, Math.PI * 0.9), fur); tail.rotation.x = Math.PI / 2; tail.position.set(0, 0.02, 0.05); cat.add(tail);
+for (const s of [-1, 1]) {
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.0125, 16, 12), M.glow("#c8ff7a", 26)); eye.scale.set(1, 0.72, 0.5); eye.position.set(s * 0.03, 0.43, 0.105); cat.add(eye);
+  const g = glowSprite("#b8ff6a", 0.07, 6); g.position.set(s * 0.03, 0.43, 0.12); cat.add(g);
+}
+// Lampe du téléphone (vidéo) : l’éclairage chute vite avec la distance
+camera.position.set(0.05, 1.5, 0.0);
+camera.lookAt(-0.05, 0.75, -CL);
+camera.rotateZ(0.04);
+camera.updateMatrixWorld();
+const torch = new THREE.SpotLight("#f4f6ff", 5.5, 12, 0.75, 0.6, 2); torch.position.copy(camera.position); torch.target.position.set(-0.05, 0.6, -CL); shadowed(torch, { size: 1024, radius: 3 }); scene.add(torch, torch.target);
+scene.add(new THREE.HemisphereLight("#3a4660", "#0e0a08", 0.02));
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "jphone-nuit", { depth, dof: { focus: 4.6, aperture: 1.0, max: 8 }, exposure: 1.25, iso: 3600, wb: [0.96, 1, 1.06], shake: { dx: 4, dy: 3, steps: 5 }, jpeg: 0.8 });
+const x = cv.getContext("2d");
+SOC.reelText(x, "Le chat de ta copine quand tu rentres à 7 h du matin", { cx: W / 2, y: 420, maxW: 860, size: 60 });
+x.font = "700 30px Inter"; x.fillStyle = "rgba(255,255,255,.6)"; x.textAlign = "left"; x.fillText("@chats.qui.jugent", 48, H - 330);
+await PH.jpeg(cv, 0.78);
+window.__clues = { text: "Mème : « Le chat de ta copine quand tu rentres à 7 h du matin » ; yeux du chat au fond du couloir", zones: [{ label: "Texte du reel", x: 80, y: 330, w: 920, h: 260 }] };
+DEV.show(cv);
+</script>

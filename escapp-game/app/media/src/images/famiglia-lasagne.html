@@ -1,0 +1,85 @@
+<!doctype html><meta charset="utf-8"><title>famiglia-lasagne</title>
+<!-- Publication de La Famiglia Corleoni (ig-famiglia) : « La lasagne de Nonna ». Photo culinaire soignée faite au
+     téléphone près d’une fenêtre : part de lasagne en coupe (pâtes, ragù, béchamel, croûte gratinée), sauce sur
+     l’assiette, table sombre, faible profondeur de champ ; petite signature de la maison dans le coin. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, M, tex, drawCanvas, shadowed, RoundedBoxGeometry } from "./kit/gl3d.js";
+await FONTS.need(["italic 600 30px Playfair Display"]);
+const W = 1080, H = 1350;
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 38 });
+const { scene, camera } = st;
+const r = PH.rng(8), n = PH.noise(5);
+// Table en bois sombre
+const wood = TX.wood({ w: 1024, h: 1024, seed: 4, planks: 256, base: [92, 60, 38], dark: [40, 26, 16] });
+const table = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshStandardMaterial({ map: tex(wood, { repeat: [2, 2] }), roughness: 0.6 }));
+table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table);
+// Assiette blanche
+const prof = [[0, 0.002], [0.09, 0.002], [0.11, 0.008], [0.135, 0.016], [0.14, 0.017], [0.141, 0.013], [0.115, 0.004], [0.08, 0.0], [0, 0]].map(([a, b]) => new THREE.Vector2(a, b));
+const plate = new THREE.Mesh(new THREE.LatheGeometry(prof, 96), new THREE.MeshPhysicalMaterial({ color: "#f4f2ec", roughness: 0.15, clearcoat: 1, side: THREE.DoubleSide }));
+plate.receiveShadow = true; scene.add(plate);
+// Texture d’une couche (bruit + inclusions) et boîte bosselée
+const layerTex = (base, dark, spots, seed) => tex(TX.canvas(256, 64, (x, y) => { const v = PH.fbm(PH.noise(seed), x * 0.05, y * 0.12, 4), s = PH.fbm(PH.noise(seed + 1), x * 0.3, y * 0.5, 2) > 0.3 ? spots : 0; return base.map((c, i) => c * (1 + v * 0.25) * (1 - s) + dark[i] * s); }), { wrap: false });
+const bumpy = (w, h, d, amp, seed) => { const g = new THREE.BoxGeometry(w, h, d, 24, 4, 20); const p = g.attributes.position, nn = PH.noise(seed); for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const k = PH.fbm(nn, x * 25, z * 25 + y * 10, 2) * amp; p.setXYZ(i, x * (1 + k * 0.25), y + (y > 0 ? k * 0.02 : 0), z * (1 + k * 0.25)); } g.computeVertexNormals(); return g; };
+const slice = new THREE.Group();
+// Face coupée peinte : couches ondulées (pâtes, ragù à gros grains, béchamel), coulures, croûte bombée
+const SW = 0.11, SHt = 0.072, SD = 0.085;
+const wv = TX.worley(4), nb = PH.noise(12);
+const cut = (seed) => TX.canvas(512, 336, (x, yy) => {
+  const y = 336 - yy, b = (k, amp) => k + PH.fbm(PH.noise(seed + k), x * 0.011, 0.5, 2) * amp * 2.6;
+  const bounds = [b(30, 12), b(40, 8), b(86, 16), b(96, 8), b(105, 8), b(152, 16), b(162, 8), b(171, 8), b(222, 16), b(232, 8), b(241, 8), b(288, 12), b(300, 8)];
+  const types = ["ragu", "pasta", "ragu", "bech", "pasta", "ragu", "bech", "pasta", "ragu", "bech", "pasta", "ragu", "bech", "crust"];
+  let t = 0; while (t < bounds.length && y > bounds[t]) t++;
+  const ty = types[t], g = wv(x / 7 + seed, y / 7), f = 1 + PH.fbm(nb, x * 0.08, y * 0.08, 2) * 0.12;
+  // coulures de sauce sur les tranches de pâtes
+  const drip = false && PH.fbm(PH.noise(seed + 50), x * 0.05, 0, 2) > 0.28 && (y - bounds[Math.max(0, t - 1)]) < 26 * (0.5 + PH.fbm(PH.noise(seed + 51), x * 0.1, 0, 2));
+  if (ty === "ragu" || drip) { const gg = wv(x / 16 + seed, y / 13), meat = gg.f1 < 0.32 ? 0.72 + gg.id * 0.25 : gg.id < 0.12 ? 1.18 : 1; return [118 * meat * f, 46 * meat * f, 26 * meat * f]; }
+  if (ty === "pasta") return [226 * f, 190 * f, 120 * f];
+  if (ty === "bech") return [236 * f, 222 * f, 186 * f];
+  const br = Math.max(0, Math.min(1, PH.fbm(nb, x * 0.03, y * 0.05, 4) * 2 + 0.55)); return [222 - br * 90, 170 - br * 100, 92 - br * 60];
+});
+const top = TX.canvas(512, 400, (x, y) => { const v = PH.fbm(nb, x * 0.025, y * 0.025, 5), bub = wv(x / 14, y / 14), br = Math.max(0, Math.min(1.3, v * 2.4 + 0.95 + (bub.f1 < 0.14 ? -0.45 : 0))), sauce = PH.fbm(PH.noise(77), x * 0.02, y * 0.02, 3) > 0.32 ? 1 : 0; if (sauce) return [120, 40, 22]; return [196 - br * 105, 146 - br * 100, 78 - br * 58]; });
+const faceM = (cv) => new THREE.MeshPhysicalMaterial({ map: tex(cv, { wrap: false }), roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35 });
+const sideA = faceM(cut(1)), sideB = faceM(cut(7)), topM = faceM(top);
+const bg = new THREE.BoxGeometry(SW, SHt, SD, 30, 20, 24);
+const bp = bg.attributes.position, bn = PH.noise(33);
+for (let i = 0; i < bp.count; i++) {
+  let x = bp.getX(i), y = bp.getY(i), z = bp.getZ(i);
+  const k = PH.fbm(bn, x * 14 + z * 10, y * 14, 2);
+  if (y > SHt / 2 - 0.001) y += 0.004 * (1 - (2 * x / SW) ** 4) * (1 - (2 * z / SD) ** 4) + k * 0.002;
+  bp.setXYZ(i, x, y, z);
+}
+bg.computeVertexNormals();
+const block = new THREE.Mesh(bg, [sideA, sideB, topM, sideA, sideB, sideA]);
+block.position.y = 0.018 + SHt / 2; block.castShadow = true; block.receiveShadow = true;
+slice.add(block);
+const y = 0.018 + SHt + 0.003;
+slice.rotation.y = 0.5; slice.position.set(0.01, 0, 0.0);
+scene.add(slice);
+// Sauce et fromage qui coulent sur l’assiette, filaments de fromage, feuille de basilic
+const sauce = new THREE.MeshPhysicalMaterial({ color: "#6a1c0e", roughness: 0.25, clearcoat: 1 });
+for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.008 + r() * 0.012, 20, 12), sauce); b.scale.set(1.5, 0.15, 1); b.position.set(0.04 + r() * 0.05 - 0.02, 0.02, -0.04 + r() * 0.09); b.rotation.y = r() * 3; slice.add(b); }
+const leafC = drawCanvas(128, 128, (x) => { x.clearRect(0, 0, 128, 128); const g = x.createLinearGradient(0, 0, 128, 128); g.addColorStop(0, "#3c7a2e"); g.addColorStop(1, "#16401a"); x.fillStyle = g; x.beginPath(); x.moveTo(10, 64); x.quadraticCurveTo(64, -10, 118, 64); x.quadraticCurveTo(64, 138, 10, 64); x.fill(); x.strokeStyle = "rgba(255,255,255,.25)"; x.lineWidth = 3; x.beginPath(); x.moveTo(14, 64); x.lineTo(114, 64); x.stroke(); });
+for (const [dx, dz, a] of [[-0.01, 0.0, 0.4], [0.008, 0.012, -0.6]]) { const lf = new THREE.Mesh(new THREE.PlaneGeometry(0.028, 0.028), new THREE.MeshStandardMaterial({ map: tex(leafC, { wrap: false }), alphaTest: 0.5, roughness: 0.4, side: THREE.DoubleSide })); lf.rotation.set(-Math.PI / 2 + 0.25, 0, a); lf.position.set(dx, y + 0.004, dz); slice.add(lf); }
+// Au fond, flous : bouteille d’huile d’olive, petit pot de basilic, serviette
+const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.08, 20), M.matte("#b8653a", 0.8)); pot.position.set(0.2, 0.04, -0.36); scene.add(pot);
+const basil = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), M.matte("#2f6a2a", 0.8)); basil.position.set(0.2, 0.12, -0.36); scene.add(basil);
+const towel = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.012, 0.14, 2, 0.005), new THREE.MeshStandardMaterial({ map: tex(TX.canvas(64, 64, (x, y) => ((x >> 3) + (y >> 3)) % 2 ? [200, 40, 40] : [240, 236, 228]), { repeat: [3, 2] }), roughness: 0.95 }));
+towel.position.set(-0.2, 0.006, 0.12); towel.rotation.y = 0.4; scene.add(towel);
+// Lumière de fenêtre (latérale, douce) + débouché
+const key = new THREE.SpotLight("#fff1e0", 22, 6, 0.6, 0.9, 2); key.position.set(-0.5, 0.75, 0.85); key.target.position.set(0, 0.03, 0); shadowed(key, { size: 2048, radius: 10, near: 0.2, far: 4 }); scene.add(key, key.target);
+scene.add(new THREE.HemisphereLight("#cfd8e0", "#3a2a1e", 0.35));
+const rim = new THREE.PointLight("#ffe2b0", 0.35, 3, 2); rim.position.set(0.3, 0.4, -0.6); scene.add(rim);
+camera.position.set(0.2, 0.17, 0.27);
+camera.lookAt(0.0, 0.05, 0.0);
+camera.updateMatrixWorld();
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "jphone", { depth, dof: { focus: 0.3, aperture: 6, max: 20 }, exposure: 1.0, iso: 125, nr: { chroma: 1.6, luma: 0.7 }, wb: [1.03, 1.0, 0.94], sat: 1.08, vig: 0.38, jpeg: 0.88 });
+const x = cv.getContext("2d");
+x.font = "italic 600 30px Playfair Display"; x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 6; x.fillStyle = "rgba(255,248,235,.85)"; x.textAlign = "right"; x.fillText("La Famiglia Corleoni · dal 1987", W - 40, H - 40);
+await PH.jpeg(cv, 0.82);
+window.__clues = { text: "La lasagne de Nonna (photo culinaire de La Famiglia), signature de la maison", zones: [{ label: "Signature", x: W - 520, y: H - 90, w: 500, h: 70 }] };
+DEV.show(cv);
+</script>

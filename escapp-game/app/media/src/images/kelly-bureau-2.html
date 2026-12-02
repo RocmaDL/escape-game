@@ -1,21 +1,36 @@
-<!doctype html><meta charset="utf-8"><title>kelly-bureau-2</title><link rel="stylesheet" href="kit/kit.css">
-<script src="kit/kit.js"></script><script src="kit/cast.js"></script><script src="kit/props.js"></script>
-<script>
-// Même bureau, une seconde plus tard. La phrase doit rester lisible : c’est l’indice du nom.
+<!doctype html><meta charset="utf-8"><title>kelly-bureau-2</title>
+<!-- Story de Kelly, 19:06 (2e image de story-fou) : l’open space de Synergex, Max au fond (chemise blanche, cravate rouge)
+     qui hurle en pointant le bureau de la direction, filmé par-dessus l’écran de Kelly.
+     INDICE : le nom « Vanderbeck ». Il est porté par la légende HTML de la story (`caption` dans content.ts),
+     PAS cuit dans l’image : sinon il apparaîtrait deux fois. Décor partagé : kit/scene-openspace.js. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script>
+<script type="importmap">{"imports":{"three":"./kit/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import { THREE, stage, renderLinear, M } from "./kit/gl3d.js";
+import { figure } from "./kit/people3d.js";
+import { openspace, kellyForeground } from "./kit/scene-openspace.js";
+import { clueBox } from "./kit/clues.js";
+await FONTS.need(["800 34px Inter"]);
 const W = 720, H = 1280;
-let s = `<linearGradient id="ceil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe6ee"/><stop offset="1" stop-color="#b7c3d0"/></linearGradient>
-<rect width="${W}" height="${H}" fill="url(#ceil)"/>`;
-s += `<rect y="980" width="${W}" height="${H - 980}" fill="#8f98a6"/>`;
-s += `<rect x="80" y="860" width="560" height="26" fill="#6b4f3a"/><rect x="120" y="886" width="20" height="160" fill="#4d3828"/><rect x="560" y="886" width="20" height="160" fill="#4d3828"/>`;
-s += `<rect x="40" y="180" width="640" height="210" rx="16" fill="#fff"/><rect x="40" y="180" width="640" height="210" rx="16" fill="none" stroke="#b0181e" stroke-width="8"/>`;
-s += `<text x="360" y="268" font-size="54" font-weight="900" text-anchor="middle" fill="#b0181e" letter-spacing="1">VANDERBECK,</text>`;
-s += `<text x="360" y="340" font-size="40" font-weight="900" text-anchor="middle" fill="#b0181e">TU VAS ME</text>`;
-s += `<text x="360" y="392" font-size="40" font-weight="900" text-anchor="middle" fill="#b0181e">LE PAYER !</text>`;
-s += K.at(360, 640, 0.74, K.person("max", { mood: "shout", left: "up", right: "point" }));
-K.photo({ w: W, h: H, scene: s, overlay: K.storySticker("19:06"), fx: [
-  ["tone", { exposure: 1.05, contrast: 1.06, saturation: 0.95, tint: [1.02, 0.99, 0.98] }],
-  ["flash", { amount: 0.2, cx: 0.5, cy: 0.38, r: 0.5 }],
-  ["vignette", { amount: 0.32 }],
-  ["grain", { amount: 0.035, chroma: 0.25 }],
-]});
+window.__size = { w: W, h: H };
+const st = stage({ w: W, h: H, ss: 2, fov: 52, shadows: false });
+const { scene, camera } = st;
+openspace(st);
+// Max debout entre deux rangées, bras droit tendu vers la direction, poing gauche levé
+const max = figure("max", { armR: [1.55, 0.35, 0.1], armL: [2.5, 0.4, 0.7], head: [0.4, 0.15], lean: -0.08, legL: [0.15, 0.06, 0], legR: [-0.1, 0.08, 0.1] });
+max.position.set(0.5, 0, -6.0); max.rotation.y = 0.5;
+scene.add(max);
+const tie = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.42, 0.015), M.matte("#c4161c", 0.6));
+tie.position.set(0, 0.32, 0.125); max.userData.parts.hips.add(tie);
+// Kelly filme par-dessus son écran, assise, téléphone tenu bas
+camera.position.set(-1.1, 1.18, 0.4);
+camera.lookAt(0.35, 1.2, -6);
+camera.rotateZ(-0.05);
+camera.updateMatrixWorld();
+kellyForeground(st, camera.position);
+window.__clues = { text: "Max qui hurle à l’open space ; le nom « Vanderbeck » est dans la légende HTML de la story (non cuit)", zones: [clueBox(st, max, "Max", 1.5)] };
+const { im, depth } = renderLinear(st, { depth: true });
+const cv = await DEV.develop(im, "jphone", { depth, dof: { focus: 6.4, aperture: 1.6, max: 10, near: 1.5 }, exposure: 0.62, wb: [0.98, 1.0, 1.04], iso: 1250, read: 0.004, shake: { dx: 12, dy: 5, steps: 9, curve: 3 }, nr: { chroma: 2.6, luma: 0.9 }, vig: 0.3, jpeg: 0.82 });
+await DEV.recompress(cv, 0.74);
+DEV.show(cv);
 </script>

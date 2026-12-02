@@ -1,0 +1,78 @@
+<!doctype html><meta charset="utf-8"><title>compta-ref</title>
+<!-- Mème de « Comptables en détresse » (ig-compta-memes) : bandeau de texte + capture d’écran d’un tableur parodique
+     (« Tablo ») plein de #REF!, horloge 17:59. Image partagée et recompressée plusieurs fois. -->
+<link rel="stylesheet" href="kit/fonts/fonts.css">
+<script src="kit/photo.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script><script src="kit/social.js"></script>
+<style>
+html,body{margin:0;background:#000}
+#c{position:relative;width:1080px;height:1080px;overflow:hidden;background:#fff;font-family:Inter}
+.top{padding:46px 48px 40px;font:600 56px/1.2 Inter;color:#111;letter-spacing:-.5px}
+.shot{position:absolute;left:0;right:0;top:232px;bottom:0;background:#fff;border-top:1px solid #ccc;overflow:hidden;font-family:Inter}
+.title{height:54px;background:#1d6b3a;color:#fff;display:flex;align-items:center;gap:22px;padding:0 22px;font:500 24px Inter}
+.title b{font:800 26px Inter;background:#fff;color:#1d6b3a;border-radius:6px;padding:2px 10px}
+.title .f{margin-left:auto;opacity:.9}
+.tabs{height:46px;background:#f3f3f3;display:flex;gap:34px;align-items:center;padding:0 24px;font:500 22px Inter;color:#333;border-bottom:1px solid #d6d6d6}
+.tabs .on{color:#1d6b3a;font-weight:700;border-bottom:4px solid #1d6b3a;padding:8px 0 4px}
+.ribbon{height:96px;background:#fafafa;border-bottom:1px solid #d6d6d6;display:flex;gap:18px;align-items:center;padding:0 22px}
+.ribbon i{display:block;width:54px;height:54px;border-radius:8px;background:#e9e9e9;border:1px solid #d8d8d8}
+.ribbon i.g{background:linear-gradient(#e8f3ec,#d4e8db)}
+.fx{height:48px;display:flex;align-items:center;border-bottom:1px solid #d6d6d6;font:500 23px "JetBrains Mono";color:#222}
+.fx .nb{width:110px;text-align:center;border-right:1px solid #d6d6d6;height:100%;display:grid;place-items:center;font:600 22px Inter}
+.fx .ic{width:70px;text-align:center;color:#888;font:italic 600 22px Inter}
+table{border-collapse:collapse;font:400 25px Inter;color:#111;table-layout:fixed}
+td,th{border:1px solid #dadada;height:46px;padding:0 10px;white-space:nowrap;overflow:hidden}
+th{background:#f0f0f0;font:500 21px Inter;color:#555;text-align:center}
+th.rn{width:52px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+td.e{text-align:right;color:#c00;font-weight:600}
+td.sel{outline:4px solid #1d6b3a;outline-offset:-3px;background:#eaf4ee}
+.task{position:absolute;left:0;right:0;bottom:0;height:56px;background:#1f2430;display:flex;align-items:center;padding:0 22px;gap:22px;color:#fff;font:500 24px Inter}
+.task i{width:30px;height:30px;border-radius:6px;background:#3c4558;display:block}
+.task .clk{margin-left:auto;font:600 26px Inter}
+.wm{position:absolute;right:18px;bottom:66px;font:700 22px Inter;color:rgba(0,0,0,.28)}
+</style>
+<body>
+<div id="c">
+  <div class="top">Quand le tableur affiche #REF! un vendredi à 17 h 59</div>
+  <div class="shot">
+    <div class="title"><b>T</b> Notes_de_frais_NOV_v7_FINAL_(2).tbl — Tablo<span class="f">–&nbsp;&nbsp;&nbsp;×</span></div>
+    <div class="tabs"><span>Fichier</span><span class="on">Accueil</span><span>Insertion</span><span>Mise en page</span><span>Formules</span><span>Données</span><span>Révision</span></div>
+    <div class="ribbon"><i class="g"></i><i></i><i></i><i></i><i class="g"></i><i></i><i></i><i></i><i></i><i class="g"></i><i></i><i></i><i></i><i></i></div>
+    <div class="fx"><span class="nb">F14</span><span class="ic">fx</span>=SOMME(F3:F13)*#REF!/'Feuil2 (2)'!#REF!</div>
+    <table id="t"></table>
+    <div class="wm">@comptables.en.detresse</div>
+    <div class="task"><i></i><i></i><i></i><i></i><span class="clk">17:59</span></div>
+  </div>
+</div>
+<script>
+const rows = [
+  ["", "Date", "Libellé", "Service", "HT", "TTC"],
+  ["", "03/11", "Déplacement Lille", "Commercial", "84,20", "#REF!"],
+  ["", "05/11", "Repas client", "Direction", "#REF!", "#REF!"],
+  ["", "07/11", "Fournitures", "Compta", "12,90", "15,48"],
+  ["", "12/11", "Séminaire synergie", "RH", "#REF!", "#REF!"],
+  ["", "14/11", "Taxi", "Direction", "#REF!", "#REF!"],
+  ["", "18/11", "Café (x47)", "Compta", "#REF!", "#REF!"],
+  ["", "20/11", "Parking", "Commercial", "9,00", "#REF!"],
+  ["", "21/11", "Boule à facettes", "Événementiel", "#REF!", "#REF!"],
+  ["", "24/11", "Traiteur", "Événementiel", "#REF!", "#REF!"],
+  ["", "26/11", "Perruques (3)", "Événementiel", "#REF!", "#REF!"],
+  ["", "", "", "", "", ""],
+  ["", "", "", "TOTAL", "#REF!", "#REF!"],
+];
+const cols = ["", "A", "B", "C", "D", "E", "F", "G"];
+let h = "<tr>" + cols.map((c, i) => `<th class="${i ? "" : "rn"}" style="width:${[52, 110, 290, 230, 150, 150, 0, 120][i] || 140}px">${c}</th>`).join("") + "</tr>";
+rows.forEach((r, k) => {
+  h += `<tr><th class="rn">${k + 2}</th>`;
+  for (let i = 0; i < 7; i++) {
+    const v = r[i] ?? "", err = v === "#REF!", num = /^[0-9]/.test(v);
+    const sel = k === rows.length - 1 && i === 5;
+    h += `<td class="${err ? "e" : num ? "n" : ""} ${sel ? "sel" : ""}" style="${k === 0 ? "font-weight:700;background:#f7faf8" : ""}${r[3] === "TOTAL" && i === 3 ? "font-weight:700" : ""}">${v}</td>`;
+  }
+  h += "</tr>";
+});
+document.getElementById("t").innerHTML = h;
+SOC.digital({ w: 1080, h: 1080, fonts: ["600 56px Inter", "500 23px JetBrains Mono", "italic 600 22px Inter"], q: 0.74, generations: 3, soften: 1.25,
+  clues: { text: "Mème : tableur plein de #REF!, vendredi 17:59", zones: [{ label: "Texte du mème", x: 0, y: 0, w: 1080, h: 232 }, { label: "Horloge 17:59", x: 860, y: 1010, w: 220, h: 70 }] } });
+</script>
+</body>

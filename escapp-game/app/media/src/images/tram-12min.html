@@ -1,0 +1,58 @@
+<!doctype html><meta charset="utf-8"><title>tram-12min</title>
+<!-- Affiche du reel de @valmont.memes (ig-reel-tram) : « Moi quand le tram A passe toutes les 12 minutes au lieu de 6 ».
+     Image de vidéo au jPhone, le soir sous la pluie : afficheur à LED de l’arrêt (Valmont Mobilité) « A … 12 min »,
+     rue mouillée floue derrière. Texte du mème ajouté avec l’outil texte de l’appli. -->
+<script src="kit/photo.js"></script><script src="kit/textures.js"></script><script src="kit/devices.js"></script><script src="kit/fonts/fonts.js"></script><script src="kit/social.js"></script>
+<body><script>
+(async () => {
+  await FONTS.need(["700 56px Inter", "800 20px JetBrains Mono", "700 30px Inter", "800 34px Inter"]);
+  const W = 1080, H = 1920, r = PH.rng(31);
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  // Rue la nuit sous la pluie (sera floue) : ciel orangé, façades, rails, chaussée mouillée
+  let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1a1a22"); g.addColorStop(0.45, "#3a2e2a"); g.addColorStop(0.62, "#2a2a30"); g.addColorStop(1, "#141418");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 7; i++) { const bx = i * 170 - 40, top = 300 + r() * 300; x.fillStyle = ["#2a2522", "#332c28", "#26262c"][i % 3]; x.fillRect(bx, top, 180, 1200 - top); for (let wy = top + 40; wy < 1100; wy += 120) for (let wx = bx + 20; wx < bx + 160; wx += 60) if (r() < 0.45) { x.fillStyle = r() < 0.7 ? "#e8b870" : "#a8c0e0"; x.fillRect(wx, wy, 34, 50); } }
+  x.fillStyle = "#1c1c21"; x.fillRect(0, 1180, W, H - 1180);
+  x.strokeStyle = "#8a8a90"; x.lineWidth = 6; for (const xx of [300, 420, 700, 820]) { x.beginPath(); x.moveTo(540 + (xx - 540) * 0.2, 1200); x.lineTo(xx + (xx - 540) * 2.2, H); x.stroke(); }
+  const sharp = document.createElement("canvas"); sharp.width = W; sharp.height = H; sharp.getContext("2d").drawImage(c, 0, 0);
+  const b = document.createElement("canvas"); b.width = W; b.height = H;
+  const bx2 = b.getContext("2d"); bx2.filter = "blur(22px)"; bx2.drawImage(c, -40, -40, W + 80, H + 80); bx2.filter = "none";
+  SOC.bokeh(bx2, { n: 40, w: W, h: H, y0: 700, y1: 1250, colors: ["255,190,110", "255,60,40", "250,240,220", "120,170,255"], rmin: 12, rmax: 40, seed: 4, alpha: 0.4 });
+  // reflets des lumières sur la chaussée mouillée (traînées verticales)
+  bx2.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 12; i++) { const px = r() * W, col = ["255,190,110", "255,60,40", "250,240,220"][i % 3]; const gg = bx2.createLinearGradient(0, 1250, 0, 1900); gg.addColorStop(0, `rgba(${col},.1)`); gg.addColorStop(1, `rgba(${col},0)`); bx2.fillStyle = gg; bx2.filter = "blur(14px)"; bx2.fillRect(px - 10, 1250, 30 + r() * 30, 650); bx2.filter = "none"; }
+  bx2.globalCompositeOperation = "source-over";
+  // Abri : montant métallique et vitre mouillée côté gauche
+  bx2.fillStyle = "#0c0d10"; bx2.fillRect(110, 0, 34, H);
+  // Afficheur à LED de l’arrêt : caisson, bandeau « Valmont Mobilité », lignes en points ambrés
+  const PX = 130, PY = 660, PW = 820, PHh = 330;
+  bx2.fillStyle = "#16181c"; bx2.beginPath(); bx2.roundRect(PX - 20, PY - 90, PW + 40, PHh + 120, 18); bx2.fill();
+  bx2.fillStyle = "#1d5fb0"; bx2.fillRect(PX - 20, PY - 90, PW + 40, 70);
+  bx2.fillStyle = "#fff"; bx2.font = "800 34px Inter"; bx2.textAlign = "left"; bx2.fillText("Valmont Mobilité · Hôtel de Ville", PX + 6, PY - 43);
+  bx2.fillStyle = "#050505"; bx2.fillRect(PX, PY, PW, PHh);
+  const lowW = 196, lowH = 52, dots = document.createElement("canvas"); dots.width = lowW; dots.height = lowH;
+  const dx = dots.getContext("2d"); dx.fillStyle = "#000"; dx.fillRect(0, 0, lowW, lowH); dx.fillStyle = "#fff"; dx.font = "800 14px JetBrains Mono"; dx.textBaseline = "top";
+  dx.fillText("A Gare Valmont", 2, 4); dx.textAlign = "right"; dx.fillText("12 min", lowW - 2, 4);
+  dx.textAlign = "left"; dx.fillText("A Gare Valmont", 2, 30); dx.textAlign = "right"; dx.fillText("24 min", lowW - 2, 30);
+  const dd = dx.getImageData(0, 0, lowW, lowH).data, cell = PW / lowW;
+  for (let j = 0; j < lowH; j++) for (let i = 0; i < lowW; i++) {
+    const on = dd[(j * lowW + i) * 4] > 110;
+    bx2.fillStyle = on ? "#ffb02a" : "#1a1208";
+    bx2.beginPath(); bx2.arc(PX + (i + 0.5) * cell, PY + 12 + (j + 0.5) * cell, cell * 0.36, 0, 7); bx2.fill();
+  }
+  // Gouttes sur la vitre de l’afficheur et traînées de pluie
+  SOC.rainOnGlass(b, sharp, { seed: 6, n: 260, big: 34, streaks: 10 });
+  bx2.strokeStyle = "rgba(255,255,255,.16)"; bx2.lineWidth = 2;
+  for (let i = 0; i < 260; i++) { const px = r() * W, py = r() * H, l = 30 + r() * 70; bx2.beginPath(); bx2.moveTo(px, py); bx2.lineTo(px - l * 0.18, py + l); bx2.stroke(); }
+  const im = PH.fromCanvas(b);
+  const cv = await DEV.develop(im, "jphone-nuit", { exposure: 1.35, iso: 2400, wb: [0.95, 1, 1.05], bloom: { threshold: 0.55, strength: 0.45, radii: [3, 10, 30] }, shake: { dx: 3, dy: 1, steps: 4 }, jpeg: 0.8 });
+  const o = cv.getContext("2d");
+  SOC.reelText(o, "Moi quand le tram A passe toutes les 12 minutes au lieu de 6", { cx: W / 2, y: 330, maxW: 880, size: 58 });
+  o.font = "700 30px Inter"; o.fillStyle = "rgba(255,255,255,.6)"; o.textAlign = "left"; o.fillText("@valmont.memes", 48, H - 330);
+  await PH.jpeg(cv, 0.78);
+  window.__clues = { text: "Mème du tram : afficheur « A … 12 min »", zones: [{ label: "Afficheur", x: PX - 20, y: PY - 90, w: PW + 40, h: PHh + 120 }, { label: "Texte du reel", x: 80, y: 230, w: 920, h: 260 }] };
+  window.__size = { w: W, h: H };
+  DEV.show(cv);
+})();
+</script></body>
