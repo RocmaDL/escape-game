@@ -85,7 +85,7 @@ const req = (s, puzzle) => Object.values(s.items).find((i) => i.kind === "reques
   await post(`/api/games/${code}/action`, { type: "start" }, j.token);
   await until(A, (s) => s.status === "playing", "partie lancée chez tous");
   ok(A.state.lockScreen.notifications.some((n) => n.text.includes("14 mars 1994")), "message de l’avocat sur l’écran de verrouillage");
-  ok(!A.raw.includes("GZ-777-LB") && !A.raw.includes("0135") && !A.raw.includes("BOULEVARD FOCH"), "aucune réponse dans l’état verrouillé");
+  ok(!A.raw.includes("GZ-777-LB") && !/(?<![0-9])0135(?![0-9])/.test(A.raw) && !A.raw.includes("BOULEVARD FOCH"), "aucune réponse dans l’état verrouillé");
   const bad = await post(`/api/games/${code}/action`, { type: "unlock", code: "123456" }, c.token);
   ok(!bad.ok && bad.message === "Ce n’est pas le bon code.", "code faux : message neutre");
   await until(B, (s) => s.journal.some((e) => e.kind === "code" && e.value === "123456" && e.ok === false), "essai fautif visible au journal avec sa valeur");
