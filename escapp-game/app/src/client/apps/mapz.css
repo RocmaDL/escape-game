@@ -1,0 +1,77 @@
+/* [Social 2] Mapz : favoris, récents, guides, contributions, fiche de lieu servie par le
+   serveur, historique des trajets. Complète sysapps.css (cadre, carte, feuille du bas). */
+
+.mz-row .grow { min-width: 0; display: grid; gap: 2px; }
+.mz-row .grow b { font-size: 16px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mz-sub { font-size: 13px; color: var(--text2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mz-sub.wrap { white-space: normal; line-height: 1.35; }
+.mz-pin { font-size: 16px; }
+.mz-list.grouped { background: #1f1f21; border-radius: 12px; padding: 0 12px; }
+.mz-list.grouped .mz-row:last-child { border-bottom: 0; }
+.mz-row.hot b { color: #fff; }
+.mz-row .chev::after { content: ""; display: block; width: 8px; height: 8px; border-right: 2px solid var(--text3); border-top: 2px solid var(--text3); transform: rotate(45deg); }
+.mz-empty { margin: 18px 4px; color: var(--text2); display: grid; gap: 4px; font-size: 15px; }
+.mz-empty small { font-size: 13px; }
+.mz-foot { margin: 12px 2px 4px; font-size: 12px; color: var(--text2); line-height: 1.45; }
+
+.mz-favs { padding-bottom: 4px; }
+.mz-favs button { min-width: 72px; min-height: 44px; }
+.mz-favs button span { width: 48px; height: 48px; border-radius: 50%; font-size: 21px; }
+.mz-favs b { font-size: 13px; font-weight: 600; }
+.mz-favs small { max-width: 80px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.mz-guides { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; }
+.mz-guides button { flex: none; width: 150px; min-height: 118px; border-radius: 14px; padding: 12px; display: grid; align-content: end; gap: 3px; text-align: left; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.1); }
+.mz-guides .e { font-size: 24px; margin-bottom: auto; }
+.mz-guides b { font-size: 14px; line-height: 1.25; }
+.mz-guides small { font-size: 12px; color: rgba(255,255,255,.7); }
+
+.mz-chips button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; white-space: nowrap; }
+
+/* ——— fiche de lieu */
+.mz-ph .t2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 1.2; }
+.mz-glyph { font-size: 22px; }
+.mz-cat { margin: 3px 0 0; font-size: 14px; color: rgba(255,255,255,.72); }
+.mz-hd { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 4px 36px 4px 2px; }
+.mz-hd .t2 { margin: 0; font-size: 22px; }
+.mz-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px; }
+.mz-rate { display: inline-flex; align-items: baseline; gap: 6px; }
+.mz-rate b { font-size: 15px; }
+.mz-rate .st, .mz-review .st, .mz-st { color: #ff9f0a; letter-spacing: 1px; }
+.mz-rate small { color: var(--text2); }
+.mz-note { color: var(--text2); }
+.mz-acts button { display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 13px; padding: 6px 2px; }
+.mz-acts button span { font-size: 17px; line-height: 1; }
+.mz-acts button:disabled { opacity: .4; }
+.mz-route { display: grid; gap: 4px; }
+.mz-photos { display: flex; gap: 8px; overflow-x: auto; }
+.mz-photos img, .mz-photos .soc-fallback { flex: none; width: 150px; height: 110px; min-height: 0; border-radius: 10px; object-fit: cover; font-size: 24px; }
+.mz-group { margin: 0; }
+.mz-group .cell .s { margin-bottom: 4px; }
+.mz-hr span { color: var(--text2); }
+.mz-reviews { display: grid; }
+.mz-review { padding: 10px 0; border-bottom: 1px solid #2c2c2e; }
+.mz-review p { margin: 0; font-size: 15px; line-height: 1.4; }
+.mz-review .who small { color: var(--text2); }
+.mz-review .st { font-size: 12px; margin: 2px 0 4px; }
+.mz-write { justify-self: start; margin-top: 10px; min-height: 40px; padding: 0 16px; border-radius: 20px; background: #2c2c2e; color: #0a84ff; font-weight: 600; font-size: 14px; }
+
+/* ——— historique des trajets */
+.mz-often { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mz-often button { display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; min-height: 56px; padding: 8px 10px; border-radius: 12px; background: #1f1f21; text-align: left; }
+.mz-often span { grid-row: span 2; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; }
+.mz-often b { font-size: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mz-often small { font-size: 12px; color: var(--text2); }
+.mz-tl { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid #3a3a3c; display: grid; gap: 2px; }
+.mz-tl li { position: relative; padding: 6px 0 6px 10px; }
+.mz-tl li::before { content: ""; position: absolute; left: -21px; top: 13px; width: 10px; height: 10px; border-radius: 50%; background: #0a84ff; box-shadow: 0 0 0 3px #1c1c1e; }
+.mz-tl li > div, .mz-tl li > button { display: grid; gap: 2px; text-align: left; width: 100%; }
+.mz-tl b { font-size: 15px; font-weight: 600; }
+.mz-tl small { font-size: 13px; color: var(--text2); }
+.mz-tl li.night::before { background: #ff9f0a; }
+.mz-tl li.night button { padding: 8px 10px; margin-left: -10px; border-radius: 10px; background: rgba(255,159,10,.1); min-height: 44px; }
+.mz-tl .warn { color: #ff9f0a; }
+.mz-trip-live { position: relative; display: grid; gap: 2px; padding: 10px 12px 14px; border-radius: 12px; background: #1f1f21; overflow: hidden; }
+.mz-trip-live .num { font-size: 28px; font-weight: 700; }
+.mz-trip-live small { color: var(--text2); }
+.mz-trip-live i { position: absolute; left: 0; bottom: 0; height: 3px; background: #0a84ff; }
