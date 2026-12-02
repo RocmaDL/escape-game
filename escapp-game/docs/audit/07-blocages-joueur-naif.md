@@ -21,3 +21,18 @@ Autres retours :
 - À l’épilogue, « Déverrouiller » n’est pas cliquable. Est-ce voulu ?
 - L’écran d’appel ne se ferme pas toujours après « Raccrocher ».
 - Les bannières de notification débordent sur la barre d’état.
+
+## Seconde partie à l’aveugle (2 décembre, après fusion des quatre lots)
+
+| # | Étape | Ce qu’il cherchait | Où il a cherché | Ce qui lui a manqué | Solution donnée |
+|---|---|---|---|---|---|
+| 4 | Enveloppe 2 : heure d’arrivée (HHMM) | Une heure d’arrivée écrite quelque part | Mapz > Historique (trajet du Domaine, « heure de départ non enregistrée », 1 h 05 de conduite), Galerie (flyer de la Disco Night). Une aide prise : « Votre téléphone sait où vous étiez ». Essai : 2002. | L’aide 1 renvoie au GPS, qui dit justement que l’heure de départ manque : il a cherché une heure d’arrivée écrite. Il n’a pas redemandé d’aide (le bouton reste pourtant affiché). | 0135 : story du départ à 0:30 + 1 h 05 de GPS |
+
+Correctif : l’aide 1 devient « Votre GPS sait combien de temps vous avez roulé. Reste à savoir à quelle heure vous êtes parti. » ; l’aide 2 précise « une story de la soirée ».
+
+Autres retours de cette partie :
+- Rechargement sur une adresse profonde (`/p/CODE#/messages/…`) : écran resté sur « Connexion à la partie… », une couche invisible bloquait les touchers.
+- La liste des conversations se réordonne à l’arrivée d’un message : deux touchers sont tombés sur la mauvaise conversation.
+- Retour à l’accueil : le glissement vers le haut depuis la barre n’a pas toujours marché, seul le toucher a marché (à confirmer sur un vrai écran tactile, le pilotage était synthétique).
+- Densité des notifications au début jugée trop forte, avec un temps accéléré ×4.
+- Bulles du tutoriel : elles masquent une partie du fil et du champ tant qu’on ne touche pas « Passer ».

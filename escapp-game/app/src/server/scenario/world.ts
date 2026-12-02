@@ -160,8 +160,8 @@ export const PUZZLES: Record<string, PuzzleDef> = {
   env2: {
     id: "env2", label: "L’heure d’arrivée chez le PDG", answers: ["0135"], normalizer: "time",
     hints: [
-      "Votre téléphone sait où vous étiez.",
-      "Une story donne l’heure de votre départ, le GPS la durée du trajet.",
+      "Votre GPS sait combien de temps vous avez roulé. Reste à savoir à quelle heure vous êtes parti.",
+      "Une story de la soirée donne l’heure de votre départ, le GPS la durée du trajet.",
       "0 h 30 plus 1 h 05.",
     ],
   },
