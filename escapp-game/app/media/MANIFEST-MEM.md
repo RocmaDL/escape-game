@@ -137,3 +137,46 @@ Source : `src/images/avatars/lot.html` (une ligne de commentaire par avatar).
 - `poster-camille.webp`
 - `poster-jojo.webp`
 - `poster-maman.webp`
+
+## Avatars du second lot (agent Médias, déc. 2026) — `av-<id>` tels que référencés par `src/`
+
+Source : `media/src/images/avatars/lot2.html` (rendu : `node media/src/images/render-mem.mjs avatars/lot2 --jobs 1`).
+Alias (copie octet pour octet d’un avatar existant, même personne ou même compte) : `av-brigitte` = `av-maman`, `av-josette` = `av-mamie-josette`,
+`av-kelly` = `av-kelly-compta`, `av-steven` = `av-steven-stagiaire`, `av-biscotte` = `av-biscotte-lechat`, `av-fred` = `av-tonton-fred`,
+`av-seb` = `av-seb-five`, `av-khelifi` = `av-mme-khelifi`, `av-yannick` = `av-yannick-proxi`, `av-synergex` = `av-synergex-standard`, `av-garage` = `av-garage-deule-auto`.
+
+| id | description |
+|---|---|
+| `av-avocatexpress` | balance dorée sur fond violet, « 3 min chrono* » |
+| `av-bridge` | main de cartes sur le tapis vert (club de bridge) |
+| `av-burgertitan` | le burger géant, enseigne rouge et jaune |
+| `av-chatsquijugent` | deux yeux de chat fendus dans le noir |
+| `av-chicha` | couronne et fumée sur violet (Chicha Royale) |
+| `av-chicoree` | bol de chicorée |
+| `av-comptables` | grille de tableur, « #REF! » |
+| `av-disco` | boule à facettes (Disco & Paillettes) |
+| `av-enzo` | lion doré en logo, « ENZO » (aucun visage) |
+| `av-famiglia` | lasagne sur tricolore |
+| `av-gerard` | haie taillée, nain de jardin, caméra de sonnette |
+| `av-hyper` | enseigne « NORDIS » bleu et orange |
+| `av-jeanmarc` | boules de pétanque et cochonnet |
+| `av-labestia` | calandre jaune à bandes violettes, phares allumés |
+| `av-lavoix` | une de journal, beffroi |
+| `av-levain` | baguettes |
+| `av-mairie` | drapeau, « Liberté · Égalité · Patience » |
+| `av-marche` | auvent rayé du marché |
+| `av-marzetti` | écusson noir et or (parodie) |
+| `av-mobilite` | panneau d’arrêt de bus |
+| `av-monique` | panier de pelotes et aiguilles |
+| `av-nordiste` | cornet de frites sous la pluie |
+| `av-nordsourire` | sourire turquoise (mutuelle) |
+| `av-paulette` | bouquet de dahlias sur napperon |
+| `av-recettes` | cocotte de carbonade |
+| `av-valmontmemes` | case de mème « IL PLEUT ENCORE. » |
+| `av-velo` | roue de vélo sur vert |
+| `av-vercruysse` | boîte aux lettres à son nom |
+| `av-vintage` | carte postale sépia du beffroi |
+| `av-wizh` | étoile des vœux sur bleu (parodie) |
+| `av-sylvie` | pot à crayons et post-it |
+
+Les ids `av-0`, `av-1`, `av-env*-*`, `av-refus-appel` ne sont pas des avatars : ce sont des identifiants de messages ou de pièces.
