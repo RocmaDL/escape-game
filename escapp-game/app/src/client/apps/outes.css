@@ -4,7 +4,7 @@
 .ot-map { position: absolute; left: 0; right: 0; top: 0; height: 48%; overflow: hidden; }
 .ot-map svg { width: 100%; height: 100%; display: block; }
 .ot-pin { position: absolute; width: 40px; height: 40px; margin: -46px 0 0 -20px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: var(--c); box-shadow: 0 2px 8px rgba(0,0,0,.5); border: 2px solid #fff; display: grid; place-items: center; }
-.ot-pin span { transform: rotate(45deg); font-size: 18px; color: #fff; font-weight: 700; }
+.ot-pin span { display: grid; transform: rotate(45deg); font-size: 18px; color: #fff; font-weight: 700; }
 .ot-pin.off { filter: grayscale(.7) brightness(.85); }
 .ot-pin.on { width: 50px; height: 50px; margin: -58px 0 0 -25px; z-index: 2; }
 .ot-me { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #0a84ff; border: 3px solid #fff; box-shadow: 0 0 0 10px rgba(10,132,255,.22); }
@@ -27,7 +27,7 @@
 .ot-x { width: 30px; height: 30px; border-radius: 50%; background: #3a3a3c; color: #aeaeb2; font-size: 13px; flex: none; align-self: flex-start; }
 .ot-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
 .ot-acts button { display: grid; justify-items: start; gap: 2px; padding: 10px 12px; background: #2c2c2e; border-radius: 12px; font-size: 15px; font-weight: 600; text-align: left; min-height: 72px; }
-.ot-acts b { font-size: 18px; }
+.ot-acts b { display: flex; color: #30d158; }
 .ot-acts small { font-size: 13px; color: var(--text2); font-weight: 400; }
 .ot-gap { margin-top: 14px; }
 .ot-red { color: #ff453a; }

@@ -57,7 +57,6 @@ export function AppareilApp({ args = [] }: { args?: string[] }) {
         {broken ? (
           <CellSketch />
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={SHOT_SRC} alt="" draggable={false} onError={() => setBroken(true)} style={{ transform: `scale(${zoom === 0.5 ? 1 : zoom})` }} />
         )}
         <span className="ap-grid" aria-hidden />

@@ -10,6 +10,7 @@ import { AttachmentView } from "../ui/media";
 import { actionSheet, hud, sysAlert } from "../ui/alert";
 import { typo } from "../ui/typo";
 import { dateKey, dayOf, fmtDayChip, fmtList, fmtTime, parseFictionDate, sepParts } from "@/shared/fiction-date";
+import { Sym } from "../ui/sym";
 // Les fiches viennent de l’annuaire unique du serveur (state.contacts) ; un fil à deux
 // pointe vers son contact par `thread.contact`. Un groupe n’a pas de contact : pas d’appel.
 
@@ -328,7 +329,6 @@ export function useVoice(id: string, duration: string) {
       stopSim();
       audio.current?.pause();
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
   useEffect(() => {
@@ -494,9 +494,6 @@ function VideoGlyph({ size = 24 }: { size?: number }) {
 function MailGlyph() {
   return <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M3.5 7l8.5 6 8.5-6" fill="none" stroke="currentColor" strokeWidth="2" /></svg>;
 }
-function BubbleGlyph() {
-  return <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden><path d="M12 4C6.8 4 3 7.3 3 11.3c0 2.3 1.3 4.3 3.3 5.6L5.5 20l3.6-1.9c.9.2 1.9.3 2.9.3 5.2 0 9-3.3 9-7.3S17.2 4 12 4z" fill="currentColor" /></svg>;
-}
 
 // ————————————————————————————————— Réactions (appui long), communes aux deux applis
 
@@ -532,7 +529,7 @@ function ReactOverlay({ m, wa, out, current, onPick, onClose }: { m: MsgItem; wa
           >
             Copier <span aria-hidden>⧉</span>
           </button>
-          {wa && <button onClick={() => { onClose(); hud({ icon: "⭐", text: "Ajouté aux favoris" }); }}>Favori <span aria-hidden>☆</span></button>}
+          {wa && <button onClick={() => { onClose(); hud({ icon: "star", text: "Ajouté aux favoris" }); }}>Favori <span aria-hidden>☆</span></button>}
         </div>
       </div>
     </div>
@@ -631,7 +628,7 @@ function Quote({ id, list, wa }: { id: string; list: ConvItem[]; wa?: boolean })
 }
 
 function InfoSheet({ th, wa, onClose }: { th: Thread; wa: boolean; onClose: () => void }) {
-  const { state, act, toast } = useGame();
+  const { state, act } = useGame();
   const contact = th.contact ? state.contacts.find((c) => c.id === th.contact) : undefined;
   const items = threadItems(state.items, th.id);
   const photos = items.flatMap((m) => (m.kind === "msg" ? (m.att ?? []).filter((a) => a.type === "image").map((a) => (a as { media: string }).media) : []));
@@ -644,7 +641,7 @@ function InfoSheet({ th, wa, onClose }: { th: Thread; wa: boolean; onClose: () =
   const call = async () => {
     if (!contact) return;
     const r = await act({ type: "call", contact: contact.id });
-    if (!r.ok) toast({ text: r.message, tone: "info" });
+    if (!r.ok) void sysAlert({ title: "Échec de l’appel", message: r.message });
     else go("#/call");
   };
   const video = () => void sysAlert({ title: "Appel vidéo impossible", message: "La connexion est trop faible pour passer un appel vidéo." });
@@ -1161,7 +1158,7 @@ const noAttachment = async (wa?: boolean) => {
 };
 
 function ImComposer({ threadId, placeholder }: { threadId: string; placeholder: string }) {
-  const { state, act, toast } = useGame();
+  const { state, act } = useGame();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const input = useComposeFocus();
@@ -1171,7 +1168,7 @@ function ImComposer({ threadId, placeholder }: { threadId: string; placeholder: 
     setBusy(true);
     const r = await act({ type: "say", thread: threadId, text: t, choice });
     setBusy(false);
-    if (!r.ok) toast({ text: r.message, tone: "info" });
+    if (!r.ok) hud({ icon: "info", text: r.message });
     else if (!choice) setText("");
   };
   return (
@@ -1503,14 +1500,14 @@ function WaUpdates() {
 }
 
 function WaCalls() {
-  const { state, act, toast } = useGame();
+  const { state, act } = useGame();
   // Historique servi par le serveur (server/scenario/calls.ts) : appels passés par WhatsUp.
   const list = state.callLog
     .filter((l) => l.app === "whatsup")
     .sort((a, b) => dateKey(b.at ?? "") - dateKey(a.at ?? "") || b.t - a.t);
   const call = async (id: string) => {
     const r = await act({ type: "call", contact: id });
-    if (!r.ok) toast({ text: r.message, tone: "info" });
+    if (!r.ok) void sysAlert({ title: "Échec de l’appel", message: r.message });
     else go("#/call");
   };
   return (
@@ -1583,7 +1580,7 @@ function lastSeen(list: ConvItem[], th: Thread, typing: boolean, now: number) {
 }
 
 function WaConversation({ threadId }: { threadId: string }) {
-  const { state, markSeen, now, act, toast } = useGame();
+  const { state, markSeen, now, act } = useGame();
   useTicker(2000);
   const th = state.threads.find((t) => t.id === threadId);
   const list = useMemo(() => threadItems(state.items, threadId), [state.items, threadId]);
@@ -1612,7 +1609,7 @@ function WaConversation({ threadId }: { threadId: string }) {
       return;
     }
     const r = await act({ type: "call", contact: contact.id });
-    if (!r.ok) toast({ text: r.message, tone: "info" });
+    if (!r.ok) void sysAlert({ title: "Échec de l’appel", message: r.message });
     else go("#/call");
   };
   const sub = lastSeen(list, th, typing, t);
@@ -1695,7 +1692,7 @@ function WaRow({ r, th, list, react, onMenu, ticks }: { r: Row; th: Thread; list
           {out && m.by && firstOfRun && <SentBy id={m.by} wa />}
           {th.group && !out && firstOfRun && <span className="wa-name" style={{ color: waColor(m.from) }}>{m.from}</span>}
           {m.deleted ? (
-            <span className="wa-text del">🚫 {m.deleted === "me" ? "Vous avez supprimé ce message." : "Ce message a été supprimé."}</span>
+            <span className="wa-text del"><Sym name="block" size={15} /> {m.deleted === "me" ? "Vous avez supprimé ce message." : "Ce message a été supprimé."}</span>
           ) : (
             <>
               {m.forwarded && <span className="wa-fwd">↪︎ {m.forwarded === 5 ? "Transféré plusieurs fois" : "Transféré"}</span>}
@@ -1719,7 +1716,7 @@ function WaRow({ r, th, list, react, onMenu, ticks }: { r: Row; th: Thread; list
 }
 
 function WaComposer({ threadId }: { threadId: string }) {
-  const { state, act, toast } = useGame();
+  const { state, act } = useGame();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const input = useComposeFocus();
@@ -1729,7 +1726,7 @@ function WaComposer({ threadId }: { threadId: string }) {
     setBusy(true);
     const r = await act({ type: "say", thread: threadId, text: t, choice });
     setBusy(false);
-    if (!r.ok) toast({ text: r.message, tone: "info" });
+    if (!r.ok) hud({ icon: "info", text: r.message });
     else if (!choice) setText("");
   };
   return (
@@ -1752,7 +1749,7 @@ function WaComposer({ threadId }: { threadId: string }) {
         ) : (
           <>
             <button type="button" className="wa-cbtn" aria-label="Appareil photo" onClick={() => void sysAlert({ title: "Appareil photo indisponible", message: "Il n’y a pas assez d’espace de stockage sur ce jPhone pour prendre une photo." })}><CameraGlyph /></button>
-            <button type="button" className="wa-cbtn" aria-label="Message vocal" onClick={() => hud({ icon: "🎤", text: "Maintenez pour enregistrer, relâchez pour envoyer" })}><MicGlyph /></button>
+            <button type="button" className="wa-cbtn" aria-label="Message vocal" onClick={() => hud({ icon: "mic", text: "Maintenez pour enregistrer, relâchez pour envoyer" })}><MicGlyph /></button>
           </>
         )}
       </form>

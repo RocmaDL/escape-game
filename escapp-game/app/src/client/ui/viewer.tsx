@@ -9,6 +9,7 @@ import { useGame } from "../game";
 import { Ico } from "./icons";
 import { reducedMotion } from "./ios";
 import { VideoPlayer } from "./media";
+import { Sym } from "./sym";
 
 export type Media = PhotoItem | VideoItem;
 
@@ -196,7 +197,7 @@ export function PhotoViewer({ items, index, onIndex, onClose, meta, single }: {
           <div className="pv-card">
             {m.lines.map((l, i) => <span key={i} className={i === 0 ? "h" : ""}>{l}</span>)}
           </div>
-          {m.place && <div className="pv-place"><span>📍</span>{m.place}</div>}
+          {m.place && <div className="pv-place"><Sym name="pin" size={14} />{m.place}</div>}
         </div>
       )}
     </div>

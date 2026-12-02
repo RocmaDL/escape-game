@@ -93,7 +93,7 @@ export default function TrainsDecor({ args = [] }: DecorProps) {
       {tab === "billets" && (
         <>
           <h1 className="dc-h1">Mes billets</h1>
-          <div className="dc-seg"><button aria-selected={seg === "avenir"} onClick={() => setSeg("avenir")}>À venir</button><button aria-selected={seg === "passes"} onClick={() => setSeg("passes")}>Passés</button></div>
+          <div className="dc-seg"><button aria-pressed={seg === "avenir"} onClick={() => setSeg("avenir")}>À venir</button><button aria-pressed={seg === "passes"} onClick={() => setSeg("passes")}>Passés</button></div>
           {seg === "avenir" ? (
             <div className="tn-empty">
               <Glyph name="ticket" size={44} color="#3a3a3c" />

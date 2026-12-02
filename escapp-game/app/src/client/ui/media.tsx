@@ -8,6 +8,7 @@ import { close, go } from "../router";
 import { NavBar, StatusBar } from "./common";
 import { Ico } from "./icons";
 import { typo } from "./typo";
+import { Block } from "../apps/navigateur";
 
 export function Paper({ doc }: { doc: DocItem }) {
   return (
@@ -187,7 +188,7 @@ export function ArticleView({ a }: { a: ArticleItem }) {
           {a.mediaCaption && <figcaption>{a.mediaCaption}</figcaption>}
         </figure>
       )}
-      {a.body.map((p, i) => <p key={i}>{p}</p>)}
+      {a.blocks?.length ? <div className="nv-art">{a.blocks.map((b, i) => <Block key={i} b={b} />)}</div> : a.body.map((p, i) => <p key={i}>{p}</p>)}
       {also.length > 0 && (
         <section className="also" aria-label="À lire aussi">
           <h2>À lire aussi</h2>

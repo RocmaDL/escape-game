@@ -3,7 +3,7 @@
 .hs-head { display: flex; align-items: center; gap: 6px; color: #ff6b3d; font-size: 15px; }
 .hs-head b { font-weight: 650; }
 .hs-head small { margin-left: auto; color: var(--text2); font-size: 13px; }
-.hs-ico { font-size: 15px; }
+.hs-ico { display: inline-flex; }
 .hs-big { font-size: 32px; font-weight: 700; margin-top: 6px; letter-spacing: -.3px; }
 .hs-big small, .hs-avg small { font-size: 15px; font-weight: 500; color: var(--text2); }
 .hs-avg b { font-size: 22px; font-weight: 700; margin: 0 2px 0 6px; }

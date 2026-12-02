@@ -131,11 +131,11 @@ const BANK = conv("t-bank", "hbank", [
   ["2024-04-06 15:20", "CREDITNORD", "CREDITNORD : paiement de 180,00 EUR chez LE BON RECOIN accepté."],
   ["2025-06-07 16:02", "CREDITNORD", "CREDITNORD : virement reçu de 60,00 EUR (LE BON RECOIN)."],
   ["2026-10-05 8:02", "CREDITNORD", "CREDITNORD : prélèvement DEULE IMMO LOYER de 980,00 EUR effectué. Solde : 341,18 EUR."],
-  ["2026-11-05 8:03", "CREDITNORD", "CREDITNORD : prélèvement DEULE IMMO LOYER de 980,00 EUR effectué. Solde : 287,40 EUR."],
+  ["2026-11-05 8:03", "CREDITNORD", "CREDITNORD : prélèvement DEULE IMMO LOYER de 980,00 EUR effectué. Solde : 262,73 EUR."],
   ["2026-11-14 16:02", "CREDITNORD", "CREDITNORD : votre code de sécurité est 718 402. Ne le communiquez à personne, pas même à votre conseiller."],
   ["Hier 11:02", "CREDITNORD", "CREDITNORD : paiement de 9,90 EUR chez DISCO ET PAILLETTES accepté."],
   ["Hier 12:31", "CREDITNORD", "CREDITNORD : paiement de 6,40 EUR chez LE SELF DE LA TOUR accepté."],
-  ["Hier 16:05", "CREDITNORD", "CREDITNORD : votre solde est inférieur à 50,00 EUR (41,70 EUR). Pensez à l’alimenter."],
+  ["Hier 16:05", "CREDITNORD", "CREDITNORD : votre compte est débiteur (−299,93 EUR). Pensez à l’alimenter."],
 ]);
 
 const OP = conv("t-op", "hop", [
@@ -157,8 +157,8 @@ const WIZH = conv("t-wizh", "hwiz", [
 ]);
 
 const UBAIR = conv("t-ubair", "hubr", [
-  ["Lun. 20:12", "UBAIR EATS", "UBAIR EATS : Mehdi récupère votre commande chez Friterie Chez Momo."],
-  ["Lun. 20:31", "UBAIR EATS", "UBAIR EATS : Mehdi est arrivé ! Il vous attend en bas."],
+  ["Lun. 20:03", "UBAIR EATS", "UBAIR EATS : Nadia récupère votre commande chez Friterie Chez Momo."],
+  ["Lun. 20:22", "UBAIR EATS", "UBAIR EATS : Nadia est arrivée ! Elle vous attend en bas."],
   ["Hier 16:30", "UBAIR EATS", "UBAIR EATS : ce soir, −30 % sur tout. Même sur les frites de Momo."],
 ]);
 
@@ -181,7 +181,7 @@ const PHARMA = conv("t-pharma", "hpha", [
 
 const NUAGE = conv("t-nuage", "hnua", [
   ["2026-09-18 22:47", "Nuage+", "Votre code de vérification Nuage+ est : 384 916. Ne le partagez avec personne."],
-  ["2026-11-01 9:00", "Nuage+", "Nuage+ : votre stockage est presque plein (14,7 Go sur 15 Go). Vos photos ne sont plus sauvegardées."],
+  ["2026-11-01 9:00", "Nuage+", "Nuage+ : votre stockage est presque plein (49,7 Go sur 50 Go). Vos photos ne sont plus sauvegardées."],
 ]);
 
 const HYPER = conv("t-hyper", "hhyp", [
@@ -769,7 +769,7 @@ const MAILS: MailDef[] = [
   mail({
     id: "gm-orangina", from: "Orangina Mobile", fromAddr: "facture@orangina-mobile.fr", at: "2026-11-02 8:00", read: true, layout: "receipt",
     subject: "Votre facture de novembre est disponible",
-    body: ["Montant : 19,99 €, prélevé le 10 novembre."],
+    body: ["Montant : 19,99 €, prélevé le 20 novembre."],
     brand: { name: "Orangina Mobile", color: "#f97316", fg: "#fff", mark: "orangina mobile" },
     blocks: [
       { k: "items", items: [{ name: "Forfait 100 Go", detail: "Du 1er au 30 novembre", price: "19,99 €" }, { name: "Option « Appels illimités vers Maman »", detail: "Offerte, vu l’usage", price: "0,00 €" }], total: ["Total TTC", "19,99 €"] },
@@ -813,25 +813,25 @@ const MAILS: MailDef[] = [
     ],
   }),
   mail({
-    id: "gm-ubair", from: "Ubair Eats", fromAddr: "recus@ubair-eats.fr", at: "Lun. 20:33", read: true, layout: "receipt",
+    id: "gm-ubair", from: "Ubair Eats", fromAddr: "recus@ubair-eats.fr", at: "Lun. 20:24", read: true, layout: "receipt",
     subject: "Votre commande chez Friterie Chez Momo",
     body: ["Total : 14,40 €. Merci d’avoir commandé avec Ubair Eats."],
     brand: { name: "Ubair Eats", color: "#000", fg: "#06c167", mark: "Ubair Eats" },
     blocks: [
-      { k: "hero", title: "Merci, Max 🍟", sub: "Livré par Mehdi à 20 h 31", bg: "#06c167", fg: "#000" },
-      { k: "items", items: [{ emoji: "🍟", name: "Grande frite", price: "4,50 €" }, { emoji: "🌭", name: "Fricadelle", price: "3,90 €" }, { emoji: "🥫", name: "Sauce andalouse", price: "0,50 €" }, { emoji: "🛵", name: "Frais de service et de livraison", price: "5,50 €" }], total: ["Total", "14,40 €"] },
+      { k: "hero", title: "Merci, Max 🍟", sub: "Livré par Nadia à 20 h 22", bg: "#06c167", fg: "#000" },
+      { k: "items", items: [{ emoji: "🌭", name: "Fricadelle", price: "2,90 €" }, { emoji: "🍟", name: "Grandes frites", price: "4,20 €" }, { emoji: "🧀", name: "Croquette au fromage", price: "2,40 €" }, { emoji: "🥫", name: "Sauces samouraï et américaine", price: "1,20 €" }, { emoji: "🛵", name: "Livraison et frais de service", price: "2,70 €" }, { emoji: "🙏", name: "Pourboire pour Nadia", price: "1,00 €" }], total: ["Total", "14,40 €"] },
       foot("Ubair Eats · Notez votre livreur"),
     ],
   }),
   mail({
     id: "gm-nuage", from: "Nuage+", fromAddr: "no-reply@nuage-plus.com", at: "2026-11-01 9:05", read: true, layout: "newsletter",
     subject: "Votre stockage Nuage+ est presque plein",
-    body: ["14,7 Go utilisés sur 15 Go. Vos photos ne sont plus sauvegardées."],
+    body: ["49,7 Go utilisés sur 50 Go. Vos photos ne sont plus sauvegardées."],
     brand: { name: "Nuage+", color: "#f2f2f7", fg: "#0a84ff", mark: "☁︎ Nuage+" },
     blocks: [
-      { k: "hero", title: "14,7 Go sur 15 Go", sub: "Vos photos et vidéos ne sont plus sauvegardées.", bg: "linear-gradient(135deg,#e0f2fe,#bfdbfe)", fg: "#0b2a4a" },
-      { k: "kv", rows: [["Photos", "11,2 Go (dont 9,8 Go de chat)"], ["Messages", "2,9 Go"], ["Autres", "0,6 Go"]] },
-      { k: "btn", label: "Passer à Nuage+ 50 Go (0,99 €/mois)", color: "#0a84ff" },
+      { k: "hero", title: "49,7 Go sur 50 Go", sub: "Vos photos et vidéos ne sont plus sauvegardées.", bg: "linear-gradient(135deg,#e0f2fe,#bfdbfe)", fg: "#0b2a4a" },
+      { k: "kv", rows: [["Photos", "41,2 Go (dont 36 Go de chat)"], ["Messages", "6,1 Go"], ["Autres", "2,4 Go"]] },
+      { k: "btn", label: "Passer à Nuage+ 200 Go (2,99 €/mois)", color: "#0a84ff" },
     ],
   }),
   mail({

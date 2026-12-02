@@ -14,6 +14,7 @@ import { go } from "../router";
 import { actionSheet, sysAlert } from "../ui/alert";
 import { IosPage, SearchField } from "../ui/ios";
 import { typo } from "../ui/typo";
+import { Sym } from "../ui/sym";
 import { nowStamp, persoItem, updateLocal, useLocal } from "./perso-kit";
 
 interface Memo { id: string; title: string; at: string; sec: number; cloud?: boolean; fav?: boolean; mine?: boolean }
@@ -56,7 +57,7 @@ function Folders() {
       <div className="group">
         {(Object.keys(FOLDERS) as Folder[]).map((f) => (
           <button key={f} className="cell chev" onClick={() => go(`#/dictaphone/${f}`)}>
-            <span className="dc-fic" aria-hidden>{f === "tous" ? "🎙" : f === "favoris" ? "♥" : "🗑"}</span>
+            <span className="dc-fic" aria-hidden><Sym name={f === "tous" ? "mic" : f === "favoris" ? "heart" : "trash"} size={20} /></span>
             <span className="grow t">{FOLDERS[f]}</span>
             <span className="muted num">{count[f]}</span>
           </button>
@@ -140,8 +141,8 @@ function MemoRow({ m, open, onOpen, deleted }: { m: Memo; open: boolean; onOpen:
         <b>{typo(m.title)}</b>
         <span className="dc-meta">
           <span className="num">{fmtList(m.at)}</span>
-          {m.cloud && <span className="dc-cloud" aria-label="Dans Nuage+">☁︎</span>}
-          {m.fav && <span className="dc-fav" aria-label="Favori">♥</span>}
+          {m.cloud && <span className="dc-cloud"><Sym name="cloud" size={14} label="Dans Nuage+" /></span>}
+          {m.fav && <span className="dc-fav"><Sym name="heart" size={13} label="Favori" /></span>}
           <span className="num dc-dur">{fmtDur(m.sec)}</span>
         </span>
       </button>
@@ -152,11 +153,11 @@ function MemoRow({ m, open, onOpen, deleted }: { m: Memo; open: boolean; onOpen:
           </div>
           <div className="dc-times num"><span>{fmtDur(pos)}</span><span>−{fmtDur(Math.max(0, m.sec - pos))}</span></div>
           <div className="dc-ctrls">
-            <button onClick={fav} aria-label={m.fav ? "Retirer des favoris" : "Ajouter aux favoris"} className={m.fav ? "on" : ""}>{m.fav ? "♥" : "♡"}</button>
-            <button disabled aria-label="Reculer de 15 secondes">↺</button>
-            <button className="dc-play" onClick={() => void play()} aria-label={isPlaying ? "Pause" : "Lire"}>{isPlaying ? "❚❚" : "▶"}</button>
-            <button disabled aria-label="Avancer de 15 secondes">↻</button>
-            <button onClick={() => void remove()} aria-label={deleted ? "Récupérer" : "Supprimer"} className="dc-trash">{deleted ? "↩" : "🗑"}</button>
+            <button onClick={fav} aria-label={m.fav ? "Retirer des favoris" : "Ajouter aux favoris"} className={m.fav ? "on" : ""}><Sym name={m.fav ? "heart" : "heart-o"} size={22} /></button>
+            <button disabled aria-label="Reculer de 15 secondes"><Sym name="back15" size={26} /></button>
+            <button className="dc-play" onClick={() => void play()} aria-label={isPlaying ? "Pause" : "Lire"}><Sym name={isPlaying ? "pause" : "play"} size={30} /></button>
+            <button disabled aria-label="Avancer de 15 secondes"><Sym name="fwd15" size={26} /></button>
+            <button onClick={() => void remove()} aria-label={deleted ? "Récupérer" : "Supprimer"} className="dc-trash"><Sym name={deleted ? "restore" : "trash"} size={22} /></button>
           </div>
         </div>
       )}

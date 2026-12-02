@@ -400,9 +400,9 @@ const SETTINGS: ItemDef = {
   pages: [
     {
       id: "nuage", title: "Nuage+",
-      intro: { icon: I("#0a84ff", "storage"), title: "Stockage Nuage+ saturé", text: "Vous avez utilisé 5 Go sur 5 Go. Vos photos, vidéos et sauvegardes ne sont plus envoyées dans Nuage+." },
+      intro: { icon: I("#0a84ff", "storage"), title: "Stockage Nuage+ saturé", text: "Vous avez utilisé 50 Go sur 50 Go. Vos photos, vidéos et sauvegardes ne sont plus envoyées dans Nuage+." },
       groups: [
-        { header: "Stockage", rows: [{ label: "Photos", value: "4,1 Go" }, { label: "Sauvegardes", value: "0,6 Go" }, { label: "Gmaille", value: "0,3 Go" }, { label: "Passer à Nuage+ 50 Go", value: "0,99 € par mois", action: "blue" }] },
+        { header: "Stockage", rows: [{ label: "Photos", value: "41,5 Go" }, { label: "Messages", value: "6,1 Go" }, { label: "Sauvegardes", value: "2,4 Go" }, { label: "Passer à Nuage+ 200 Go", value: "2,99 € par mois", action: "blue" }] },
         { header: "Apps utilisant Nuage+", rows: [{ label: "Photos", value: "En pause" }, { label: "Notes", value: "Activé" }, { label: "Rappels", value: "Activé" }, { label: "Calendrier", value: "Activé" }, { label: "Contacts", value: "Activé" }] },
         { footer: "Dernière sauvegarde réussie : 14 août 2025.", rows: [{ label: "Sauvegarde Nuage+", value: "Désactivée" }] },
       ],
@@ -411,7 +411,7 @@ const SETTINGS: ItemDef = {
       id: "compte", title: "Identifiant Nuage+", special: "account",
       groups: [
         { rows: [{ label: "Informations personnelles", to: "compte-infos" }, { label: "Connexion et sécurité", value: "max.duroc@gmaille.fr" }, { label: "Paiement et livraison", value: "Crédit Nordique" }, { label: "Abonnements", value: "2" }] },
-        { rows: [{ label: "Nuage+", value: "5 Go", to: "nuage" }, { label: "Partage familial", value: "❤️ Camille" }, { label: "Localiser", value: "Activé", to: "outes-r" }] },
+        { rows: [{ label: "Nuage+", value: "50 Go", to: "nuage" }, { label: "Partage familial", value: "❤️ Camille" }, { label: "Localiser", value: "Activé", to: "outes-r" }] },
         { header: "Appareils", rows: [{ label: "jPhone de Max 🕺", sub: "Ce jPhone 12" }, { label: "jMontre de Max", sub: "jMontre Série 6" }] },
         { rows: [{ label: "Déconnexion", action: "red" }] },
       ],

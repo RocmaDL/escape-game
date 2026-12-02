@@ -62,7 +62,8 @@ export function Prologue({ onDone }: { onDone: () => void }) {
     { t: "Les policiers ont oublié votre téléphone dans votre poche. Il est éteint : batterie vide." },
     { t: "Au mur, un vieux chargeur pend de la prise." },
   ];
-  const delay = (i: number) => 0.5 + i * 0.85;
+  // Le premier texte est là dès l’arrivée : plus d’écran noir d’une seconde après « Commencer ».
+  const delay = (i: number) => (i === 0 ? 0 : 0.15 + i * 0.8);
   return (
     <div className="screen pro-x">
       <div className="pro-tape" aria-hidden><span>NE PAS FRANCHIR · NE PAS FRANCHIR · NE PAS FRANCHIR · NE PAS FRANCHIR</span></div>

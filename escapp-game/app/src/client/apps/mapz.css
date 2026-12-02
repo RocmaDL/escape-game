@@ -5,7 +5,7 @@
 .mz-row .grow b { font-size: 16px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .mz-sub { font-size: 13px; color: var(--text2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .mz-sub.wrap { white-space: normal; line-height: 1.35; }
-.mz-pin { font-size: 16px; }
+.mz-pin { font-size: 16px; color: #fff; display: grid; place-items: center; }
 .mz-list.grouped { background: #1f1f21; border-radius: 12px; padding: 0 12px; }
 .mz-list.grouped .mz-row:last-child { border-bottom: 0; }
 .mz-row.hot b { color: #fff; }
@@ -16,13 +16,13 @@
 
 .mz-favs { padding-bottom: 4px; }
 .mz-favs button { flex: none; width: 80px; min-width: 0; min-height: 44px; }
-.mz-favs button span { width: 48px; height: 48px; border-radius: 50%; font-size: 21px; }
+.mz-favs button span { width: 48px; height: 48px; border-radius: 50%; font-size: 21px; color: #fff; }
 .mz-favs b { font-size: 13px; font-weight: 600; }
 .mz-favs b, .mz-favs small { display: block; width: 100%; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .mz-guides { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; }
 .mz-guides button { flex: none; width: 150px; min-height: 118px; border-radius: 14px; padding: 12px; display: grid; align-content: end; gap: 3px; text-align: left; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.1); }
-.mz-guides .e { font-size: 24px; margin-bottom: auto; }
+.mz-guides .e { display: flex; color: #fff; margin-bottom: auto; }
 .mz-guides b { font-size: 14px; line-height: 1.25; }
 .mz-guides small { font-size: 12px; color: rgba(255,255,255,.7); }
 
@@ -30,7 +30,7 @@
 
 /* ——— fiche de lieu */
 .mz-ph .t2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 1.2; }
-.mz-glyph { font-size: 22px; }
+.mz-glyph { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; margin-right: 8px; vertical-align: -5px; }
 .mz-cat { margin: 3px 0 0; font-size: 14px; color: rgba(255,255,255,.72); }
 .mz-hd { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 4px 36px 4px 2px; }
 .mz-hd .t2 { margin: 0; font-size: 22px; }
@@ -75,3 +75,8 @@
 .mz-trip-live .num { font-size: 28px; font-weight: 700; }
 .mz-trip-live small { color: var(--text2); }
 .mz-trip-live i { position: absolute; left: 0; bottom: 0; height: 3px; background: #0a84ff; }
+
+/* Pictogrammes SVG (ui/sym.tsx) à la place des emojis. */
+.mz-route span { display: flex; align-items: center; gap: 8px; }
+.mz-chips button span { display: flex; color: #0a84ff; }
+.mz-often button span { color: #fff; }

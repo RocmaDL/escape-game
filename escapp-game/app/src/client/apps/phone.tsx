@@ -651,7 +651,7 @@ function ContactCard({ c, history, onClose, onDial }: { c: ContactT; history: bo
         <div className="ph-cgroup">
           <button className="ph-crow2 link" onClick={message}>Envoyer un message</button>
           <button className="ph-crow2 link" onClick={() => void share()}>Partager la fiche</button>
-          {!c.favorite && <button className="ph-crow2 link" onClick={() => hud({ icon: "⭐", text: "Ajouté aux favoris" })}>Ajouter aux favoris</button>}
+          {!c.favorite && <button className="ph-crow2 link" onClick={() => hud({ icon: "star", text: "Ajouté aux favoris" })}>Ajouter aux favoris</button>}
         </div>
         <div className="ph-cgroup">
           <button className="ph-crow2 bad" onClick={() => void block()}>Bloquer ce correspondant</button>

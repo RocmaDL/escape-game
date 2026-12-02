@@ -16,6 +16,7 @@ import { useGame, useView } from "../game";
 import { go } from "../router";
 import { StatusBar } from "../ui/common";
 import { Ico } from "../ui/icons";
+import { Sym, symOf } from "../ui/sym";
 import { reducedMotion, SearchField } from "../ui/ios";
 import { actionSheet, hud, sysAlert } from "../ui/alert";
 import { SafeImg, T } from "./social-ui";
@@ -254,7 +255,7 @@ export function MapzApp({ sub }: { sub?: string }) {
                 {res && res.length === 0 && <p className="mz-empty">Aucun résultat pour « {q} ».<small>Vérifiez l’orthographe, ou cherchez une adresse, un commerce, une catégorie.</small></p>}
                 {res?.map((r) => (
                   <button key={r.id} className="mz-row" onClick={() => pick(r)}>
-                    <span className="mz-pin" style={{ background: r.place?.color ?? POIS.find((p) => p.id === r.id)?.color ?? "#ff453a" }}>{r.place?.glyph ?? <Ico name="pin" size={16} />}</span>
+                    <span className="mz-pin" style={{ background: r.place?.color ?? POIS.find((p) => p.id === r.id)?.color ?? "#ff453a" }}>{r.place?.glyph ? <Sym name={symOf(r.place.glyph)} size={16} /> : <Ico name="pin" size={16} />}</span>
                     <span className="grow"><b>{r.title}</b><small className="mz-sub">{r.subtitle}{r.place?.rating ? ` · ${r.place.rating.toFixed(1).replace(".", ",")} ★` : ""}</small></span>
                   </button>
                 ))}
@@ -263,15 +264,15 @@ export function MapzApp({ sub }: { sub?: string }) {
               <>
                 {mode.k === "results" && (
                   <div className="mz-chips">
-                    {[["🍴", "Restaurants", "restaurant traiteur"], ["🍸", "Bars", "bar"], ["🏥", "Hôpitaux", "hopital"], ["💊", "Pharmacies", "pharmacie"], ["🏢", "Bureaux", "bureau"]].map(([e, l, qq]) => (
-                      <button key={l} onClick={() => setQ(qq)}><span>{e}</span>{l}</button>
+                    {([["fork-knife", "Restaurants", "restaurant traiteur"], ["wineglass", "Bars", "bar"], ["cross", "Hôpitaux", "hopital"], ["pill", "Pharmacies", "pharmacie"], ["building", "Bureaux", "bureau"]] as const).map(([e, l, qq]) => (
+                      <button key={l} onClick={() => setQ(qq)}><span><Sym name={e} size={15} /></span>{l}</button>
                     ))}
                   </div>
                 )}
                 <h3 className="mz-h">Favoris</h3>
                 <div className="mz-favs">
                   {FAVS.map((f) => (
-                    <button key={f.title} onClick={() => void openSpot(f)}><span style={{ background: f.color }}>{f.glyph}</span><b>{f.title}</b><small>{f.sub}</small></button>
+                    <button key={f.title} onClick={() => void openSpot(f)}><span style={{ background: f.color }}><Sym name={symOf(f.glyph)} size={26} /></span><b>{f.title}</b><small>{f.sub}</small></button>
                   ))}
                   <button onClick={() => void sysAlert({ title: "Ajouter un favori", message: "Recherchez un lieu, puis touchez « Plus » sur sa fiche." })}><span style={{ background: "#3a3a3c" }}>＋</span><b>Ajouter</b><small> </small></button>
                 </div>
@@ -284,7 +285,7 @@ export function MapzApp({ sub }: { sub?: string }) {
                   </button>
                   {RECENTS.map((r) => (
                     <button key={r.title} className="mz-row" onClick={() => void openSpot(r)}>
-                      <span className="mz-pin" style={{ background: r.color }}>{r.glyph}</span>
+                      <span className="mz-pin" style={{ background: r.color }}><Sym name={symOf(r.glyph)} size={16} /></span>
                       <span className="grow"><b>{r.title}</b><small className="mz-sub">{T(r.sub)}</small></span>
                     </button>
                   ))}
@@ -293,7 +294,7 @@ export function MapzApp({ sub }: { sub?: string }) {
                 <div className="mz-guides">
                   {GUIDES.map((g, i) => (
                     <button key={g.title} onClick={() => setMode({ k: "guide", i })} style={{ background: `linear-gradient(160deg, ${g.color}, #1c1c1e 85%)` }}>
-                      <span className="e" aria-hidden>{g.glyph}</span><b>{T(g.title)}</b><small>{g.sub}</small>
+                      <span className="e" aria-hidden><Sym name={symOf(g.glyph)} size={22} /></span><b>{T(g.title)}</b><small>{g.sub}</small>
                     </button>
                   ))}
                 </div>
@@ -514,12 +515,12 @@ function MapCanvas({ vb, setVb, follow, onPoi, onHere, selected, trip, route }: 
               {sel ? (
                 <g>
                   <path d="M0 0 C -6 -14, -22 -22, -22 -40 A 22 22 0 1 1 22 -40 C 22 -22, 6 -14, 0 0 Z" fill="#ff453a" stroke="#fff" strokeWidth="2.5" />
-                  <text x="0" y="-33" textAnchor="middle" fontSize="20">{p.glyph}</text>
+                  <g color="#fff"><Sym name={symOf(p.glyph)} size={20} x={-10} y={-50} /></g>
                 </g>
               ) : (
                 <g>
                   <circle r="17" fill={p.color} stroke="#fff" strokeWidth="2" />
-                  <text x="0" y="6" textAnchor="middle" fontSize="16">{p.glyph}</text>
+                  <g color="#fff"><Sym name={symOf(p.glyph)} size={18} x={-9} y={-9} /></g>
                 </g>
               )}
               <text className="mz-poil" x="0" y={sel ? 22 : 36} textAnchor="middle" fontSize="15" fontWeight="600">{p.label}</text>
@@ -683,7 +684,7 @@ function PlaceCard({ p, onClose, onRoute, routeOn }: { p: SearchResult; onClose:
     <div className="mz-place">
       <div className="mz-ph" style={d?.color ? { background: `linear-gradient(160deg, ${d.color}66, #1a2030 75%)` } : undefined}>
         <div style={{ minWidth: 0 }}>
-          <h2 className="t2">{d?.glyph && <span className="mz-glyph" aria-hidden>{d.glyph}</span>}{p.title}</h2>
+          <h2 className="t2">{d?.glyph && <span className="mz-glyph" aria-hidden style={{ background: d.color }}><Sym name={symOf(d.glyph)} size={18} /></span>}{p.title}</h2>
           <p className="mz-cat">{p.subtitle} · {distTxt}</p>
         </div>
         <button className="mz-x" onClick={onClose} aria-label="Fermer la fiche"><Ico name="x" size={16} /></button>
@@ -695,17 +696,17 @@ function PlaceCard({ p, onClose, onRoute, routeOn }: { p: SearchResult; onClose:
         </div>
       )}
       <div className="mz-acts">
-        <button className="pri" onClick={onRoute} aria-pressed={routeOn}><span aria-hidden>🚶</span>{routeOn ? "Masquer" : "Itinéraire"}</button>
-        <button onClick={() => void call()} disabled={!d?.phone}><span aria-hidden>📞</span>Appeler</button>
-        <button onClick={() => d?.site && go(`#/navigateur/${d.site}`)} disabled={!d?.site}><span aria-hidden>🧭</span>Site web</button>
+        <button className="pri" onClick={onRoute} aria-pressed={routeOn}><Sym name="walk" size={20} />{routeOn ? "Masquer" : "Itinéraire"}</button>
+        <button onClick={() => void call()} disabled={!d?.phone}><Sym name="phone" size={20} />Appeler</button>
+        <button onClick={() => d?.site && go(`#/navigateur/${d.site}`)} disabled={!d?.site}><Sym name="compass" size={20} />Site web</button>
         <button onClick={() => void more()}><span aria-hidden>•••</span>Plus</button>
       </div>
       {routeOn && (
         <div className="mz-route" role="status">
           <b>Itinéraire depuis votre position</b>
-          <span>🚗 En voiture : {Math.max(3, Math.round((dist / 1000 / 25) * 60) + 2)} min</span>
-          <span>🚶 À pied : {Math.max(2, Math.round((dist / 1000 / 5) * 60))} min</span>
-          <span>🚋 En tram : ligne A, un passage toutes les 6 minutes</span>
+          <span><Sym name="car" size={16} /> En voiture : {Math.max(3, Math.round((dist / 1000 / 25) * 60) + 2)} min</span>
+          <span><Sym name="walk" size={16} /> À pied : {Math.max(2, Math.round((dist / 1000 / 5) * 60))} min</span>
+          <span><Sym name="tram" size={16} /> En tram : ligne A, un passage toutes les 6 minutes</span>
         </div>
       )}
       {d?.photos && d.photos.length > 0 && (
@@ -750,7 +751,7 @@ function TripsCard({ hasNight, onNight, onSpot, onClose }: { hasNight: boolean; 
       </div>
       <div className="mz-often">
         {PLACES_OFTEN.map((o) => (
-          <button key={o.s.id} onClick={() => onSpot(o.s)}><span style={{ background: o.s.color }}>{o.s.glyph}</span><b>{o.s.title}</b><small>{o.n}</small></button>
+          <button key={o.s.id} onClick={() => onSpot(o.s)}><span style={{ background: o.s.color }}><Sym name={symOf(o.s.glyph)} size={18} /></span><b>{o.s.title}</b><small>{o.n}</small></button>
         ))}
       </div>
       {TRIPS.map((d) => (
@@ -788,7 +789,7 @@ function SpotList({ title, sub, rows, onSpot, onClose }: { title: string; sub: s
       <div className="mz-list grouped">
         {rows.map(({ s, text, stars: n, at }) => (
           <button key={s.title + text} className="mz-row" onClick={() => onSpot(s)}>
-            <span className="mz-pin" style={{ background: s.color }}>{s.glyph}</span>
+            <span className="mz-pin" style={{ background: s.color }}><Sym name={symOf(s.glyph)} size={16} /></span>
             <span className="grow">
               <b>{s.title}</b>
               {n ? <small className="mz-sub"><span className="mz-st">{stars(n)}</span> · {at}</small> : null}

@@ -24,8 +24,9 @@
 .llk-bottom { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: 4px 46px calc(var(--home-row) + 14px); }
 .llk-round { width: 50px; height: 50px; border-radius: 50%; background: rgba(30,30,36,.45); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); display: grid; place-items: center; color: #fff; }
 .llk-round.on { background: #fff; color: #000; }
-.llk-hint { font-size: 13px; color: rgba(255,255,255,.75); animation: llkHint 2.4s ease-in-out infinite; }
-.llk-homebar { z-index: 4; }
+.llk-hint { min-height: 44px; padding: 0 6px; font-size: 13px; color: rgba(255,255,255,.75); animation: llkHint 2.4s ease-in-out infinite; }
+/* Zone tactile de 56 px au-dessus du bord (le bord lui-même est pris par le geste d’iOS). */
+.llk-homebar { z-index: 4; height: calc(var(--home-row) + 30px); width: 220px; align-items: end; }
 .tsk-caption { position: absolute; z-index: 5; left: 0; right: 0; bottom: calc(var(--home-row) + 120px); margin: 0; text-align: center; font-size: 17px; font-weight: 600; letter-spacing: .01em; color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.6); animation: tskCap 3s ease both; pointer-events: none; }
 /* Anneau de charge du saut dans le temps (au-dessus de l’heure, sous la date) */
 .tsk-charge { position: absolute; z-index: 85; left: 50%; top: calc(var(--safe-t) + 250px); width: 66px; height: 66px; margin-left: -33px; display: grid; place-items: center; animation: fade .4s ease both; pointer-events: none; }

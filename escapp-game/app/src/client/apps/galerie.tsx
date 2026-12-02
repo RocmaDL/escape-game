@@ -21,6 +21,7 @@ import { IosPage, reducedMotion, SearchField, Segmented, TabBar } from "../ui/io
 import { currentMusic, playMusic, stopMusic } from "../sound";
 import { FRANCE, GalerieViewer, type Slide, type ViewerMeta } from "./galerie-viewer";
 import { askCode, fmtInt, persoItem, plural, Thumb, tint, updateLocal, useLocal, type LocalShot } from "./perso-kit";
+import { Sym } from "../ui/sym";
 
 type M = PhotoItem | VideoItem;
 const LAWYER = "Pièces de l’avocat";
@@ -670,7 +671,7 @@ function AlbumScreen({ name, ctx }: { name: string; ctx: Ctx }) {
       {shared && <p className="ga-shared">{shared.note}</p>}
       {!open ? (
         <div className="ga-lock">
-          <span aria-hidden>🔒</span>
+          <Sym name="lock" size={40} />
           <b>Cet album est verrouillé</b>
           <p>Utilisez le code du jPhone pour afficher l’album.</p>
           <button className="ga-lockbtn" onClick={unlock}>Afficher l’album</button>

@@ -588,7 +588,7 @@ const REMINDERS: ItemDef = {
 
 const FILES: ItemDef = {
   kind: "files", id: "files", notify: false,
-  quota: "5 Go sur 5 Go utilisés",
+  quota: "50 Go sur 50 Go utilisés",
   folders: [
     { name: "Administratif", loc: "nuage", color: "#0a84ff" },
     { name: "Boulot", loc: "nuage", color: "#bf5af2" },

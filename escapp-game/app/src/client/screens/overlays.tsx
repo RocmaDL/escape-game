@@ -305,7 +305,7 @@ export function PeerToasts() {
       seenIds.current.add(m.id);
       if (m.t < mountedAt || m.by === identity.playerId) continue;
       const p = playerById(state, m.by);
-      toast({ text: `💬 ${p?.name ?? "?"} : ${m.text.slice(0, 80)}`, tone: "info", link: "#/equipe/messages" });
+      toast({ text: `${p?.name ?? "?"} : ${m.text.slice(0, 80)}`, tone: "info", link: "#/equipe/messages" });
       playTeam();
     }
   }, [state.journal, state.chat, state, toast, mountedAt, identity.playerId]);
