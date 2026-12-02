@@ -15,10 +15,10 @@
 .mz-foot { margin: 12px 2px 4px; font-size: 12px; color: var(--text2); line-height: 1.45; }
 
 .mz-favs { padding-bottom: 4px; }
-.mz-favs button { min-width: 72px; min-height: 44px; }
+.mz-favs button { flex: none; width: 80px; min-width: 0; min-height: 44px; }
 .mz-favs button span { width: 48px; height: 48px; border-radius: 50%; font-size: 21px; }
 .mz-favs b { font-size: 13px; font-weight: 600; }
-.mz-favs small { max-width: 80px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mz-favs b, .mz-favs small { display: block; width: 100%; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .mz-guides { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; }
 .mz-guides button { flex: none; width: 150px; min-height: 118px; border-radius: 14px; padding: 12px; display: grid; align-content: end; gap: 3px; text-align: left; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.1); }
