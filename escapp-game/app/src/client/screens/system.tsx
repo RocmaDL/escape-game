@@ -11,7 +11,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import type { AppId, MsgItem } from "@/shared/types";
 import { fmtClock, fmtList, parseFictionDate } from "@/shared/fiction-date";
 import { battery, fictionMin, fictionTime, playerById, useGame, useTicker } from "../game";
-import { go } from "../router";
+import { go, goHome } from "../router";
 import {
   currentMusic, getVolume, haptic, playMusic, playScreenshot, playSfx, setSound, setVolume, startTimerAlarm, stopMusic,
   stopTimerAlarm, subscribeMusic, unlockAudio,
@@ -387,7 +387,7 @@ export function SystemGestures({ inApp, allowTop, unlocked, onHome }: { inApp: b
           a.style.clipPath = "";
           a.style.transformOrigin = "";
         }
-        if (dy < -50 && st.current.inApp) go("#/");
+        if (dy < -50 && (st.current.inApp || st.current.onHome)) goHome();
         else if (a && closeFrom) {
           a.animate([{ transformOrigin: "0 0", transform: `translate(${closeFrom.tx}px, ${closeFrom.ty}px) scale(${closeFrom.s})` }, { transformOrigin: "0 0", transform: "translate(0px, 0px) scale(1)" }], { duration: 260, easing: SPRING });
           closeFrom = null;
@@ -442,7 +442,7 @@ export function HomeBar({ light = false, onHome }: { light?: boolean; onHome?: (
         pending.current = setTimeout(() => {
           pending.current = null;
           if (onHome) onHome();
-          else go("#/");
+          else goHome();
         }, 330);
       }}
     >

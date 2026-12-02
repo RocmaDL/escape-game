@@ -21,7 +21,7 @@ import { fetchInfo, FullScreen, Lobby, ProfileForm, ReclaimList, type PublicInfo
 import { InstallScreen, shouldOfferInstall, useGameManifest } from "./install";
 import { keepScreenOn, setIconBadge } from "./push";
 import { startTutorial, Tutorial, tutorialPending } from "./screens/tutorial";
-import { Spinner } from "./ui/common";
+import { typo } from "./ui/typo";
 import { ItemViewer } from "./ui/media";
 import { AlertHost } from "./ui/alert";
 import { getSys, setSys, useSys } from "./ui/ios";
@@ -144,7 +144,7 @@ export function GameRoot({ code: rawCode }: { code: string }) {
     </div>
   );
 
-  if (shown.k === "loading") return shell(<Spinner label="Connexion à la partie…" />);
+  if (shown.k === "loading") return shell(<Connecting />);
   if (shown.k === "join" && installGate) return shell(<InstallScreen code={code} onSkip={() => setInstallGate(false)} />);
   if (shown.k === "notfound") {
     return shell(
@@ -194,7 +194,7 @@ export function GameRoot({ code: rawCode }: { code: string }) {
     );
   }
   return shell(
-    <GameProvider identity={shown.id} onUnauthorized={onUnauthorized} fallback={<Spinner label="Connexion à la partie…" />}>
+    <GameProvider identity={shown.id} onUnauthorized={onUnauthorized} fallback={<Connecting />}>
       <GameShell
         onLeft={() => {
           clearIdentity(code, shown.id.playerId);
@@ -202,6 +202,33 @@ export function GameRoot({ code: rawCode }: { code: string }) {
         }}
       />
     </GameProvider>,
+  );
+}
+
+/**
+ * Attente du premier état. Si elle dure, on le dit et on propose de réessayer : en partie à
+ * l’aveugle, un rechargement restait muet sur ce spinner (connexions du navigateur prises par
+ * d’autres onglets de la partie).
+ */
+function Connecting() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 8000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="loading" role="status">
+      <div className="conn-wait">
+        <div className="spinner" style={{ margin: "0 auto 10px" }} />
+        {typo("Connexion à la partie…")}
+        {slow && (
+          <>
+            <p>{typo("La connexion tarde. Si d’autres onglets de cette partie sont ouverts, fermez-les.")}</p>
+            <button className="btn sec2" onClick={() => window.location.reload()}>{typo("Réessayer")}</button>
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 

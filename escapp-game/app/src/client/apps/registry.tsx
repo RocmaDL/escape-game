@@ -52,7 +52,7 @@ const decor = (id: DecorId): Entry => ({ kind: "decor", render: (args) => <Decor
 const ENTRIES: Record<AppId, Entry> = {
   // ——— jeu
   messages: jeu(([thread]) => <MessagesApp app="messages" thread={thread} />),
-  whatsup: jeu(([thread]) => <MessagesApp app="whatsup" thread={thread} />),
+  whatsup: jeu(([thread, focus]) => <MessagesApp app="whatsup" thread={thread} focus={focus} />),
   gmaille: jeu(([id]) => <GmailleApp id={id} />),
   instagrim: jeu(([sub, arg]) => <InstagrimApp sub={sub} arg={arg} />),
   facebouc: jeu(([id]) => <FaceboucApp id={id} />),

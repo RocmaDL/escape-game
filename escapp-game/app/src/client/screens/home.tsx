@@ -245,6 +245,22 @@ export function PhoneHome({ entering = false }: { entering?: boolean }) {
     if (el) el.scrollLeft = el.clientWidth;
   }, []);
 
+  // Barre d’accueil, geste ou sélecteur : retour à la page 1, en glissant si l’accueil est déjà
+  // à l’écran, d’un coup sinon (il était caché sous l’appli). Dossier et mode édition se ferment.
+  useEffect(() => {
+    const h = () => {
+      const el = pagesRef.current;
+      if (!el) return;
+      const visible = !window.location.hash || window.location.hash === "#/";
+      setOpenFolder(null);
+      setEdit(false);
+      setMenu(null);
+      el.scrollTo({ left: el.clientWidth, behavior: visible && !reducedMotion() ? "smooth" : "auto" });
+    };
+    window.addEventListener("afw:home", h);
+    return () => window.removeEventListener("afw:home", h);
+  }, []);
+
   const onScroll = () => {
     const el = pagesRef.current;
     if (!el) return;

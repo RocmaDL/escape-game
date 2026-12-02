@@ -34,6 +34,9 @@ interface GameCtx {
 
 const Ctx = createContext<GameCtx | null>(null);
 
+/** Onglet caché au-delà de ce délai : le flux du serveur est fermé jusqu’au retour. */
+const HIDDEN_CLOSE_MS = 30_000;
+
 export function useGame() {
   const c = useContext(Ctx);
   if (!c) throw new Error("useGame hors GameProvider");
@@ -74,9 +77,15 @@ export function GameProvider({ identity, onUnauthorized, fallback, children }: P
     let closed = false;
     let retry: ReturnType<typeof setTimeout> | null = null;
     let lostTimer: ReturnType<typeof setTimeout> | null = null;
+    // Onglet caché depuis longtemps : le flux est fermé, puis rouvert au retour. En HTTP/1.1, un
+    // navigateur n’ouvre que six connexions par serveur ; des onglets oubliés de la même partie
+    // les gardaient toutes, et un rechargement restait sur « Connexion à la partie » (partie à
+    // l’aveugle). Le serveur renvoie l’état complet à la reconnexion : rien n’est perdu.
+    let paused = false;
+    let hideTimer: ReturnType<typeof setTimeout> | null = null;
 
     const connect = () => {
-      if (closed) return;
+      if (closed || paused) return;
       es = new EventSource(`/api/games/${identity.code}/stream?t=${encodeURIComponent(identity.token)}`);
       es.addEventListener("state", (ev) => {
         const s = JSON.parse((ev as MessageEvent).data) as ClientState;
@@ -99,7 +108,7 @@ export function GameProvider({ identity, onUnauthorized, fallback, children }: P
         });
       });
       es.onerror = () => {
-        if (closed) return;
+        if (closed || paused) return;
         es?.close();
         // Courte coupure : on ne montre le bandeau qu’après 2,5 s.
         if (!lostTimer) {
@@ -129,13 +138,48 @@ export function GameProvider({ identity, onUnauthorized, fallback, children }: P
       es?.close();
       connect();
     };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        if (hideTimer) clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          hideTimer = null;
+          paused = true;
+          es?.close();
+          if (retry) clearTimeout(retry);
+          if (lostTimer) clearTimeout(lostTimer);
+          lostTimer = null;
+        }, HIDDEN_CLOSE_MS);
+        return;
+      }
+      if (hideTimer) clearTimeout(hideTimer);
+      hideTimer = null;
+      if (paused) {
+        paused = false;
+        connect();
+      }
+    };
+    // Page quittée (rechargement, navigation) : la connexion est rendue tout de suite.
+    const onPageHide = () => es?.close();
+    // Page rendue par le cache d’historique : on rouvre le flux fermé en partant.
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (!e.persisted || paused) return;
+      es?.close();
+      connect();
+    };
     window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
     return () => {
       closed = true;
       es?.close();
       if (retry) clearTimeout(retry);
       if (lostTimer) clearTimeout(lostTimer);
+      if (hideTimer) clearTimeout(hideTimer);
       window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
     };
   }, [identity.code, identity.token, onUnauthorized]);
 

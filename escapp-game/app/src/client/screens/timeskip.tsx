@@ -122,9 +122,13 @@ function LockLike({
         <button className={`llk-round${torch ? " on" : ""}`} aria-label="Lampe torche" onClick={(e) => { e.stopPropagation(); unlockAudio(); setSys({ torch: !torch }); haptic("light"); }}>
           <svg width="16" height="22" viewBox="0 0 20 26" aria-hidden><path fill="currentColor" d="M4 1h12v5l-3 4v14a1.5 1.5 0 01-1.5 1.5h-3A1.5 1.5 0 017 24V10L4 6z" /></svg>
         </button>
-        {/* Sur un vrai iPhone, le bas de l’écran appartient au geste système : la consigne est
-            aussi un bouton, pour que « Déverrouiller » réponde partout (bible §8.7). */}
-        <button className="llk-hint" onClick={(e) => { e.stopPropagation(); unlock(); }}>Balayez vers le haut pour ouvrir</button>
+        {/* Bible §8.7 : « balayer vers le haut, ou toucher la barre Déverrouiller ». En partie à
+            l’aveugle, la seule consigne écrite ne se lisait pas comme un bouton : c’est une pastille
+            du même matériau que la lampe et l’appareil photo, avec son libellé. */}
+        <button className="llk-hint" aria-label="Déverrouiller (ou balayez vers le haut)" onClick={(e) => { e.stopPropagation(); unlock(); }}>
+          <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden><path d="M1.5 6.5L6 2l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          Déverrouiller
+        </button>
         <button className="llk-round" aria-label="Appareil photo" onClick={(e) => { e.stopPropagation(); unlockAudio(); setSys({ cam: true }); }}>
           <svg width="22" height="20" viewBox="0 0 24 22" aria-hidden><path fill="currentColor" d="M3 6h4l2-3h6l2 3h4a1.5 1.5 0 011.5 1.5v11A1.5 1.5 0 0121 20H3a1.5 1.5 0 01-1.5-1.5v-11A1.5 1.5 0 013 6z" /></svg>
         </button>

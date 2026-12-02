@@ -138,7 +138,11 @@
 .cs-slidetxt { position: absolute; left: 0; right: 0; text-align: center; padding-left: 60px; font-size: 20px; background: linear-gradient(90deg, rgba(255,255,255,.45) 0%, #fff 50%, rgba(255,255,255,.45) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2.4s linear infinite; pointer-events: none; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .cs-knob { width: 66px; height: 66px; border-radius: 50%; background: #30d158; color: #fff; display: grid; place-items: center; position: relative; z-index: 1; touch-action: none; }
-.cs-subs { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 26px 8px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; mask-image: linear-gradient(to bottom, transparent 0, #000 40px); -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 40px); }
+/* Sous-titres : collés en bas par la marge automatique du premier élément (un `flex-end` rendait
+   le haut du fil inatteignable au défilement). Le fondu ne touche que les 18 premiers pixels,
+   sous la marge du haut : la ligne précédente reste entière et lisible. */
+.cs-subs { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 26px 8px; display: flex; flex-direction: column; gap: 10px; mask-image: linear-gradient(to bottom, transparent 0, #000 18px); -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px); }
+.cs-subs > :first-child { margin-top: auto; }
 .cs-line { margin: 0; font-size: 19px; line-height: 1.38; text-align: center; animation: rise .35s var(--ease) both; transition: opacity .3s; }
 .cs-line.them { color: #fff; font-weight: 500; }
 .cs-line.me { color: rgba(255,255,255,.72); font-style: italic; font-size: 17px; }

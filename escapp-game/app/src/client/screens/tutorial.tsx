@@ -148,8 +148,53 @@ function anchorFor(step: StepId, route: string[]): Element | null {
   }
 }
 
+/** Champs de saisie visibles (Messages, WhatsUp, Gmaille…) : une bulle ne s’y pose jamais. */
+const FIELDS = [".im-cwrap", ".wa-cwrap", ".composer-wrap"].map((c) => `.app-view:not(.leaving) ${c}`).join(", ");
+
+/**
+ * Déplace la bulle si elle couvre la cible (anneau) ou un champ de saisie : partie à l’aveugle,
+ * les bulles masquaient le champ tant qu’on ne touchait pas « Passer ». On essaie de la poser
+ * au-dessus du plus haut obstacle du bas de l’écran, sinon sous la barre d’état. La flèche ne
+ * reste que si la bulle touche encore sa cible.
+ */
+function avoid(p: Place, d: DOMRect, top0: number): Place {
+  const h = document.querySelector<HTMLElement>(".tut")?.offsetHeight || 150;
+  const rel = (r: DOMRect) => new DOMRect(r.left - d.left, r.top - d.top, r.width, r.height);
+  const obstacles = [...document.querySelectorAll(FIELDS)].map((e) => rel(e.getBoundingClientRect())).filter((r) => r.height > 0 && r.bottom > 0 && r.top < d.height);
+  if (p.ring) obstacles.push(p.ring);
+  const span = (q: Place) => {
+    const y = q.top ?? d.height - (q.bottom ?? 0) - h;
+    return [y, y + h] as const;
+  };
+  const hits = (q: Place) => {
+    const [a, b] = span(q);
+    return obstacles.some((r) => a < r.bottom + 4 && b > r.top - 4);
+  };
+  if (!hits(p)) return p;
+  const low = obstacles.filter((r) => r.top > d.height * 0.4);
+  const ceiling = low.length ? Math.min(...low.map((r) => r.top)) : d.height;
+  const tries: Place[] = [
+    { ...p, top: undefined, bottom: d.height - ceiling + 12, above: true },
+    { ...p, top: top0, bottom: undefined, above: false },
+  ];
+  const ok = tries.find((q) => !hits(q) && span(q)[0] >= top0 - 1) ?? tries[1];
+  // Flèche gardée seulement si la bulle borde encore la cible (moins de 16 px d’écart).
+  const [a, b] = span(ok);
+  const near = !!p.ring && (Math.abs(a - 12 - p.ring.bottom) < 16 || Math.abs(p.ring.top - 12 - b) < 16);
+  return { ...ok, arrow: near && ok.above === p.above ? p.arrow : null };
+}
+
 function measure(step: StepId, route: string[]): Place | null {
   const dev = document.querySelector<HTMLElement>(".device");
+  if (!dev) return null;
+  const d0 = dev.getBoundingClientRect();
+  const sb0 = document.querySelector(".app-view:not(.leaving) .sbar, .hm > .sbar");
+  const top0 = sb0 ? sb0.getBoundingClientRect().bottom - d0.top + 10 : 54;
+  const p = place(step, route, dev);
+  return p && step !== "call" && step !== "nc" ? avoid(p, d0, top0) : p;
+}
+
+function place(step: StepId, route: string[], dev: HTMLElement): Place | null {
   if (!dev) return null;
   const d = dev.getBoundingClientRect();
   const width = Math.min(330, d.width - 24);
