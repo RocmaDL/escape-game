@@ -1,20 +1,8 @@
 import type { MetadataRoute } from "next";
+import { baseManifest } from "@/shared/manifest";
 
+// Manifeste de l’accueil. Sur la page d’une partie, install.tsx remplace le lien par
+// /api/manifest/<code> : l’appli installée s’ouvre directement sur cette partie.
 export default function manifest(): MetadataRoute.Manifest {
-  return {
-    name: "L’Afterwork",
-    short_name: "L’Afterwork",
-    description: "Une enquête comique à plusieurs, chacun sur son téléphone.",
-    start_url: "/",
-    scope: "/",
-    display: "standalone",
-    orientation: "portrait",
-    background_color: "#000000",
-    theme_color: "#000000",
-    lang: "fr",
-    icons: [
-      { src: "/icon", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/apple-icon", sizes: "180x180", type: "image/png" },
-    ],
-  };
+  return baseManifest("/");
 }
