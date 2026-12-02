@@ -70,6 +70,7 @@ export function BootSequence({ onDone }: { onDone: () => void }) {
         setTimeout(() => {
           setStep(s);
           // Le câble entre dans la prise : petite vibration, comme un vrai branchement.
+          // TODO(fusion) : playSfx("charge") ici (son de Médias 3, 0,95 s) dès que Système B l’ajoute à SfxName.
           if (s === "charge") vibrate(30);
         }, at),
       );

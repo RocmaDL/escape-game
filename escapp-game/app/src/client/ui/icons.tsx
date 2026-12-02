@@ -109,7 +109,7 @@ export function AppIcon({ id }: { id: AppId | "app" | "systeme" }) {
       );
     case "linkedout":
       return (
-        <svg viewBox="0 0 60 60" aria-hidden><defs><linearGradient id="ic-lo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1577d1" /><stop offset="1" stopColor="#0a5aa8" /></linearGradient></defs><rect width="60" height="60" fill="url(#ic-lo)" /><text x="27" y="38.5" textAnchor="middle" fontSize="24" fontWeight="800" letterSpacing="-1.2" fill="#fff" fontFamily="-apple-system, system-ui, sans-serif">out</text><path d="M44 22.5l5.5 5.5-5.5 5.5M49 28H40" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" opacity=".85" /></svg>
+        <svg viewBox="0 0 60 60" aria-hidden><defs><linearGradient id="ic-lo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1577d1" /><stop offset="1" stopColor="#0a5aa8" /></linearGradient></defs><rect width="60" height="60" fill="url(#ic-lo)" /><rect x="9" y="15" width="42" height="30" rx="7" fill="#fff" /><text x="30" y="37.5" textAnchor="middle" fontSize="21" fontWeight="800" letterSpacing="-1" fill="#0a5aa8" fontFamily="-apple-system, system-ui, sans-serif">out</text></svg>
       );
     case "tchims":
       return (
@@ -129,7 +129,7 @@ export function AppIcon({ id }: { id: AppId | "app" | "systeme" }) {
       );
     case "creditnord":
       return (
-        <svg viewBox="0 0 60 60" aria-hidden><defs><linearGradient id="ic-cn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1d4f86" /><stop offset="1" stopColor="#0c2747" /></linearGradient><linearGradient id="ic-cn-or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f6dc94" /><stop offset="1" stopColor="#c99a3e" /></linearGradient></defs><rect width="60" height="60" fill="url(#ic-cn)" /><circle cx="30" cy="27" r="15.5" fill="none" stroke="#e8c56a" strokeWidth="1.2" opacity=".45" /><path d="M30 8.5l3.6 15 15 3.5-15 3.6L30 45.5l-3.6-14.9-15-3.6 15-3.5z" fill="url(#ic-cn-or)" /><path d="M30 8.5l3.6 15L30 27zM48.6 27l-15 3.6L30 27zM30 45.5l-3.6-14.9L30 27zM11.4 27l15-3.5L30 27z" fill="#8a6420" opacity=".35" /><text x="30" y="55" textAnchor="middle" fontSize="6.4" fontWeight="700" letterSpacing="1.4" fill="#e8c56a" fontFamily="-apple-system, system-ui, sans-serif">NORDIQUE</text></svg>
+        <svg viewBox="0 0 60 60" aria-hidden><defs><linearGradient id="ic-cn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1d4f86" /><stop offset="1" stopColor="#0c2747" /></linearGradient><linearGradient id="ic-cn-or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f6dc94" /><stop offset="1" stopColor="#c99a3e" /></linearGradient></defs><rect width="60" height="60" fill="url(#ic-cn)" /><circle cx="30" cy="30" r="18" fill="none" stroke="#e8c56a" strokeWidth="1.3" opacity=".45" /><path d="M30 8l4.3 17.7L52 30l-17.7 4.3L30 52l-4.3-17.7L8 30l17.7-4.3z" fill="url(#ic-cn-or)" /><path d="M30 8l4.3 17.7L30 30zM52 30l-17.7 4.3L30 30zM30 52l-4.3-17.7L30 30zM8 30l17.7-4.3L30 30z" fill="#8a6420" opacity=".35" /></svg>
       );
     case "doctoliste":
       return (
