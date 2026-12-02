@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>spotted-tablier</title>
+<script src="kit/kit.js"></script><script src="kit/props.js"></script>
+<script src="kit/photo.js"></script><script src="kit/mem.js"></script><script src="kit/figure.js"></script><script src="kit/mem-perso.js"></script>
+<script>
+// Ven. 27 nov. 2026, vers 20 h 10 — le « Spotted » de Kelly (Instagrim) : prise de loin, depuis la salle, par la porte
+// battante de la cuisine de La Famiglia. Max, Jojo et Gaëtan en tablier ; Kelly a collé un émoji « mort de rire » sur
+// chaque visage avant de publier. INDICES : trois tabliers La Famiglia ; Gaëtan présent (roux, chemise vert sauge,
+// gilet beige) ; Jojo (perruque rousse, chemise rose à paillettes) ; Max (chemise blanche, cravate rouge).
+M.run(async () => {
+  const W = 1080, H = 1350; M.init(W, H, 2706);
+  const r = PH.rng(6), logo = await PERSO.logo(256);
+  // cuisine éclairée au néon (au fond) : faïence, inox, hotte
+  const k = M.cv(), b = M.cx(k);
+  b.drawImage(M.T.tiles({ w: 540, h: 675, tile: 40, grout: 2, c1: [226, 230, 226], c2: [216, 220, 216], gc: [160, 164, 160], seed: 3 }), 0, 0, W, H);
+  b.fillStyle = "#a8aeb4"; b.fillRect(180, 120, 720, 150); b.fillStyle = "#8a9096"; b.fillRect(180, 270, 720, 20);
+  b.fillStyle = "#b8bec4"; b.fillRect(0, 900, W, 450); b.fillStyle = "#d8dce0"; b.fillRect(0, 890, W, 24);
+  for (let i = 0; i < 6; i++) { b.fillStyle = ["#c83030", "#f0e8d8", "#3a8a4a"][i % 3]; b.fillRect(240 + i * 100, 820, 70, 74); }
+  M.glow(b, 540, 60, 500, [240, 255, 250], 0.5);
+  // les trois, de face, en tablier, à quelques mètres
+  const ppl = M.cv(), p = M.cx(ppl), light = { key: [-0.3, 0.8, 0.6], keyColor: [240, 250, 255], amb: 0.45, ambColor: [220, 230, 230] };
+  const heads = [];
+  const place = (look, h, cx, feet, extra, seed, pose = "stand") => { const fig = FIG.person({ look, pose, view: "front", h, seed, apron: true, light }), R = PERSO.repere(h), fx = M.cx(fig);
+    PERSO.tablier(fx, R, logo); extra && extra(fx, R); const x0 = cx - fig.width / 2, y0 = feet - R.oy; p.drawImage(fig, x0, y0); heads.push([x0 + R.head[0], y0 + R.head[1], R.hr[1]]); };
+  place("gaetan", 600, 700, 1250, (fx, R) => PERSO.lunettesRondes(fx, R), 41);
+  place("jojo", 640, 470, 1265, null, 42, "wave");
+  place("max", 660, 270, 1280, null, 43);
+  // porte battante (premier plan) : chambranle sombre à gauche, battant entrouvert à droite avec hublot
+  const door = M.cv(), d = M.cx(door);
+  d.fillStyle = "#2a1c16"; d.fillRect(0, 0, 120, H); d.fillRect(0, 0, W, 70);
+  const dg = d.createLinearGradient(760, 0, W, 0); dg.addColorStop(0, "#4a3a30"); dg.addColorStop(1, "#24180f"); d.fillStyle = dg; d.beginPath(); d.moveTo(820, 40); d.lineTo(W, -60); d.lineTo(W, H + 60); d.lineTo(820, H); d.fill();
+  d.fillStyle = "#c8ccd0"; d.fillRect(820, 560, 20, 140); d.fillStyle = "rgba(200,220,230,.35)"; d.beginPath(); d.ellipse(950, 380, 80, 110, 0, 0, 7); d.fill(); d.strokeStyle = "#9aa0a6"; d.lineWidth = 12; d.stroke();
+  // salle (côté Kelly) : bord de table et bougie au premier plan, très flous
+  d.fillStyle = "#6a1a1a"; d.fillRect(0, 1250, W, 100); d.fillStyle = "#e8e0d0"; for (let i = 0; i < 12; i++) d.fillRect(i * 100, 1250, 50, 50);
+  const img = M.stack([{ cv: k, blur: 5, light: 1.0 }, { cv: ppl, blur: 1.4, light: 1.0, shake: { dx: 4, dy: 2, steps: 3 } }, { cv: door, blur: 14, light: 0.7 }], W, H);
+  let cv = await M.develop(img, { profile: "indoor", iso: 1250, exposure: 1.05, tilt: 2, hdr: 0.4, sat: 1.05 });
+  // autocollants émoji de Kelly, collés après coup (nets, hors photo), un peu de travers
+  const x = M.cx(cv), a = (2 * Math.PI) / 180, z = Math.abs(Math.cos(a)) + Math.abs(Math.sin(a)) * (H / W);
+  for (const [hx, hy, R] of heads) { const dx = (hx - W / 2) * z, dy = (hy - H / 2) * z, X = W / 2 + dx * Math.cos(a) - dy * Math.sin(a), Y = H / 2 + dx * Math.sin(a) + dy * Math.cos(a); PERSO.emoji(x, X, Y, R * 1.25, (r() - 0.5) * 0.5); }
+  await PH.jpeg(cv, 0.8);
+  M.finish(cv);
+});
+</script>
