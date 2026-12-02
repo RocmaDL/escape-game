@@ -267,9 +267,9 @@ const EVENTS: Ev[] = [
   { id: "ev-briques", date: "2026-11-05", time: "17:00", end: "18:30", title: "Jeudi Synergie : atelier briques", cal: "synergex", place: SYN, status: "declined", organizer: "Direction de la communication" },
   { id: "ev-mamie-nov", date: "2026-11-08", time: "12:00", end: "16:00", title: "Déjeuner chez Mamie Josette", cal: "perso", place: "Roubaix, quartier de l’Épeule" },
   { id: "ev-comite", date: "2026-11-12", time: "9:30", end: "11:00", title: "Comité synergie T4", cal: "synergex", place: "Salle Harmonie, 4e étage", organizer: "J.-B. Hautecœur", note: "Ordre du jour : à définir en séance." },
-  { id: "ev-barbier-2", date: "2026-11-14", time: "10:00", end: "10:30", title: "Kev Barbier ✂️", cal: "perso", place: "Kev Barbier" },
+  { id: "ev-barbier-2", date: "2026-11-21", time: "10:00", end: "10:30", title: "Kev Barbier ✂️", cal: "perso", place: "Kev Barbier" },
   { id: "ev-blindtest", date: "2026-11-19", time: "17:00", end: "18:30", title: "Jeudi Synergie : blind test corporate", cal: "synergex", place: SYN, status: "declined", organizer: "Direction de la communication" },
-  { id: "ev-dentiste", date: "2026-11-26", time: "14:30", end: "15:00", title: "Dentiste", cal: "perso", place: "Dr El Yazidi, rue Pasteur", status: "cancelled", note: "Carte de mutuelle. Pas la photo floue." },
+  { id: "ev-dentiste", date: "2026-11-26", time: "14:30", end: "15:00", title: "Dentiste", cal: "perso", place: "Dr El Yazidi, rue Pasteur", note: "Carte de mutuelle. Pas la photo floue." },
   // Bible §7, 57 : invitation du 12 novembre, réponse « Oui ».
   { id: "ev-disco", date: "2026-11-27", time: "20:00", end: "0:00", title: "Synergie Disco Night 🕺", cal: "synergex", place: "Domaine de la Colombière, route de la Colombière", organizer: "Synergex Events", note: "Dress code : disco. Y aller 1 h, pas plus." },
   // Premier événement à partir du dimanche 29 : celui que montre le widget de l’accueil.

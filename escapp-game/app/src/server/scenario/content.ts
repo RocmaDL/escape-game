@@ -318,14 +318,14 @@ export const ITEMS: ItemDef[] = [
     signature: "Infirmière C. Delattre",
   },
   {
-    kind: "doc", id: "doc-expertise", title: "Expertise technique du véhicule", header: "Cabinet Dufresnoy · Expertise automobile", subheader: "Marzetti Bestia GT · GZ-777-LB",
+    kind: "doc", id: "doc-expertise", title: "Expertise technique du véhicule", header: "Cabinet Vermeulen · Expertise automobile", subheader: "Marzetti Bestia GT · GZ-777-LB",
     face: "official",
     blocks: [
       { k: "kv", rows: [["Frein de stationnement", "non serré"], ["Boîte de vitesses", "point mort"], ["Pente de l’allée", "12 %"]] },
       { k: "p", text: "Le véhicule a dévalé l’allée sans conducteur." },
       { k: "p", text: "Conclusion : accident. Aucune manœuvre volontaire n’est compatible avec les constatations." },
     ],
-    stamp: "CONCLUSIONS", signature: "J. Dufresnoy, expert près la cour d’appel",
+    stamp: "CONCLUSIONS", signature: "J. Vermeulen, expert près la cour d’appel",
   },
 
   // ————————————————————————————————— INSTAGRIM (stories)
