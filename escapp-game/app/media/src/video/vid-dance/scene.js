@@ -1,169 +1,173 @@
-/* vid-dance — 23 h 40, piste de danse. Max et Gaëtan dansent sur un disco ORIGINAL ;
- * à la fin, Max noue sa cravate sur le front de Gaëtan : « RAMBO ! ». Gaëtan : joyeux, inoffensif. */
+/* vid-dance — 23:40, Boney M. pour la quatrième fois. Le téléphone de Max est calé contre le seau à glace,
+ * sur une mange-debout au bord de la piste : plan fixe, de travers, un peu en contre-plongée.
+ * Max (t-shirt blanc, la cravate rouge desserrée au cou) et Gaëtan (roux, lunettes rondes, chemise vert d’eau,
+ * gilet beige) dansent sur la piste LED. 12 s : Max dénoue sa cravate et la noue sur le front de Gaëtan.
+ * 14,9 s : « RAMBO ! », coup de stroboscope, puis une douche blanche : la cravate sur le front reste lisible
+ * plus de deux secondes (indice du radar). Visages à contre-jour, flous de bougé et de mise au point :
+ * l’autofocus accroche d’abord le seau. Bande-son d’origine (assets/mix.wav). */
 (function () {
-  const { clamp, lerp, seg, ease, noise1, person, crowdHead, talk, blink, activeCue, caption, grain, vignette, handheld, compose, rrect, dot, TAU } = Toon;
-  const W = 720, H = 900, D = 18;
-  const BPM = (window.META && window.META.bpm) || 120;
-  const buf = document.createElement("canvas"); buf.width = W; buf.height = H;
-  const beatOf = (t) => (t * BPM) / 60;
-  const pulse = (t) => { const b = beatOf(t); return Math.exp(-(b - Math.floor(b)) * 5); };
+  const W = 720, H = 1280, FPS = 30, D = 18;
+  const R = window.RIG;
+  const { clamp, lerp, smooth } = R;
+  let gl, cv, out, octx, party, phone;
 
-  function kf(t, keys, e = ease.io) {
-    if (t <= keys[0][0]) return keys[0][1];
-    for (let i = 0; i < keys.length - 1; i++) {
-      const [t0, v0] = keys[i], [t1, v1] = keys[i + 1];
-      if (t < t1) { const u = e((t - t0) / (t1 - t0)); return v0.map((a, k) => lerp(a, v1[k], u)); }
+  const CAM = [-4.5, 1.02, 7.7];
+  const MAXP = [-0.3, 11.0], GAEP = [-1.25, 10.25];
+  const towardCam = (x, z) => Math.atan2(CAM[0] - x, CAM[2] - z);
+  const beat = (t) => t * 2.0; // 120 bpm
+
+  function gaetanJ(t) {
+    const ph = beat(t) * Math.PI;
+    let [x, z] = GAEP;
+    x += 0.06 * Math.sin(ph * 0.5);
+    let yaw = towardCam(x, z) + 0.25 * Math.sin(ph * 0.25);
+    const P = { h: 1.76, pelvisY: 0.93 - 0.035 * Math.abs(Math.sin(ph)), lean: 0.04, legL: [0.1 * Math.sin(ph * 0.5), 0.15 + 0.15 * Math.max(0, Math.sin(ph))], legR: [-0.1 * Math.sin(ph * 0.5), 0.15 + 0.15 * Math.max(0, -Math.sin(ph))] };
+    // danse un peu raide : coudes pliés, petits rebonds
+    P.armL = [0.5, 0.25, 1.5 + 0.2 * Math.sin(ph)]; P.armR = [0.5, 0.25, 1.5 - 0.2 * Math.sin(ph)];
+    // « je fais le ventilateur » : les bras tournent
+    if (t > 6.0 && t < 8.6) {
+      const a = (t - 6.0) * 7.5;
+      P.armR = [1.6 + 1.5 * Math.sin(a), 0.5 + 0.4 * Math.cos(a), 0.1];
+      P.armL = [1.6 + 1.5 * Math.sin(a + Math.PI), 0.5 + 0.4 * Math.cos(a + Math.PI), 0.1];
     }
-    return keys[keys.length - 1][1];
+    // on lui noue la cravate : tête un peu baissée, immobile
+    if (t > 12.3 && t < 14.8) { P.lean = 0.12; P.armL = [0.2, 0.15, 0.3]; P.armR = [0.2, 0.15, 0.3]; P.pelvisY = 0.94; yaw = towardCam(x, z); }
+    // « Rambo la Tisane, au rapport ! » : salut militaire
+    if (t > 15.9) {
+      const base = R.pose({ ...P, armR: [0, 0, 0] });
+      const head = base[0];
+      const k = smooth(15.9, 16.3, t);
+      P.handR = R.lerp3(base[9], [head[0] + 0.09, head[1] + 0.06, head[2] + 0.09], k);
+      P.armL = [0.05, 0.1, 0.1];
+      P.legL = [0, 0.05]; P.legR = [0, 0.05]; P.pelvisY = 0.95;
+      yaw = towardCam(x, z);
+    }
+    return { J: R.place(R.pose(P), x, 0.06, z, yaw), head: null };
   }
-  const CAM = [
-    [0, [360, 520, 1.0]], [3.8, [350, 500, 1.08]], [4.4, [300, 470, 1.25]], [5.8, [330, 480, 1.18]], [6.3, [460, 470, 1.25]],
-    [8.0, [380, 500, 1.05]], [11.8, [380, 490, 1.1]], [12.6, [400, 470, 1.2]], [14.7, [440, 440, 1.3]], [15.05, [470, 390, 1.65]],
-    [16.0, [460, 420, 1.45]], [18, [440, 440, 1.3]],
-  ];
+
+  function maxJ(t, gHead) {
+    const ph = beat(t) * Math.PI + 0.6;
+    let [x, z] = MAXP;
+    // il passe derrière Gaëtan pour lui nouer la cravate, puis revient à côté de lui
+    const go = smooth(12.0, 12.8, t) * (1 - smooth(14.6, 15.2, t));
+    x = lerp(x, GAEP[0] + 0.12, go); z = lerp(z, GAEP[1] + 0.42, go);
+    let yaw = towardCam(x, z) + 0.35 * Math.sin(ph * 0.5);
+    const P = { h: 1.8, pelvisY: 0.96 - 0.04 * Math.abs(Math.sin(ph)), lean: 0.05, side: 0.08 * Math.sin(ph * 0.5),
+      legL: [0.25 * Math.sin(ph * 0.5), 0.25 + 0.2 * Math.max(0, Math.sin(ph))], legR: [-0.25 * Math.sin(ph * 0.5), 0.2 + 0.2 * Math.max(0, -Math.sin(ph))] };
+    // le doigt disco : en haut à droite, en bas à gauche ; l’autre main sur la hanche
+    const up = 0.5 + 0.5 * Math.sin(ph * 0.5);
+    P.armR = [lerp(0.7, 2.7, up), lerp(0.2, 0.7, up), 0.1];
+    P.armL = [0.3, 0.75, 1.5];
+    if (t > 4.1 && t < 5.6) { P.armR = [1.3, 0.7, 0.2]; yaw = towardCam(x, z) - 0.5; } // « Gaëtan, lâche-toi ! »
+    if (go > 0.01 && t < 14.8) {
+      yaw = towardCam(x, z);
+      P.legL = [0, 0.05]; P.legR = [0, 0.05]; P.side = 0; P.pelvisY = 0.96;
+      // mains de part et d’autre de la tête de Gaëtan (coordonnées locales de Max)
+      if (gHead && t > 12.6) {
+        const toLocal = (w) => { const d = [w[0] - x, w[1] - 0.06, w[2] - z]; return R.rotY(d, -yaw); };
+        const wob = 0.03 * Math.sin(t * 14);
+        P.handL = toLocal([gHead[0] - 0.13, gHead[1] + 0.03 + wob, gHead[2] - 0.04]);
+        P.handR = toLocal([gHead[0] + 0.13, gHead[1] + 0.03 - wob, gHead[2] - 0.04]);
+      } else { P.armL = [0.9, 0.3, 0.9]; P.armR = [0.9, 0.3, 0.9]; }
+    }
+    // « RAMBO ! » : les deux poings levés
+    if (t > 14.85) {
+      const k = smooth(14.85, 15.05, t) * (1 - smooth(17.2, 17.8, t));
+      P.armL = [lerp(0.3, 2.9, k), 0.5, 0.6]; P.armR = [lerp(0.7, 2.9, k), 0.5, 0.6];
+      yaw = towardCam(x, z) - 0.2;
+    }
+    return R.place(R.pose(P), x, 0.06, z, yaw);
+  }
+
   function camera(t) {
-    const [cx, cy, z] = kf(t, CAM);
-    const h = handheld(t, 1.5, 21);
-    const zb = pulse(t) * 0.012 + Math.exp(-Math.pow((t - 15.0) / 0.08, 2)) * 0.07;
-    return { cx: cx + h.x / z, cy: cy + h.y / z + Math.sin(beatOf(t) * Math.PI) * 2, z: z + zb, r: h.r * 1.4 };
+    // calé contre le seau : vibrations des basses, un choc sur la table à 9,2 s qui le fait pencher davantage
+    const bump = smooth(9.15, 9.35, t);
+    const kick = t > 9.15 && t < 9.9 ? Math.sin((t - 9.15) * 40) * Math.exp(-(t - 9.15) * 7) * 0.02 : 0;
+    const bass = 0.0015 * Math.sin(t * Math.PI * 4) + 0.0008 * PHONE.noise1(t * 20, 5);
+    const yaw = 0.84 + 0.04 * bump + kick * 0.5;
+    const pitch = 0.07 + bass + kick + 0.02 * bump;
+    const roll = -0.075 - 0.05 * bump + kick;
+    // mise au point : le seau (0,3 m), puis la piste ; elle pompe quand le téléphone bouge ou que le strobo frappe
+    let focus = 0.3;
+    if (t > 4.2) focus = lerp(0.3, 2.0, smooth(4.2, 5.1, t));
+    const hunt = (a, b, k) => (t > a && t < b ? Math.sin(((t - a) / (b - a)) * Math.PI) * k : 0);
+    focus = focus / (1 + hunt(9.2, 10.4, 4.0) + hunt(14.9, 15.4, 0.8));
+    if (t > 15.4) focus = lerp(focus, 3.3, smooth(15.4, 16.0, t));
+    return { pos: [CAM[0] + kick * 0.02, CAM[1], CAM[2]], M: PARTY.camMat(yaw, pitch, roll), focus };
   }
 
-  const BEAMS = ["#ff2d95", "#29d3ff", "#ffd60a", "#8a5cff", "#36f59a"];
-  function room(c, t) {
-    c.fillStyle = "#13061f"; c.fillRect(-500, -400, W + 1000, 1500);
-    // faisceaux qui balaient
-    c.save(); c.globalCompositeOperation = "lighter";
-    for (let i = 0; i < 5; i++) {
-      const a = Math.sin(t * (0.6 + i * 0.13) + i * 1.7) * 0.6;
-      const x0 = 60 + i * 150;
-      c.save(); c.translate(x0, -60); c.rotate(a);
-      const g = c.createLinearGradient(0, 0, 0, 900);
-      g.addColorStop(0, BEAMS[i] + "88"); g.addColorStop(1, BEAMS[i] + "00");
-      c.fillStyle = g; c.beginPath(); c.moveTo(-8, 0); c.lineTo(8, 0); c.lineTo(110, 900); c.lineTo(-110, 900); c.closePath(); c.fill();
-      c.restore();
-    }
-    c.restore();
-    // public au fond (silhouettes qui dansent)
-    for (let i = 0; i < 9; i++) {
-      const x = -120 + i * 120 + Math.sin(i * 3.3) * 30;
-      const y = 560 + Math.sin(beatOf(t) * Math.PI + i) * 6;
-      crowdHead(c, x, y, 0.75, i % 2 ? "#2a1440" : "#1f0f33", null);
-      if (i % 3 === 0) { c.fillStyle = "#2a1440"; c.save(); c.translate(x + 30, y - 40); c.rotate(-0.5 + Math.sin(beatOf(t) * Math.PI) * 0.4); c.fillRect(-7, -90, 14, 90); c.restore(); }
-    }
-    // piste lumineuse : dalles qui s’allument au rythme
-    const b = Math.floor(beatOf(t));
-    for (let r = 0; r < 5; r++) {
-      const y0 = 600 + r * r * 9 + r * 34, y1 = 600 + (r + 1) * (r + 1) * 9 + (r + 1) * 34;
-      const n = 7;
-      for (let k = -3; k < n + 3; k++) {
-        const w0 = (W + r * 260) / n;
-        const xa = (k * w0) - r * 130, xb = xa + w0;
-        const on = Toon.hash(k * 13 + r * 7 + b * 31) > 0.55;
-        const col = BEAMS[(k + r + b) % 5];
-        c.fillStyle = on ? col : "#24113a";
-        c.globalAlpha = on ? 0.55 + 0.35 * pulse(t) : 1;
-        c.beginPath(); c.moveTo(xa + 3, y0 + 2); c.lineTo(xb - 3, y0 + 2); c.lineTo(xb - 3 + r * 4, y1 - 2); c.lineTo(xa + 3 - r * 4, y1 - 2); c.closePath(); c.fill();
-        c.globalAlpha = 1;
-      }
-    }
-    // boule à facettes
-    const bx = 360, by = 70;
-    c.strokeStyle = "#888"; c.lineWidth = 2; c.beginPath(); c.moveTo(bx, -400); c.lineTo(bx, by - 40); c.stroke();
-    dot(c, bx, by, 40, "#cfd0dc");
-    for (let row = -3; row <= 3; row++) for (let col = 0; col < 12; col++) {
-      const a = col / 12 * TAU + t * 1.4;
-      if (Math.cos(a) < 0) continue;
-      const rr = Math.sqrt(1 - (row / 3.6) ** 2) * 36;
-      const x = bx + Math.sin(a) * rr, y = by + row * 10;
-      c.fillStyle = Toon.hash(col * 7 + row + Math.floor(t * 6)) > 0.8 ? "#fff" : (col + row) % 2 ? "#e9e9f2" : "#9aa0b8";
-      c.fillRect(x - 3.5, y - 3.5, 7, 7);
-    }
-    // éclats
-    for (let i = 0; i < 24; i++) {
-      const x = (i * 173 + t * 70 * (1 + (i % 4))) % (W + 600) - 300;
-      const y = (i * 97) % 600;
-      const s = 2 + 3 * Math.max(0, Math.sin(t * 5 + i));
-      c.fillStyle = "rgba(255,255,255,.7)"; c.fillRect(x - s / 2, y - s / 2, s, s);
-    }
+  function strobeAt(t) {
+    const hits = [3.0, 3.25, 3.5, 10.0, 10.25, 11.0, 11.5, 14.9, 15.0];
+    let s = 0;
+    for (const h of hits) if (t >= h && t < h + 1 / 30) s = 1;
+    return s;
   }
 
-  // ———————————————————————————————— chorégraphie
-  function dancePose(t, phase, style) {
-    const b = beatOf(t) + phase;
-    const s1 = Math.sin(b * Math.PI); // un aller-retour par temps
-    const on = Math.floor(b) % 2 === 0;
-    if (style === "point") { // pose disco : bras tendu en diagonale, alterné
-      return { armR: on ? [2.6, 0] : [0.6, 0], armL: on ? [0.4, 0.6] : [2.3, 0.4], legL: [0.12 + 0.12 * s1, -0.1], legR: [0.12 - 0.12 * s1, 0.1], bob: Math.abs(s1) * 8, lean: s1 * 0.06 };
-    }
-    if (style === "fan") { // le ventilateur : bras qui tournent
-      const a = t * 9;
-      return { armR: [1.6 + Math.sin(a) * 1.1, 0.3], armL: [1.6 + Math.sin(a + Math.PI) * 1.1, 0.3], legL: [0.1, 0], legR: [0.1, 0], bob: Math.abs(s1) * 5, lean: Math.sin(a) * 0.05 };
-    }
-    if (style === "robot") {
-      const step = Math.floor(b) % 4;
-      const poses = [[[1.57, -1.57], [0.2, 0]], [[0.2, 0], [1.57, 1.57]], [[1.57, 1.57], [1.57, -1.57]], [[2.8, 0], [2.8, 0]]];
-      const [ar, al] = poses[step];
-      return { armR: ar, armL: al, legL: [0.15, 0], legR: [0.15, 0], bob: on ? 4 : 0, lean: 0, headTilt: [0.15, -0.15, 0.1, 0][step] };
-    }
-    if (style === "shy") {
-      return { armR: [0.45, 1.6 + 0.3 * s1], armL: [0.45, 1.6 - 0.3 * s1], legL: [0.06, 0], legR: [0.06, 0], bob: Math.abs(s1) * 3, lean: s1 * 0.03 };
-    }
-    if (style === "flex") return { armR: [1.55, 1.9], armL: [1.55, 1.9], legL: [0.25, 0], legR: [0.25, 0], bob: 0, lean: 0 };
-    if (style === "salute") return { armR: [2.2, 2.3], armL: [0.2, 0.1], legL: [0.06, 0], legR: [0.06, 0], bob: 0, lean: 0 };
-    return {};
+  function uniforms(t, seed) {
+    const cam = camera(t);
+    const spots = new Float32Array(32), dirs = new Float32Array(32), cols = new Float32Array(24);
+    const set = (i, p, target, c, I, cosA) => {
+      const d = [target[0] - p[0], target[1] - p[1], target[2] - p[2]];
+      const l = Math.hypot(...d);
+      spots.set([...p, I], i * 4); dirs.set([d[0] / l, d[1] / l, d[2] / l, cosA], i * 4); cols.set(c, i * 3);
+    };
+    const b = beat(t);
+    // douche blanche sur eux pour « RAMBO ! »
+    const rambo = smooth(14.95, 15.2, t);
+    set(0, [-1.4, 6.2, 9.6], [-1.2, 0.0, 10.4], [1.0, 0.95, 0.88], 70 * rambo, 0.982);
+    // lyres derrière les danseurs, braquées vers la salle (contre-jour) : elles balaient
+    set(1, [2.6, 3.4, 14.6], [-4.0 + 2.0 * Math.sin(t * 0.9), 0.8, 8.0 + 1.5 * Math.cos(t * 0.7)], [1.0, 0.1, 0.6], 120, 0.993);
+    set(2, [-2.4, 3.4, 14.8], [-3.5 + 2.5 * Math.cos(t * 0.8), 1.0, 7.5 + 1.0 * Math.sin(t * 1.1)], [0.1, 0.6, 1.0], 120, 0.993);
+    // PAR sur la piste, couleur qui change à chaque mesure
+    const bar = ((Math.floor(b / 4) % 4) + 4) % 4;
+    const parC = [[1.0, 0.35, 0.05], [0.5, 0.1, 1.0], [1.0, 0.1, 0.4], [0.1, 0.4, 1.0]][bar];
+    set(3, [-3.0, 4.8, 12.5], [-0.6, 0.0, 10.6], parC, 24, 0.95);
+    set(4, [2.5, 4.8, 9.0], [-0.6, 0.0, 10.8], [0.2, 0.3, 1.0], 14, 0.95);
+    set(5, [5.0, 4.0, 15.0], [-6.0 + 3.0 * Math.sin(t * 0.5), 0.0, 5.0], [0.1, 1.0, 0.3], 70, 0.996);
+    const G = gaetanJ(t);
+    const gHead = G.J[0];
+    const M = maxJ(t, gHead);
+    const arr = (j) => { const f = new Float32Array(48); if (j) f.set(j.flat()); else f.fill(-50); return f; };
+    const cast = PARTY.castUniforms(["maxTee", "gaetan"]);
+    // la cravate : au cou de Max (desserrée), dans ses mains, puis nouée sur le front de Gaëtan
+    if (t > 12.6) cast.uFigStyle[2] = 0;
+    if (t > 14.3) cast.uFigStyle[6] = 2;
+    return {
+      uCam: cam.pos, uCamR: cam.M, uFovY: 1.2, uT: t, uSeed: seed,
+      uSpotP: spots, uSpotD: dirs, uSpotC: cols,
+      uHaze: 0.36, uAmb: 0.003, uBall: 0.55, uBallSpin: t * 0.7, uFloor: 0.4, uFloorBeat: Math.floor(b), uChand: 0.0,
+      uCrowd: 1, uCrowdZ0: 11.6, uCrowdZ1: 15.0, uCrowdX: 4.0, uCrowdPhones: 0.05, uStrobe: strobeAt(t), uCrowdDance: 1,
+      uJ0: arr(M), uJ1: arr(G.J), uJ2: arr(null), uJ3: arr(null), uFigOn: [1, 1, 0, 0], ...cast,
+      uProp: new Float32Array(16), uFount: [-7.4, 0.9, 6.0, 0.0], uBucket: [-0.17, -0.36, 0.27, 0.1], uDebug: window.__debug || 0,
+      _cam: cam,
+    };
   }
 
-  function maxGuy(c, t) {
-    let x = 250;
-    x = lerp(x, 390, ease.io(seg(t, 12.3, 13.3)));
-    x = lerp(x, 300, ease.io(seg(t, 15.0, 15.6)));
-    const o = talk(t, "max");
-    let style = t < 12 ? (t > 8 ? "robot" : "point") : null;
-    let p = Object.assign({ top: "#f4f1ea", tie: t < 12.6 ? "#b3262c" : null, hair: "max", eyes: "happy", mouth: "grin", open: o, blink: blink(t, 4) }, style ? dancePose(t, 0, style) : {});
-    if (t >= 4.2 && t < 5.6) { p.armR = [1.5, -0.1]; p.eyes = "dot"; } // pointe Gaëtan
-    if (t >= 6 && t < 8) { p.eyes = "happy"; p.mouth = "grin"; p.armL = [0.6, 2.0]; } // se tient le ventre de rire
-    if (t >= 12 && t < 12.6) { p.armR = [0.6, 2.4]; p.armL = [0.5, 2.3]; p.eyes = "dot"; } // dénoue sa cravate
-    if (t >= 12.6 && t < 14.8) { // noue la cravate sur la tête de Gaëtan
-      const k = Math.sin(t * 10);
-      p.armR = [2.55 + 0.1 * k, 0.5]; p.armL = [1.2, 0.9]; p.eyes = "dot"; p.mouth = "smile";
-    }
-    if (t >= 14.8) Object.assign(p, { armR: [2.9, 0], armL: [2.9, 0], eyes: "happy", mouth: "grin", bob: Math.abs(Math.sin(t * 8)) * 6 });
-    person(c, x, 690, 1.0, p);
-  }
-
-  function gaetan(c, t) {
-    const x = 480 + Math.sin(beatOf(t) * Math.PI * 0.5) * 6;
-    const o = talk(t, "gaetan");
-    let style = t < 4.2 ? "shy" : t < 6 ? "shy" : t < 8 ? "fan" : t < 12 ? "robot" : null;
-    let p = Object.assign({ top: "#7c9a72", hair: "gaetan", eyes: t < 4.2 ? "dot" : "happy", mouth: t < 4.2 ? "smile" : "grin", open: o, blink: blink(t, 8), blush: t > 6 }, style ? dancePose(t, 0.5, style) : {});
-    const knotted = t >= 14.3;
-    if (t >= 12 && t < 14.8) { p.armR = [0.3, 0.2]; p.armL = [0.3, 0.2]; p.eyes = "happy"; p.mouth = "smile"; p.headTilt = -0.08; }
-    if (knotted) { p.bandana = "#b3262c"; p.bandanaFlap = Math.sin(t * 7) * 5; }
-    if (t >= 14.8 && t < 16.0) Object.assign(p, dancePose(t, 0, "flex"), { eyes: "happy", mouth: "grin" });
-    if (t >= 16.0) Object.assign(p, dancePose(t, 0, "salute"), { eyes: "happy", mouth: "grin" });
-    person(c, x, 700, 1.04, p);
-  }
-
-  function scene(c, t, cam) {
-    c.save();
-    c.translate(W / 2, H / 2); c.rotate(cam.r); c.scale(cam.z, cam.z); c.translate(-cam.cx, -cam.cy);
-    room(c, t);
-    gaetan(c, t);
-    maxGuy(c, t);
-    // flash « RAMBO »
-    c.restore();
-  }
-
-  mountScene("vid-dance", D, (ctx, t) => {
-    const cam = camera(t), prev = camera(Math.max(0, t - 1 / 30));
-    const motion = [(cam.cx - prev.cx) * cam.z * 1.5, (cam.cy - prev.cy) * cam.z * 1.5];
-    const strobe = 1 + 0.18 * pulse(t);
-    compose(ctx, buf, W, H, (c) => scene(c, t, cam), { blur: 0.4 + Math.exp(-Math.pow((t - 15.0) / 0.12, 2)) * 2.5, motion, exposure: strobe });
-    // stroboscope blanc sur le « RAMBO ! »
-    const fl = Math.exp(-Math.pow((t - 14.95) / 0.06, 2));
-    if (fl > 0.01) { ctx.fillStyle = `rgba(255,255,255,${fl * 0.7})`; ctx.fillRect(0, 0, W, H); }
-    grain(ctx, W, H, t, 0.06, 2, 5);
-    vignette(ctx, W, H, 0.5);
-    caption(ctx, W, H, activeCue(t), "social", { y: H * 0.83, size: 34 });
-  });
+  window.SCENE = {
+    w: W, h: H, fps: FPS, duration: D,
+    async setup() {
+      cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      gl = GLK.create(cv);
+      party = PARTY.create(gl, W, H);
+      phone = PHONE.create(gl, W, H);
+      out = document.createElement("canvas"); out.width = W; out.height = H;
+      octx = out.getContext("2d");
+      document.body.appendChild(out);
+    },
+    frame(t) {
+      const seed = Math.round(t * FPS);
+      const N = 5, shutter = 1 / 25;
+      const src = party.render((k) => uniforms(t - shutter / 2 + (k * shutter) / (N - 1), seed), N);
+      const u = uniforms(t, seed);
+      const st = u.uStrobe;
+      // exposition automatique : elle se ferme d’un coup au flash du strobo, se rouvre lentement
+      const exp = 1.25 / (1 + 2.5 * st) * (1 - 0.25 * smooth(15.0, 15.6, t));
+      phone.process(src, {
+        exp, seed, focus: u._cam.focus, aper: 0.0045, maxR: 18, noise: 2.0, sat: 1.25, ghost: 0.45,
+        sharp: 0.5, vig: 0.4, lift: 0.01, thr: 1.0, wb: [1.02, 0.97, 1.03], flareTilt: 0.02,
+      });
+      octx.drawImage(cv, 0, 0);
+      return out;
+    },
+  };
 })();

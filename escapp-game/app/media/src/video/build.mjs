@@ -13,7 +13,7 @@
 // Sorties : media/out/video/<id>.mp4, media/out/video/<id>.vtt, media/out/video/stills/*.webp,
 // et pour la sonnette media/out/cam-*.webp (images de secours et affiche).
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { BUILD, renderFrames } from "./render-frames.mjs";
@@ -68,7 +68,7 @@ function vtt(id, cues) {
   const lines = ["WEBVTT", ""];
   cues.filter((c) => c.text).sort((a, b) => a.t0 - b.t0).forEach((c, i) => {
     const t1 = Math.max(c.t1, c.t0 + 1.2);
-    lines.push(String(i + 1), `${ts(c.t0)} --> ${ts(t1)}`, c.text.replace(/^♪ | ♪$/g, "♪ ").trim(), "");
+    lines.push(String(i + 1), `${ts(c.t0)} --> ${ts(t1)}`, c.text.replace(/^♪\s*/, "♪ ").replace(/\s*♪$/, " ♪").trim(), "");
   });
   writeFileSync(path.join(OUT, `${id}.vtt`), lines.join("\n"));
 }
@@ -156,13 +156,12 @@ for (const id of ids) {
   }
   const dest = path.join(OUT, `${id}.mp4`);
   if (v.profile === "dingdong") encodeDingdong(id, frames, mix, dest, meta);
-  if (v.profile === "whatsup") encodePhone(id, frames, mix, dest, meta, { w: 540, h: 960, crf: 27, maxrate: "1200k", abr: "64k", forward: true });
-  if (v.profile === "phone") encodePhone(id, frames, mix, dest, meta, { w: 720, h: 1280, crf: 24, maxrate: "2200k", abr: "128k" });
-  if (v.profile === "album") encodePhone(id, frames, mix, dest, meta, { w: 720, h: 1280, crf: 25, maxrate: "1600k", abr: "96k" });
+  if (v.profile === "whatsup") encodePhone(id, frames, mix, dest, meta, { w: 540, h: 960, crf: 29, maxrate: "900k", abr: "64k", forward: true });
+  if (v.profile === "phone") encodePhone(id, frames, mix, dest, meta, { w: 720, h: 1280, crf: 27, maxrate: "1500k", abr: "128k" });
+  if (v.profile === "album") encodePhone(id, frames, mix, dest, meta, { w: 720, h: 1280, crf: 27, maxrate: "1100k", abr: "96k" });
   const p = probe(dest);
   const st = p.streams.find((x) => x.codec_name === "h264");
   console.log(`  ${path.relative(MEDIA, dest)} : ${Number(p.format.duration).toFixed(2)} s, ${st.width}×${st.height}, ${st.r_frame_rate} i/s, ${mb(dest)} Mo`);
   extractStills(dest, meta.stills, v.stillsDir || STILLS);
   vtt(id, cuesOf(id));
 }
-void copyFileSync; void rmSync;
