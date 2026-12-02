@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start -p 3210",
     "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint",
     "e2e": "node scripts/e2e.mjs",
     "leak-check": "node scripts/leak-check.mjs",
     "dev:fast": "AFW_TIME_SCALE=0.05 next dev -p 3210",
@@ -27,6 +28,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/web-push": "^3.6.4",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
     "puppeteer-core": "^25.19.0",
     "typescript": "^5"
   }
