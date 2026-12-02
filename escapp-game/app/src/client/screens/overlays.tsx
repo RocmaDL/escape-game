@@ -4,6 +4,7 @@
 // iOS des notifications (SYS-52), toasts des autres joueurs (seule bulle de la couche jeu),
 // bandeau de connexion, carte de fin « La vérité » (SYS-121). L’audience et l’épilogue se
 // jouent sur l’écran verrouillé (timeskip.tsx).
+import { lastTouchAt } from "../ui/touch";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChatMsg, FictionNotif, JournalEntry } from "@/shared/types";
 import { playerById, useGame } from "../game";
@@ -221,23 +222,44 @@ function ChatRow({ m, compact }: { m: ChatMsg; compact?: boolean }) {
  * la bannière. Rien sur un écran verrouillé posé par-dessus (il affiche ses propres
  * notifications), ni en mode Concentration.
  */
+/** Bannières qui passent toujours : ce qui fait avancer l’enquête. */
+const isKeyNotif = (n: FictionNotif) => n.link.includes("t-avocat") || ["telephone", "dossier", "gmaille"].includes(n.app);
+/** Le décor (famille, collègues, journaux) : au plus une bannière par fenêtre, le reste va au centre. */
+const DECOR_GAP_MS = 40_000;
+/** Un toucher récent : on attend un peu pour ne pas glisser une bannière sous le doigt. */
+const TOUCH_GRACE_MS = 900;
+
 export function FictionBanners({ currentHash }: { currentHash: string }) {
   const { state, mountedAt } = useGame();
   const { dnd, cover, asleep } = useSys();
   const shownRef = useRef<Set<string>>(new Set());
+  const lastDecor = useRef(0);
+  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (pending.current) clearTimeout(pending.current);
+  }, []);
   const [cur, setCur] = useState<(FictionNotif & { more: number; key: number }) | null>(null);
   const [big, setBig] = useState(false);
   useEffect(() => {
     const fresh = state.notifications.filter((n) => !n.silent && n.t > mountedAt - 3000 && !shownRef.current.has(n.id));
     if (!fresh.length) return;
     fresh.forEach((n) => shownRef.current.add(n.id));
-    const visible = fresh.filter((n) => n.link !== currentHash);
+    const now = Date.now();
+    const decorOk = now - lastDecor.current > DECOR_GAP_MS;
+    const visible = fresh.filter((n) => n.link !== currentHash && (isKeyNotif(n) || decorOk));
     if (!visible.length || dnd || cover || asleep) return;
-    const latest = visible[visible.length - 1];
-    playNotif(latest.app);
-    haptic("notif");
-    setBig(false);
-    setCur((c) => ({ ...latest, more: visible.length - 1 + (c && c.title === latest.title ? 1 : 0), key: Date.now() }));
+    const latest = visible.find(isKeyNotif) ? visible.filter(isKeyNotif).at(-1)! : visible[visible.length - 1];
+    if (!isKeyNotif(latest)) lastDecor.current = now;
+    const show = () => {
+      playNotif(latest.app);
+      haptic("notif");
+      setBig(false);
+      setCur((c) => ({ ...latest, more: visible.length - 1 + (c && c.title === latest.title ? 1 : 0), key: Date.now() }));
+    };
+    const wait = TOUCH_GRACE_MS - (now - lastTouchAt());
+    if (pending.current) clearTimeout(pending.current);
+    pending.current = wait > 0 ? setTimeout(show, wait) : null;
+    if (wait <= 0) show();
   }, [state.notifications, mountedAt, currentHash, dnd, cover, asleep]);
   useEffect(() => {
     if (!cur || big) return;

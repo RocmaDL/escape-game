@@ -1,5 +1,6 @@
 "use client";
 
+import { useStableOrder } from "../ui/touch";
 import "./messages.css";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Item, MsgItem, RequestItem, Thread, WaStatus } from "@/shared/types";
@@ -821,13 +822,15 @@ function ImList() {
   const [prefs, setPrefs] = useListPrefs("messages");
   const base = (state.unlockedAt ?? 0) + 1500;
   const needle = q.trim().toLowerCase();
-  const rows = state.threads
+  const sorted = state.threads
     .filter((t) => t.app === "messages")
     .map((t) => {
       const list = threadItems(state.items, t.id);
       return { t, list, last: lastShown(list), unread: unreadIn(state.items, t.id, seen[t.id] ?? 0, base), muted: !!(t.muted || prefs.muted[t.id]) };
     })
     .sort((a, b) => atKey(b.last?.at ?? "") - atKey(a.last?.at ?? "") || (b.last?.t ?? 0) - (a.last?.t ?? 0));
+  // Pas de réordonnancement sous le doigt (un message qui arrive ne déplace pas la ligne visée).
+  const rows = useStableOrder(sorted, (r) => r.t.id);
   const inFilter = (r: (typeof rows)[number]) => {
     if (filter === "supprimes") return !!prefs.deleted[r.t.id];
     if (prefs.deleted[r.t.id]) return false;
@@ -1230,7 +1233,7 @@ function useWaThreads() {
   const { state, seen } = useGame();
   const [prefs] = useListPrefs("whatsup");
   const base = (state.unlockedAt ?? 0) + 1500;
-  return state.threads
+  const sorted = state.threads
     .filter((t) => t.app === "whatsup")
     .map((t) => {
       const list = threadItems(state.items, t.id);
@@ -1242,6 +1245,7 @@ function useWaThreads() {
       if (pa !== pb) return pa - pb;
       return atKey(b.last?.at ?? "") - atKey(a.last?.at ?? "") || (b.last?.t ?? 0) - (a.last?.t ?? 0);
     });
+  return useStableOrder(sorted, (r) => r.t.id);
 }
 
 function WaHome() {
