@@ -1,0 +1,63 @@
+# Déployer « L’Afterwork » sur Vercel et Supabase
+
+Préparation du 2 décembre 2026. Décisions prises seul, sur délégation de Rocma.
+
+## Pourquoi le serveur actuel ne tient pas sur Vercel
+
+`src/server/store.ts` est un serveur **à état**, pensé pour un processus Node unique et durable. Il :
+- garde les parties en mémoire (`globalThis.__afw`) et les recopie sur disque (`.data/games/CODE.json`) ;
+- pousse l’état à chaque appareil par un flux SSE ouvert en continu (`/api/games/[code]/stream`) ;
+- fait tourner une horloge (`setInterval` d’une seconde) qui déclenche les événements programmés (`processDue`) ;
+- limite le débit en mémoire (`joinAttempts`) ;
+- range les clés VAPID dans `.data/` si les variables d’environnement manquent.
+
+Sur Vercel, chaque requête peut tomber sur une instance différente, la mémoire et le disque ne durent pas, aucune horloge ne tourne entre deux requêtes, et un flux SSE est coupé à la durée maximale de la fonction.
+
+## Architecture cible
+
+| Besoin | Aujourd’hui | Sur Vercel + Supabase |
+|---|---|---|
+| État des parties | Mémoire et disque | Table Postgres `afw_games` (`code`, `state jsonb`, `version`, `updated_at`), lue et écrite par le serveur seulement, avec la clé secrète |
+| Écritures concurrentes | Un seul processus | Verrou optimiste : `update … where version = n`, puis relecture et nouvel essai en cas de conflit |
+| Temps réel | SSE, un état projeté par joueur | **Supabase Realtime Broadcast** sur le canal `afw:<CODE>`, qui ne transporte qu’un signal `{ version }`. Chaque appareil recharge alors SA projection par `GET /api/games/[code]`, avec son jeton de joueur. Aucun contenu du jeu ne passe par le canal. |
+| Horloge des événements | `setInterval` | **Traitement à la demande** : chaque lecture et chaque action appelle `processDue`. La projection renvoie `nextDueAt`, et le client programme un rechargement à cette heure-là. Un joueur connecté suffit donc à faire avancer la partie. |
+| Notifications hors de l’appli (push) | Envoyées par l’horloge | Envoyées par `processDue`, quand un appareil déclenche l’événement. Pour les pousser quand tous les écrans sont fermés : `pg_cron` et `pg_net` dans Supabase appellent `POST /api/tick` chaque minute (le cron de Vercel Hobby ne tourne qu’une fois par jour). |
+| Limitation de débit | Mémoire | Table `afw_rate` (clé, compteur, fenêtre) ou limite par IP du pare-feu de Vercel |
+| Médias privés (45 Mo, dont 20 de vidéo) | `media/out` lu sur disque | Embarqués dans la fonction de la route média par `outputFileTracingIncludes`, bien sous la limite de 250 Mo. Plus tard, possibilité de passer à Supabase Storage (bucket privé et URL signées). |
+| Clés VAPID | `.data/` | Variables `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` et `VAPID_SUBJECT`, générées une fois |
+
+Le développement local garde le mode actuel, mémoire et SSE, quand `SUPABASE_URL` est absent. Un seul module, `store.ts`, choisit son adaptateur.
+
+## Supabase
+
+- **Projet :** celui de l’éditeur (`dnmwqwxvckrmxxvrozwa`), avec des tables préfixées `afw_`. Si l’éditeur et le jeu doivent un jour vivre séparément, il suffira de créer un second projet.
+- **Sécurité :** RLS activée et aucune politique sur `afw_*`. Seul le serveur y accède, avec la clé secrète. Le navigateur n’utilise que la clé publique, pour s’abonner au canal Broadcast.
+- **Migration :** `escapp-game/app/supabase/migrations/0001_afw_games.sql`.
+
+## Vercel
+
+- **Nouveau projet `afterwork`**, distinct du projet `escape-game`, qui sert l’éditeur. Il pointe sur le même dépôt GitHub, avec pour dossier racine `escapp-game/app`, le framework Next.js et Node 24.
+- **Région :** celle du projet Supabase, pour limiter la latence. Ce sera `cdg1` si Supabase est à Paris (eu-west-3) ; à vérifier.
+- **Variables d’environnement :**
+
+  | Variable | Contenu | Qui la saisit |
+  |---|---|---|
+  | `SUPABASE_URL` | URL du projet | moi |
+  | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | URL et clé publique, pour s’abonner aux signaux | moi |
+  | `SUPABASE_SECRET_KEY` | clé secrète | **Rocma**, dans le tableau de bord, jamais dans le dépôt |
+  | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | clés du push | `VAPID_PRIVATE_KEY` par **Rocma** |
+  | `AFW_TICK_SECRET` | jeton exigé par `/api/tick` | **Rocma** |
+
+- **Protection :** la protection SSO de Vercel bloque les joueurs sur les URL de prévisualisation. Elle reste en place pour les prévisualisations et ne s’applique pas au domaine de production.
+
+## Ordre de travail
+
+1. Adaptateur Supabase de `store.ts`, `GET` de projection avec `nextDueAt`, client abonné au canal Broadcast avec repli sur un rechargement toutes les 15 s. Garder SSE en local.
+2. Route `/api/tick`, protégée par jeton. Limitation de débit en table.
+3. `outputFileTracingIncludes` pour `media/out`.
+4. Tests :
+   - e2e contre un `next start` branché sur un projet Supabase de test ;
+   - partie à deux appareils ;
+   - coupure réseau puis reprise.
+5. Création du projet Vercel et des variables, puis premier déploiement en prévisualisation. Rocma saisit les secrets et pousse la branche.
+6. Partie complète sur la prévisualisation, puis passage en production.
