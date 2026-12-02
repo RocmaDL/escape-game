@@ -16,14 +16,27 @@ export interface SysState {
   volume: number; // 0 → 1
   dnd: boolean;
   bluetooth: boolean;
+  airplane: boolean; // mode Avion (jouet local : la partie continue, comme un Wi-Fi d’hôtel)
   nc: boolean; // centre de notifications ouvert
   cc: boolean; // centre de contrôle ouvert
   lowPower: boolean;
   cam: boolean; // appareil photo par-dessus l’écran
   pending: string | null; // route à ouvrir après le code
+  spotlight: boolean; // recherche (glisser vers le bas au milieu de l’accueil)
+  switcher: boolean; // sélecteur d’applis (glisser vers le haut et maintenir)
+  timerEnd: number | null; // minuteur du centre de contrôle (instant local, ms)
+  timerRinging: boolean; // le minuteur sonne
+  asleep: boolean; // écran éteint (veille, bouton latéral)
+  /** Écran verrouillé posé par-dessus le téléphone déjà ouvert : après la veille, pendant l’audience, à l’épilogue. */
+  cover: null | "sleep" | "trial" | "epilogue";
+  /** Écran assombri avant la veille (90 s sans toucher). */
+  idle: boolean;
 }
 
-let sys: SysState = { torch: false, brightness: 1, volume: 0.7, dnd: false, bluetooth: true, nc: false, cc: false, lowPower: false, cam: false, pending: null };
+let sys: SysState = {
+  torch: false, brightness: 1, volume: 0.7, dnd: false, bluetooth: true, airplane: false, nc: false, cc: false, lowPower: false, cam: false, pending: null,
+  spotlight: false, switcher: false, timerEnd: null, timerRinging: false, asleep: false, cover: null, idle: false,
+};
 const listeners = new Set<() => void>();
 
 export function getSys(): SysState {
@@ -219,12 +232,47 @@ export function SetIcon({ bg, g, char }: { bg: string; g?: keyof typeof G | stri
   );
 }
 
-// ————————————————————————————————— Fonds d’écran (dessinés, originaux)
+// ————————————————————————————————— Fonds d’écran
+//
+// SYS-38 : sur un vrai téléphone, le fond d’écran est une photo à soi. Les photos attendues
+// (non secrètes, donc statiques, produites par l’agent Médias et affichées aussi par lock.tsx
+// et home.tsx) : public/system/lock-biscotte.webp (Biscotte, portrait),
+// public/system/lock-biscotte-depth.webp (le même cadrage, le chat détouré sur fond
+// transparent, pour l’effet de profondeur : l’heure passe derrière ses oreilles) et
+// public/system/home-biscotte.webp (facultatif ; sinon la photo de l’écran verrouillé).
+// Tant qu’elles manquent, le dessin « Deûle de nuit » ci-dessous sert de repli : les couches
+// CSS superposent la photo au dessin, sans JavaScript ni écran vide.
 
-/** « Deûle de nuit » : fleuve, collines et pluie fine, dans les violets. */
-export function Wallpaper({ variant = "home", dim = 0 }: { variant?: "home" | "lock"; dim?: number }) {
+const WP = { lock: "/system/lock-biscotte.webp", depth: "/system/lock-biscotte-depth.webp", home: "/system/home-biscotte.webp" } as const;
+
+/**
+ * Fond d’écran. `variant` : écran verrouillé ou accueil ; `tone` : « morning » éclaircit le
+ * fond (saut dans le temps de l’audience, épilogue).
+ */
+export function Wallpaper({ variant = "home", dim = 0, tone = "night" }: { variant?: "home" | "lock"; dim?: number; tone?: "night" | "morning" }) {
+  const photo = variant === "lock" ? `url(${WP.lock})` : `url(${WP.home}), url(${WP.lock})`;
   return (
-    <div className={`wallpaper ${variant}`} aria-hidden>
+    <div className={`wallpaper ${variant} ${tone}`} aria-hidden>
+      <WallpaperArt variant={variant} />
+      <div className="wp-photo" style={{ backgroundImage: photo }} />
+      {dim > 0 && <div className="wp-dim" style={{ opacity: dim }} />}
+    </div>
+  );
+}
+
+/**
+ * Couche de profondeur de l’écran verrouillé (iOS 16+) : le sujet détouré de la photo, posé
+ * par-dessus la grande horloge. À placer juste après l’horloge, dans le même conteneur que
+ * `<Wallpaper variant="lock" />`. Transparente tant que la photo détourée n’existe pas.
+ */
+export function WallpaperDepth({ tone = "night" }: { tone?: "night" | "morning" }) {
+  return <div className={`wp-depth ${tone}`} style={{ backgroundImage: `url(${WP.depth})` }} aria-hidden />;
+}
+
+/** « Deûle de nuit » : fleuve, collines et pluie fine, dans les violets (repli dessiné). */
+function WallpaperArt({ variant }: { variant: "home" | "lock" }) {
+  return (
+    <>
       <svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id={`wp-sky-${variant}`} x1="0" y1="0" x2="0" y2="1">
@@ -270,7 +318,6 @@ export function Wallpaper({ variant = "home", dim = 0 }: { variant?: "home" | "l
           })}
         </g>
       </svg>
-      {dim > 0 && <div className="wp-dim" style={{ opacity: dim }} />}
-    </div>
+    </>
   );
 }

@@ -49,3 +49,13 @@
 .wallpaper { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
 .wallpaper svg { width: 100%; height: 100%; display: block; }
 .wallpaper .wp-dim { position: absolute; inset: 0; background: #000; transition: opacity .3s; }
+/* photo personnelle par-dessus le dessin de repli (SYS-38) ; profondeur : le sujet détouré passe devant l’heure */
+.wallpaper .wp-photo { position: absolute; inset: 0; background-position: center; background-size: cover; background-repeat: no-repeat; }
+.wallpaper.home .wp-photo { filter: brightness(.86) saturate(1.05); }
+.wallpaper svg, .wallpaper .wp-photo { transition: filter 2.4s ease; }
+.wallpaper.morning svg { filter: brightness(1.32) saturate(1.12) hue-rotate(-14deg); }
+.wallpaper.morning .wp-photo { filter: brightness(1.08) saturate(1.06); }
+.wallpaper.morning::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(160,200,255,.28), rgba(255,230,200,.06) 55%, transparent); pointer-events: none; animation: wpDawn 2.4s ease both; }
+.wp-depth { position: absolute; inset: 0; z-index: 2; pointer-events: none; background-position: center; background-size: cover; background-repeat: no-repeat; transition: filter 2.4s ease; }
+.wp-depth.morning { filter: brightness(1.08); }
+@keyframes wpDawn { from { opacity: 0; } }

@@ -80,7 +80,7 @@ export interface ActionSheetOptions {
   cancel?: string | false;
 }
 
-export type HudIcon = "check" | "x" | "copy" | "bell" | "lock" | "phone" | "info" | "send" | (string & {});
+export type HudIcon = "check" | "x" | "copy" | "bell" | "lock" | "phone" | "info" | "send" | "wifi" | "signal" | "plane" | "moon" | "bluetooth" | "screen" | "speaker" | (string & {});
 
 export interface HudOptions {
   icon?: HudIcon;
@@ -303,10 +303,31 @@ function SheetView({ e }: { e: Extract<Entry, { k: "sheet" }> }) {
   );
 }
 
-const HUD_GLYPHS = new Set(["check", "x", "copy", "bell", "lock", "phone", "info", "send"]);
+const HUD_GLYPHS = new Set(["check", "x", "copy", "bell", "lock", "phone", "info", "send", "wifi", "signal"]);
+
+/** Pictogrammes système des HUD (centre de contrôle) : traits simples, sans emoji. */
+function SysGlyph({ name, size }: { name: string; size: number }) {
+  const p = { width: size, height: size, viewBox: "0 0 24 24", "aria-hidden": true } as const;
+  switch (name) {
+    case "plane":
+      return <svg {...p}><path fill="currentColor" d="M21 15.5v-2l-7.5-4.7V4a1.5 1.5 0 00-3 0v4.8L3 13.5v2l7.5-2.3V18l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-4.8z" /></svg>;
+    case "moon":
+      return <svg {...p}><path fill="currentColor" d="M14.5 3.5a8.5 8.5 0 105.9 14.6A7 7 0 0114.5 3.5z" /></svg>;
+    case "bluetooth":
+      return <svg {...p}><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M7 7.5l9.5 8.5L12 20V4l4.5 4L7 16.5" /></svg>;
+    case "screen":
+      return <svg {...p}><rect x="5" y="3" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="9" y="11" width="14" height="10" rx="2" fill="currentColor" /></svg>;
+    case "speaker":
+      return <svg {...p}><path fill="currentColor" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15 8.5a5 5 0 010 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;
+    default:
+      return null;
+  }
+}
+const SYS_GLYPHS = new Set(["plane", "moon", "bluetooth", "screen", "speaker"]);
 
 function HudView({ o }: { o: HudOptions & { key: number } }) {
-  const icon = o.icon ? (HUD_GLYPHS.has(o.icon) ? <Ico name={o.icon as "check"} size={o.style === "center" ? 54 : 20} /> : <span className="ia-emoji">{o.icon}</span>) : null;
+  const size = o.style === "center" ? 54 : 20;
+  const icon = o.icon ? (HUD_GLYPHS.has(o.icon) ? <Ico name={o.icon as "check"} size={size} /> : SYS_GLYPHS.has(o.icon) ? <SysGlyph name={o.icon} size={size} /> : <span className="ia-emoji">{o.icon}</span>) : null;
   return (
     <div className={`ia-hud ${o.style === "center" ? "center" : "pill"}`} role="status" aria-live="polite" style={{ ["--hud-ms" as string]: `${o.duration ?? 1600}ms` }}>
       {icon && <span className="ia-hico" aria-hidden>{icon}</span>}
