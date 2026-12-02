@@ -1046,11 +1046,13 @@ function ImConversation({ threadId }: { threadId: string }) {
         onPointerDown={(e) => (dragStart.current = e.clientX)}
         onPointerMove={(e) => {
           if (dragStart.current === null) return;
-          const d = Math.min(0, Math.max(-64, e.clientX - dragStart.current));
+          // Butée à −72 px : l’heure (12 px de marge à droite) est alors entière, même « 23:59 ».
+          const d = Math.min(0, Math.max(-72, e.clientX - dragStart.current));
           if (d < -6) setDrag(d);
         }}
         onPointerUp={() => { dragStart.current = null; setDrag(0); }}
         onPointerLeave={() => { dragStart.current = null; setDrag(0); }}
+        onPointerCancel={() => { dragStart.current = null; setDrag(0); }}
       >
         <div className="im-conv" aria-live="polite" style={{ transform: drag ? `translateX(${drag}px)` : undefined }}>
           <p className="im-kind">{th.sms ? "Message texte · SMS" : "iMessage"}</p>

@@ -10,6 +10,7 @@ import { getVolume, playHangup, playRing, playSfx, soundOn, startDialTone, stopD
 import { actionSheet, hud, sysAlert, sysPrompt } from "../ui/alert";
 import { Avatar, Contact, StatusBar } from "../ui/common";
 import { Ico } from "../ui/icons";
+import { Sym } from "../ui/sym";
 import { typo } from "../ui/typo";
 import { listTime, useVoice } from "./messages";
 
@@ -171,7 +172,7 @@ interface LocalCallT {
 }
 
 export function TelephoneApp() {
-  const { state, act, toast, markSeen, seen } = useGame();
+  const { state, act, markSeen, seen } = useGame();
   const route = useRoute();
   const tab: Tab = TABS.includes(route[1] as Tab) ? (route[1] as Tab) : "recents";
   const setTab = (t: Tab) => window.location.replace(`#/telephone/${t}`);
@@ -187,7 +188,7 @@ export function TelephoneApp() {
     // Un appel est déjà en cours : on retourne à l’écran d’appel, comme iOS.
     if (call) return go("#/call");
     const r = await act({ type: "call", contact: id });
-    if (!r.ok) toast({ text: r.message, tone: "info" });
+    if (!r.ok) void sysAlert({ title: "Échec de l’appel", message: r.message });
     else go("#/call");
   };
 
@@ -749,7 +750,7 @@ const QUICK_REPLIES = ["Je ne peux pas parler, je suis en garde à vue.", "Je te
 
 /** Écran d’appel : entrant (tous), meneur (actions), spectateur (lecture seule). */
 export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
-  const { state, act, toast, identity, mountedAt, now } = useGame();
+  const { state, act, identity, mountedAt, now } = useGame();
   const call = state.call;
   const [val, setVal] = useState("");
   const [busy, setBusy] = useState(false);
@@ -805,13 +806,19 @@ export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
   const overId = over ? call?.id : null;
   // Appel entrant jamais décroché (refusé ou manqué) : l’écran disparaît aussitôt, comme iOS.
   const silentEnd = over && call?.direction === "in" && !call.answeredAt;
+  // `onMinimize` change à chaque rendu du parent (chaque état reçu du serveur) : le minuteur de
+  // fermeture ne doit pas repartir de zéro à chaque fois, sinon l’écran ne se referme jamais.
+  const minimizeRef = useRef(onMinimize);
+  useEffect(() => {
+    minimizeRef.current = onMinimize;
+  });
   useEffect(() => {
     if (!overId) return;
     if (!silentEnd) playHangup();
-    const i = setTimeout(onMinimize, silentEnd ? 0 : 2600);
+    const i = setTimeout(() => minimizeRef.current(), silentEnd ? 0 : 2600);
     return () => clearTimeout(i);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [overId, onMinimize]);
+  }, [overId]);
   useEffect(() => {
     if (!call?.input) setTyping(false);
   }, [call?.input]);
@@ -825,7 +832,7 @@ export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
     setBusy(true);
     const r = await fn();
     setBusy(false);
-    if (!r.ok && r.message) toast({ text: r.message, tone: "info" });
+    if (!r.ok && r.message) hud({ icon: "info", text: r.message });
   };
   const secs = call.answeredAt && !outRinging ? Math.max(0, Math.floor((Math.min(t, endAt) - call.answeredAt) / 1000)) : 0;
   // « 0:02 », comme iOS : minutes sans zéro devant (SYS-83).
@@ -910,7 +917,14 @@ export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
 
   const bye = call.options.find((o) => o.id === "bye");
   const options = call.options.filter((o) => o.id !== "bye");
-  const hang = () => run(() => (bye && !outRinging ? act({ type: "call-choose", option: bye.id }) : act({ type: "call-hangup" })));
+  // Raccrocher dit au revoir (réplique « bye ») ; si l’au revoir est déjà parti (appel terminé
+  // côté serveur, dernières répliques en cours), un second appui ferme l’écran tout de suite.
+  const hang = () => {
+    if (call.state === "ended") return minimizeRef.current();
+    // Le bouton rouge répond toujours, même pendant une réplique en cours d’envoi.
+    if (busy) return void act({ type: "call-hangup" });
+    return run(() => (bye && !outRinging ? act({ type: "call-choose", option: bye.id }) : act({ type: "call-hangup" })));
+  };
   // Un appel sans réplique (« Appel refusé », « Pas de réponse ») : le statut remplace le chrono.
   const onlySys = call.lines.length > 0 && call.lines.every((l) => l.who === "sys");
   const status = over
@@ -920,7 +934,7 @@ export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
     : held ? "en attente" : chrono;
   const subs = shown.filter((x) => !(onlySys && x.l.who === "sys"));
   const canSay = iLead && active && allShown && !held && (options.length > 0 || !!call.input);
-  const chip = players > 1 && !over && (iLead || leader) ? (iLead ? "🎧 Tu parles pour l’équipe" : `🎧 ${leader!.name} parle pour l’équipe`) : null;
+  const chip = players > 1 && !over && (iLead || leader) ? (iLead ? "Tu parles pour l’équipe" : `${leader!.name} parle pour l’équipe`) : null;
 
   return (
     <div className={`cs${over ? " ended" : ""}`} role="dialog" aria-label={`Appel avec ${call.contactName}`} style={{ ["--cc" as string]: c?.color ?? "#636366" }}>
@@ -993,7 +1007,7 @@ export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
           </div>
           <div className="cs-endrow">
             <span />
-            {iLead ? <button className="cs-end" onClick={hang} disabled={busy} aria-label="Raccrocher"><Ico name="hangup" size={36} /></button> : <span />}
+            {iLead ? <button className="cs-end" onClick={hang} aria-label="Raccrocher"><Ico name="hangup" size={36} /></button> : <span />}
             <button className="cs-hide" onClick={() => setPad(false)}>Masquer</button>
           </div>
         </div>
@@ -1005,7 +1019,7 @@ export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
           <GridBtn label="attente" on={held} onClick={() => setHeld((h) => !h)} icon={<HoldGlyph />} disabled={over || outRinging || !iLead} />
           <span className="cs-endcell">
             {iLead && !over ? (
-              <button className="cs-end" onClick={hang} disabled={busy} aria-label="Raccrocher"><Ico name="hangup" size={36} /></button>
+              <button className="cs-end" onClick={hang} aria-label="Raccrocher"><Ico name="hangup" size={36} /></button>
             ) : !over && !leader ? (
               <button className="cs-end take" onClick={() => run(() => act({ type: "call-takeover" }))} aria-label="Reprendre l’appel"><Ico name="phone" size={32} /></button>
             ) : (
@@ -1016,7 +1030,7 @@ export function CallScreen({ onMinimize }: { onMinimize: () => void }) {
           <GridBtn label="clavier" onClick={() => setPad(true)} icon={<GridGlyph />} disabled={over} />
         </div>
       )}
-      {chip && <p className="cs-team" role="status">{chip}</p>}
+      {chip && <p className="cs-team" role="status"><Sym name="headphones" size={14} />{chip}</p>}
     </div>
   );
 }
