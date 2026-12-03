@@ -106,6 +106,9 @@ function dayLabel(d: string): string {
   return `${WD[new Date(Date.UTC(2026, mo - 1, day)).getUTCDay()]} ${day === 1 ? "1er" : day} ${MO[mo - 1]}`;
 }
 const longDay = (d: string) => dayLabel(d).replace(/^\S+ /, "");
+/** « 30 nov. » : la ligne « à venir » tient sur la largeur d’un téléphone. */
+const MOIS_COURTS: Record<string, string> = { janvier: "janv.", février: "févr.", avril: "avr.", juillet: "juil.", septembre: "sept.", octobre: "oct.", novembre: "nov.", décembre: "déc." };
+const shortDay = (d: string) => longDay(d).replace(/\p{L}+$/u, (m) => MOIS_COURTS[m] ?? m);
 
 /** Journées d’opérations, de la plus récente à la plus ancienne. */
 const DAYS: { day: string; ops: Op[] }[] = [];
@@ -272,7 +275,7 @@ function OpRow({ o, onOpen, upcoming }: { o: Op; onOpen: (o: Op) => void; upcomi
   return (
     <button className="cn-op" onClick={() => onOpen(o)}>
       <span className="cn-ic" style={{ background: CAT[o.cat].color }}><Glyph name={CAT[o.cat].icon} size={18} color="#fff" /></span>
-      <span className="grow"><b>{o.label}</b><small>{t(upcoming ? `${KIND[o.kind]} à venir · le ${longDay(o.d)}` : sub(o))}</small></span>
+      <span className="grow"><b>{o.label}</b><small>{t(upcoming ? `${KIND[o.kind]} à venir · ${shortDay(o.d)}` : sub(o))}</small></span>
       <span className={`cn-amt num${o.n > 0 ? " pos" : ""}`}>{euros(o.n, o.n > 0)}</span>
     </button>
   );

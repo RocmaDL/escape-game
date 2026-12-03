@@ -1,6 +1,6 @@
 /* Spotifaille (préfixe sp-) : noir profond, vert de marque, pochettes générées. */
 .dc.sp { background: #121212; }
-.sp .dc-tabs { background: linear-gradient(180deg, rgba(18,18,18,0) 0%, rgba(18,18,18,.92) 30%, #121212 100%); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.sp .dc-tabs { background: linear-gradient(180deg, rgba(18,18,18,.94) 0%, #121212 60%); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .sp .dc-tabs button { color: #a7a7a7; }
 .sp-pad { height: 64px; }
 

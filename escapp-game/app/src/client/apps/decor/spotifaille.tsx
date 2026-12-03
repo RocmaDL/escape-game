@@ -48,7 +48,7 @@ const PL: Record<string, Playlist> = {
     tracks: [["La valse du dimanche", "Roger Delbecq et son accordéon", "2:58"], ["Bal à l’Épeule", "Les Musettes de Roubaix", "3:12"], ["Joyeux anniversaire (version musette)", "Roger Delbecq et son accordéon", "1:46"], ["Le petit bal du samedi", "Les Musettes de Roubaix", "3:05"], ["Tango des corons", "Les Musettes de Roubaix", "3:30"]],
   },
   focus: {
-    name: "Pour se concentrer (au bureau)", by: "Max", info: "17 titres · 9 h 02 min", grad: ["#355c7d", "#8aa1b1"],
+    name: "Concentration (au bureau)", by: "Max", info: "17 titres · 9 h 02 min", grad: ["#355c7d", "#8aa1b1"],
     desc: "Ne fonctionne pas.",
     tracks: [["Machine à café en panne (ambiance)", "Open Space Sounds", "1:00:00"], ["Pluie sur Valmont", "Sons du Nord", "3:00:00"], ["Lo-fi pour faire des slides", "Beats Transverses", "2:41"], ["Réunion qui aurait pu être un mail", "Beats Transverses", "58:12"]],
   },

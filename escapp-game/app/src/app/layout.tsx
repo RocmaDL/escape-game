@@ -36,6 +36,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" className={inter.variable}>
       <body>
         {children}
+        {/* Téléphone couché : le jPhone, comme un iPhone, reste en portrait (voir globals.css). */}
+        <div className="rotate-hint" aria-live="polite">
+          <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden><rect x="17" y="6" width="22" height="44" rx="5" fill="none" stroke="currentColor" strokeWidth="3" /><path d="M8 34a20 20 0 0 0 14 15M48 22A20 20 0 0 0 34 7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /></svg>
+          <p>Redresse ton téléphone</p>
+        </div>
         <SwRegister />
       </body>
     </html>

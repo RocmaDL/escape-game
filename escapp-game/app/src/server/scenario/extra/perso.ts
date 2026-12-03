@@ -695,12 +695,12 @@ const FILES: ItemDef = {
 const FIND: ItemDef = {
   kind: "findmy", id: "findmy", notify: false,
   landmarks: [
-    { name: "Commissariat central", x: 50, y: 47 },
+    { name: "Commissariat", x: 55, y: 47 },
     { name: "CHU de Valmont", x: 71, y: 36 },
     { name: "Résidence du Beffroi", x: 38, y: 60 },
     { name: "Tour Synergie", x: 60, y: 24 },
     { name: "Rue du Marché", x: 46, y: 66 },
-    { name: "Domaine de la Colombière", x: 12, y: 44 },
+    { name: "La Colombière", x: 12, y: 44 },
   ],
   people: [
     { id: "camille", name: "❤️ Camille", where: "CHU de Valmont · Urgences", when: "live", x: 71, y: 36, icon: "C", color: "#ff6b81" },

@@ -478,7 +478,7 @@ const SETTINGS: ItemDef = {
       id: "general", title: "Général",
       groups: [
         { rows: [{ label: "Informations", to: "infos" }, { label: "Mise à jour logicielle", to: "maj", badge: 1 }] },
-        { rows: [{ label: "Stockage du jPhone", to: "stockage" }, { label: "Actualisation en arrière-plan", value: "Wi-Fi et données" }] },
+        { rows: [{ label: "Stockage du jPhone", to: "stockage" }, { label: "Actualisation en arrière-plan" }] },
         { rows: [{ label: "Date et heure", to: "date" }, { label: "Clavier", value: "Français (France)" }, { label: "Langue et région", value: "Français" }, { label: "Dictionnaire" }] },
         { rows: [{ label: "Transférer ou réinitialiser le jPhone" }, { label: "Éteindre", action: "blue" }] },
       ],

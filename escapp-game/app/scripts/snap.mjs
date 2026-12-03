@@ -2,6 +2,7 @@
 // Prérequis : serveur lancé avec AFW_TIME_SCALE=0.05 (npm run dev:fast).
 // Usage : node scripts/snap.mjs --stage home --hash "#/whatsup/w-camille" --out /tmp/x.png [--base http://localhost:3210] [--game CODE --token T] [--wait 1500] [--click "texte du bouton"]
 // Étapes : lobby, lock, home (env1), env2, env3, video, env4, env5, env6, deposition, trial, ended
+// Taille : --w 852 --h 393 pour le paysage (iPhone 15 par défaut, 393×852).
 // Astuce : --keep écrit l’identité (code/token) pour réutiliser la même partie (plus rapide).
 import puppeteer from "puppeteer-core";
 import { existsSync, writeFileSync } from "node:fs";
@@ -88,7 +89,7 @@ async function advance(code, token, target) {
   const exe = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"].find(existsSync);
   const browser = await puppeteer.launch({ executablePath: exe, headless: true, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
   const page = await browser.newPage();
-  await page.setViewport({ width: 393, height: 852, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await page.setViewport({ width: Number(args.w ?? 393), height: Number(args.h ?? 852), deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await page.setUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1");
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));

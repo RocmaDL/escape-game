@@ -6,7 +6,7 @@
 .js-head h1 { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -.6px; line-height: 1.15; }
 .js-me { position: relative; width: 44px; height: 44px; display: grid; place-items: center; flex: none; margin-bottom: 2px; }
 .js-me span { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(#8e8e93, #636366); font-size: 14px; font-weight: 600; color: #fff; }
-.js-me b { position: absolute; top: 0; right: -2px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #ff3b30; color: #fff; font-size: 12.5px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px #000; }
+.js-me b { position: absolute; top: -4px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #ff3b30; color: #fff; font-size: 12.5px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px #000; }
 
 .js-ic { display: inline-block; flex: none; border-radius: 22.5%; overflow: hidden; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14); }
 .js-ic svg { width: 100%; height: 100%; display: block; }

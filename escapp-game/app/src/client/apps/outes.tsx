@@ -61,7 +61,7 @@ function OtMap({ data, pins, sel, tab }: { data?: FindItem; pins: Spot[]; sel?: 
         <rect x="66" y="31" width="10" height="8" rx="1" fill="#3a3540" />
         <rect x="6" y="40" width="12" height="9" rx="2" fill="#2f3d2f" />
         {data?.landmarks.map((l) => (
-          <text key={l.name} x={l.x} y={l.y + 6} fontSize="2.6" textAnchor="middle" fill="#8b93a3">{l.name}</text>
+          <text key={l.name} x={l.x < 30 ? l.x - 4 : l.x > 70 ? l.x + 4 : l.x} y={l.y + 6} fontSize="2.6" textAnchor={l.x < 30 ? "start" : l.x > 70 ? "end" : "middle"} fill="#8b93a3">{l.name}</text>
         ))}
         {tab !== "moi" && <circle cx={ME.x} cy={ME.y} r="1.6" fill="#0a84ff" stroke="#fff" strokeWidth=".6" />}
       </svg>

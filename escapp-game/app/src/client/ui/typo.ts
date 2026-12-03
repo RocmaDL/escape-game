@@ -30,6 +30,8 @@ const RULES: [RegExp, string][] = [
   [/\b(n°|N°|no) (\d)/g, `$1${NBSP}$2`],
   // Milliers : « 23 000 », « 4 812 » (pas les numéros de téléphone, groupés par deux).
   [/(\d) (\d{3})(?!\d)/g, `$1${NNBSP}$2`],
+  // Trait d’union insécable devant une fin de mot courte : « week‑end » ne laisse pas « end. » seul.
+  [/(\p{L})-(\p{L}{1,3})(?!\p{L})/gu, "$1\u2011$2"],
 ];
 
 /** Applique la typographie française à un texte de la fiction. */
