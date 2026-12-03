@@ -121,7 +121,7 @@ export function AppIcon({ id }: { id: AppId | "app" | "systeme" }) {
       );
     case "ubaireats":
       return (
-        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#0f0f10" /><path d="M15.5 22.5h29l-2.3 22.3a3 3 0 01-3 2.7H20.8a3 3 0 01-3-2.7z" fill="#06c167" /><path d="M23 22.5v-2.5a7 7 0 0114 0v2.5" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" /><path d="M26 29.5v6.5a2 2 0 002 2v5M30 29.5v5M24 29.5v5" fill="none" stroke="#0f0f10" strokeWidth="1.9" strokeLinecap="round" /><path d="M35.5 43v-13.5c2.6.6 3.8 3.4 3.8 6.6 0 2-1.2 3.4-3.8 3.6" fill="none" stroke="#0f0f10" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /><text x="30" y="15.5" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#fff" letterSpacing=".3" fontFamily="-apple-system, system-ui, sans-serif">Ubair</text></svg>
+        <svg viewBox="0 0 60 60" aria-hidden><rect width="60" height="60" fill="#0f0f10" /><path d="M15.5 22.5h29l-2.3 22.3a3 3 0 01-3 2.7H20.8a3 3 0 01-3-2.7z" fill="#06c167" /><path d="M23 22.5v-2.5a7 7 0 0114 0v2.5" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" /><path d="M26 29.5v6.5a2 2 0 002 2v5M30 29.5v5M24 29.5v5" fill="none" stroke="#0f0f10" strokeWidth="1.9" strokeLinecap="round" /><path d="M35.5 43v-13.5c2.6.6 3.8 3.4 3.8 6.6 0 2-1.2 3.4-3.8 3.6" fill="none" stroke="#0f0f10" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /><text x="30" y="10.5" textAnchor="middle" fontSize="7" fontWeight="800" fill="#fff" letterSpacing=".3" fontFamily="-apple-system, system-ui, sans-serif">Ubair</text></svg>
       );
     case "hiboulingo":
       return (

@@ -51,7 +51,7 @@ button.hm-w:active { transform: scale(.97); transition: transform .15s; }
 .wc-ev small { color: #6c6c70; font-size: 12px; display: block; }
 .wc-ev small.wc-when { color: #ff3b30; font-weight: 700; font-size: 10.5px; letter-spacing: .3px; }
 .wc-none { margin-top: auto; font-size: 13px; color: #6c6c70; }
-.hm-w.siri { background: rgba(36,30,28,.5); -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); gap: 10px; padding: 14px 16px; }
+.hm-w.siri { background: rgba(36,30,28,.5); -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); gap: 7px; padding: 12px 16px; }
 .sw-h { font-size: 12px; font-weight: 700; color: rgba(255,255,255,.65); letter-spacing: .3px; text-transform: uppercase; }
 .sw-row { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; }
 .sw-av { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(#9da3ae, #6b707b); display: grid; place-items: center; font-weight: 600; font-size: 17px; flex: none; }
@@ -60,7 +60,7 @@ button.hm-w:active { transform: scale(.97); transition: transform .15s; }
 .sw-tx span { display: block; font-size: 13.5px; color: rgba(255,255,255,.86); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sw-tx small { display: block; font-size: 12px; color: rgba(255,255,255,.55); margin-top: 1px; }
 .sw-apps { display: flex; justify-content: space-between; margin-top: auto; padding: 0 2px; }
-.sw-ic { width: 54px; height: 54px; border-radius: 12.5px; overflow: hidden; display: block; }
+.sw-ic { width: 46px; height: 46px; border-radius: 11px; overflow: hidden; display: block; }
 .sw-ic svg { width: 100%; height: 100%; display: block; }
 .hm-w.photos { padding: 0; background: #222; }
 .hm-w.photos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; animation: kb 16s ease-in-out infinite alternate; }
