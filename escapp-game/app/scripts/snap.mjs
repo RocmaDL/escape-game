@@ -3,6 +3,8 @@
 // Usage : node scripts/snap.mjs --stage home --hash "#/whatsup/w-camille" --out /tmp/x.png [--base http://localhost:3210] [--game CODE --token T] [--wait 1500] [--click "texte du bouton"]
 // Étapes : lobby, lock, home (env1), env2, env3, video, env4, env5, env6, deposition, trial, ended
 // Taille : --w 852 --h 393 pour le paysage (iPhone 15 par défaut, 393×852).
+// Vrai iPhone : --safe 59,34 simule les marges (encoche, barre d’accueil) ; --swipe x1,y1,x2,y2
+// fait glisser un doigt (écran tactile) avant la capture, la sortie donne alors le hash obtenu.
 // Astuce : --keep écrit l’identité (code/token) pour réutiliser la même partie (plus rapide).
 import puppeteer from "puppeteer-core";
 import { existsSync, writeFileSync } from "node:fs";
@@ -100,13 +102,35 @@ async function advance(code, token, target) {
     sessionStorage.setItem(`afw:prologue:${code}:${playerId}`, "1");
   }, { code, token, playerId });
   await page.goto(`${BASE}/p/${code}${args.hash ?? ""}`, { waitUntil: "networkidle2" });
+  if (args.safe) {
+    const [t, b] = String(args.safe).split(",").map(Number);
+    await page.addStyleTag({ content: `:root, html.on-phone { --safe-t: ${t}px !important; --safe-b: ${b}px !important; }` });
+  }
   await sleep(Number(args.wait ?? 1500));
   if (args.click) {
     await page.evaluate((t) => { const el = [...document.querySelectorAll("button,a,[role=button]")].find((b) => b.textContent?.includes(t)); el?.click(); }, args.click);
     await sleep(Number(args.wait ?? 1200));
   }
+  if (args.swipe) {
+    const [x1, y1, x2, y2] = String(args.swipe).split(",").map(Number);
+    // --mouse : le même geste à la souris (comparaison avec le doigt).
+    const at = (i) => [x1 + ((x2 - x1) * i) / 12, y1 + ((y2 - y1) * i) / 12];
+    if (args.mouse) await page.mouse.move(x1, y1), await page.mouse.down();
+    else await page.touchscreen.touchStart(x1, y1);
+    for (let i = 1; i <= 12; i++) {
+      if (args.mouse) await page.mouse.move(...at(i));
+      else await page.touchscreen.touchMove(...at(i));
+      await sleep(16);
+    }
+    if (args.mouse) await page.mouse.up();
+    else await page.touchscreen.touchEnd();
+    await sleep(900);
+  }
   const out = args.out ?? `/tmp/snap-${stage}.png`;
+  const hash = await page.evaluate(() => location.pathname + location.hash);
+  // --probe ".nc" : dit si l’élément est affiché (centre de notifications ouvert, etc.).
+  const probe = args.probe ? await page.evaluate((q) => !!document.querySelector(q), args.probe) : undefined;
   await page.screenshot({ path: out });
   await browser.close();
-  console.log(JSON.stringify({ out, code, token, errors }));
+  console.log(JSON.stringify({ out, code, token, hash, probe, errors }));
 })().catch((e) => { console.error(e); process.exit(1); });

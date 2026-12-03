@@ -7,6 +7,7 @@ import { api, getProfile, saveProfile } from "../identity";
 import { InstallReminder } from "../install";
 import { enablePush, isIOS, isStandalone, type PushOutcome } from "../push";
 import { Avatar } from "../ui/common";
+import { onPhone } from "../ui/device";
 import { Ico } from "../ui/icons";
 
 export interface PublicInfo {
@@ -170,12 +171,13 @@ export function NotifCard({ onInstall }: { onInstall: () => void }) {
  * le téléphone juste après le déverrouillage (tutorial.tsx, audit 08, §2).
  */
 const GESTURES: { zone: "tl" | "tr" | "bottom" | "hold" | "left" | "mid"; t: string; s: string }[] = [
-  { zone: "tl", t: "Notifications", s: "Glisser vers le bas depuis le haut, à gauche." },
-  { zone: "tr", t: "Centre de contrôle", s: "Glisser vers le bas depuis le haut, à droite." },
-  { zone: "bottom", t: "Écran d’accueil", s: "Glisser vers le haut depuis la barre du bas." },
-  { zone: "hold", t: "Applis ouvertes", s: "Glisser vers le haut et maintenir. Sur ordinateur : toucher deux fois la barre." },
-  { zone: "left", t: "Retour", s: "Glisser depuis le bord gauche." },
-  { zone: "mid", t: "Rechercher", s: "Sur l’écran d’accueil, glisser vers le bas au milieu." },
+  // Chaque geste a son toucher : plus simple, et sans conflit avec les gestes du vrai téléphone.
+  { zone: "tl", t: "Notifications", s: "Toucher l’heure, ou glisser vers le bas depuis le haut, à gauche." },
+  { zone: "tr", t: "Centre de contrôle", s: "Toucher la batterie, ou glisser vers le bas depuis le haut, à droite." },
+  { zone: "bottom", t: "Écran d’accueil", s: "Toucher la barre du bas, ou glisser vers le haut en partant d’elle." },
+  { zone: "hold", t: "Applis ouvertes", s: "Toucher deux fois la barre, ou glisser vers le haut et maintenir." },
+  { zone: "left", t: "Retour", s: "Le bouton en haut à gauche, ou glisser depuis le bord gauche." },
+  { zone: "mid", t: "Rechercher", s: "Sur l’écran d’accueil, toucher « Rechercher », ou glisser vers le bas au milieu." },
 ];
 
 function GestureGlyph({ zone }: { zone: (typeof GESTURES)[number]["zone"] }) {
@@ -202,6 +204,9 @@ function GestureGlyph({ zone }: { zone: (typeof GESTURES)[number]["zone"] }) {
 export function PhoneGuide() {
   return (
     <div className="group guide">
+      {onPhone() && (
+        <p className="guide-note">Sur un vrai téléphone, partez de l’heure et de la barre blanche du jPhone : tout au bord de l’écran, c’est votre téléphone qui répond.</p>
+      )}
       {GESTURES.map((g) => (
         <div key={g.zone} className="cell">
           <span className="guide-ic"><GestureGlyph zone={g.zone} /></span>

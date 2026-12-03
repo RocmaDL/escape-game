@@ -515,6 +515,7 @@ button.cell:active, a.cell:active { background: var(--bg2); }
 .team-auto { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text2); }
 .team-guide { max-height: 42%; overflow-y: auto; padding-bottom: 8px; flex: none; }
 .guide .cell { align-items: center; }
+.guide-note { margin: 0; padding: 10px 16px 4px; font-size: 13.5px; line-height: 1.35; color: var(--text2); }
 .guide-ic { width: 40px; display: grid; place-items: center; flex: none; color: #fff; }
 .guide-team .pill-mini { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 10px; background: #101012; border: 1px solid rgba(255,214,10,.55); color: #ffd60a; font-size: 9px; letter-spacing: 1px; }
 
@@ -526,13 +527,23 @@ button.cell:active, a.cell:active { background: var(--bg2); }
   .rotate-hint p { margin: 0; }
 }
 
-/* ———————————————— Vrai téléphone (classe posée dans layout.tsx)
-   iOS affiche déjà sa barre d’état et son îlot : celle du jeu se fait compacte sous la vraie
-   (la marge haute réelle est gardée), l’îlot au repos disparaît, la barre d’accueil se réduit. */
-html.in-browser .sbar { height: calc(30px + var(--safe-t)); font-size: 14px; }
-html.in-browser .island-x.idle { display: none; }
-html.in-browser .island-x { top: calc(var(--safe-t) + 4px); }
-html.in-browser .device { --home-row: max(22px, var(--safe-b)); }
+/* ———————————————— Départ des gestes système (barre d’état, barre blanche)
+   Sur un écran tactile, le navigateur garde pour lui tout glissement qu’il peut faire défiler :
+   le jeu ne recevait que les premiers pixels, et « glisser vers le haut » ne menait nulle part.
+   Ces zones lui laissent le doigt (les touchers restent des clics). */
+.sbar, .homebar, .hm-homerow, .lk-homebar, .cam-home { touch-action: none; }
+
+/* ———————————————— Vrai téléphone (classe « on-phone » posée dans layout.tsx)
+   iOS garde ses gestes sur les bords : le haut de l’écran (centres), le bas (accueil). Le jPhone
+   se place donc à l’intérieur : barre d’état compacte sous celle d’iOS, barre blanche posée
+   au-dessus de la barre d’accueil d’iOS, sur toute la largeur. Plus d’îlot fictif au repos. */
+html.on-phone { --home-row: calc(var(--safe-b) + 20px); }
+html.on-phone .sbar { height: calc(30px + var(--safe-t)); font-size: 14px; }
+html.on-phone .island-x.idle { display: none; }
+html.on-phone .island-x { top: calc(var(--safe-t) + 4px); }
+html.on-phone .homebar { left: 0; right: 0; width: auto; transform: none; padding-bottom: var(--safe-b); }
+html.on-phone .hm-homerow, html.on-phone .lk-homebar, html.on-phone .cam-home, html.on-phone .teamx:not(.lock) { padding-bottom: var(--safe-b); }
+html.on-phone .llk-homebar { padding-bottom: calc(var(--safe-b) + 8px); }
 /* Aperçu sur ordinateur (?vue=safari) : hauteur visible d’un iPhone 15 dans Safari, barres comprises. */
 @media (min-width: 560px) {
   html.vue-safari .device { width: 393px; height: 659px; border-radius: 0; box-shadow: 0 0 0 1px #3a3a3c, 0 40px 120px rgba(0,0,0,.7); }

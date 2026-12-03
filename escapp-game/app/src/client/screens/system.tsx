@@ -18,6 +18,7 @@ import {
 } from "../sound";
 import { hud } from "../ui/alert";
 import { StatusBar } from "../ui/common";
+import { safeInsets } from "../ui/device";
 import { AppIcon, APP_NAMES, Ico } from "../ui/icons";
 import { getSys, reducedMotion, setSys, useSys, Wallpaper } from "../ui/ios";
 import { typo } from "../ui/typo";
@@ -236,9 +237,6 @@ export function PhoneStage({ route, home, renderApp }: { route: string[]; home: 
   );
 }
 
-/** Vrai téléphone (classe posée par layout.tsx) : iOS garde ses gestes de bord, ceux du jeu démarrent plus à l’intérieur. */
-const realPhone = () => typeof document !== "undefined" && document.documentElement.classList.contains("in-browser");
-
 /** Couche de l’appli ouverte, avec le glissement depuis le bord gauche pour revenir. */
 function AppView({ children, refEl, route, over }: { children: ReactNode; refEl: React.RefObject<HTMLDivElement | null>; route: string[]; over: boolean }) {
   const drag = useRef<{ x0: number; y0: number; id: number; on: boolean; left: number; w: number } | null>(null);
@@ -246,9 +244,7 @@ function AppView({ children, refEl, route, over }: { children: ReactNode; refEl:
     const el = refEl.current;
     if (!el || e.button > 0) return;
     const box = el.getBoundingClientRect();
-    // Sur un vrai téléphone, le tout premier bord appartient à iOS (retour de Safari) : la zone
-    // du geste « retour » du jeu est plus large pour qu’on puisse la prendre un peu à l’intérieur.
-    if (e.clientX - box.left > (realPhone() ? 56 : 24)) return;
+    if (e.clientX - box.left > 24) return;
     drag.current = { x0: e.clientX, y0: e.clientY, id: e.pointerId, on: false, left: box.left, w: box.width };
   };
   const onMove = (e: React.PointerEvent) => {
@@ -336,11 +332,13 @@ export function SystemGestures({ inApp, allowTop, unlocked, onHome }: { inApp: b
       const x = e.clientX - b.left;
       const y = e.clientY - b.top;
       const s = getSys();
-      const safeTop = parseFloat(getComputedStyle(dev).getPropertyValue("--safe-t-px")) || 0;
+      // Sur un vrai téléphone, la barre d’état du jPhone est sous celle d’iOS (marge de l’encoche)
+      // et sa barre blanche au-dessus de la barre d’accueil d’iOS : les zones les suivent.
+      const safe = safeInsets();
       const blocked = s.spotlight || s.switcher || s.nc || s.cc || s.cover !== null;
       const base = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, id: e.pointerId, held: false, hold: null, W: b.width, H: b.height };
-      if (st.current.allowTop && y < 44 + safeTop && !s.spotlight && !s.switcher) t = { ...base, zone: x < b.width * 0.5 ? "top-l" : "top-r" };
-      else if (!blocked && st.current.unlocked && (st.current.inApp || st.current.onHome) && y > b.height - (realPhone() ? 72 : 30)) t = { ...base, zone: "bottom" };
+      if (st.current.allowTop && y < 44 + safe.t && !s.spotlight && !s.switcher) t = { ...base, zone: x < b.width * 0.5 ? "top-l" : "top-r" };
+      else if (!blocked && st.current.unlocked && (st.current.inApp || st.current.onHome) && y > b.height - Math.max(30, safe.b + 28)) t = { ...base, zone: "bottom" };
       else if (!blocked && st.current.onHome && y > b.height * 0.16 && y < b.height * 0.78 && !(e.target as Element)?.closest?.("input, textarea, .lib, .hm-page.lib, [data-no-spotlight]")) t = { ...base, zone: "mid" };
       else t = null;
     };

@@ -22,6 +22,7 @@ import "./tutorial.css";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useGame } from "../game";
 import { useRoute } from "../router";
+import { onPhone } from "../ui/device";
 import { AppIcon } from "../ui/icons";
 import { useSys } from "../ui/ios";
 import { typo } from "../ui/typo";
@@ -108,7 +109,11 @@ const Check = () => (
 function copyFor(step: StepId, ctx: { pending: boolean; outCall: boolean }): Copy {
   switch (step) {
     case "nc":
-      return { title: "Vos notifications", body: "Votre jPhone a reçu des messages pendant la nuit. Glissez vers le bas depuis le coin supérieur gauche pour les revoir.", icon: <BellGlyph /> };
+      // Sur un vrai téléphone, le coin supérieur gauche ouvre les notifications du téléphone
+      // lui-même : on montre l’heure du jPhone, qui les ouvre d’un toucher.
+      return onPhone()
+        ? { title: "Vos notifications", body: "Votre jPhone a reçu des messages pendant la nuit. Touchez son heure, en haut à gauche, pour les revoir.", icon: <BellGlyph /> }
+        : { title: "Vos notifications", body: "Votre jPhone a reçu des messages pendant la nuit. Glissez vers le bas depuis le coin supérieur gauche pour les revoir.", icon: <BellGlyph /> };
     case "messages":
       return { title: "Maître Lacombe-Fontaine vous a écrit", body: "Ouvrez Messages, puis sa conversation. Votre avocat ne communique que par écrit.", icon: <AppIcon id="messages" /> };
     case "reply":
@@ -116,7 +121,10 @@ function copyFor(step: StepId, ctx: { pending: boolean; outCall: boolean }): Cop
         ? { title: "Il attend votre réponse", body: "Touchez le champ en bas pour lui écrire. Ce que vous enverrez comptera pour toute l’équipe : envoyez quand vous aurez trouvé.", icon: <AppIcon id="messages" /> }
         : { title: "Répondez-lui", body: "Écrivez dans le champ en bas, puis envoyez. Quand il vous pose une question, votre réponse vaut pour toute l’équipe.", icon: <AppIcon id="messages" /> };
     case "home":
-      return { title: "Revenir à l’accueil", body: "Glissez vers le haut depuis la barre en bas de l’écran.", icon: <BarGlyph /> };
+      // Tout en bas d’un vrai téléphone, c’est son propre geste « accueil » qui répond (il quitte le jeu).
+      return onPhone()
+        ? { title: "Revenir à l’accueil", body: "Touchez la barre blanche du jPhone, ou glissez vers le haut en partant d’elle. Plus bas, au bord de l’écran, c’est votre vrai téléphone qui répond.", icon: <BarGlyph /> }
+        : { title: "Revenir à l’accueil", body: "Glissez vers le haut depuis la barre en bas de l’écran.", icon: <BarGlyph /> };
     case "team":
       return { title: "Votre équipe", body: "Cette pastille ouvre le journal de l’enquête et le fil du groupe. Bloqués ? Demandez un indice à l’avocat, dans sa conversation.", icon: <TeamGlyph /> };
     case "call":

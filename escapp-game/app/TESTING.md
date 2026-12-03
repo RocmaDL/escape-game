@@ -48,3 +48,13 @@ Fausses fins : choisir la veuve, Enzo, les Corleoni ou « Moi-même » au volant
 Monkey testing : cliquer partout, double-cliquer les boutons d’envoi, taper n’importe quoi dans les champs,
 recharger la page à tout moment, naviguer en arrière/en avant, ouvrir des URL inventées (`#/n-importe-quoi`, `/p/XXXXXX`).
 Rien ne doit planter ; les erreurs doivent être des messages clairs.
+
+## Vrai téléphone
+
+Sur un écran tactile étroit, `<html>` reçoit la classe `on-phone` : barre d’état du jPhone compacte sous celle du téléphone, barre blanche posée au-dessus de la barre d’accueil du téléphone, gestes partant de ces deux barres (tout au bord, c’est le téléphone qui répond). Chaque geste a aussi son toucher (heure, batterie, barre).
+
+- Aperçu sur ordinateur : ajouter `?vue=safari` à l’adresse d’une partie (393 × 659, la hauteur visible dans Safari).
+- Captures et gestes simulés (`npm run dev:fast` lancé) :
+  `node scripts/snap.mjs --game CODE --token T --hash "#/notes" --safe 59,34 --swipe 196,808,196,560`
+  `--safe 59,34` simule l’encoche et la barre d’accueil d’un iPhone ; `--swipe` fait glisser un doigt (`--mouse` : la souris) ; `--probe ".nc"` dit si un élément est affiché ; la sortie donne l’adresse obtenue.
+- Attendu : glisser depuis la barre blanche ramène à l’accueil, au doigt comme à la souris ; depuis l’heure du jPhone, le centre de notifications s’ouvre.
