@@ -33,8 +33,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={inter.variable}>
+    <html lang="fr" className={inter.variable} suppressHydrationWarning>
       <body>
+        {/* Avant le premier rendu : « in-browser » sur un vrai téléphone (iOS y affiche
+            déjà sa propre barre d’état, au-dessus de celle du jeu), « vue-safari » pour l’aperçu sur ordinateur. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var d=document.documentElement,m=window.matchMedia;if(m("(pointer: coarse)").matches&&m("(max-width: 559px)").matches)d.classList.add("in-browser");if(/[?&]vue=safari\b/.test(location.search))d.classList.add("in-browser","vue-safari")}catch(e){}})()`,
+          }}
+        />
         {children}
         {/* Téléphone couché : le jPhone, comme un iPhone, reste en portrait (voir globals.css). */}
         <div className="rotate-hint" aria-live="polite">
