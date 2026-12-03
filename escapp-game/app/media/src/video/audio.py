@@ -6,11 +6,10 @@ Usage : python3 audio.py <itemId>
 (répliques horodatées : sous-titres WebVTT, synchronisation des images).
 Tout est déterministe (graines fixes).
 
-Voix : on garde les prises déjà enregistrées (.cache/, versionné). Aucune nouvelle voix de synthèse :
-si une réplique n’est pas dans le cache, le script s’arrête au lieu d’appeler un moteur de voix.
-Seule dépendance : numpy (pas de scipy, pas de `say`).
+Voix : OmniVoice (VoiceStudio local) via ../audio/omnivoice.py, avec le cache versionné ../audio/.cache.
+Une réplique absente du cache est générée (VoiceStudio doit tourner sur 127.0.0.1:3900).
+Seule dépendance : numpy.
 """
-import hashlib
 import json
 import os
 import sys
@@ -20,22 +19,13 @@ import numpy as np
 
 SR = 44100
 HERE = os.path.dirname(os.path.abspath(__file__))
-CACHE = os.path.join(HERE, ".cache")
+sys.path.insert(0, os.path.join(HERE, "..", "audio"))
+from omnivoice import wav_path  # noqa: E402
 
-VOICES = {
-    "pdg": ("Jacques", 168),
-    "max": ("Thomas", 188),
-    "steven": ("Eddy (Français (France))", 205),
-    "kelly": ("Flo (Français (France))", 200),
-    "enzo": ("Eddy (Français (France))", 215),
-    "jojo": ("Rocko (Français (France))", 195),
-    "gaetan": ("Rocko (Français (France))", 180),
-    "mc": ("Grandma (Français (France))", 175),
-    "secu": ("Grandpa (Français (France))", 170),
-    "crowd1": ("Sandy (Français (France))", 190),
-    "crowd2": ("Shelley (Français (France))", 190),
-    "crowd3": ("Grandpa (Français (France))", 190),
-}
+# débit de référence (mots/min) de chaque figurant à l’époque de la voix macOS : les `rate=` des
+# répliques restent des débits absolus, convertis en facteur de vitesse OmniVoice (rate / référence).
+VOICES = {"pdg": 168, "max": 188, "steven": 205, "kelly": 200, "enzo": 215, "jojo": 195, "gaetan": 180,
+          "mc": 175, "secu": 170, "crowd1": 190, "crowd2": 190, "crowd3": 190}
 
 
 # ————————————————————————————————————————————————————— outils DSP
@@ -50,16 +40,9 @@ def load_wav(path):
 
 
 def say(text, who, rate=None, pitch=1.0):
-    """Prise de voix enregistrée (cache .cache/<clé>.wav) → numpy (44,1 kHz).
-
-    Le cache vient des enregistrements d’origine ; on n’en crée pas de nouveaux (décision de l’audit :
-    on garde les voix existantes). Une réplique absente arrête le script."""
-    voice, r = VOICES[who]
-    r = rate or r
-    key = hashlib.sha1(f"{voice}|{r}|{text}".encode()).hexdigest()[:16]
-    wav = os.path.join(CACHE, f"{key}.wav")
-    if not os.path.exists(wav):
-        raise RuntimeError(f"Réplique absente du cache ({who}, {r}) : « {text} ». Aucune nouvelle voix de synthèse.")
+    """Réplique parlée (OmniVoice, cache .cache/) → numpy (44,1 kHz)."""
+    mul = (rate / VOICES[who]) if rate else 1.0
+    wav = wav_path(who, text, round(mul * 20) / 20)  # facteur arrondi à 0,05 : moins de variantes à générer
     x = load_wav(wav)
     # retire les silences de début/fin
     idx = np.where(np.abs(x) > 0.01)[0]
@@ -199,7 +182,7 @@ def babble(dur, seed, gain=0.25):
     ]
     rng = np.random.default_rng(seed)
     t = Track(dur)
-    who = ["crowd1", "crowd2", "crowd3", "steven", "kelly", "jojo", "max", "pdg"]
+    who = ["crowd1", "crowd2", "crowd3", "kelly"]  # peu de voix : chaque combinaison phrase × voix se génère
     at = -1.0
     while at < dur:
         p = phrases[rng.integers(len(phrases))]

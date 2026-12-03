@@ -1,4 +1,4 @@
-"""Voix de synthèse (commande macOS `say`) + traitement « téléphone » + fonds sonores.
+"""Voix de synthèse (OmniVoice via VoiceStudio local) + traitement « téléphone » + fonds sonores.
 
 Les messages vocaux sont SECRETS : ils vont dans media/out/audio/<id de l’item>.m4a et ne sont
 servis par /api/games/CODE/media/audio:<id> qu’une fois l’item livré.
@@ -12,7 +12,6 @@ Un script est une liste d’éléments :
 """
 from __future__ import annotations
 
-import hashlib
 import os
 import shutil
 import subprocess
@@ -24,34 +23,11 @@ import instruments as I
 from dsp import (SR, TAU, Track, bp, compress, drive, expdecay, fft_band, hp, lp, noise, pink, read_wav, rng, secs,
                  sine, t_axis)
 
-# personnage → (voix macOS, débit mots/min, hauteur, tempo)
-CAST = {
-    "camille": ("Flo (Français (France))", 205, 1.04, 1.0),
-    "maman": ("Grandma (Français (France))", 178, 1.07, 1.0),
-    "jojo": ("Eddy (Français (France))", 200, 1.08, 1.02),
-    "avocat": ("Grandpa (Français (France))", 150, 0.94, 0.97),
-    "pdg": ("Jacques", 178, 0.9, 1.0),
-    "max": ("Thomas", 195, 1.0, 1.0),
-    "enzo": ("Rocko (Français (France))", 200, 1.06, 1.0),
-    "rh": ("Shelley (Français (France))", 185, 1.0, 1.0),
-}
-
-CACHE = os.path.join(os.path.dirname(__file__), ".cache")
+from omnivoice import CACHE, CAST, wav_path  # noqa: F401  (profils, graines, cache partagé)
 
 
 def tts(who: str, text: str, rate_mul: float = 1.0) -> np.ndarray:
-    voice, rate, pitch, tempo = CAST[who]
-    os.makedirs(CACHE, exist_ok=True)
-    key = f"{who}-{int(rate * rate_mul)}-" + hashlib.sha1(f"{voice}|{pitch}|{tempo}|{text}".encode()).hexdigest()[:16]
-    out = os.path.join(CACHE, key + ".wav")
-    if not os.path.exists(out):
-        with tempfile.TemporaryDirectory() as td:
-            raw = os.path.join(td, "raw.wav")
-            subprocess.run(["say", "-v", voice, "-r", str(int(rate * rate_mul)), "-o", raw,
-                            "--data-format=LEI16@22050", text], check=True)
-            af = f"asetrate={int(22050 * pitch)},aresample=44100,atempo={tempo / pitch:.4f}"
-            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", af, "-ac", "1", out], check=True)
-    x = read_wav(out)
+    x = read_wav(wav_path(who, text, rate_mul))
     # retire les silences de bord laissés par la synthèse
     thr = 0.01 * np.abs(x).max()
     nz = np.where(np.abs(x) > thr)[0]
