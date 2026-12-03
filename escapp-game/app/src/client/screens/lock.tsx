@@ -505,7 +505,11 @@ function LockWidgets({ state, lvl }: { state: ClientState; lvl: number }) {
 
 // ————————————————————————————————— Liste des notifications
 
-function LockNotifs({ state, nowMin, fresh, onOpen }: { state: ClientState; nowMin: number; fresh: boolean; onOpen: (link: string) => void }) {
+// L’arrivée des notifications ne se joue qu’une fois par allumage : la liste est démontée pendant
+// la saisie du code, et son retour ne doit pas les faire « retomber » ni resonner.
+let arrivalPlayed = false;
+
+function LockNotifs({ state, nowMin, fresh: freshBoot, onOpen }: { state: ClientState; nowMin: number; fresh: boolean; onOpen: (link: string) => void }) {
   const { recent, older } = useNotifs(state, nowMin);
   const [open, setOpen] = useState<string | null>(null);
   const [full, setFull] = useState<string | null>(null);
@@ -518,9 +522,11 @@ function LockNotifs({ state, nowMin, fresh, onOpen }: { state: ClientState; nowM
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [recent.length],
   );
+  const [fresh] = useState(() => freshBoot && !arrivalPlayed);
   const [shown, setShown] = useState(fresh ? 0 : Number.POSITIVE_INFINITY);
   useEffect(() => {
     if (!fresh) return;
+    arrivalPlayed = true;
     const slow = reducedMotion() ? 0.4 : 1;
     const timers: ReturnType<typeof setTimeout>[] = [];
     let at = 1100 * slow;

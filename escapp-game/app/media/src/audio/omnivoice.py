@@ -31,6 +31,7 @@ CAST = {
     "pdg": {"voice": HOMME, "instruct": "male, middle-aged, very low pitch", "seed": 5, "speed": 0.98},
     "max": {"voice": HOMME, "instruct": "male, young adult, moderate pitch", "seed": 3, "speed": 1.0},
     "enzo": {"voice": HOMME, "instruct": "male, young adult, low pitch", "seed": 9, "speed": 1.05},
+    "josette": {"voice": FEMME, "instruct": "female, elderly, moderate pitch", "seed": 29, "speed": 0.9},
     "rh": {"voice": JEUNE, "instruct": "female, middle-aged, high pitch", "seed": 13, "speed": 1.0},
     # figurants des vidéos
     "steven": {"voice": HOMME, "instruct": "male, young adult, high pitch", "seed": 31, "speed": 1.1},

@@ -1,58 +1,67 @@
 {
  "a-cam-v1": {
-  "duration": "0:20",
-  "seconds": 20.02
+  "duration": "0:15",
+  "seconds": 14.62,
+  "transcript": "Alors écoute, je te fais un vocal rapide parce que je suis en pause. Donc là, on a un monsieur qui arrive avec une télécommande… je te passe les détails, mais elle marchait encore. Elle a changé de chaîne pendant la radio, je te jure."
  },
  "a-cam-v2": {
   "duration": "3:47",
   "seconds": 227.06
  },
  "a-disco-v1": {
-  "duration": "0:04",
-  "seconds": 4.46
+  "duration": "0:05",
+  "seconds": 5.22,
+  "transcript": "ON EST LÀÀÀ ! Steven, arrête de filmer ! ha ha ha !"
  },
  "a-jo-v1": {
   "duration": "0:09",
-  "seconds": 9.47
+  "seconds": 9.17,
+  "transcript": "Frérot. Chemise à paillettes, pantalon pattes d’éléphant, et j’ai trouvé une perruque dans le grenier de ma mère. Je suis prêt. Le monde, lui, ne l’est pas."
  },
  "cam-5": {
   "duration": "0:05",
-  "seconds": 5.0,
+  "seconds": 5.12,
   "transcript": "T’es rentré ? Réponds, s’il te plaît. Je sors de garde."
  },
  "jo-5": {
   "duration": "0:06",
-  "seconds": 6.0,
+  "seconds": 6.29,
   "transcript": "Frérot. J’ai trouvé l’amour. Elle s’appelle Bruno. Ou Bruna. Bref, c’est sérieux."
  },
  "mam-1": {
   "duration": "0:04",
-  "seconds": 4.0,
+  "seconds": 4.12,
   "transcript": "Mon loulou, t’es où ? Réponds à ta mère."
  },
  "vm-camille": {
-  "duration": "0:09",
-  "seconds": 9.38
+  "duration": "0:07",
+  "seconds": 6.78,
+  "transcript": "Coucou, c’est moi, petite pause. Bois de l’eau. De l’EAU, Max. Et sois gentil avec mon frère…"
  },
  "vm-dentiste": {
-  "duration": "0:11",
-  "seconds": 10.68
+  "duration": "0:10",
+  "seconds": 10.03,
+  "transcript": "Bonjour, ici le cabinet du docteur El Yazidi. Petit rappel pour votre rendez-vous de jeudi. Merci d’arriver cinq minutes en avance, et avec vos dents."
  },
  "vm-jojo-2": {
   "duration": "0:09",
-  "seconds": 9.33
+  "seconds": 8.6,
+  "transcript": "Frérot, c’est encore moi. Bruno te passe le bonjour. Enfin Bruna. Bref : si t’as un truc à pirater, appelle. Mais pas pendant le brunch."
  },
  "vm-jojo": {
-  "duration": "0:11",
-  "seconds": 10.68
+  "duration": "0:10",
+  "seconds": 10.35,
+  "transcript": "Frérot ! T’es sur messagerie, t’es nul. Écoute, j’ai rencontré quelqu’un. Elle a des mains énormes, c’est rassurant. Rappelle-moi. Ou pas, je suis occupé. Rappelle quand même."
  },
  "vm-josette": {
-  "duration": "0:22",
-  "seconds": 21.69
+  "duration": "0:20",
+  "seconds": 19.95,
+  "transcript": "Allô ? Allô, Maxime ? C’est mamie. Je crois que c’est le répondeur. Bonjour, le répondeur. Dites à Maxime que mamie a appelé. Il pleut ici. J’ai fait un cake. Il penche. Voilà. Je raccroche. Où est le bouton… Josette, appuie sur le rouge… Ah, voilà."
  },
  "vm-maman-1": {
-  "duration": "0:16",
-  "seconds": 16.24
+  "duration": "0:15",
+  "seconds": 14.9,
+  "transcript": "Oui, bonjour, c’est la maman de Max. Brigitte. Duroc. Mon loulou, si tu entends ce message, c’est que tu ne réponds pas. Rappelle ta mère. Je fais un gratin. Je le fais quand même, au cas où. Comment on raccroche, ce truc ?"
  },
  "vm-maman-2": {
   "duration": "0:06",
@@ -63,46 +72,40 @@
   "seconds": 14.49
  },
  "vm-synergex": {
-  "duration": "0:17",
-  "seconds": 17.23,
+  "duration": "0:19",
+  "seconds": 18.88,
   "transcript": "Bonjour Monsieur Duroc, Sandrine, service des Ressources humaines de Synergex. Je vous rappelle que votre badge sera désactivé lundi à neuf heures. Merci de restituer votre mug « Champion de la synergie », ainsi que la plante verte de l’accueil, que vous avez, je cite, adoptée. Bonne journée, et restez mieux."
  },
  "_takes": {
   "b3-av-voc1": {
    "duration": "0:34",
    "seconds": 34.13,
-   "note": "prise rangée, non servie",
-   "transcript": "Monsieur Duroc. Ceci est un essai de message vocal. Ma petite-nièce m’assure qu’il s’agit du moyen le plus moderne de correspondre. Je ne vois cependant pas où l’on appose sa signature. Montesquieu, descends du Code pénal. Pardonnez-moi. Mon chat a des opinions sur la procédure. Je vous écrirai désormais, comme il se doit. Veuillez agréer, Monsieur, l’expression de mes salutations distinguées. Comment arrête-t-on cet appareil ? Faut-il appuyer sur la…"
+   "note": "prise rangée, non servie"
   },
   "b3-cam-voc1": {
    "duration": "1:52",
    "seconds": 111.65,
-   "note": "prise rangée, non servie",
-   "transcript": "Bon. Je t’envoie un vocal parce que j’ai pas le temps d’écrire. Je suis en pause. Enfin, en pause… je suis debout à côté de la machine à café qui marche plus. Donc. Toi tu réponds pas, mon frère répond pas, je suppose que vous dormez comme des bébés. Ou alors vous êtes encore en train de danser, ce qui serait très surprenant venant de lui. Non mais attends, il faut que je te raconte ma nuit. Alors. À minuit, on a eu un monsieur qui avait avalé une télécommande. Pas les piles. La télécommande. Entière. Il voulait changer de chaîne, apparemment. Ensuite madame Leroux est revenue. Tu sais, la dame qui vient tous les samedis. Cette fois, elle avait perdu son dentier. Et devine où on l’a retrouvé ? Dans son sac à main. Elle nous a dit : ah ben oui, c’est là que je le range. Et le nouvel interne, Kévin, il s’est encore évanoui devant une prise de sang. Pas la sienne. Celle d’un patient. Je l’ai mis sur un brancard à côté du patient. Ils ont sympathisé. Bref. Je sais pas pourquoi je te raconte tout ça. Ah si. Est-ce que tu peux passer à la maison pour Biscotte ? Non. Attends. Tu lui donnes pas à manger, je l’ai déjà fait. Mais tu peux la regarder. Elle aime bien qu’on la regarde. Et si elle te fait le coup du regard triste devant la gamelle, c’est du cinéma. Elle a mangé. Elle a mangé deux fois. Elle a même mangé un élastique, mais ça, c’est une autre histoire. Et il faut racheter des croquettes. Au saumon. Pas au poulet. Elle déteste le poulet. Enfin, elle mange le poulet, mais après elle me regarde avec mépris. Euh… qu’est-ce que je voulais dire… Ah oui. J’espère que t’as pas fait de bêtises avec ton patron. Je te connais. Quand tu dis « je vais leur montrer qui je suis », en général, ils voient surtout qui tu es. Voilà. Rappelle-moi. Ou écris-moi. Ou envoie-moi un vocal. Mais un court, hein. Pas comme moi. Bisous. Je t’aime. Ah, Kévin se réveille. Kévin ! Kévin, reste allongé ! Bon, je te laisse."
+   "note": "prise rangée, non servie"
   },
   "b3-cam-voc2": {
    "duration": "0:38",
    "seconds": 38.25,
-   "note": "prise rangée, non servie",
-   "transcript": "Max. Max, c’est quoi cette histoire ? La police m’a appelée. Pour meurtre ? Toi ? Tu mets les araignées dehors dans un verre. Tu t’excuses quand tu te cognes dans un poteau. La semaine dernière, tu as demandé pardon à l’aspirateur. Ils m’ont demandé si tu étais violent. J’ai dit : oui, avec le café. Je crois que j’aurais pas dû dire ça. Bon. Je peux pas partir, il me reste quatre heures de garde. Mais tu vas t’en sortir. Tu as un avocat ? Prends un avocat. Pas celui de la pub à la radio, hein. Un vrai. Et mange quelque chose. Même si c’est dégoûtant. Je sais que c’est dégoûtant. Je t’aime, gros nul. Rappelle-moi dès que tu peux."
+   "note": "prise rangée, non servie"
   },
   "b3-jo-voc1": {
    "duration": "0:46",
    "seconds": 45.78,
-   "note": "prise rangée, non servie",
-   "transcript": "Frérot. Je chuchote parce qu’elle dort encore. Enfin, il. Enfin, Bruno. Je sais plus. Mais c’est pas grave, frérot. L’amour, ça a pas de pronom. Il m’a fait des lasagnes. À sept heures du matin. Avec de la béchamel maison. Personne m’a jamais fait de béchamel, frérot. Même pas ma mère. Ma mère, elle fait des coquillettes. Il a des mains énormes. Genre, vraiment énormes. Ça m’a rassuré. Il a ouvert un pot de cornichons avec deux doigts. Et il danse trop bien. J’ai mal à des muscles que je savais pas que j’avais. J’ai un muscle dans le dos qui s’appelle, je crois, le regret. Camille m’a laissé un message, j’ai pas tout compris, y avait le mot police dedans. Si t’as besoin de mes talents, frérot, appelle-moi. Je suis à fond. Enfin, après les lasagnes."
+   "note": "prise rangée, non servie"
   },
   "b3-mam-voc1": {
    "duration": "1:12",
    "seconds": 71.78,
-   "note": "prise rangée, non servie",
-   "transcript": "Allô ? Ça enregistre ? Le petit rond rouge, là, il est rouge. Bon. Mon loulou, c’est maman. Je t’ai écrit, je t’ai appelé quatorze fois. Quinze avec celle de tout à l’heure, mais celle-là je me suis trompée, j’ai appelé la pharmacie. J’ai allumé deux cierges. Le curé m’a dit qu’un seul suffisait. Je lui ai dit : vous, vous n’avez pas d’enfant. Ta tante Josiane dit qu’il faut prier saint Expédit, c’est le saint des causes urgentes. Je lui ai mis un émoji mains jointes. Deux émojis mains jointes. Et un petit cœur. Et un émoji qui pleure. Mais qui pleure de joie. Je sais pas lequel c’est, ils se ressemblent tous. Et n’oublie pas dimanche, c’est l’anniversaire de mamie Josette. Quatre-vingt-dix ans ! Elle a dit que si tu viens pas cette année, elle donne ta part de gâteau au chien. Elle a pas de chien. Mais elle va en prendre un exprès. J’ai partagé ta photo de communion sur Facebouc, pour que tout le monde prie pour toi. Il y a déjà trente-deux j’aime. Ton oncle Bernard a mis un pouce. Je sais pas si c’est gentil. Bon, je te rappelle tout de suite. Bisous mon loulou. Comment on arrête ? Le rond rouge… Point. Point d’exclamation. Cœur. Cœur. Mains jointes."
+   "note": "prise rangée, non servie"
   },
   "vm-annonce": {
    "duration": "0:11",
    "seconds": 11.32,
-   "note": "prise rangée, non servie",
-   "transcript": "Salut, c’est Max. Je suis sûrement en réunion de synergie transverse, ou alors je fais semblant. Laissez un message après le bip. Ou pas. Je suis pas votre père."
+   "note": "prise rangée, non servie"
   }
  }
 }

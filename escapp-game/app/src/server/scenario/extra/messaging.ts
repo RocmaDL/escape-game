@@ -53,7 +53,7 @@ export const ITEMS: ItemDef[] = [
   // ——— Messages vocaux WhatsUp (fichier audio:<id> produit par B3 ; sinon forme d’onde décorative + transcription)
   {
     kind: "msg", id: "a-cam-v1", thread: "w-camille", from: "Camille", at: "Lun. 23:41", notify: false,
-    voice: { duration: "0:20", transcript: "Alors écoute, je te fais un vocal rapide parce que je suis en pause. Donc là, on a un monsieur qui arrive avec une télécommande… je te passe les détails, mais elle marchait encore. Elle a changé de chaîne pendant la radio, je te jure." },
+    voice: { duration: "0:15", transcript: "Alors écoute, je te fais un vocal rapide parce que je suis en pause. Donc là, on a un monsieur qui arrive avec une télécommande… je te passe les détails, mais elle marchait encore. Elle a changé de chaîne pendant la radio, je te jure." },
   },
   { kind: "msg", id: "a-cam-v1b", thread: "w-camille", from: "me", at: "Lun. 23:52", notify: false, text: "Et la télécommande, elle est où maintenant ?" },
   { kind: "msg", id: "a-cam-v1c", thread: "w-camille", from: "Camille", at: "Lun. 23:53", notify: false, text: "Je te raconte dans un vocal 😘" },
@@ -69,7 +69,7 @@ export const ITEMS: ItemDef[] = [
   },
   {
     kind: "msg", id: "a-disco-v1", thread: "w-disco", from: "Kelly", at: "Hier 23:30", notify: false,
-    voice: { duration: "0:04", transcript: "(musique très forte) ON EST LÀÀÀ ! Steven, arrête de filmer ! (rires)" },
+    voice: { duration: "0:05", transcript: "(musique très forte) ON EST LÀÀÀ ! Steven, arrête de filmer ! (rires)" },
   },
 
   // ——— Messagerie vocale du Téléphone (fil « voicemail », hors Messages)
@@ -85,7 +85,7 @@ export const ITEMS: ItemDef[] = [
   },
   {
     kind: "msg", id: "vm-jojo", thread: "voicemail", from: "Jojo le Boss", at: "6:12", notify: false,
-    voice: { duration: "0:11", transcript: "Frérot ! T’es sur messagerie, t’es nul. Écoute, j’ai rencontré quelqu’un. Elle a des mains énormes, c’est rassurant. Rappelle-moi. Ou pas, je suis occupé. Rappelle quand même." },
+    voice: { duration: "0:10", transcript: "Frérot ! T’es sur messagerie, t’es nul. Écoute, j’ai rencontré quelqu’un. Elle a des mains énormes, c’est rassurant. Rappelle-moi. Ou pas, je suis occupé. Rappelle quand même." },
   },
   {
     kind: "msg", id: "vm-synergex", thread: "voicemail", from: "Synergex – Standard", at: "Hier 18:52", notify: false,
@@ -94,15 +94,15 @@ export const ITEMS: ItemDef[] = [
   },
   {
     kind: "msg", id: "vm-camille", thread: "voicemail", from: "❤️ Camille", at: "Hier 21:15", notify: false,
-    voice: { duration: "0:09", transcript: "Coucou, c’est moi, petite pause. Bois de l’eau. De l’EAU, Max. Et sois gentil avec mon frère… [Messagerie pleine]" },
+    voice: { duration: "0:07", transcript: "Coucou, c’est moi, petite pause. Bois de l’eau. De l’EAU, Max. Et sois gentil avec mon frère… [Messagerie pleine]" },
   },
   {
     kind: "msg", id: "vm-dentiste", thread: "voicemail", from: "Dr El Yazidi", at: "Mar. 10:05", notify: false,
-    voice: { duration: "0:11", transcript: "Bonjour, ici le cabinet du docteur El Yazidi. Petit rappel pour votre rendez-vous de jeudi. Merci d’arriver cinq minutes en avance, et avec vos dents." },
+    voice: { duration: "0:10", transcript: "Bonjour, ici le cabinet du docteur El Yazidi. Petit rappel pour votre rendez-vous de jeudi. Merci d’arriver cinq minutes en avance, et avec vos dents." },
   },
   {
     kind: "msg", id: "vm-josette", thread: "voicemail", from: "Mamie Josette", at: "Dim. 16:20", notify: false,
-    voice: { duration: "0:22", transcript: "Allô ? Allô, Maxime ? C’est mamie. … Je crois que c’est le répondeur. Bonjour, le répondeur. Dites à Maxime que mamie a appelé. Il pleut ici. J’ai fait un cake. Il penche. Voilà. Je raccroche. Où est le bouton… Josette, appuie sur le rouge… Ah, voilà." },
+    voice: { duration: "0:20", transcript: "Allô ? Allô, Maxime ? C’est mamie. … Je crois que c’est le répondeur. Bonjour, le répondeur. Dites à Maxime que mamie a appelé. Il pleut ici. J’ai fait un cake. Il penche. Voilà. Je raccroche. Où est le bouton… Josette, appuie sur le rouge… Ah, voilà." },
   },
   {
     kind: "msg", id: "vm-maman-3", thread: "voicemail", from: "Maman 🙏", at: "", notify: false,

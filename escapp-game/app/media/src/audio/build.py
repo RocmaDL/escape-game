@@ -65,11 +65,17 @@ def build_music(manifest):
             encode(y, os.path.join(PRIVATE, "films", "dance-music"), mp3=False, kbps=128)
 
 
+# prises rangées dans takes/ (ne pas régénérer dans media/out/audio)
+NON_SERVIS = {"vm-annonce", "b3-cam-voc1", "b3-cam-voc2", "b3-jo-voc1", "b3-mam-voc1", "b3-av-voc1"}
+
+
 def build_voices():
     from scripts import VOICE
     from voices import render
     durations = {}
     for i, (item, (who, scene, script, fit)) in enumerate(VOICE.items()):
+        if item in NON_SERVIS:
+            continue
         x, transcript = render(who, script, scene, seed=i, fit=fit)
         y = normalize(x, -16.0, -1.0)
         encode(y, os.path.join(PRIVATE, item), mp3=False, kbps=64)

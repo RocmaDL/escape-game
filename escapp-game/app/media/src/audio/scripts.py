@@ -141,7 +141,7 @@ VOICE = {
         "Je suis sûrement en réunion de synergie transverse, ou alors je fais semblant.",
         "Laissez un message après le bip. Ou pas. Je suis pas votre père.",
     ], None),
-    "vm-maman": ("maman", "cuisine_maman", [
+    "vm-maman-1": ("maman", "cuisine_maman", [
         "Oui, bonjour, c’est la maman de Max. Brigitte. Duroc.",
         "Mon loulou, si tu entends ce message, c’est que tu ne réponds pas.",
         "Rappelle ta mère. Je fais un gratin. Je le fais quand même, au cas où.",
@@ -154,7 +154,46 @@ VOICE = {
         "Merci de restituer votre mug « Champion de la synergie », ainsi que la plante verte de l’accueil, que vous avez, je cite, adoptée.",
         "Bonne journée, et restez mieux.",
     ], None),
+
+    # ————— vocaux servis dont le script d’origine n’était pas versionné : textes = transcriptions de
+    # src/server/scenario/extra/messaging.ts (a-cam-v2 : texte intégral inconnu, non régénéré)
+    "a-cam-v1": ("camille", "urgences", [
+        "Alors écoute, je te fais un vocal rapide parce que je suis en pause.",
+        "Donc là, on a un monsieur qui arrive avec une télécommande… je te passe les détails, mais elle marchait encore.",
+        "Elle a changé de chaîne pendant la radio, je te jure.",
+    ], None),
+    "a-jo-v1": ("jojo", "silence", [
+        "Frérot. Chemise à paillettes, pantalon pattes d’éléphant, et j’ai trouvé une perruque dans le grenier de ma mère.",
+        "Je suis prêt. Le monde, lui, ne l’est pas.",
+    ], None),
+    "a-disco-v1": ("kelly", "soiree", [
+        "ON EST LÀÀÀ !", "Steven, arrête de filmer !", "ha ha ha !",
+    ], None),
+    "vm-jojo": ("jojo", "silence", [
+        "Frérot ! T’es sur messagerie, t’es nul.",
+        "Écoute, j’ai rencontré quelqu’un. Elle a des mains énormes, c’est rassurant.",
+        "Rappelle-moi. Ou pas, je suis occupé. Rappelle quand même.",
+    ], None),
+    "vm-jojo-2": ("jojo", "silence", [
+        "Frérot, c’est encore moi. Bruno te passe le bonjour. Enfin Bruna.",
+        "Bref : si t’as un truc à pirater, appelle. Mais pas pendant le brunch.",
+    ], None),
+    "vm-camille": ("camille", "urgences", [
+        "Coucou, c’est moi, petite pause.", "Bois de l’eau. De l’EAU, Max.",
+        "Et sois gentil avec mon frère…",
+    ], None),
+    "vm-dentiste": ("rh", "silence", [
+        "Bonjour, ici le cabinet du docteur El Yazidi.",
+        "Petit rappel pour votre rendez-vous de jeudi.",
+        "Merci d’arriver cinq minutes en avance, et avec vos dents.",
+    ], None),
+    "vm-josette": ("josette", "cuisine_maman", [
+        "Allô ? Allô, Maxime ? C’est mamie.", ("pause", 0.6),
+        "Je crois que c’est le répondeur. Bonjour, le répondeur.",
+        "Dites à Maxime que mamie a appelé. Il pleut ici. J’ai fait un cake. Il penche. Voilà. Je raccroche.",
+        "Où est le bouton…", "Josette, appuie sur le rouge…", "Ah, voilà.",
+    ], None),
 }
 
 # Messagerie vocale : son téléphonique aussi.
-VOICEMAIL = {"vm-annonce", "vm-maman", "vm-synergex"}
+VOICEMAIL = {"vm-annonce", "vm-maman-1", "vm-synergex"}
